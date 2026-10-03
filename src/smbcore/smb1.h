@@ -218,14 +218,8 @@ void smb1_PlayerCtrlRoutine(void);
 void smb1_Vine_AutoClimb(void);
 #define Vine_AutoClimb smb1_Vine_AutoClimb
 
-void smb1_SetEntr(void);
-#define SetEntr smb1_SetEntr
-
 void smb1_VerticalPipeEntry(void);
 #define VerticalPipeEntry smb1_VerticalPipeEntry
-
-void smb1_MovePlayerYAxis(u8 param_1);
-#define MovePlayerYAxis smb1_MovePlayerYAxis
 
 void smb1_SideExitPipeEntry(void);
 #define SideExitPipeEntry smb1_SideExitPipeEntry
@@ -256,9 +250,6 @@ void smb1_PlayerFireFlower(void);
 
 void smb1_CyclePlayerPalette(u8 param_1);
 #define CyclePlayerPalette smb1_CyclePlayerPalette
-
-void smb1_ResetPalStar(void);
-#define ResetPalStar smb1_ResetPalStar
 
 void smb1_FlagpoleSlide(void);
 #define FlagpoleSlide smb1_FlagpoleSlide
@@ -449,9 +440,6 @@ void smb1_ExecGameLoopback(u8 param_1);
 void smb1_ProcLoopCommand(u8 param_1);
 #define ProcLoopCommand smb1_ProcLoopCommand
 
-void smb1_InitEnemyObject(u8 param_1);
-#define InitEnemyObject smb1_InitEnemyObject
-
 void smb1_CheckThreeBytes(void);
 #define CheckThreeBytes smb1_CheckThreeBytes
 
@@ -487,9 +475,6 @@ void smb1_SmallBBox(u8 param_1);
 
 void smb1_InitRedPTroopa(u8 param_1);
 #define InitRedPTroopa smb1_InitRedPTroopa
-
-void smb1_InitVStf(u8 param_1);
-#define InitVStf smb1_InitVStf
 
 void smb1_InitBulletBill(u8 param_1);
 #define InitBulletBill smb1_InitBulletBill
@@ -556,9 +541,6 @@ void smb1_InitHoriPlatform(u8 param_1);
 
 void smb1_InitVertPlatform(u8 param_1);
 #define InitVertPlatform smb1_InitVertPlatform
-
-void smb1_SPBBox(u8 param_1);
-#define SPBBox smb1_SPBBox
 
 void smb1_LargeLiftUp(u8 param_1);
 #define LargeLiftUp smb1_LargeLiftUp
@@ -631,9 +613,6 @@ void smb1_ProcMoveRedPTroopa(u8 param_1);
 
 void smb1_MoveFlyGreenPTroopa(u8 param_1);
 #define MoveFlyGreenPTroopa smb1_MoveFlyGreenPTroopa
-
-void smb1_XMoveCntr_GreenPTroopa(u8 param_1);
-#define XMoveCntr_GreenPTroopa smb1_XMoveCntr_GreenPTroopa
 
 void smb1_XMoveCntr_Platform(u8 param_1,u8 param_2);
 #define XMoveCntr_Platform smb1_XMoveCntr_Platform
@@ -788,12 +767,6 @@ void smb1_InjurePlayer(void);
 void smb1_ForceInjury(void);
 #define ForceInjury smb1_ForceInjury
 
-void smb1_ChkEnemyFaceRight(u8 param_1);
-#define ChkEnemyFaceRight smb1_ChkEnemyFaceRight
-
-void smb1_LInj(u8 param_1);
-#define LInj smb1_LInj
-
 bool smb1_EnemyFacePlayer(u8 param_1);
 #define EnemyFacePlayer smb1_EnemyFacePlayer
 
@@ -881,17 +854,11 @@ struct_ncr00 smb1_PlayerEnemyDiff(u8 param_1);
 void smb1_EnemyLanding(u8 param_1);
 #define EnemyLanding smb1_EnemyLanding
 
-bool smb1_SubtEnemyYPos(u8 param_1);
-#define SubtEnemyYPos smb1_SubtEnemyYPos
-
 void smb1_EnemyJump(u8 param_1);
 #define EnemyJump smb1_EnemyJump
 
 void smb1_HammerBroBGColl(u8 param_1);
 #define HammerBroBGColl smb1_HammerBroBGColl
-
-void smb1_KillEnemyAboveBlock(u8 param_1);
-#define KillEnemyAboveBlock smb1_KillEnemyAboveBlock
 
 bool smb1_ChkForNonSolids(u8 param_1);
 #define ChkForNonSolids smb1_ChkForNonSolids
@@ -1012,9 +979,6 @@ void smb1_RelativeEnemyPosition(u8 param_1);
 
 void smb1_RelativeBlockPosition(u8 param_1);
 #define RelativeBlockPosition smb1_RelativeBlockPosition
-
-void smb1_GetObjRelativePosition(u8 param_1,u8 param_2);
-#define GetObjRelativePosition smb1_GetObjRelativePosition
 
 void smb1_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb1_GetPlayerOffscreenBits

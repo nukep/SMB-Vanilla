@@ -211,14 +211,8 @@ void smb2j_PlayerCtrlRoutine(void);
 void smb2j_Vine_AutoClimb(void);
 #define Vine_AutoClimb smb2j_Vine_AutoClimb
 
-void smb2j_SetEntr(void);
-#define SetEntr smb2j_SetEntr
-
 void smb2j_VerticalPipeEntry(void);
 #define VerticalPipeEntry smb2j_VerticalPipeEntry
-
-void smb2j_MovePlayerYAxis(u8 param_1);
-#define MovePlayerYAxis smb2j_MovePlayerYAxis
 
 void smb2j_SideExitPipeEntry(void);
 #define SideExitPipeEntry smb2j_SideExitPipeEntry
@@ -249,9 +243,6 @@ void smb2j_PlayerFireFlower(void);
 
 void smb2j_CyclePlayerPalette(u8 param_1);
 #define CyclePlayerPalette smb2j_CyclePlayerPalette
-
-void smb2j_ResetPalStar(void);
-#define ResetPalStar smb2j_ResetPalStar
 
 void smb2j_FlagpoleSlide(void);
 #define FlagpoleSlide smb2j_FlagpoleSlide
@@ -445,9 +436,6 @@ void smb2j_ExecGameLoopback(u8 param_1);
 void smb2j_ProcLoopCommand(u8 param_1);
 #define ProcLoopCommand smb2j_ProcLoopCommand
 
-void smb2j_InitEnemyObject(u8 param_1);
-#define InitEnemyObject smb2j_InitEnemyObject
-
 void smb2j_CheckThreeBytes(void);
 #define CheckThreeBytes smb2j_CheckThreeBytes
 
@@ -483,9 +471,6 @@ void smb2j_SmallBBox(u8 param_1);
 
 void smb2j_InitRedPTroopa(u8 param_1);
 #define InitRedPTroopa smb2j_InitRedPTroopa
-
-void smb2j_InitVStf(u8 param_1);
-#define InitVStf smb2j_InitVStf
 
 void smb2j_InitBulletBill(u8 param_1);
 #define InitBulletBill smb2j_InitBulletBill
@@ -552,9 +537,6 @@ void smb2j_InitHoriPlatform(u8 param_1);
 
 void smb2j_InitVertPlatform(u8 param_1);
 #define InitVertPlatform smb2j_InitVertPlatform
-
-void smb2j_SPBBox(u8 param_1);
-#define SPBBox smb2j_SPBBox
 
 void smb2j_LargeLiftUp(u8 param_1);
 #define LargeLiftUp smb2j_LargeLiftUp
@@ -627,9 +609,6 @@ void smb2j_ProcMoveRedPTroopa(u8 param_1);
 
 void smb2j_MoveFlyGreenPTroopa(u8 param_1);
 #define MoveFlyGreenPTroopa smb2j_MoveFlyGreenPTroopa
-
-void smb2j_XMoveCntr_GreenPTroopa(u8 param_1);
-#define XMoveCntr_GreenPTroopa smb2j_XMoveCntr_GreenPTroopa
 
 void smb2j_XMoveCntr_Platform(u8 param_1,u8 param_2);
 #define XMoveCntr_Platform smb2j_XMoveCntr_Platform
@@ -787,12 +766,6 @@ void smb2j_ForceInjury(void);
 void smb2j_SetBounce(u8 param_1);
 #define SetBounce smb2j_SetBounce
 
-void smb2j_ChkEnemyFaceRight(u8 param_1);
-#define ChkEnemyFaceRight smb2j_ChkEnemyFaceRight
-
-void smb2j_LInj(u8 param_1);
-#define LInj smb2j_LInj
-
 bool smb2j_EnemyFacePlayer(u8 param_1);
 #define EnemyFacePlayer smb2j_EnemyFacePlayer
 
@@ -880,17 +853,11 @@ struct_ncr00 smb2j_PlayerEnemyDiff(u8 param_1);
 void smb2j_EnemyLanding(u8 param_1);
 #define EnemyLanding smb2j_EnemyLanding
 
-bool smb2j_SubtEnemyYPos(u8 param_1);
-#define SubtEnemyYPos smb2j_SubtEnemyYPos
-
 void smb2j_EnemyJump(u8 param_1);
 #define EnemyJump smb2j_EnemyJump
 
 void smb2j_HammerBroBGColl(u8 param_1);
 #define HammerBroBGColl smb2j_HammerBroBGColl
-
-void smb2j_KillEnemyAboveBlock(u8 param_1);
-#define KillEnemyAboveBlock smb2j_KillEnemyAboveBlock
 
 bool smb2j_ChkForNonSolids(u8 param_1);
 #define ChkForNonSolids smb2j_ChkForNonSolids
@@ -1011,9 +978,6 @@ void smb2j_RelativeEnemyPosition(u8 param_1);
 
 void smb2j_RelativeBlockPosition(u8 param_1);
 #define RelativeBlockPosition smb2j_RelativeBlockPosition
-
-void smb2j_GetObjRelativePosition(u8 param_1,u8 param_2);
-#define GetObjRelativePosition smb2j_GetObjRelativePosition
 
 void smb2j_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb2j_GetPlayerOffscreenBits
