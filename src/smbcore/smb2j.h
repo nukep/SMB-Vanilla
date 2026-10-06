@@ -901,9 +901,6 @@ bool smb2j_PlayerCollisionCore(u8 param_1);
 bool smb2j_SprObjectCollisionCore(u8 param_1,u8 param_2);
 #define SprObjectCollisionCore smb2j_SprObjectCollisionCore
 
-struct blockbuffer_colli_result smb2j_BlockBufferCollision(u8 param_1,u8 param_2,u8 param_3);
-#define BlockBufferCollision smb2j_BlockBufferCollision
-
 struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_1,u8 param_2,u8 param_3);
 #define BlockBufferCollision_coords smb2j_BlockBufferCollision_coords
 

@@ -81,7 +81,6 @@ struct struct_ayz {
 
 
 struct blockbuffer_colli_result {
-  u8 a;
   u8 r04;
 
   u16 mt_x;
