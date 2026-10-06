@@ -902,7 +902,7 @@ bool smb1_PlayerCollisionCore(u8 param_1);
 bool smb1_SprObjectCollisionCore(u8 param_1,u8 param_2);
 #define SprObjectCollisionCore smb1_SprObjectCollisionCore
 
-struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_1,u8 param_2,u8 param_3);
+struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_2,u8 param_3);
 #define BlockBufferCollision_coords smb1_BlockBufferCollision_coords
 
 void smb1_DrawVine(u8 param_1);
