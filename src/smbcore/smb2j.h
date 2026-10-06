@@ -958,7 +958,7 @@ void smb2j_PlayerGfxHandler(void);
 void smb2j_DrawPlayer_Intermediate(void);
 #define DrawPlayer_Intermediate smb2j_DrawPlayer_Intermediate
 
-u8 smb2j_RelativePlayerPosition(void);
+void smb2j_RelativePlayerPosition(void);
 #define RelativePlayerPosition smb2j_RelativePlayerPosition
 
 void smb2j_RelativeBubblePosition(u8 param_1);

@@ -959,7 +959,7 @@ void smb1_PlayerGfxHandler(void);
 void smb1_DrawPlayer_Intermediate(void);
 #define DrawPlayer_Intermediate smb1_DrawPlayer_Intermediate
 
-u8 smb1_RelativePlayerPosition(void);
+void smb1_RelativePlayerPosition(void);
 #define RelativePlayerPosition smb1_RelativePlayerPosition
 
 void smb1_RelativeBubblePosition(u8 param_1);

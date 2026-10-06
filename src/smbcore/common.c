@@ -2515,8 +2515,8 @@ void PlayerCtrlRoutine(void) {
 
   ScrollHandler();
   GetPlayerOffscreenBits();
-  const u8 bVar3 = RelativePlayerPosition();
-  BoundingBoxCore(0, bVar3);
+  RelativePlayerPosition();
+  BoundingBoxCore(0, 0);
   PlayerBGCollision();
   if (Player_Y_Position >= 0x40) {
     expect(is_gameroutine_valid(GameEngineSubroutine));
@@ -3597,7 +3597,7 @@ void Setup_Vine(const u8 param_1, const u8 param_2) {
     // The workaround is to resolve as the variables that would be accessed in the original game.
     // If Y == 0x60, then Block_X_Position[param_2] accesses address $EF,
     // which we've designated as a temporary register used the Gfx subroutines.
-    Enemy_PageLoc[param_1] = SprObject_Y_Position[8];
+    Enemy_PageLoc[param_1] = Fireball_Y_Position[1];
     Enemy_X_Position[param_1] = rEF;
     Enemy_Y_Position[param_1] = DigitModifier[3];
   }
@@ -11843,12 +11843,13 @@ void DrawPlayer_Intermediate(void) {
 
 // SMB:f12a
 // SM2MAIN:be0f
-// Signature: [] -> [Y]
-u8 RelativePlayerPosition(void) {
+// Signature: [] -> []
+void RelativePlayerPosition(void) {
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[0] = SprObject_Y_Position[0];
-  SprObject_Rel_XPos[0] = SprObject_X_Position[0] - ScreenLeft_X_Pos;
-  return 0;
+  Player_Rel_YPos = Player_Y_Position;
+  Player_Rel_XPos = Player_X_Position - ScreenLeft_X_Pos;
+
+  // Note: Register Y is set to 0. Some callers assume this.
 }
 
 
@@ -11858,8 +11859,8 @@ u8 RelativePlayerPosition(void) {
 void RelativeBubblePosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[3] = SprObject_Y_Position[objoff + 22];
-  SprObject_Rel_XPos[3] = SprObject_X_Position[objoff + 22] - ScreenLeft_X_Pos;
+  Bubble_Rel_YPos = Bubble_Y_Position[objoff];
+  Bubble_Rel_XPos = Bubble_X_Position[objoff] - ScreenLeft_X_Pos;
 }
 
 
@@ -11869,8 +11870,8 @@ void RelativeBubblePosition(const u8 objoff) {
 void RelativeFireballPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[2] = SprObject_Y_Position[objoff + 7];
-  SprObject_Rel_XPos[2] = SprObject_X_Position[objoff + 7] - ScreenLeft_X_Pos;
+  Fireball_Rel_YPos = Fireball_Y_Position[objoff];
+  Fireball_Rel_XPos = Fireball_X_Position[objoff] - ScreenLeft_X_Pos;
 }
 
 
@@ -11880,8 +11881,8 @@ void RelativeFireballPosition(const u8 objoff) {
 void RelativeMiscPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[6] = SprObject_Y_Position[objoff + 13];
-  SprObject_Rel_XPos[6] = SprObject_X_Position[objoff + 13] - ScreenLeft_X_Pos;
+  Misc_Rel_YPos = Misc_Y_Position[objoff];
+  Misc_Rel_XPos = Misc_X_Position[objoff] - ScreenLeft_X_Pos;
 }
 
 
@@ -11890,8 +11891,8 @@ void RelativeMiscPosition(const u8 objoff) {
 // Signature: [X] -> []
 void RelativeEnemyPosition(const u8 param_1) {
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[1] = SprObject_Y_Position[1 + param_1];
-  SprObject_Rel_XPos[1] = SprObject_X_Position[1 + param_1] - ScreenLeft_X_Pos;
+  Enemy_Rel_YPos = Enemy_Y_Position[param_1];
+  Enemy_Rel_XPos = Enemy_X_Position[param_1] - ScreenLeft_X_Pos;
 }
 
 
@@ -11900,10 +11901,10 @@ void RelativeEnemyPosition(const u8 param_1) {
 // Signature: [X] -> []
 void RelativeBlockPosition(const u8 objoff) {
   // Inlined: GetObjRelativePosition
-  SprObject_Rel_YPos[4] = SprObject_Y_Position[9 + objoff];
-  SprObject_Rel_XPos[4] = SprObject_X_Position[9 + objoff] - ScreenLeft_X_Pos;
-  SprObject_Rel_YPos[5] = SprObject_Y_Position[9 + objoff + 2];
-  SprObject_Rel_XPos[5] = SprObject_X_Position[9 + objoff + 2] - ScreenLeft_X_Pos;
+  Block_Rel_YPos   = Block_Y_Position[objoff];
+  Block_Rel_XPos   = Block_X_Position[objoff] - ScreenLeft_X_Pos;
+  Block_Rel_YPos_2 = Block_Y_Position[objoff + 2];
+  Block_Rel_XPos_2 = Block_X_Position[objoff + 2] - ScreenLeft_X_Pos;
 }
 
 
