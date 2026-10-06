@@ -8246,6 +8246,7 @@ void PlayerHammerCollision(const u8 objoff) {
 
 #ifdef SMB2J_MODE
   if (Player_OffscreenBits != 0) {
+    // If any part of the player is clipping the top/bottom or left/right edges of the screen
     return;
   }
 #endif
@@ -8905,16 +8906,31 @@ void PositionPlayerOnVPlat(const u8 param_1) {
 }
 
 
+// Return true if the player is vertically off the screen.
+//
 // SMB:dc41
 // SM2MAIN:a8b6
 // Signature: [] -> [C]
 bool CheckPlayerVertical(void) {
 #ifdef SMB1_MODE
-  return Player_OffscreenBits >= 0xf0 || (Player_Y_HighPos == 1 && Player_Y_Position >= 0xd0);
+  if ((Player_OffscreenBits & 0xf0) == 0xf0) {
+    // Player is completely above or below the screen
+    return true;
+  }
+  if (Player_Y_HighPos == 1 && Player_Y_Position >= 0xd0) {
+    // Player is at or below y coordinate 0x1d0
+    return true;
+  }
 #endif
+
 #ifdef SMB2J_MODE
-  return (Player_OffscreenBits & 0xf0) != 0;
+  if ((Player_OffscreenBits & 0xf0) != 0) {
+    // Player is partially above or below the screen
+    return true;
+  }
 #endif
+
+  return false;
 }
 
 
@@ -11586,31 +11602,35 @@ static inline void player_gfx_processing(const u8 frame) {
 
   const u8 sprite_offset = Player_SprDataOffset;
 
-  if (Player_OffscreenBits & 0x10) {
+  if (Player_OffscreenBits & 0x80) {
+    // First row is off the screen
     // Inlined: DumpTwoSpr
-    const u8 off = SPRITE_calculate_wrap(sprite_offset, 6);
-    SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
-    SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
-  }
-
-  if (Player_OffscreenBits & 0x20) {
-    // Inlined: DumpTwoSpr
-    const u8 off = SPRITE_calculate_wrap(sprite_offset, 4);
-    SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
-    SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
+    SPRITE_Y(sprite_offset, 0) = SPRITE_Y_OFFSCREEN;
+    SPRITE_Y(sprite_offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if (Player_OffscreenBits & 0x40) {
+    // Second row is off the screen
     // Inlined: DumpTwoSpr
     const u8 off = SPRITE_calculate_wrap(sprite_offset, 2);
     SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
   }
 
-  if (Player_OffscreenBits & 0x80) {
+  if (Player_OffscreenBits & 0x20) {
+    // Third row is off the screen
     // Inlined: DumpTwoSpr
-    SPRITE_Y(sprite_offset, 0) = SPRITE_Y_OFFSCREEN;
-    SPRITE_Y(sprite_offset, 1) = SPRITE_Y_OFFSCREEN;
+    const u8 off = SPRITE_calculate_wrap(sprite_offset, 4);
+    SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
+    SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
+  }
+
+  if (Player_OffscreenBits & 0x10) {
+    // Fourth row is off the screen
+    // Inlined: DumpTwoSpr
+    const u8 off = SPRITE_calculate_wrap(sprite_offset, 6);
+    SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
+    SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
   }
 }
 
