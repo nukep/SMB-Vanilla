@@ -1,5 +1,5 @@
-#ifndef MARIO_H
-#define MARIO_H
+#ifndef SMBCORE_MARIO_H
+#define SMBCORE_MARIO_H
 
 #include "base_public.h"
 

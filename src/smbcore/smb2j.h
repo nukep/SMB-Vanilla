@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SMBCORE_SMB2J_H
+#define SMBCORE_SMB2J_H
 
 #include "structs.h"
 
@@ -1140,3 +1141,5 @@ void smb2j_SoundEngine(void);
 
 void smb2j_AlternateSoundEngine(void);
 #define AlternateSoundEngine smb2j_AlternateSoundEngine
+
+#endif

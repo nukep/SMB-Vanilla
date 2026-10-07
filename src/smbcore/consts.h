@@ -1,5 +1,5 @@
-#ifndef SMBCORE_CONSTS
-#define SMBCORE_CONSTS
+#ifndef SMBCORE_CONSTS_H
+#define SMBCORE_CONSTS_H
 
 // The term "enemy" is too specific.
 // Something like "actor" is more general for this case.

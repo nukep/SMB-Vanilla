@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SMBCORE_SMB1_H
+#define SMBCORE_SMB1_H
 
 #include "structs.h"
 
@@ -1018,3 +1019,5 @@ void smb1_GetAreaDataAddrs(void);
 
 void smb1_SoundEngine(void);
 #define SoundEngine smb1_SoundEngine
+
+#endif

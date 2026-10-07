@@ -1,5 +1,5 @@
-#ifndef SMBCORE_SMB2JROMARRAYS_H
-#define SMBCORE_SMB2JROMARRAYS_H
+#ifndef SMBCORE_SMB2J_ROMARRAYS_H
+#define SMBCORE_SMB2J_ROMARRAYS_H
 
 #define WindFreqEnvData_IntendedLength 24
 #define EndOfCastleMusicEnvData_IntendedLength 4

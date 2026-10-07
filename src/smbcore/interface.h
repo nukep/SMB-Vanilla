@@ -1,3 +1,9 @@
+#ifndef SMBCORE_INTERFACE_H
+#define SMBCORE_INTERFACE_H
+
+#include "mario.h"
+#include "base.h"
+
 struct ppu_state {
   u16 scroll_x;
   u16 scroll_y;
@@ -325,3 +331,6 @@ static inline void ppuscroll_xy(u16 x, u16 y) {
   PPU_STATE.scroll_x = x;
   PPU_STATE.scroll_y = x;
 }
+
+#endif
+

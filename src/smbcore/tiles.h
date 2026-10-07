@@ -1,5 +1,5 @@
-#ifndef TILES_H
-#define TILES_H
+#ifndef SMBCORE_TILES_H
+#define SMBCORE_TILES_H
 
 enum metatiles {
   MT_0 = 0,

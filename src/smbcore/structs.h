@@ -1,5 +1,5 @@
-#ifndef STRUCTS_H
-#define STRUCTS_H
+#ifndef SMBCORE_STRUCTS_H
+#define SMBCORE_STRUCTS_H
 
 #include "base.h"
 

@@ -1,5 +1,5 @@
-#ifndef BASE_PUBLIC_H
-#define BASE_PUBLIC_H
+#ifndef SMBCORE_BASE_PUBLIC_H
+#define SMBCORE_BASE_PUBLIC_H
 
 #include <stdint.h>
 #include <stddef.h>
