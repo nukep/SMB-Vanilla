@@ -1,4 +1,4 @@
-#include "smbcore/mario.h"
+#include "smbcore/api.h"
 #include "movie.h"
 #include <inttypes.h>
 #include <stdint.h>

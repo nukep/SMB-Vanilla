@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-#include "mario.h"
+#include "api.h"
 #include "base.h"
 
 #include "interface.h"

@@ -1,5 +1,5 @@
 #include "audio.h"
-#include "smbcore/mario.h"
+#include "smbcore/api.h"
 #include "movie.h"
 #include "render_opengl.h"
 #include "render_raster.h"

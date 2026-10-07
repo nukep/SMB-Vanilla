@@ -1,7 +1,7 @@
 #ifndef SMBCORE_INTERFACE_H
 #define SMBCORE_INTERFACE_H
 
-#include "mario.h"
+#include "api.h"
 #include "base.h"
 
 struct ppu_state {
