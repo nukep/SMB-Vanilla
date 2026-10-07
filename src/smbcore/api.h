@@ -42,8 +42,46 @@ struct SMB_tile {
   };
 };
 
-struct SMB_callbacks {
+struct SMB_istream_class {
+  // Reads `size` bytes of the stream into `buf`.
+  // Returns true if successful, false on error
+  bool (*read)(void *userdata, u8 *buf, size_t size);
+
+  // Seeks the stream to the absolute offset (relative to the start)
+  // Returns true if successful, false on error
+  bool (*seek)(void *userdata, size_t offset);
+
+  // Gets the size of the stream, by setting it to `size`.
+  // Returns true if successful, false on error
+  bool (*size)(void *userdata, size_t *size);
+
+  // Destroys the userdata of the stream
+  // Returns true if successful, false on error
+  bool (*destroy)(void *userdata);
+};
+
+struct SMB_istream_buffer_obj {
+  const u8 *data;
+  size_t size;
+  size_t cursor;
+};
+
+struct SMB_assets;
+
+size_t SMB_assets_size(void);
+bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path);
+bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj);
+bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata);
+bool SMB_assets_is_valid(struct SMB_assets *assets);
+int SMB_assets_which_game(struct SMB_assets *assets);
+bool SMB_assets_fini(struct SMB_assets *assets);
+
+struct SMB_state_options {
+  // This is a reference. The caller must initialize and finalize this object.
+  struct SMB_assets *assets;
+
   void *userdata;
+
   bool (*read_rom_bytes)(void *userdata, u8 *buf, size_t size);
   bool (*seek_rom)(void *userdata, size_t offset);
   u8 (*smb2j_load_games_beaten)(void *userdata);
@@ -63,7 +101,7 @@ struct SMB_callbacks {
 struct SMB_state;
 
 size_t SMB_state_size(void);
-bool SMB_state_init(struct SMB_state *state, const struct SMB_callbacks *cb);
+bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts);
 int SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 void SMB_tick(struct SMB_state *state);

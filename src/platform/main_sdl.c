@@ -363,7 +363,7 @@ int main(int argc, char *argv[]) {
   struct frontend_userdata *fe = malloc(sizeof(struct frontend_userdata));
   struct config cfg = {0};
   SDL_GLContext glcontext = 0;
-  struct SMB_callbacks callbacks = {0};
+  struct SMB_state_options opts = {0};
 
   if (!smb_state || !fe) {
     goto exit;
@@ -558,24 +558,24 @@ int main(int argc, char *argv[]) {
     goto exit;
   }
 
-  callbacks.userdata = fe;
+  opts.userdata = fe;
 
-  callbacks.read_rom_bytes = read_rom_bytes;
-  callbacks.seek_rom = seek_rom;
-  callbacks.smb2j_load_games_beaten = smb2j_load_games_beaten;
-  callbacks.smb2j_save_games_beaten = smb2j_save_games_beaten;
+  opts.read_rom_bytes = read_rom_bytes;
+  opts.seek_rom = seek_rom;
+  opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
+  opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
 
-  callbacks.apu_write_register = apu_write_register;
-  callbacks.apu_end_frame = apu_end_frame;
+  opts.apu_write_register = apu_write_register;
+  opts.apu_end_frame = apu_end_frame;
 
-  callbacks.update_pattern_tables = update_pattern_tables;
-  callbacks.update_palette = update_palette;
-  callbacks.draw_tile = draw_tile;
+  opts.update_pattern_tables = update_pattern_tables;
+  opts.update_palette = update_palette;
+  opts.draw_tile = draw_tile;
 
-  callbacks.joy1 = joy1;
-  callbacks.joy2 = joy2;
+  opts.joy1 = joy1;
+  opts.joy2 = joy2;
 
-  if (!SMB_state_init(smb_state, &callbacks)) {
+  if (!SMB_state_init(smb_state, &opts)) {
     log_error("Could not initialize game");
     goto exit;
   }

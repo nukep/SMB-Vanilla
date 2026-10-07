@@ -269,27 +269,6 @@ bool SMBgl_render_frame(struct SMBgl *gl) {
   return true;
 }
 
-#define makethunk(prefix, st, field, fnname, args, params) \
-static void prefix##_##fnname(void *userdata, args) { \
-  void **newuserdata_ptr = ((unsigned char*)userdata) + offsetof(st, field); \
-  void *newuserdata = *newuserdata_ptr; \
-  return gl_update_pattern_tables(newuserdata, params); \
-}
-
-#define makeit(prefix, st, field) \
-static void prefix##_update_pattern_tables(void *userdata, const u8 *chrrom) { \
-  void **newuserdata_ptr = ((unsigned char*)userdata) + offsetof(st, field); \
-  void *newuserdata = *newuserdata_ptr; \
-  return gl_update_pattern_tables(newuserdata, chrrom); \
-} \
-static void prefix##_add_to_callback(struct SMB_callbacks *cb) { \
-  cb->update_pattern_tables = prefix##_update_pattern_tables; \
-}
-
-struct test_userdata {
-  int foo;
-  void *gl_userdata;
-};
 
 static bool gl_initshaders(struct SMBgl *gl) {
   // Vertex shader. Straight-forward stuff.

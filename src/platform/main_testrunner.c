@@ -246,16 +246,16 @@ int main(int argc, char *argv[]) {
   userdata.smb_state = smb_state;
   userdata.mode_failframe = mode_failframe;
 
-  struct SMB_callbacks callbacks = {0};
-  callbacks.userdata = &userdata;
-  callbacks.read_rom_bytes = read_rom_bytes;
-  callbacks.seek_rom = seek_rom;
-  callbacks.joy1 = joy1;
-  callbacks.smb2j_load_games_beaten = smb2j_load_games_beaten;
-  callbacks.smb2j_save_games_beaten = smb2j_save_games_beaten;
+  struct SMB_state_options opts = {0};
+  opts.userdata = &userdata;
+  opts.read_rom_bytes = read_rom_bytes;
+  opts.seek_rom = seek_rom;
+  opts.joy1 = joy1;
+  opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
+  opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
 
   open_rom(&userdata, rom_filename);
-  SMB_state_init(smb_state, &callbacks);
+  SMB_state_init(smb_state, &opts);
 
   struct Movie movie;
   char buttons_filename[1024];

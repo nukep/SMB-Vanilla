@@ -10,6 +10,10 @@ struct ppu_state {
   bool screen_on;
 };
 
+struct SMB_assets {
+  const struct SMB_istream_class *stream;
+  void *stream_userdata;
+};
 
 struct SMB_state {
   u8 rammem[0x10000];
@@ -20,7 +24,7 @@ struct SMB_state {
   u8 start_on_world;
   u8 start_on_level;
 
-  struct SMB_callbacks callbacks;
+  struct SMB_state_options opts;
   size_t smb2j_disk_offset;
   struct ppu_state ppu;
 
@@ -193,68 +197,68 @@ public:
 
 
 static inline bool read_rom_bytes(struct SMB_state *state, u8 *buf, size_t size) {
-  return state->callbacks.read_rom_bytes(state->callbacks.userdata, buf, size);
+  return state->opts.read_rom_bytes(state->opts.userdata, buf, size);
 }
 static inline bool seek_rom(struct SMB_state *state, size_t offset) {
-  return state->callbacks.seek_rom(state->callbacks.userdata, offset);
+  return state->opts.seek_rom(state->opts.userdata, offset);
 }
 static inline u8 smb2j_load_games_beaten() {
-  if (SMB_STATE->callbacks.smb2j_load_games_beaten) {
-    return SMB_STATE->callbacks.smb2j_load_games_beaten(SMB_STATE->callbacks.userdata);
+  if (SMB_STATE->opts.smb2j_load_games_beaten) {
+    return SMB_STATE->opts.smb2j_load_games_beaten(SMB_STATE->opts.userdata);
   } else {
     return 0;
   }
 }
 static inline bool smb2j_save_games_beaten(u8 games_beaten) {
-  if (SMB_STATE->callbacks.smb2j_save_games_beaten) {
-    return SMB_STATE->callbacks.smb2j_save_games_beaten(SMB_STATE->callbacks.userdata, games_beaten);
+  if (SMB_STATE->opts.smb2j_save_games_beaten) {
+    return SMB_STATE->opts.smb2j_save_games_beaten(SMB_STATE->opts.userdata, games_beaten);
   } else {
     return false;
   }
 }
 
 static inline void update_pattern_tables(struct SMB_state *state) {
-  if (state->callbacks.update_pattern_tables) {
-    state->callbacks.update_pattern_tables(state->callbacks.userdata, state->chrrom);
+  if (state->opts.update_pattern_tables) {
+    state->opts.update_pattern_tables(state->opts.userdata, state->chrrom);
   }
 }
 
 static inline void update_palette(void) {
-  if (SMB_STATE->callbacks.update_palette) {
-    SMB_STATE->callbacks.update_palette(SMB_STATE->callbacks.userdata, &PPURAM(0x3F00));
+  if (SMB_STATE->opts.update_palette) {
+    SMB_STATE->opts.update_palette(SMB_STATE->opts.userdata, &PPURAM(0x3F00));
   }
 }
 
 static inline bool can_draw_tile() {
-  return SMB_STATE->callbacks.draw_tile != 0;
+  return SMB_STATE->opts.draw_tile != 0;
 }
 
 static inline void draw_tile(const struct SMB_tile tile) {
-  if (SMB_STATE->callbacks.draw_tile) {
-    SMB_STATE->callbacks.draw_tile(SMB_STATE->callbacks.userdata, tile);
+  if (SMB_STATE->opts.draw_tile) {
+    SMB_STATE->opts.draw_tile(SMB_STATE->opts.userdata, tile);
   }
 }
 
 static inline void apu_write_register(u16 addr, u8 data) {
-  if (SMB_STATE->callbacks.apu_write_register) {
-    SMB_STATE->callbacks.apu_write_register(SMB_STATE->callbacks.userdata, addr, data);
+  if (SMB_STATE->opts.apu_write_register) {
+    SMB_STATE->opts.apu_write_register(SMB_STATE->opts.userdata, addr, data);
   }
 }
 static inline void apu_end_frame() {
-  if (SMB_STATE->callbacks.apu_end_frame) {
-    SMB_STATE->callbacks.apu_end_frame(SMB_STATE->callbacks.userdata);
+  if (SMB_STATE->opts.apu_end_frame) {
+    SMB_STATE->opts.apu_end_frame(SMB_STATE->opts.userdata);
   }
 }
 static inline void joy1(struct SMB_buttons *buttons) {
-  if (SMB_STATE->callbacks.joy1) {
-    return SMB_STATE->callbacks.joy1(SMB_STATE->callbacks.userdata, buttons);
+  if (SMB_STATE->opts.joy1) {
+    return SMB_STATE->opts.joy1(SMB_STATE->opts.userdata, buttons);
   } else {
     *buttons = (struct SMB_buttons){0};
   }
 }
 static inline void joy2(struct SMB_buttons *buttons) {
-  if (SMB_STATE->callbacks.joy2) {
-    return SMB_STATE->callbacks.joy2(SMB_STATE->callbacks.userdata, buttons);
+  if (SMB_STATE->opts.joy2) {
+    return SMB_STATE->opts.joy2(SMB_STATE->opts.userdata, buttons);
   } else {
     *buttons = (struct SMB_buttons){0};
   }

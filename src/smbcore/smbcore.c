@@ -1,8 +1,8 @@
 // The start of something magical! ✨
 
+#include "interface.h"
 #include "api.h"
 #include "base.h"
-#include "interface.h"
 #include "vars.h"
 
 #include <string.h>
@@ -171,13 +171,140 @@ static bool detect_and_load_rom(struct SMB_state *state) {
   return true;
 }
 
+size_t SMB_assets_size(void) { return sizeof(struct SMB_assets); }
+
+
+static bool file_istream_read(void *userdata, u8 *buf, size_t size) {
+  FILE *f = userdata;
+  return fread(buf, size, 1, f) == 1;
+}
+
+static bool file_istream_seek(void *userdata, size_t offset) {
+  FILE *f = userdata;
+  fseek(f, (long)offset, SEEK_SET);
+  return true;
+}
+
+static bool file_istream_size(void *userdata, size_t *size) {
+  FILE *f = userdata;
+
+  // Get current cursor
+  long prev = ftell(f);
+
+  // Get length by seeking to end
+  fseek(f, 0L, SEEK_END);
+  long len = ftell(f);
+
+  // Resume to previous cursor
+  fseek(f, prev, SEEK_SET);
+
+  *size = (size_t)len;
+
+  return true;
+}
+
+static bool file_istream_destroy(void *userdata) {
+  FILE *f = userdata;
+  fclose(f);
+  return true;
+}
+
+const struct SMB_istream_class FILE_ISTREAM = {
+  .read = file_istream_read,
+  .seek = file_istream_seek,
+  .size = file_istream_size,
+  .destroy = file_istream_destroy,
+};
+
+bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path) {
+  FILE *f = fopen(path, "rb");
+  if (!f) {
+    // could not open file
+    return false;
+  }
+
+  return SMB_assets_init_from_rom_stream(assets, &FILE_ISTREAM, f);
+}
+
+static bool buffer_istream_read(void *userdata, u8 *buf, size_t size) {
+  struct SMB_istream_buffer_obj *obj = userdata;
+
+  size_t remaining = obj->size - obj->cursor;
+
+  if (remaining < size) {
+    // Error. Reading would go past the buffer size
+    return false;
+  }
+
+  memcpy(buf, obj->data + obj->cursor, size);
+  obj->cursor += size;
+
+  return true;
+}
+
+static bool buffer_istream_seek(void *userdata, size_t offset) {
+  struct SMB_istream_buffer_obj *obj = userdata;
+
+  if (offset >= obj->size) {
+    // Error. Offset is beyond the buffer size
+    return false;
+  }
+
+  obj->cursor = offset;
+
+  return true;
+}
+
+static bool buffer_istream_size(void *userdata, size_t *size) {
+  struct SMB_istream_buffer_obj *obj = userdata;
+
+  *size = obj->size;
+
+  return true;
+}
+
+static bool buffer_istream_destroy(void *userdata) {
+  (void)userdata;
+  return true;
+}
+
+const struct SMB_istream_class BUFFER_ISTREAM = {
+  .read = buffer_istream_read,
+  .seek = buffer_istream_seek,
+  .size = buffer_istream_size,
+  .destroy = buffer_istream_destroy,
+};
+
+bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj) {
+  return SMB_assets_init_from_rom_stream(assets, &BUFFER_ISTREAM, obj);
+}
+
+
+bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata) {
+  assets->stream = stream;
+  assets->stream_userdata = userdata;
+
+  return true;
+}
+
+bool SMB_assets_fini(struct SMB_assets *assets) {
+  if (assets->stream->destroy) {
+    if (!assets->stream->destroy(assets->stream_userdata)) {
+      // could not destroy the stream
+      return false;
+    }
+  }
+
+  return true;
+}
+
 size_t SMB_state_size(void) { return sizeof(struct SMB_state); }
 
-bool SMB_state_init(struct SMB_state *state, const struct SMB_callbacks *cb) {
+bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts) {
   SMB_STATE = state;
 
   memset(state, 0, sizeof(struct SMB_state));
-  state->callbacks = *cb;
+  state->opts = *opts;
   state->start_on_world = 1;
   state->start_on_level = 1;
 
