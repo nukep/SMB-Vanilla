@@ -55,11 +55,9 @@ struct SMB_state *SMB_STATE;
 static bool load_smb1(struct SMB_state *state, size_t prg_offset, size_t chr_offset) {
   struct SMB_assets *assets = state->opts.assets;
 
-  if (!assets_seek(assets, prg_offset)) { return false; }
-  if (!assets_read(assets, state->rammem + 0x8000, 0x8000)) { return false; }
+  if (!assets_read(assets, prg_offset, state->rammem + 0x8000, 0x8000)) { return false; }
 
-  if (!assets_seek(assets, chr_offset)) { return false; }
-  if (!assets_read(assets, state->chrrom, 0x2000)) { return false; }
+  if (!assets_read(assets, chr_offset, state->chrrom, 0x2000)) { return false; }
 
   state->which_game = GAME_SMB1;
   update_pattern_tables(state);
@@ -114,10 +112,11 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
       } else if (a->type == TYPE_PRGRAM) {
         // Copy the bytes over to RAM
         copy_to = state->rammem + a->org;
+      } else {
+        return false;
       }
 
-      if (!assets_seek(assets, assets->smb2j_fds_offset + a->file_offset)) { return false; }
-      if (!assets_read(assets, copy_to, a->size)) { return false; }
+      if (!assets_read(assets, assets->smb2j_fds_offset + a->file_offset, copy_to, a->size)) { return false; }
 
       if (a->type == TYPE_CHRRAM) {
         update_pattern_tables(state);
@@ -143,8 +142,7 @@ static bool is_fds_verification_at(struct SMB_assets *assets, size_t offset) {
   static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
 
   u8 headerbuf[16];
-  if (!assets_seek(assets, offset)) { return false; }
-  if (!assets_read(assets, headerbuf, 16)) { return false; }
+  if (!assets_read(assets, offset, headerbuf, 16)) { return false; }
 
   bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
   return match;
@@ -155,12 +153,7 @@ static bool detect_game(struct SMB_assets *assets) {
 
   assets->which_game = GAME_UNKNOWN;
 
-  if (!assets_seek(assets, 0)) {
-    // Couldn't seek.
-    // If this isn't possible, there's something wrong
-    return false;
-  }
-  if (!assets_read(assets, headerbuf, 16)) {
+  if (!assets_read(assets, 0, headerbuf, 16)) {
     // Couldn't read. The file's probably smaller than this.
     // It was successful in identifying "unknown"
     return true;
@@ -198,15 +191,10 @@ static bool detect_game(struct SMB_assets *assets) {
 size_t SMB_assets_size(void) { return sizeof(struct SMB_assets); }
 
 
-static bool file_istream_read(void *userdata, u8 *buf, size_t size) {
-  FILE *f = userdata;
-  return fread(buf, size, 1, f) == 1;
-}
-
-static bool file_istream_seek(void *userdata, size_t offset) {
+static bool file_istream_read(void *userdata, size_t offset, u8 *buf, size_t size) {
   FILE *f = userdata;
   fseek(f, (long)offset, SEEK_SET);
-  return true;
+  return fread(buf, size, 1, f) == 1;
 }
 
 static bool file_istream_size(void *userdata, size_t *size) {
@@ -235,7 +223,6 @@ static bool file_istream_destroy(void *userdata) {
 
 const struct SMB_istream_class FILE_ISTREAM = {
   .read = file_istream_read,
-  .seek = file_istream_seek,
   .size = file_istream_size,
   .destroy = file_istream_destroy,
 };
@@ -250,31 +237,17 @@ bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path) 
   return SMB_assets_init_from_rom_stream(assets, &FILE_ISTREAM, f);
 }
 
-static bool buffer_istream_read(void *userdata, u8 *buf, size_t size) {
+static bool buffer_istream_read(void *userdata, size_t offset, u8 *buf, size_t size) {
   struct SMB_istream_buffer_obj *obj = userdata;
 
-  size_t remaining = obj->size - obj->cursor;
+  size_t remaining = obj->size - offset;
 
   if (remaining < size) {
     // Error. Reading would go past the buffer size
     return false;
   }
 
-  memcpy(buf, obj->data + obj->cursor, size);
-  obj->cursor += size;
-
-  return true;
-}
-
-static bool buffer_istream_seek(void *userdata, size_t offset) {
-  struct SMB_istream_buffer_obj *obj = userdata;
-
-  if (offset >= obj->size) {
-    // Error. Offset is beyond the buffer size
-    return false;
-  }
-
-  obj->cursor = offset;
+  memcpy(buf, obj->data + offset, size);
 
   return true;
 }
@@ -294,7 +267,6 @@ static bool buffer_istream_destroy(void *userdata) {
 
 const struct SMB_istream_class BUFFER_ISTREAM = {
   .read = buffer_istream_read,
-  .seek = buffer_istream_seek,
   .size = buffer_istream_size,
   .destroy = buffer_istream_destroy,
 };

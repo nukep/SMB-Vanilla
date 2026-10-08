@@ -199,11 +199,8 @@ public:
 
 #endif
 
-static inline bool assets_read(struct SMB_assets *assets, u8 *buf, size_t size) {
-  return assets->stream->read(assets->stream_userdata, buf, size);
-}
-static inline bool assets_seek(struct SMB_assets *assets, size_t offset) {
-  return assets->stream->seek(assets->stream_userdata, offset);
+static inline bool assets_read(struct SMB_assets *assets, size_t offset, u8 *buf, size_t size) {
+  return assets->stream->read(assets->stream_userdata, offset, buf, size);
 }
 
 static inline u8 smb2j_load_games_beaten() {

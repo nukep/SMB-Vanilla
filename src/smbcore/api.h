@@ -44,13 +44,9 @@ struct SMB_tile {
 };
 
 struct SMB_istream_class {
-  // Reads `size` bytes of the stream into `buf`.
+  // Reads `size` bytes into `buf`, by reading the stream at address `offset`.
   // Returns true if successful, false on error
-  bool (*read)(void *userdata, u8 *buf, size_t size);
-
-  // Seeks the stream to the absolute offset (relative to the start)
-  // Returns true if successful, false on error
-  bool (*seek)(void *userdata, size_t offset);
+  bool (*read)(void *userdata, size_t offset, u8 *buf, size_t size);
 
   // Gets the size of the stream, by setting it to `size`.
   // Returns true if successful, false on error
@@ -64,7 +60,6 @@ struct SMB_istream_class {
 struct SMB_istream_buffer_obj {
   const u8 *data;
   size_t size;
-  size_t cursor;
 };
 
 struct SMB_assets;
