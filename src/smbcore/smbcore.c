@@ -53,10 +53,14 @@ struct SMB_state *SMB_STATE;
 #endif
 
 static bool load_smb1(struct SMB_state *state, size_t prg_offset, size_t chr_offset) {
-  if (!seek_rom(state, prg_offset)) { return false; }
-  if (!read_rom_bytes(state, state->rammem + 0x8000, 0x8000)) { return false; }
-  if (!seek_rom(state, chr_offset)) { return false; }
-  if (!read_rom_bytes(state, state->chrrom, 0x2000)) { return false; }
+  struct SMB_assets *assets = state->opts.assets;
+
+  if (!assets_seek(assets, prg_offset)) { return false; }
+  if (!assets_read(assets, state->rammem + 0x8000, 0x8000)) { return false; }
+
+  if (!assets_seek(assets, chr_offset)) { return false; }
+  if (!assets_read(assets, state->chrrom, 0x2000)) { return false; }
+
   state->which_game = GAME_SMB1;
   update_pattern_tables(state);
   return true;
@@ -96,6 +100,8 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
     return true;
   }
 
+  struct SMB_assets *assets = state->opts.assets;
+
   for (int i = 0; i < SMB2J_FDS_FILES_COUNT; i++) {
     const struct fds_file *a = &SMB2J_FDS_FILES[i];
     bool eq = strncmp(name, a->name, 8) == 0;
@@ -109,8 +115,9 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
         // Copy the bytes over to RAM
         copy_to = state->rammem + a->org;
       }
-      if (!seek_rom(state, state->smb2j_disk_offset + a->file_offset)) { return false; }
-      if (!read_rom_bytes(state, copy_to, a->size)) { return false; }
+
+      if (!assets_seek(assets, assets->smb2j_fds_offset + a->file_offset)) { return false; }
+      if (!assets_read(assets, copy_to, a->size)) { return false; }
 
       if (a->type == TYPE_CHRRAM) {
         update_pattern_tables(state);
@@ -123,16 +130,7 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
 }
 
 bool load_smb2j(struct SMB_state *state, size_t disk_offset) {
-  // In this case, the 16 bit header is this:
-  static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
-  u8 headerbuf[16];
-  if (!seek_rom(state, disk_offset)) { return false; }
-  if (!read_rom_bytes(state, headerbuf, 16)) { return false; }
-
-  bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
-  if (!match) { return false; }
   state->which_game = GAME_SMB2J;
-  state->smb2j_disk_offset = disk_offset;
 
   // Load these automatically
   smb2j_load_file(state, "SM2CHAR1");
@@ -141,32 +139,58 @@ bool load_smb2j(struct SMB_state *state, size_t disk_offset) {
   return true;
 }
 
+static bool is_fds_verification_at(struct SMB_assets *assets, size_t offset) {
+  static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
 
-static bool detect_and_load_rom(struct SMB_state *state) {
   u8 headerbuf[16];
-  if (!read_rom_bytes(state, headerbuf, 16)) {
+  if (!assets_seek(assets, offset)) { return false; }
+  if (!assets_read(assets, headerbuf, 16)) { return false; }
+
+  bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
+  return match;
+}
+
+static bool detect_game(struct SMB_assets *assets) {
+  u8 headerbuf[16];
+
+  assets->which_game = GAME_UNKNOWN;
+
+  if (!assets_seek(assets, 0)) {
+    // Couldn't seek.
+    // If this isn't possible, there's something wrong
     return false;
+  }
+  if (!assets_read(assets, headerbuf, 16)) {
+    // Couldn't read. The file's probably smaller than this.
+    // It was successful in identifying "unknown"
+    return true;
   }
 
   if (headerbuf[0] == 'N' && headerbuf[1] == 'E' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
     // An INES header. Probably SMB1.
-    if (!load_smb1(state, 0x10, 0x8010)) {
-      return false;
-    }
+    assets->which_game = GAME_SMB1;
+    assets->smb1_prg_offset = 0x0010;
+    assets->smb1_chr_offset = 0x8010;
   } else if (headerbuf[0] == 'F' && headerbuf[1] == 'D' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
     // An FDS header. Probably SMB2J.
     // TODO: there's an FDS version of SMB1. Maybe handle it?
-    if (!load_smb2j(state, 0x10)) {
+
+    if (!is_fds_verification_at(assets, 0x0010)) {
       return false;
     }
+
+    assets->which_game = GAME_SMB2J;
+    assets->smb2j_fds_offset = 0x0010;
   } else {
     // There are some ROMs that don't include an FDS header, but just the single disk image.
-    if (!load_smb2j(state, 0)) {
+
+    if (!is_fds_verification_at(assets, 0x0000)) {
       return false;
     }
-  }
 
-  SMB_ram_finishwrite(state);
+    assets->which_game = GAME_SMB2J;
+    assets->smb2j_fds_offset = 0x0000;
+  }
 
   return true;
 }
@@ -284,7 +308,15 @@ bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB
   assets->stream = stream;
   assets->stream_userdata = userdata;
 
+  if (!detect_game(assets)) {
+    return false;
+  }
+
   return true;
+}
+
+int SMB_assets_which_game(struct SMB_assets *assets) {
+  return assets->which_game;
 }
 
 bool SMB_assets_fini(struct SMB_assets *assets) {
@@ -308,7 +340,23 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
   state->start_on_world = 1;
   state->start_on_level = 1;
 
-  return detect_and_load_rom(state);
+  struct SMB_assets *assets = state->opts.assets;
+
+  if (assets->which_game == GAME_SMB1) {
+    if (!load_smb1(state, assets->smb1_prg_offset, assets->smb1_chr_offset)) {
+      return false;
+    }
+  } else if (assets->which_game == GAME_SMB2J) {
+    if (!load_smb2j(state, assets->smb2j_fds_offset)) {
+      return false;
+    }
+  } else {
+    return false;
+  }
+
+  SMB_ram_finishwrite(state);
+
+  return true;
 }
 
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level) {

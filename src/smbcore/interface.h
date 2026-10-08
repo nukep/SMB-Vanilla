@@ -13,6 +13,11 @@ struct ppu_state {
 struct SMB_assets {
   const struct SMB_istream_class *stream;
   void *stream_userdata;
+  int which_game;
+
+  size_t smb1_prg_offset;
+  size_t smb1_chr_offset;
+  size_t smb2j_fds_offset;
 };
 
 struct SMB_state {
@@ -25,7 +30,6 @@ struct SMB_state {
   u8 start_on_level;
 
   struct SMB_state_options opts;
-  size_t smb2j_disk_offset;
   struct ppu_state ppu;
 
   // Native pointers to ROM
@@ -195,15 +199,13 @@ public:
 
 #endif
 
-
-static inline bool read_rom_bytes(struct SMB_state *state, u8 *buf, size_t size) {
-  struct SMB_assets *assets = state->opts.assets;
+static inline bool assets_read(struct SMB_assets *assets, u8 *buf, size_t size) {
   return assets->stream->read(assets->stream_userdata, buf, size);
 }
-static inline bool seek_rom(struct SMB_state *state, size_t offset) {
-  struct SMB_assets *assets = state->opts.assets;
+static inline bool assets_seek(struct SMB_assets *assets, size_t offset) {
   return assets->stream->seek(assets->stream_userdata, offset);
 }
+
 static inline u8 smb2j_load_games_beaten() {
   if (SMB_STATE->opts.smb2j_load_games_beaten) {
     return SMB_STATE->opts.smb2j_load_games_beaten(SMB_STATE->opts.userdata);

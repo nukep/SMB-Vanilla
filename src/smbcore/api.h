@@ -7,8 +7,9 @@
 extern "C" {
 #endif
 
-#define GAME_SMB1 0
-#define GAME_SMB2J 1
+#define GAME_UNKNOWN 0
+#define GAME_SMB1 1
+#define GAME_SMB2J 2
 
 struct SMB_buttons {
   bool u : 1;
@@ -72,7 +73,6 @@ size_t SMB_assets_size(void);
 bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path);
 bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj);
 bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata);
-bool SMB_assets_is_valid(struct SMB_assets *assets);
 int SMB_assets_which_game(struct SMB_assets *assets);
 bool SMB_assets_fini(struct SMB_assets *assets);
 
