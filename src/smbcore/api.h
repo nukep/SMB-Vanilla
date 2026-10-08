@@ -82,8 +82,6 @@ struct SMB_state_options {
 
   void *userdata;
 
-  bool (*read_rom_bytes)(void *userdata, u8 *buf, size_t size);
-  bool (*seek_rom)(void *userdata, size_t offset);
   u8 (*smb2j_load_games_beaten)(void *userdata);
   bool (*smb2j_save_games_beaten)(void *userdata, u8 games_beaten);
 

@@ -6,30 +6,13 @@
 #include <string.h>
 
 struct testrunner_userdata {
-  FILE *romfile;
+  struct SMB_assets *assets;
   struct SMB_state *smb_state;
   struct SMB_buttons joy1_buttons;
 
   bool mode_failframe;
   int failframe_result;
 };
-
-bool open_rom(struct testrunner_userdata *userdata, const char *filename) {
-  FILE *f = fopen(filename, "rb");
-  userdata->romfile = f;
-  return f != 0;
-}
-
-bool read_rom_bytes(void *userdata, u8 *buf, size_t size) {
-  struct testrunner_userdata *ud = userdata;
-  return fread(buf, size, 1, ud->romfile) == 1;
-}
-
-bool seek_rom(void *userdata, size_t offset) {
-  struct testrunner_userdata *ud = userdata;
-  fseek(ud->romfile, offset, SEEK_SET);
-  return true;
-}
 
 void joy1(void *userdata, struct SMB_buttons *buttons) {
   struct testrunner_userdata *ud = userdata;
@@ -243,18 +226,23 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
+  struct SMB_assets *assets = malloc(SMB_assets_size());
+
+  if (!SMB_assets_init_from_rom_file(assets, rom_filename)) {
+    // Could not open file
+    return 1;
+  }
+
   userdata.smb_state = smb_state;
   userdata.mode_failframe = mode_failframe;
 
   struct SMB_state_options opts = {0};
+  opts.assets = assets;
   opts.userdata = &userdata;
-  opts.read_rom_bytes = read_rom_bytes;
-  opts.seek_rom = seek_rom;
   opts.joy1 = joy1;
   opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
 
-  open_rom(&userdata, rom_filename);
   SMB_state_init(smb_state, &opts);
 
   struct Movie movie;

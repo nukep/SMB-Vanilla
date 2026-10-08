@@ -197,10 +197,12 @@ public:
 
 
 static inline bool read_rom_bytes(struct SMB_state *state, u8 *buf, size_t size) {
-  return state->opts.read_rom_bytes(state->opts.userdata, buf, size);
+  struct SMB_assets *assets = state->opts.assets;
+  return assets->stream->read(assets->stream_userdata, buf, size);
 }
 static inline bool seek_rom(struct SMB_state *state, size_t offset) {
-  return state->opts.seek_rom(state->opts.userdata, offset);
+  struct SMB_assets *assets = state->opts.assets;
+  return assets->stream->seek(assets->stream_userdata, offset);
 }
 static inline u8 smb2j_load_games_beaten() {
   if (SMB_STATE->opts.smb2j_load_games_beaten) {

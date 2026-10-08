@@ -65,7 +65,7 @@ struct sdl_key_scancodes {
 };
 
 struct frontend_userdata {
-  FILE *romfile;
+  struct SMB_assets *assets;
   struct SMB_state *smb_state;
   struct SMB_audio *audio;
   struct Movie *movie;
@@ -330,17 +330,6 @@ int sdl_tick(void *userdata) {
   }
 }
 
-bool read_rom_bytes(void *userdata, u8 *buf, size_t size) {
-  struct frontend_userdata *fe = userdata;
-  return fread(buf, size, 1, fe->romfile) == 1;
-}
-
-bool seek_rom(void *userdata, size_t offset) {
-  struct frontend_userdata *fe = userdata;
-  fseek(fe->romfile, offset, SEEK_SET);
-  return true;
-}
-
 void apu_write_register(void *userdata, u16 addr, u8 data) {
   struct frontend_userdata *fe = userdata;
   if (fe->audio) {
@@ -552,16 +541,18 @@ int main(int argc, char *argv[]) {
 
   /******** Load ROM, initialize SMB state ********/
 
-  fe->romfile = fopen(cfg.general.rom_filename, "rb");
-  if (!fe->romfile) {
-    log_error("Could not open ROM %s: %s", cfg.general.rom_filename, strerror(errno));
+  fe->assets = malloc(SMB_assets_size());
+  if (!SMB_assets_init_from_rom_file(fe->assets, cfg.general.rom_filename)) {
+    // TODO
+    const char *reason = "";
+    log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
     goto exit;
   }
 
+  opts.assets = fe->assets;
+
   opts.userdata = fe;
 
-  opts.read_rom_bytes = read_rom_bytes;
-  opts.seek_rom = seek_rom;
   opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
 
@@ -672,8 +663,9 @@ exit:
       SMBraster_fini(fe->smb_raster);
       free(fe->smb_raster);
     }
-    if (fe->romfile) {
-      fclose(fe->romfile);
+    if (fe->assets) {
+      SMB_assets_fini(fe->assets);
+      free(fe->assets);
     }
     if (fe->movie) {
       movie_fini(fe->movie);
