@@ -17,10 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct rom_extension {
-  char s[8];
-};
-
 #define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
 #define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
 
@@ -349,21 +345,20 @@ int main(int argc, char *argv[]) {
   /******** Declare/allocate some memory ********/
 
   struct SMB_state *smb_state = malloc(SMB_state_size());
-  struct frontend_userdata *fe = malloc(sizeof(struct frontend_userdata));
+  struct frontend_userdata fe = {0};
   struct config cfg = {0};
   SDL_GLContext glcontext = 0;
   struct SMB_state_options opts = {0};
 
-  if (!smb_state || !fe) {
+  if (!smb_state) {
     goto exit;
   }
-  memset(fe, 0, sizeof(struct frontend_userdata));
 
   if (!config_init(&cfg)) {
     goto exit;
   }
 
-  fe->cfg = &cfg;
+  fe.cfg = &cfg;
 
 
   /******** Config defaults ********/
@@ -391,31 +386,31 @@ int main(int argc, char *argv[]) {
 
   if (1) {
     SDL_Scancode *key_scancodes = &cfg.bindings.keys[0];
-    fe->sdl_key_scancodes.u      = key_scancodes[0];
-    fe->sdl_key_scancodes.d      = key_scancodes[1];
-    fe->sdl_key_scancodes.l      = key_scancodes[2];
-    fe->sdl_key_scancodes.r      = key_scancodes[3];
-    fe->sdl_key_scancodes.select = key_scancodes[4];
-    fe->sdl_key_scancodes.start  = key_scancodes[5];
-    fe->sdl_key_scancodes.b      = key_scancodes[6];
-    fe->sdl_key_scancodes.a      = key_scancodes[7];
+    fe.sdl_key_scancodes.u      = key_scancodes[0];
+    fe.sdl_key_scancodes.d      = key_scancodes[1];
+    fe.sdl_key_scancodes.l      = key_scancodes[2];
+    fe.sdl_key_scancodes.r      = key_scancodes[3];
+    fe.sdl_key_scancodes.select = key_scancodes[4];
+    fe.sdl_key_scancodes.start  = key_scancodes[5];
+    fe.sdl_key_scancodes.b      = key_scancodes[6];
+    fe.sdl_key_scancodes.a      = key_scancodes[7];
   }
 
   if (cfg.smb2j.override_games_beaten >= 0) {
-    fe->smb2j_games_beaten = (u8)cfg.smb2j.override_games_beaten;
+    fe.smb2j_games_beaten = (u8)cfg.smb2j.override_games_beaten;
   }
 
 
   /******** Initialize audio ********/
 
   if (cfg.audio.enabled) {
-    fe->audio = malloc(SMB_audio_size());
+    fe.audio = malloc(SMB_audio_size());
   }
 
-  if (fe->audio && !SMB_audio_init(fe->audio, cfg.audio.samplerate, cfg.audio.maxlatency_ms)) {
+  if (fe.audio && !SMB_audio_init(fe.audio, cfg.audio.samplerate, cfg.audio.maxlatency_ms)) {
     log_error("Could not initialize audio!");
-    free(fe->audio);
-    fe->audio = 0;
+    free(fe.audio);
+    fe.audio = 0;
   }
 
 
@@ -431,10 +426,10 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  fe->video_scale = 3;
+  fe.video_scale = 3;
 
   if (cfg.graphics.video_scale != 0) {
-    fe->video_scale = cfg.graphics.video_scale;
+    fe.video_scale = cfg.graphics.video_scale;
   }
 
 #ifdef USE_SDL2
@@ -467,18 +462,18 @@ int main(int argc, char *argv[]) {
 #endif
 
 #ifdef USE_SDL2
-  fe->window = SDL_CreateWindow("SMB Vanilla", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 256 * fe->video_scale, 240 * fe->video_scale, window_flags);
+  fe.window = SDL_CreateWindow("SMB Vanilla", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 256 * fe.video_scale, 240 * fe.video_scale, window_flags);
 #else
-  fe->window = SDL_CreateWindow("SMB Vanilla", 256 * fe->video_scale, 240 * fe->video_scale, window_flags);
+  fe.window = SDL_CreateWindow("SMB Vanilla", 256 * fe.video_scale, 240 * fe.video_scale, window_flags);
 #endif
-  if (!fe->window) {
+  if (!fe.window) {
     log_error("Could not create SDL window: %s", SDL_GetError());
     goto exit;
   }
 
 #ifdef OPENGL_ENABLED
   if (cfg.graphics.opengl) {
-    glcontext = SDL_GL_CreateContext(fe->window);
+    glcontext = SDL_GL_CreateContext(fe.window);
 
     if (cfg.general.maxspeed) {
       // We want to play as fast as possible, so disable any vsync
@@ -486,12 +481,12 @@ int main(int argc, char *argv[]) {
     }
 
     if (glcontext) {
-      fe->smb_gl = malloc(SMBgl_size());
+      fe.smb_gl = malloc(SMBgl_size());
 
-      if (!SMBgl_init(fe->smb_gl, SDL_GL_GetProcAddress)) {
+      if (!SMBgl_init(fe.smb_gl, SDL_GL_GetProcAddress)) {
         log_error("Could not initialize OpenGL");
-        free(fe->smb_gl);
-        fe->smb_gl = 0;
+        free(fe.smb_gl);
+        fe.smb_gl = 0;
 #ifdef USE_SDL2
         SDL_GL_DeleteContext(glcontext);
 #else
@@ -503,55 +498,55 @@ int main(int argc, char *argv[]) {
   }
 #endif
 
-  if (cfg.graphics.software && !fe->smb_gl) {
+  if (cfg.graphics.software && !fe.smb_gl) {
     // Fallback to raster
-    fe->smb_raster = malloc(SMBraster_size());
-    if (!SMBraster_init(fe->smb_raster)) {
+    fe.smb_raster = malloc(SMBraster_size());
+    if (!SMBraster_init(fe.smb_raster)) {
       log_error("Could not initialize software renderer");
-      free(fe->smb_raster);
-      fe->smb_raster = 0;
+      free(fe.smb_raster);
+      fe.smb_raster = 0;
     }
   }
 
-  if (fe->smb_gl) {
+  if (fe.smb_gl) {
     log_info("Using OpenGL renderer");
 
-    SMBgl_provide_palette_lookup(fe->smb_gl, &palette_rgb[0][0]);
-  } else if (fe->smb_raster) {
+    SMBgl_provide_palette_lookup(fe.smb_gl, &palette_rgb[0][0]);
+  } else if (fe.smb_raster) {
     log_info("Using software renderer");
-    SMBraster_provide_palette_lookup(fe->smb_raster, &palette_rgb[0][0]);
+    SMBraster_provide_palette_lookup(fe.smb_raster, &palette_rgb[0][0]);
   } else {
     log_error("No renderer available");
     goto exit;
   }
 
-  if (fe->smb_raster) {
+  if (fe.smb_raster) {
 #ifdef USE_SDL2
-    fe->surf = SDL_CreateRGBSurface(0, 256, 240, 24, 0x0000FF, 0x00FF00, 0xFF0000, 0);
+    fe.surf = SDL_CreateRGBSurface(0, 256, 240, 24, 0x0000FF, 0x00FF00, 0xFF0000, 0);
 #else
-    fe->surf = SDL_CreateSurface(256, 240, SDL_PIXELFORMAT_RGB24);
+    fe.surf = SDL_CreateSurface(256, 240, SDL_PIXELFORMAT_RGB24);
 #endif
-    if (!fe->surf) {
+    if (!fe.surf) {
       log_error("Could not create SDL surface: %s", SDL_GetError());
       goto exit;
     }
-    fe->pixels_stride = 256;
+    fe.pixels_stride = 256;
   }
 
 
   /******** Load ROM, initialize SMB state ********/
 
-  fe->assets = malloc(SMB_assets_size());
-  if (!SMB_assets_init_from_rom_file(fe->assets, cfg.general.rom_filename)) {
+  fe.assets = malloc(SMB_assets_size());
+  if (!SMB_assets_init_from_rom_file(fe.assets, cfg.general.rom_filename)) {
     // TODO
     const char *reason = "";
     log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
     goto exit;
   }
 
-  opts.assets = fe->assets;
+  opts.assets = fe.assets;
 
-  opts.userdata = fe;
+  opts.userdata = &fe;
 
   opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
@@ -571,7 +566,7 @@ int main(int argc, char *argv[]) {
     goto exit;
   }
   SMB_start_on_level(smb_state, cfg.world, cfg.level);
-  fe->smb_state = smb_state;
+  fe.smb_state = smb_state;
 
   log_info("Started!");
 
@@ -591,12 +586,12 @@ int main(int argc, char *argv[]) {
       snprintf(ram_filename, filename_size, "%smovie-ram.bin", cfg.movie_prefix);
     }
 
-    fe->movie = malloc(sizeof(struct Movie));
+    fe.movie = malloc(sizeof(struct Movie));
 
-    if (!movie_init(fe->movie, buttons_filename, ram_filename)) {
+    if (!movie_init(fe.movie, buttons_filename, ram_filename)) {
       log_error("Could not load movie");
-      free(fe->movie);
-      fe->movie = 0;
+      free(fe.movie);
+      fe.movie = 0;
     }
     if (ram_filename) {
       free(ram_filename);
@@ -611,9 +606,9 @@ int main(int argc, char *argv[]) {
   if (skipto > 0) {
     bool movie_is_valid = true;
 
-    if (fe->movie) {
+    if (fe.movie) {
       for (int i = 0; i < skipto; i++) {
-        if (advance_movie(fe)) {
+        if (advance_movie(&fe)) {
           SMB_tick(smb_state);
         } else {
           movie_is_valid = false;
@@ -621,7 +616,7 @@ int main(int argc, char *argv[]) {
         }
       }
       if (movie_is_valid && cfg.movie_readram) {
-        movie_readram(fe->movie, SMB_ram(smb_state));
+        movie_readram(fe.movie, SMB_ram(smb_state));
       }
     }
   }
@@ -629,7 +624,7 @@ int main(int argc, char *argv[]) {
 
   /******** Start game loop ********/
 
-  fe->rendering_enabled = true;
+  fe.rendering_enabled = true;
 
   // On an NTSC NES: clocks per second, divided by clocks per frame
   // (approx 60.0988 fps)
@@ -637,12 +632,12 @@ int main(int argc, char *argv[]) {
 
   if (cfg.general.maxspeed) {
     while (1) {
-      if (sdl_tick(fe) != 0) {
+      if (sdl_tick(&fe) != 0) {
         break;
       }
     }
   } else {
-    timer_run_at_frequency(fps, fe, sdl_tick);
+    timer_run_at_frequency(fps, &fe, sdl_tick);
   }
 
 
@@ -654,31 +649,30 @@ exit:
   if (smb_state) {
     free(smb_state);
   }
-  if (fe) {
-    if (fe->smb_gl) {
-      SMBgl_fini(fe->smb_gl);
-      free(fe->smb_gl);
-    }
-    if (fe->smb_raster) {
-      SMBraster_fini(fe->smb_raster);
-      free(fe->smb_raster);
-    }
-    if (fe->assets) {
-      SMB_assets_fini(fe->assets);
-      free(fe->assets);
-    }
-    if (fe->movie) {
-      movie_fini(fe->movie);
-      free(fe->movie);
-    }
-    if (fe->window) {
-      SDL_DestroyWindow(fe->window);
-    }
-    if (fe->audio) {
-      SMB_audio_fini(fe->audio);
-    }
-    free(fe);
+
+  if (fe.smb_gl) {
+    SMBgl_fini(fe.smb_gl);
+    free(fe.smb_gl);
   }
+  if (fe.smb_raster) {
+    SMBraster_fini(fe.smb_raster);
+    free(fe.smb_raster);
+  }
+  if (fe.assets) {
+    SMB_assets_fini(fe.assets);
+    free(fe.assets);
+  }
+  if (fe.movie) {
+    movie_fini(fe.movie);
+    free(fe.movie);
+  }
+  if (fe.window) {
+    SDL_DestroyWindow(fe.window);
+  }
+  if (fe.audio) {
+    SMB_audio_fini(fe.audio);
+  }
+
   if (glcontext) {
 #ifdef USE_SDL2
     SDL_GL_DeleteContext(glcontext);
