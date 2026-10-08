@@ -2,7 +2,7 @@
 
 For issues and pull requests, please visit [Codeberg](https://codeberg.org/dannysp/SMB-Vanilla).
 
-A C decompilation of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
+A C decompilation and port of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
 
 <img width="512" src="./docs/screenshot1.png" alt="Screenshot" />
 
@@ -26,17 +26,15 @@ Progress made:
 
 ## Running the game
 
-Provide a copy of "smb.nes" and put in the same directory as the executable. Alternatively, modify the file paths in smbvanilla.ini.
+Run the `smbvanilla` executable (or smbvanilla.exe on Windows). On Windows you can also drag the ROM onto the executable.
+
+The game will detect "smb.nes" in the current directory by default, or prompt you for a ROM file. You may also explicitly provide a ROM file in the CLI:
+
+```
+./smbvanilla path/to/rom.nes
+```
 
 smbvanilla.ini also has options to change key bindings if they're not tasteful for you.
-
-When all is set up, run smbvanilla.exe (or smbvanilla on *nix). The first CLI argument can be the ROM filename to override the value in smbvanilla.ini. On Windows you can also drag the ROM onto the executable.
-
-```
-./smbvanilla
-```
-
-To play SMB2J (Lost Levels), provide the ROM path as a CLI argument, or modify smbvanilla.ini.
 
 To play a specific level (SMB1 only right now), you can do so from the command line. For example, to play World 8-1:
 
@@ -45,8 +43,8 @@ To play a specific level (SMB1 only right now), you can do so from the command l
 ```
 
 Known-to-work hashes:
-- SHA-1 hashes for smb.nes (NTSC): ea343f4e445a9050d4b4fbac2c77d0693b1d0922
-- SHA-1 hashes for smb2j.fds: 3b8c8998b4887d6dd676965943d69a320738ab9c or 20e50128742162ee47561db9e82b2836399c880c
+- SHA-1 hashes for Super Mario Bros (NES, NTSC): ea343f4e445a9050d4b4fbac2c77d0693b1d0922
+- SHA-1 hashes for Super Mario Bros 2 Lost Levels (FDS): 3b8c8998b4887d6dd676965943d69a320738ab9c or 20e50128742162ee47561db9e82b2836399c880c
 
 Romhacks that modify code or other types of data are not supported.
 

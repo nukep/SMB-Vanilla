@@ -339,6 +339,91 @@ void apu_end_frame(void *userdata) {
   }
 }
 
+#ifdef USE_SDL2
+// Returns a new string, or null if no file was selected.
+// The caller must free the string.
+static char* prompt_for_rom_filename(SDL_Window *window) {
+  // SDL2 has no open dialog box. Just fail.
+
+  return 0;
+}
+#else
+
+struct prompt_data {
+  Uint32 dialog_finished_event;
+  char *chosen_path;
+};
+
+static void prompt_dialogfilecallback(void *userdata, const char * const *filelist, int filter) {
+  struct prompt_data *p = userdata;
+
+  if (filelist) {
+    if (filelist[0]) {
+      // Use the first item in the list
+      p->chosen_path = strdup(filelist[0]);
+    }
+  }
+
+  // Signal to the main thread that we picked an option
+  SDL_Event eventData;
+  eventData.type = p->dialog_finished_event;
+  SDL_PushEvent(&eventData);
+}
+
+// Returns a new string, or null if no file was selected.
+// The caller must free the string.
+static char* prompt_for_rom_filename(SDL_Window *window) {
+  static const SDL_DialogFileFilter filters[] = {
+    { "NES and FDS ROMs", "nes;fds" },
+    { "All files", "*" }
+  };
+
+  const int num_filters = sizeof(filters)/sizeof(filters[0]);
+
+  const char *default_location = 0;
+
+  // SDL's file dialog is asynchronous
+  // We'll use SDL's event queue as a communication channel,
+  // and have it wait around until it receives a custom user event
+
+  Uint32 dialog_finished_event = SDL_RegisterEvents(1);
+
+  struct prompt_data p = {
+    .dialog_finished_event = dialog_finished_event,
+    .chosen_path = 0,
+  };
+
+  SDL_PropertiesID props = SDL_CreateProperties();
+
+  SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, (void*)&filters[0]);
+  SDL_SetNumberProperty (props, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, num_filters);
+  SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_WINDOW_POINTER,  window);
+  SDL_SetStringProperty (props, SDL_PROP_FILE_DIALOG_LOCATION_STRING, default_location);
+  SDL_SetBooleanProperty(props, SDL_PROP_FILE_DIALOG_MANY_BOOLEAN,    false);
+  SDL_SetStringProperty (props, SDL_PROP_FILE_DIALOG_TITLE_STRING,    "Please pick a ROM file");
+
+  SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFILE, prompt_dialogfilecallback, &p, props);
+
+  bool finished = false;
+
+  // Wait around and find out
+  while (!finished) {
+    SDL_Event eventData;
+    while (SDL_WaitEvent(&eventData)) {
+      if (eventData.type == dialog_finished_event) {
+        finished = true;
+        break;
+      }
+    }
+  }
+
+  SDL_DestroyProperties(props);
+
+  return p.chosen_path;
+}
+#endif
+
+
 // Go with one unashamedly-long main. (keep it simple!)
 
 int main(int argc, char *argv[]) {
@@ -378,11 +463,6 @@ int main(int argc, char *argv[]) {
 
 
   /******** Validate arguments ********/
-
-  if (!cfg.general.rom_filename) {
-    log_error("Please provide a SMB1 or SMB2J (Lost Levels) rom!");
-    goto exit;
-  }
 
   if (1) {
     SDL_Scancode *key_scancodes = &cfg.bindings.keys[0];
@@ -534,15 +614,48 @@ int main(int argc, char *argv[]) {
   }
 
 
-  /******** Load ROM, initialize SMB state ********/
+  /******** Find and open ROM ********/
 
-  fe.assets = malloc(SMB_assets_size());
-  if (!SMB_assets_init_from_rom_file(fe.assets, cfg.general.rom_filename)) {
-    // TODO
-    const char *reason = "";
-    log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
+  fe.assets = 0;
+
+  if (cfg.general.rom_filename) {
+    fe.assets = malloc(SMB_assets_size());
+    if (!SMB_assets_init_from_rom_file(fe.assets, cfg.general.rom_filename)) {
+      // TODO
+      const char *reason = "";
+      log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
+      free(fe.assets);
+      fe.assets = 0;
+    }
+  }
+
+  if (!fe.assets) {
+    // Prompt the user
+    char *rom_filename = prompt_for_rom_filename(fe.window);
+
+    if (rom_filename) {
+      log_info("User chose ROM file: %s", rom_filename);
+
+      fe.assets = malloc(SMB_assets_size());
+      if (!SMB_assets_init_from_rom_file(fe.assets, rom_filename)) {
+        // TODO
+        const char *reason = "";
+        log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
+        free(fe.assets);
+        fe.assets = 0;
+      }
+
+      free(rom_filename);
+    }
+  }
+
+  if (!fe.assets) {
+    log_error("Please provide a SMB1 or SMB2J (Lost Levels) rom!");
     goto exit;
   }
+
+
+  /******** Load ROM, initialize SMB state ********/
 
   opts.assets = fe.assets;
 
