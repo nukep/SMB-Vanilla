@@ -17,7 +17,7 @@ struct SMB_assets {
 
   size_t smb1_prg_offset;
   size_t smb1_chr_offset;
-  size_t smb2j_fds_offset;
+  size_t smb2j_offset;
 };
 
 struct SMB_state {
@@ -201,6 +201,9 @@ public:
 
 static inline bool assets_read(struct SMB_assets *assets, size_t offset, u8 *buf, size_t size) {
   return assets->stream->read(assets->stream_userdata, offset, buf, size);
+}
+static inline bool assets_get_size(struct SMB_assets *assets, size_t *out) {
+  return assets->stream->size(assets->stream_userdata, out);
 }
 
 static inline u8 smb2j_load_games_beaten() {

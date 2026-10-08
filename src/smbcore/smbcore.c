@@ -4,6 +4,8 @@
 #include "api.h"
 #include "base.h"
 #include "vars.h"
+#include "detectrom.h"
+
 
 #include <string.h>
 
@@ -116,7 +118,7 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
         return false;
       }
 
-      if (!assets_read(assets, assets->smb2j_fds_offset + a->file_offset, copy_to, a->size)) { return false; }
+      if (!assets_read(assets, assets->smb2j_offset + a->file_offset, copy_to, a->size)) { return false; }
 
       if (a->type == TYPE_CHRRAM) {
         update_pattern_tables(state);
@@ -135,56 +137,6 @@ bool load_smb2j(struct SMB_state *state, size_t disk_offset) {
   smb2j_load_file(state, "SM2CHAR1");
   smb2j_load_file(state, "SM2MAIN ");
   smb2j_load_file(state, "SM2SAVE ");
-  return true;
-}
-
-static bool is_fds_verification_at(struct SMB_assets *assets, size_t offset) {
-  static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
-
-  u8 headerbuf[16];
-  if (!assets_read(assets, offset, headerbuf, 16)) { return false; }
-
-  bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
-  return match;
-}
-
-static bool detect_game(struct SMB_assets *assets) {
-  u8 headerbuf[16];
-
-  assets->which_game = GAME_UNKNOWN;
-
-  if (!assets_read(assets, 0, headerbuf, 16)) {
-    // Couldn't read. The file's probably smaller than this.
-    // It was successful in identifying "unknown"
-    return true;
-  }
-
-  if (headerbuf[0] == 'N' && headerbuf[1] == 'E' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
-    // An INES header. Probably SMB1.
-    assets->which_game = GAME_SMB1;
-    assets->smb1_prg_offset = 0x0010;
-    assets->smb1_chr_offset = 0x8010;
-  } else if (headerbuf[0] == 'F' && headerbuf[1] == 'D' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
-    // An FDS header. Probably SMB2J.
-    // TODO: there's an FDS version of SMB1. Maybe handle it?
-
-    if (!is_fds_verification_at(assets, 0x0010)) {
-      return false;
-    }
-
-    assets->which_game = GAME_SMB2J;
-    assets->smb2j_fds_offset = 0x0010;
-  } else {
-    // There are some ROMs that don't include an FDS header, but just the single disk image.
-
-    if (!is_fds_verification_at(assets, 0x0000)) {
-      return false;
-    }
-
-    assets->which_game = GAME_SMB2J;
-    assets->smb2j_fds_offset = 0x0000;
-  }
-
   return true;
 }
 
@@ -280,8 +232,22 @@ bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB
   assets->stream = stream;
   assets->stream_userdata = userdata;
 
-  if (!detect_game(assets)) {
+  struct detectrom_result result;
+
+  if (!detectrom(stream, userdata, &result)) {
     return false;
+  }
+
+  assets->which_game = GAME_UNKNOWN;
+
+  if (result.which_game == GAME_SMB1) {
+    assets->which_game = GAME_SMB1;
+    assets->smb1_prg_offset = result.smb1_prg_offset;
+    assets->smb1_chr_offset = result.smb1_chr_offset;
+  }
+  if (result.which_game == GAME_SMB2J) {
+    assets->which_game = GAME_SMB2J;
+    assets->smb2j_offset = result.smb2j_offset;
   }
 
   return true;
@@ -319,7 +285,7 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
       return false;
     }
   } else if (assets->which_game == GAME_SMB2J) {
-    if (!load_smb2j(state, assets->smb2j_fds_offset)) {
+    if (!load_smb2j(state, assets->smb2j_offset)) {
       return false;
     }
   } else {

@@ -1,0 +1,60 @@
+#include "detectrom.h"
+#include "interface.h"
+
+#include <string.h>
+
+
+static bool is_fds_verification_at(const struct SMB_istream_class *s, void *stream_userdata, size_t offset) {
+  static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
+
+  u8 headerbuf[16];
+  if (!s->read(stream_userdata, offset, headerbuf, 16)) { return false; }
+
+  bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
+  return match;
+}
+
+bool detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct detectrom_result *result) {
+  u8 headerbuf[16];
+
+  result->which_game = GAME_UNKNOWN;
+
+  if (!s->read(stream_userdata, 0, headerbuf, 16)) {
+    // Couldn't read. The file's probably smaller than this.
+    // It was successful in identifying "unknown"
+    return true;
+  }
+
+  bool has_ines_header = false;
+  bool has_fds_header = false;
+
+  if (headerbuf[0] == 'N' && headerbuf[1] == 'E' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
+    has_ines_header = true;
+  } else if (headerbuf[0] == 'F' && headerbuf[1] == 'D' && headerbuf[2] == 'S' && headerbuf[3] == 0x1A) {
+    has_fds_header = true;
+  }
+
+  if (has_ines_header) {
+    // Probably SMB1.
+    result->which_game = GAME_SMB1;
+    result->smb1_prg_offset = 0x0010;
+    result->smb1_chr_offset = 0x8010;
+  } else if (has_fds_header) {
+    // Probably SMB2J. Could also be SMB1 on FDS.
+    if (!is_fds_verification_at(s, stream_userdata, 0x0010)) {
+      return false;
+    }
+    result->which_game = GAME_SMB2J;
+    result->smb2j_offset = 0x0010;
+  } else {
+    if (!is_fds_verification_at(s, stream_userdata, 0x0000)) {
+      return false;
+    }
+    // Probably SMB2J. Could also be SMB1 on FDS.
+    result->which_game = GAME_SMB2J;
+    result->smb2j_offset = 0x0000;
+  }
+
+  return true;
+}
+
