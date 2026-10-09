@@ -4,6 +4,7 @@
 #include "api.h"
 #include "base.h"
 #include "vars.h"
+#include "consts.h"
 #include "detectrom.h"
 
 
@@ -12,7 +13,7 @@
 void smb1_Reset(void);
 void smb1_NMI(void);
 
-bool smb2j_load_file(struct SMB_state *state, const char *name);
+bool smb2j_load_file(struct SMB_state *state, int file_id);
 void smb2j_Reset(void);
 void smb2j_NMI(void);
 
@@ -54,12 +55,12 @@ thread_local struct SMB_state *SMB_STATE;
 struct SMB_state *SMB_STATE;
 #endif
 
-static bool load_smb1(struct SMB_state *state, size_t prg_offset, size_t chr_offset) {
+static bool load_smb1(struct SMB_state *state) {
   struct SMB_assets *assets = state->opts.assets;
 
-  if (!assets_read(assets, prg_offset, state->rammem + 0x8000, 0x8000)) { return false; }
+  if (!assets_read(assets, assets->smb1_prg_offset, state->rammem + 0x8000, 0x8000)) { return false; }
 
-  if (!assets_read(assets, chr_offset, state->chrrom, 0x2000)) { return false; }
+  if (!assets_read(assets, assets->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
 
   state->which_game = GAME_SMB1;
   update_pattern_tables(state);
@@ -67,32 +68,11 @@ static bool load_smb1(struct SMB_state *state, size_t prg_offset, size_t chr_off
 }
 
 
-struct fds_file {
-  const char *name;
-  size_t file_offset;
-  u16 size;
-  u16 org;
-  int type;
-};
-
-#define TYPE_PRGRAM 0
-#define TYPE_CHRRAM 1
-
-#define SMB2J_FDS_FILES_COUNT 6
-
-// hard-code some offsets for now
-// the offsets are relative to after the 16-byte FDS header
-static struct fds_file SMB2J_FDS_FILES[SMB2J_FDS_FILES_COUNT] = {
-  {"SM2CHAR1", 0x013C, 0x2000, 0x0000, TYPE_CHRRAM},
-  {"SM2CHAR2", 0x214D, 0x0040, 0x0760, TYPE_CHRRAM},
-  {"SM2MAIN ", 0x219E, 0x8000, 0x6000, TYPE_PRGRAM},
-  {"SM2DATA2", 0xA1AF, 0x0E2F, 0xC470, TYPE_PRGRAM},
-  {"SM2DATA3", 0xAFEF, 0x0CCF, 0xC5D0, TYPE_PRGRAM},
-  {"SM2DATA4", 0xBCCF, 0x0F4C, 0xC2B4, TYPE_PRGRAM},
-};
-
-bool smb2j_load_file(struct SMB_state *state, const char *name) {
-  if (strncmp(name, "SM2SAVE ", 8) == 0) {
+bool smb2j_load_file(struct SMB_state *state, const int file_id) {
+  // offset, size, org, type
+  // {SMB2J_FILE_CHAR1, 0x013C, 0x2000, 0x0000, TYPE_CHRRAM},
+  // {SMB2J_FILE_CHAR2, 0x214D, 0x0040, 0x0760, TYPE_CHRRAM},
+  if (file_id == SMB2J_FILE_SAVE) {
     // treat the save byte specially
 
     state->rammem[0xD29F] = smb2j_load_games_beaten();
@@ -102,41 +82,53 @@ bool smb2j_load_file(struct SMB_state *state, const char *name) {
 
   struct SMB_assets *assets = state->opts.assets;
 
-  for (int i = 0; i < SMB2J_FDS_FILES_COUNT; i++) {
-    const struct fds_file *a = &SMB2J_FDS_FILES[i];
-    bool eq = strncmp(name, a->name, 8) == 0;
-    if (eq) {
-      // Found it!
-      u8 *copy_to;
-      if (a->type == TYPE_CHRRAM) {
-        // Copy the bytes over to CHRRAM
-        copy_to = state->chrrom + a->org;
-      } else if (a->type == TYPE_PRGRAM) {
-        // Copy the bytes over to RAM
-        copy_to = state->rammem + a->org;
-      } else {
-        return false;
-      }
-
-      if (!assets_read(assets, assets->smb2j_offset + a->file_offset, copy_to, a->size)) { return false; }
-
-      if (a->type == TYPE_CHRRAM) {
-        update_pattern_tables(state);
-      }
-
-      return true;
+  if (file_id == SMB2J_FILE_CHAR1) {
+    const size_t size = 0x2000;
+    if (!assets_read(assets, assets->smb2j_char1_offset, state->chrrom, size)) {
+      return false;
     }
+    update_pattern_tables(state);
+    return true;
   }
+
+  if (file_id == SMB2J_FILE_CHAR2) {
+    // Patch over the existing CHR
+    const size_t size = 0x40;
+    const size_t patch_offset = 0x0760;
+    if (!assets_read(assets, assets->smb2j_char2_offset, state->chrrom + patch_offset, size)) {
+      return false;
+    }
+    update_pattern_tables(state);
+    return true;
+  }
+
+#define FILE_ENTRY(id, name, size, patch_offset) \
+  if (file_id == id) { \
+    if (!assets_read(assets, assets->name, state->rammem + patch_offset, size)) { \
+      return false; \
+    } \
+    return true; \
+  }
+
+  FILE_ENTRY(SMB2J_FILE_MAIN,  smb2j_main_offset,  0x8000, 0x6000);
+  FILE_ENTRY(SMB2J_FILE_DATA2, smb2j_data2_offset, 0x0E2F, 0xC470);
+  FILE_ENTRY(SMB2J_FILE_DATA3, smb2j_data3_offset, 0x0CCF, 0xC5D0);
+  FILE_ENTRY(SMB2J_FILE_DATA4, smb2j_data4_offset, 0x0F4C, 0xC2B4);
+
+#undef FILE_ENTRY
+
+  // No files matched. Fail.
+
   return false;
 }
 
-bool load_smb2j(struct SMB_state *state, size_t disk_offset) {
+bool load_smb2j(struct SMB_state *state) {
   state->which_game = GAME_SMB2J;
 
   // Load these automatically
-  smb2j_load_file(state, "SM2CHAR1");
-  smb2j_load_file(state, "SM2MAIN ");
-  smb2j_load_file(state, "SM2SAVE ");
+  smb2j_load_file(state, SMB2J_FILE_CHAR1);
+  smb2j_load_file(state, SMB2J_FILE_MAIN);
+  smb2j_load_file(state, SMB2J_FILE_SAVE);
   return true;
 }
 
@@ -240,14 +232,21 @@ bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB
 
   assets->which_game = GAME_UNKNOWN;
 
+  // The sizes are ignored from the result for now.
+
   if (result.which_game == GAME_SMB1) {
     assets->which_game = GAME_SMB1;
-    assets->smb1_prg_offset = result.smb1_prg_offset;
-    assets->smb1_chr_offset = result.smb1_chr_offset;
+    assets->smb1_prg_offset = result.smb1_prg.offset;
+    assets->smb1_chr_offset = result.smb1_chr.offset;
   }
   if (result.which_game == GAME_SMB2J) {
     assets->which_game = GAME_SMB2J;
-    assets->smb2j_offset = result.smb2j_offset;
+    assets->smb2j_char1_offset = result.smb2j_char1.offset;
+    assets->smb2j_char2_offset = result.smb2j_char2.offset;
+    assets->smb2j_main_offset  = result.smb2j_main.offset;
+    assets->smb2j_data2_offset = result.smb2j_data2.offset;
+    assets->smb2j_data3_offset = result.smb2j_data3.offset;
+    assets->smb2j_data4_offset = result.smb2j_data4.offset;
   }
 
   return true;
@@ -281,11 +280,11 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
   struct SMB_assets *assets = state->opts.assets;
 
   if (assets->which_game == GAME_SMB1) {
-    if (!load_smb1(state, assets->smb1_prg_offset, assets->smb1_chr_offset)) {
+    if (!load_smb1(state)) {
       return false;
     }
   } else if (assets->which_game == GAME_SMB2J) {
-    if (!load_smb2j(state, assets->smb2j_offset)) {
+    if (!load_smb2j(state)) {
       return false;
     }
   } else {

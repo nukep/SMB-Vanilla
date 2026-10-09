@@ -25,21 +25,21 @@ struct_ayz LoadFiles(void) {
 
   switch (FileListNumber) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
-    if (!smb2j_load_file(SMB_STATE, "SM2CHAR1")) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, "SM2MAIN ")) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, "SM2SAVE ")) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
     success = true;
     files = 3;
     break;
   case 1: // Worlds 5-8: SM2DATA2
-    if (!smb2j_load_file(SMB_STATE, "SM2DATA2")) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA2)) { goto end; }
     success = true;
     files = 1;
     break;
   case 2: // Ending, w9: SM2CHAR2, SM2DATA3, SM2SAVE
-    if (!smb2j_load_file(SMB_STATE, "SM2CHAR2")) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, "SM2DATA3")) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, "SM2SAVE ")) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR2)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA3)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
     success = true;
     files = 3;
 
@@ -64,7 +64,7 @@ struct_ayz LoadFiles(void) {
     RAM(0xFA) = 0x27;
     break;
   case 3: // Worlds A-D: SM2DATA4
-    smb2j_load_file(SMB_STATE, "SM2DATA4");
+    smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA4);
     success = true;
     files = 1;
     break;

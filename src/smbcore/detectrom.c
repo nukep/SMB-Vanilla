@@ -34,25 +34,49 @@ bool detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct 
     has_fds_header = true;
   }
 
+  const bool has_header = has_ines_header | has_fds_header;
+
+  // Populate both of these (for now!)
+  // One set of results will be unused.
+  bool set_smb1 = true;
+  bool set_smb2j = true;
+
+#define SET_SLICE(name, off, len) \
+  result->name.offset = off; \
+  result->name.length = len; \
+  if (has_header) { result->name.offset += 0x10; }
+
+  if (set_smb1) {
+    SET_SLICE(smb1_prg, 0x0000, 0x8000);
+    SET_SLICE(smb1_chr, 0x8000, 0x2000);
+  }
+
+  if (set_smb2j) {
+    SET_SLICE(smb2j_char1, 0x013C, 0x2000);
+    SET_SLICE(smb2j_char2, 0x214D, 0x0040);
+    SET_SLICE(smb2j_main , 0x219E, 0x8000);
+    SET_SLICE(smb2j_data2, 0xA1AF, 0x0E2F);
+    SET_SLICE(smb2j_data3, 0xAFEF, 0x0CCF);
+    SET_SLICE(smb2j_data4, 0xBCCF, 0x0F4C);
+  }
+
+#undef SET_SLICE
+
   if (has_ines_header) {
     // Probably SMB1.
     result->which_game = GAME_SMB1;
-    result->smb1_prg_offset = 0x0010;
-    result->smb1_chr_offset = 0x8010;
   } else if (has_fds_header) {
     // Probably SMB2J. Could also be SMB1 on FDS.
     if (!is_fds_verification_at(s, stream_userdata, 0x0010)) {
       return false;
     }
     result->which_game = GAME_SMB2J;
-    result->smb2j_offset = 0x0010;
   } else {
     if (!is_fds_verification_at(s, stream_userdata, 0x0000)) {
       return false;
     }
     // Probably SMB2J. Could also be SMB1 on FDS.
     result->which_game = GAME_SMB2J;
-    result->smb2j_offset = 0x0000;
   }
 
   return true;

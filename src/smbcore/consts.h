@@ -437,4 +437,16 @@ enum block_gfx_idx {
 
 #define MUSIC_AREA_NONE                 0
 
+
+// SMB2J file identifiers
+
+#define SMB2J_FILE_SAVE 0
+#define SMB2J_FILE_MAIN 1
+#define SMB2J_FILE_DATA2 2
+#define SMB2J_FILE_DATA3 3
+#define SMB2J_FILE_DATA4 4
+#define SMB2J_FILE_CHAR1 5
+#define SMB2J_FILE_CHAR2 6
+
+
 #endif

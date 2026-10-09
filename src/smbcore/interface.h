@@ -17,7 +17,13 @@ struct SMB_assets {
 
   size_t smb1_prg_offset;
   size_t smb1_chr_offset;
-  size_t smb2j_offset;
+
+  size_t smb2j_char1_offset;
+  size_t smb2j_char2_offset;
+  size_t smb2j_main_offset;
+  size_t smb2j_data2_offset;
+  size_t smb2j_data3_offset;
+  size_t smb2j_data4_offset;
 };
 
 struct SMB_state {

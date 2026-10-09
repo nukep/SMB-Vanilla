@@ -3,7 +3,7 @@
 
 #include "structs.h"
 
-bool smb2j_load_file(struct SMB_state *state, const char *name);
+bool smb2j_load_file(struct SMB_state *state, int file_id);
 
 struct_ayz smb2j_LoadFiles(void);
 #define LoadFiles smb2j_LoadFiles
