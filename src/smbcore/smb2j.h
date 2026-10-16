@@ -1124,6 +1124,9 @@ void smb2j_WriteNameToVictoryMsg(void);
 void smb2j_AreaParserTaskHandler(void);
 #define AreaParserTaskHandler smb2j_AreaParserTaskHandler
 
+void smb2j_AreaParserTaskHandler_all(void);
+#define AreaParserTaskHandler_all smb2j_AreaParserTaskHandler_all
+
 void smb2j_LoadAreaPointer(void);
 #define LoadAreaPointer smb2j_LoadAreaPointer
 

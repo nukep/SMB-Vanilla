@@ -166,7 +166,10 @@
 // There's a lot of ugly aliasing (overlapping) with VRAM here...
 
 #define VRAM_Data1                       RAMARRAY(0x0300, 0x63)
-#define VRAM_Data2                       RAMARRAY(0x0340, 0xC0)
+
+// goes up to 35E inclusive, if the game is rendering 1 column at a time.
+// goes up to 3D1 inclusive, if the game is rendering 4 columns at a time.
+#define VRAM_Data2                       RAMARRAY(0x0340, 0x92)
 
 // Note: crosses into $0400 and a bunch of other variables.
 // This should be of little consequence, because memory is cleared before starting new areas.
@@ -179,7 +182,7 @@
 
 // This is accessed exclusively by the area subroutines.
 // Writes might overwrite the other variables below on level start,
-// but a page clear happens afterwards on SecondaryGameSetup
+// but a page clear ($0300-$03FF) happens afterwards on SecondaryGameSetup
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)
 
 #define BowserBodyControls               RAM(0x0363)

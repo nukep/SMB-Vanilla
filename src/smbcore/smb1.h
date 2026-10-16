@@ -1008,6 +1008,9 @@ u8 smb1_GetYOffscreenBits(u8 param_1);
 void smb1_AreaParserTaskHandler(void);
 #define AreaParserTaskHandler smb1_AreaParserTaskHandler
 
+void smb1_AreaParserTaskHandler_all(void);
+#define AreaParserTaskHandler_all smb1_AreaParserTaskHandler_all
+
 void smb1_LoadAreaPointer(void);
 #define LoadAreaPointer smb1_LoadAreaPointer
 

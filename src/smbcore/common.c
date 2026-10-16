@@ -1026,9 +1026,9 @@ void ScreenRoutines(void) {
   if (param_1 == SRT_UNK_8) {
     // Inlined: AreaParserTaskControl
     DisableScreenFlag = true;
-    do {
-      AreaParserTaskHandler();
-    } while (AreaParserTaskNum != 0);
+
+    AreaParserTaskHandler_all();
+
     ColumnSets -= 1;
     if (ColumnSets < 0) {
       ScreenRoutineTask = SRT_UNK_9;
@@ -1694,6 +1694,12 @@ void InitializeArea(void) {
   if (AltEntranceControl != 0) {
     ScreenLeft_PageLoc = EntrancePage;
   }
+
+  // Note: InitializeMemory sets these to 0
+  // Doing it here again to be explicit
+  ScreenLeft_X_Pos = 0;
+  CurrentColumnPos = 0;
+
   CurrentPageLoc = ScreenLeft_PageLoc;
 
   // Note: BackloadingFlag behaves like a boolean when read. The original would set this to exactly ScreenLeft_PageLoc. Our port tests non-zero and assigns a boolean (0 or 1).
@@ -2223,21 +2229,18 @@ void UpdScrollVar(void) {
   }
 
   if (AreaParserTaskNum == 0) {
-    if (ScrollThirtyTwo < 32) {
-      return;
-    }
-
-    // NES note: The comparison to 128+32 is because of the way CMP + BMI works on the 6502
+    // NES note: This function normally returns early if >= 128+32
     // This case isn't likely or intentional (it might not even be possible)
-    if (ScrollThirtyTwo >= 128+32) {
-      return;
+    expect_weak(ScrollThirtyTwo < 128+32);
+
+    if (ScrollThirtyTwo >= 32) {
+      ScrollThirtyTwo -= 32;
+      VRAM_Buffer2_Offset = 0;
+      AreaParserTaskHandler();
     }
-
-    ScrollThirtyTwo -= 32;
-    VRAM_Buffer2_Offset = 0;
+  } else {
+    AreaParserTaskHandler();
   }
-
-  AreaParserTaskHandler();
 }
 
 

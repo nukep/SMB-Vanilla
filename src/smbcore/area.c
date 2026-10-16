@@ -3,7 +3,7 @@
 
 #define NO_AVAIL_ENEMY_SLOT 5
 
-static void RenderAreaGraphics(void);
+static void RenderAreaGraphics(const bool left_side);
 static void RenderAttributeTables(void);
 static void IncrementColumnPos(void);
 static void AreaParserCore(void);
@@ -156,8 +156,10 @@ enum {
 
 // SMB:88ae
 // SM2MAIN:678b
-// Signature: [] -> []
-void RenderAreaGraphics(void) {
+void RenderAreaGraphics(const bool left_side) {
+  // Original Signature: [] -> []
+  // Updated to indicate whether we're rendering the left or right side of the metatile
+
   const bool even_column = (CurrentColumnPos & 1) == 0;
 
   VRAM_Buffer2[VRAM_Buffer2_Offset + 0] = CurrentNTAddr_High;
@@ -171,7 +173,7 @@ void RenderAreaGraphics(void) {
 
     const u8 *data = rom_ptr((hi << 8) | lo);
 
-    const u8 bVar2 = (mt << 2) | ((AreaParserTaskNum & 1) ? 0 : 2);
+    const u8 bVar2 = (mt << 2) | (left_side ? 0 : 2);
     VRAM_Buffer2[VRAM_Buffer2_Offset + 3] = data[bVar2];
     VRAM_Buffer2[VRAM_Buffer2_Offset + 4] = data[bVar2 + 1];
 
@@ -237,42 +239,72 @@ void RenderAttributeTables(void) {
 }
 
 
+void AreaParserTaskHandler_all(void) {
+  // Inlines 8 calls of AreaParserTaskHandler
+  // Runs through all the tasks
+
+  expect(AreaParserTaskNum == 0);
+  expect(VRAM_Buffer2_Offset == 0);
+
+  AreaParserCore();
+  RenderAreaGraphics(true);
+  RenderAreaGraphics(false);
+  IncrementColumnPos();
+
+  AreaParserCore();
+  RenderAreaGraphics(true);
+  RenderAreaGraphics(false);
+  IncrementColumnPos();
+
+  RenderAttributeTables();
+}
+
 // SMB:92b0
 // SM2MAIN:70c1
 // Signature: [] -> []
 void AreaParserTaskHandler(void) {
+  // UpdScrollVar always calls this 1 time per frame, or 0 times per frame
+
+  // Note: Some TAS runs will overflow the VRAM_Data1 buffer, which affects this one.
+  // This is rare, but it doesn't affect functionality. At worst, it creates visual glitches.
+  // Example: https://tasvideos.org/1330M (no noticable visual glitches)
+  // This port corrects it.
+  expect_weak(VRAM_Buffer2_Offset == 0);
+  VRAM_Buffer2_Offset = 0;
+
   if (AreaParserTaskNum == 0) {
     AreaParserTaskNum = 8;
   }
 
   const u8 param_1 = AreaParserTaskNum - 1;
 
-  if (param_1 == AREAPARSERTASKS_UNK_0) {
-    IncrementColumnPos();
+  if (param_1 >= 8) {
+    jmpengine_overflow(param_1);
   }
-  if (param_1 == AREAPARSERTASKS_UNK_1) {
-    RenderAreaGraphics();
-  }
-  if (param_1 == AREAPARSERTASKS_UNK_2) {
-    RenderAreaGraphics();
-  }
-  if (param_1 == AREAPARSERTASKS_UNK_3) {
+
+  if (param_1 == AREAPARSERTASKS_UNK_7) {
     AreaParserCore();
+  }
+  if (param_1 == AREAPARSERTASKS_UNK_6) {
+    RenderAreaGraphics(true);
+  }
+  if (param_1 == AREAPARSERTASKS_UNK_5) {
+    RenderAreaGraphics(false);
   }
   if (param_1 == AREAPARSERTASKS_UNK_4) {
     IncrementColumnPos();
   }
-  if (param_1 == AREAPARSERTASKS_UNK_5) {
-    RenderAreaGraphics();
-  }
-  if (param_1 == AREAPARSERTASKS_UNK_6) {
-    RenderAreaGraphics();
-  }
-  if (param_1 == AREAPARSERTASKS_UNK_7) {
+  if (param_1 == AREAPARSERTASKS_UNK_3) {
     AreaParserCore();
   }
-  if (param_1 >= 8) {
-    jmpengine_overflow(param_1);
+  if (param_1 == AREAPARSERTASKS_UNK_2) {
+    RenderAreaGraphics(true);
+  }
+  if (param_1 == AREAPARSERTASKS_UNK_1) {
+    RenderAreaGraphics(false);
+  }
+  if (param_1 == AREAPARSERTASKS_UNK_0) {
+    IncrementColumnPos();
   }
 
   AreaParserTaskNum -= 1;
@@ -291,7 +323,9 @@ void IncrementColumnPos(void) {
     CurrentPageLoc += 1;
     CurrentColumnPos = 0;
   }
-  BlockBufferColumnPos = (BlockBufferColumnPos + 1) & 0x1f;
+
+  BlockBufferColumnPos += 1;
+  BlockBufferColumnPos &= 0x1f;
 }
 
 
@@ -1238,12 +1272,11 @@ void CastleObject(const u8 objoff) {
 
       MetatileBuffer[10] = MT_BRICK;
     } else if (j == 2) {
-      const u8 bStack0000 = GetAreaObjXPosition();
       const u8 i = FindEmptyEnemySlot();
 
-      // Note: If no slot is found, a value of 5 is used.
+      expect(i != NO_AVAIL_ENEMY_SLOT);
 
-      Enemy_X_Position[i] = bStack0000;
+      Enemy_X_Position[i] = GetAreaObjXPosition();
       Enemy_PageLoc[i] = CurrentPageLoc;
       Enemy_Y_HighPos[i] = 1;
       actor_activate(i, A_STARFLAG);
