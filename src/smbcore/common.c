@@ -1057,16 +1057,10 @@ void ScreenRoutines(void) {
   if (param_1 == SRT_UNK_12) {
     // Inlined: DrawTitleScreen
     if (OperMode == OM_UNK_0) {
-#ifdef SMB1_MODE
-      // The drawing data for the title screen is stored in CHR ROM!
-      for (int i = 0; i < 0x13A; i++) {
-        VRAM_SMB1_TitleScreen[i] = CHRROM(0x1EC0 + i);
-      }
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_VRAM_PAGE;
-#endif
-#ifdef SMB2J_MODE
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_TITLESCREENGFXDATA;
-#endif
+      // NES note: The original SMB1 copied data from CHRROM into $0300 - $0439.
+      // This port avoids copying it to RAM entirely.
+      // SMB2J keeps the data for the title screen graphics in PRGROM.
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_TITLESCREENGFXDATA;
       ScreenRoutineTask = SRT_UNK_13;
     } else {
       expect(OperMode == OM_UNK_1);

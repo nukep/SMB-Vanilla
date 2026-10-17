@@ -38,11 +38,11 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
     *length = 0x10000 - 0x301;
     return &VRAM_Buffer1[0];
 
-  case ADDRCTRL_SMB1_VRAM_PAGE:
+  case ADDRCTRL_TITLESCREENGFXDATA:
     // This addr_ctrl is only ever used for the title screen, and it's exactly this length
     // It's not different unless the ROM is modded
     *length = 0x13A;
-    return &VRAM_Page[0];
+    return &CHRROM(0x1EC0);
 
   case ADDRCTRL_VRAM_BUFFER2:
   case ADDRCTRL_VRAM_BUFFER2_unused:

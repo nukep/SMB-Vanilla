@@ -93,6 +93,9 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       // $75D is Hidden1UpFlag
       // $7C6 is PauseModeFlag
 
+      // These are usually checked:
+      // $0300-$0439 (SMB1 only). Not checked during title screen draw.
+
       if (SMB_which_game(userdata->smb_state) == GAME_SMB1) {
         mem_eq_range(0x0009, 0x0009);
         mem_eq_range(0x000E, 0x00E6);
@@ -100,8 +103,16 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         mem_eq_range(0x00F7, 0x00FF);
         mem_eq_range(0x0100, 0x0108);
         mem_eq_range(0x010a, 0x015F);
-        mem_eq_range(0x0200, 0x03C3);
-        mem_eq_range(0x03CB, 0x06D4);
+        mem_eq_range(0x0200, 0x02FF);
+
+        if (ram[0x0773] != 5) {
+          // $0773 is the VRAM selector. If it's 5, it's drawing the title screen.
+          // The original would use this area of memory, but this port does not.
+          mem_eq_range(0x0300, 0x03C3);
+          mem_eq_range(0x03CB, 0x0439);
+        }
+
+        mem_eq_range(0x043A, 0x06D4);
         mem_eq_range(0x06D6, 0x06FB);
         mem_eq_range(0x06FE, 0x0713);
         mem_eq_range(0x0715, 0x0727);
