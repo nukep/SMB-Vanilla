@@ -153,6 +153,26 @@ bool dump_ram(struct SMB_state *state, const char *filename) {
   return io_writefrombuffer(filename, 0x800, SMB_ram(state));
 }
 
+void dump_ram_to_stdout(struct SMB_state *state) {
+  u8 *ram = SMB_ram(state);
+  for (int i = 0; i < 0x80; i++) {
+    if ((i % 0x10) == 0) {
+      printf("\n");
+    }
+    printf("%04X |", (i*0x10));
+    for (int j = 0; j < 0x10; j++) {
+      u8 v = *ram++;
+
+      if (v == 0) {
+        printf(" __");
+      } else {
+        printf(" %02X", v);
+      }
+    }
+    printf("\n");
+  }
+}
+
 u8 smb2j_load_games_beaten(void *userdata) {
   struct frontend_userdata *fe = userdata;
   return fe->smb2j_games_beaten;
@@ -206,6 +226,11 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
       // dump the RAM and PPU
       dump_ppuram(smb_state, fe->cfg->debug.dump_ppu_filename);
       dump_ram(smb_state, fe->cfg->debug.dump_ram_filename);
+      break;
+
+    case SDL_SCANCODE_GRAVE:
+      // hex dump
+      dump_ram_to_stdout(smb_state);
       break;
 
     case SDL_SCANCODE_ESCAPE:
