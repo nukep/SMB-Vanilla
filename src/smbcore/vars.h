@@ -175,7 +175,7 @@
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
 #define VRAM_Buffer2_Offset              VRAM_Data2[0]
 
-// This is accessed exclusively by the area subroutines.
+// This is accessed exclusively by the area subroutines, and removing coins/axes.
 // Writes might overwrite the other variables below on level start,
 // but a page clear ($0300-$03FF) happens afterwards on SecondaryGameSetup
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)

@@ -119,15 +119,6 @@ void smb2j_ColorRotation(void);
 void smb2j_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 #define RemoveCoin_Axe smb2j_RemoveCoin_Axe
 
-void smb2j_ReplaceBlockMetatile(u8 param_1,u8 param_2,u16 mt_x, u16 mt_y);
-#define ReplaceBlockMetatile smb2j_ReplaceBlockMetatile
-
-void smb2j_DestroyBlockMetatile(u16 mt_x, u16 mt_y);
-#define DestroyBlockMetatile smb2j_DestroyBlockMetatile
-
-void smb2j_WriteBlockMetatile(u8 param_1,u16 mt_x, u16 mt_y);
-#define WriteBlockMetatile smb2j_WriteBlockMetatile
-
 void smb2j_InitializeNameTables(void);
 #define InitializeNameTables smb2j_InitializeNameTables
 

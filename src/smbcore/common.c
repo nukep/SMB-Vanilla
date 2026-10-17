@@ -1033,7 +1033,7 @@ void ScreenRoutines(void) {
     if (ColumnSets < 0) {
       ScreenRoutineTask = SRT_UNK_9;
     }
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
+    expect(VRAM_Buffer_AddrCtrl == ADDRCTRL_VRAM_BUFFER2);
     return;
   }
   if (param_1 == SRT_UNK_9) {
@@ -1360,10 +1360,11 @@ void ColorRotation(void) {
   }
 }
 
+static inline void draw_block_metatile(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
+  const u8 x  = mt_x % 16;
+  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
+  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
 
-// Draw a 2x2 block at the position at x,y, where x is 0 to 15, and y is 0 to 14.
-// If nt = 0, then draw on the first nametable. Otherwise draw on the second.
-static inline void draw_block_metatile(const u8 vramoff, const u8 x, const u8 y, const u8 nt, const enum block_gfx_idx idx) {
   const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
   const u16 addr = nametable + (y*2*32) + x*2;
 
@@ -1376,19 +1377,43 @@ static inline void draw_block_metatile(const u8 vramoff, const u8 x, const u8 y,
     { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
   };
 
-  VRAM_Page[vramoff + 0] = addr >> 8;
-  VRAM_Page[vramoff + 1] = addr & 0xff;
-  VRAM_Page[vramoff + 2] = 2;
-  VRAM_Page[vramoff + 3] = block_tiles[idx][0];
-  VRAM_Page[vramoff + 4] = block_tiles[idx][1];
+  expect((addr & 0xff) < 256-32);
 
-  VRAM_Page[vramoff + 5] = addr >> 8;
-  VRAM_Page[vramoff + 6] = (addr & 0xff) + 32;
-  VRAM_Page[vramoff + 7] = 2;
-  VRAM_Page[vramoff + 8] = block_tiles[idx][2];
-  VRAM_Page[vramoff + 9] = block_tiles[idx][3];
+  VRAM1_DRAW(addr,      block_tiles[idx][0], block_tiles[idx][1]);
+  VRAM1_DRAW(addr + 32, block_tiles[idx][2], block_tiles[idx][3]);
+}
 
-  VRAM_Page[vramoff + 10] = 0;
+// Very similar to draw_block_metatile(), but uses the second VRAM Buffer normally used for drawing the area.
+static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
+  const u8 x  = mt_x % 16;
+  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
+  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
+
+  const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
+  const u16 addr = nametable + (y*2*32) + x*2;
+
+  // BlockGfxData
+  static const u8 block_tiles[_BMT_NUM][4] = {
+    { BGTILE_BRICK_T,        BGTILE_BRICK_T,        BGTILE_BRICK,          BGTILE_BRICK },
+    { BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK },
+    { BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR, BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR },
+    { BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0 },
+    { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
+  };
+
+  VRAM_Buffer2[0] = addr >> 8;
+  VRAM_Buffer2[1] = addr & 0xff;
+  VRAM_Buffer2[2] = 2;
+  VRAM_Buffer2[3] = block_tiles[idx][0];
+  VRAM_Buffer2[4] = block_tiles[idx][1];
+
+  VRAM_Buffer2[5] = addr >> 8;
+  VRAM_Buffer2[6] = (addr & 0xff) + 32;
+  VRAM_Buffer2[7] = 2;
+  VRAM_Buffer2[8] = block_tiles[idx][2];
+  VRAM_Buffer2[9] = block_tiles[idx][3];
+
+  VRAM_Buffer2[10] = 0;
 }
 
 
@@ -1398,83 +1423,16 @@ void RemoveCoin_Axe(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [r02, r06] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  const u8 vramoff = 0x41;
-
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
-
   // Inlined: PutBlockMetatile
   // Replaces the coin or axe metatile with a blank one
   // The blank one is different if underwater
   if (AreaType != AREA_WATER) {
-    draw_block_metatile(vramoff, x, y, nt, BMT_VOID);
+    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID);
   } else {
-    draw_block_metatile(vramoff, x, y, nt, BMT_VOID_UNDERWATER);
+    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID_UNDERWATER);
   }
 
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
-}
-
-
-// SMB:8a61
-// SM2MAIN:693e
-void ReplaceBlockMetatile(const u8 param_1, const u8 param_2, const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [A, X, r02, r06] -> []
-  // Reworked to use metatile coordinates instead of pointer
-
-  WriteBlockMetatile(param_1, mt_x, mt_y);
-  Block_ResidualCounter += 1;
-  Block_RepFlag[param_2] -= 1;
-}
-
-
-// SMB:8a6b
-// SM2MAIN:6948
-void DestroyBlockMetatile(const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [r02, r06] -> []
-  // Reworked to use metatile coordinates instead of pointer
-
-  WriteBlockMetatile(0, mt_x, mt_y);
-}
-
-
-// SMB:8a6d
-// SM2MAIN:694a
-void WriteBlockMetatile(const u8 param_1, const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [A, r02, r06] -> []
-  // Reworked to use metatile coordinates instead of pointer
-
-  const u8 vramoff = VRAM_Buffer1_Offset + 1;
-
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
-
-  // Inlined: PutBlockMetatile
-  switch (param_1) {
-  case MT_0:
-    draw_block_metatile(vramoff, x, y, nt, BMT_VOID);
-    break;
-  case MT_BRICK_2:
-    draw_block_metatile(vramoff, x, y, nt, BMT_BRICK_2);
-    break;
-  case MT_BRICK:
-    draw_block_metatile(vramoff, x, y, nt, BMT_BRICK);
-    break;
-  case MT_BRICK_2_COINS:
-    draw_block_metatile(vramoff, x, y, nt, BMT_BRICK_2);
-    break;
-  case MT_BRICK_COINS:
-    draw_block_metatile(vramoff, x, y, nt, BMT_BRICK);
-    break;
-  default:
-    draw_block_metatile(vramoff, x, y, nt, BMT_BLOCK_EMPTY);
-    break;
-  }
-
-  // Inlined: MoveVOffset
-  VRAM_Buffer1_Offset += 10;
 }
 
 
@@ -4121,7 +4079,8 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   // Reworked to use metatile coordinates instead of pointer
 
   Block_State[BlockOffsetToggle] = (PlayerSize == 0) ? 0x12 : 0x11;
-  DestroyBlockMetatile(mt_x, mt_y);
+  // Inlined: DestroyBlockMetatile
+  draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
   const u8 sprdataoff = BlockOffsetToggle;
 
@@ -4457,14 +4416,38 @@ void BlockObjMT_Updater(void) {
     // These are only written from PlayerHeadCollision.
     const u8 bbuf_lo = Block_BBuf_Low[i];
     const u8 ypos = Block_Orig_YPos[i];
-    const u8 metatile = Block_Metatile[i];
+    const u8 mt = Block_Metatile[i];
 
     const u16 mt_x = R06_TO_MTX_lossy(bbuf_lo);
     const u16 mt_y = ypos / 16;
 
-    set_metatile(mt_x, mt_y, metatile);
+    set_metatile(mt_x, mt_y, mt);
 
-    ReplaceBlockMetatile(metatile, i, mt_x, mt_y);
+    // Inlined: ReplaceBlockMetatile
+    // Inlined: WriteBlockMetatile
+    // Inlined: PutBlockMetatile
+    switch (mt) {
+    case MT_0:
+      draw_block_metatile(mt_x, mt_y, BMT_VOID);
+      break;
+    case MT_BRICK_2:
+      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
+      break;
+    case MT_BRICK:
+      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
+      break;
+    case MT_BRICK_2_COINS:
+      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
+      break;
+    case MT_BRICK_COINS:
+      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
+      break;
+    default:
+      draw_block_metatile(mt_x, mt_y, BMT_BLOCK_EMPTY);
+      break;
+    }
+
+    Block_ResidualCounter += 1;
 
     Block_RepFlag[i] = 0;
   }
@@ -7136,13 +7119,12 @@ void BridgeCollapse(void) {
         expect((x % 2) == 0);
         expect((y % 2) == 0);
 
-        const u8 vramoff = VRAM_Buffer1_Offset + 1;
+        // TODO: add screen page to this
+        const u16 mt_x = x / 2;
+        const u16 mt_y = (y / 2) + 6;
 
         // Inlined: RemBridge
-        draw_block_metatile(vramoff, x / 2, (y / 2) + 8, 0, BMT_VOID);
-
-        // Inlined: MoveVOffset
-        VRAM_Buffer1_Offset += 10;
+        draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
         Square2SoundQueue = SOUND_SQ2_KABOOM;
         NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;

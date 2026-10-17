@@ -117,15 +117,6 @@ void smb1_ColorRotation(void);
 void smb1_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 #define RemoveCoin_Axe smb1_RemoveCoin_Axe
 
-void smb1_ReplaceBlockMetatile(u8 param_1,u8 param_2,u16 mt_x, u16 mt_y);
-#define ReplaceBlockMetatile smb1_ReplaceBlockMetatile
-
-void smb1_DestroyBlockMetatile(u16 mt_x, u16 mt_y);
-#define DestroyBlockMetatile smb1_DestroyBlockMetatile
-
-void smb1_WriteBlockMetatile(u8 param_1,u16 mt_x, u16 mt_y);
-#define WriteBlockMetatile smb1_WriteBlockMetatile
-
 void smb1_InitializeNameTables(void);
 #define InitializeNameTables smb1_InitializeNameTables
 

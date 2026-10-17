@@ -162,9 +162,11 @@ void RenderAreaGraphics(const bool left_side) {
 
   const bool even_column = (CurrentColumnPos & 1) == 0;
 
-  VRAM_Buffer2[VRAM_Buffer2_Offset + 0] = CurrentNTAddr_High;
-  VRAM_Buffer2[VRAM_Buffer2_Offset + 1] = CurrentNTAddr_Low;
-  VRAM_Buffer2[VRAM_Buffer2_Offset + 2] = DRAW_FLAG_VERTICAL | (13*2);
+  u8 off = VRAM_Buffer2_Offset;
+
+  VRAM_Buffer2[off++] = CurrentNTAddr_High;
+  VRAM_Buffer2[off++] = CurrentNTAddr_Low;
+  VRAM_Buffer2[off++] = DRAW_FLAG_VERTICAL | (13*2);
 
   for (int i = 0; i < 13; i++) {
     const u8 mt = MetatileBuffer[i];
@@ -174,8 +176,8 @@ void RenderAreaGraphics(const bool left_side) {
     const u8 *data = rom_ptr((hi << 8) | lo);
 
     const u8 bVar2 = (mt << 2) | (left_side ? 0 : 2);
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 3] = data[bVar2];
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 4] = data[bVar2 + 1];
+    VRAM_Buffer2[off++] = data[bVar2];
+    VRAM_Buffer2[off++] = data[bVar2 + 1];
 
     u8 bVar8 = mt & 0xc0;
     const u8 tmp1 = i/2;
@@ -189,11 +191,10 @@ void RenderAreaGraphics(const bool left_side) {
     }
 
     AttributeBuffer[tmp1] |= bVar8;
-    VRAM_Buffer2_Offset += 2;
   }
 
-  VRAM_Buffer2_Offset += 3;
-  VRAM_Buffer2[VRAM_Buffer2_Offset] = 0;
+  VRAM_Buffer2[off] = 0;
+  VRAM_Buffer2_Offset = off;
 
   CurrentNTAddr_Low += 1;
 
@@ -224,17 +225,19 @@ void RenderAttributeTables(void) {
 
   const u16 ppuaddr = (attrtable | (nt_lo >> 2)) + carry_bug;
 
+  u8 off = VRAM_Buffer2_Offset;
+
   for (int i = 0; i < 7; i++) {
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 0] = ppuaddr >> 8;
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 1] = (ppuaddr & 0xff) + (i+1)*8;
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 2] = 1;
-    VRAM_Buffer2[VRAM_Buffer2_Offset + 3] = AttributeBuffer[i];
-    VRAM_Buffer2_Offset += 4;
+    VRAM_Buffer2[off++] = ppuaddr >> 8;
+    VRAM_Buffer2[off++] = (ppuaddr & 0xff) + (i+1)*8;
+    VRAM_Buffer2[off++] = 1;
+    VRAM_Buffer2[off++] = AttributeBuffer[i];
 
     AttributeBuffer[i] = 0;
   }
 
-  VRAM_Buffer2[VRAM_Buffer2_Offset] = 0;
+  VRAM_Buffer2[off] = 0;
+  VRAM_Buffer2_Offset = off;
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
 }
 
