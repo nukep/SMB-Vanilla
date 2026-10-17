@@ -37,6 +37,276 @@ void set_world_and_level(u8 world, u8 level) {
 #endif
 }
 
+// Sets all variables that would be in page $0000 and $0100 to 0.
+static void clear_zero_one_pages(void) {
+  FrameCounter = 0;
+  A_B_Buttons = BUTTON_NONE;
+  Up_Down_Buttons = BUTTON_NONE;
+  Left_Right_Buttons = BUTTON_NONE;
+  PreviousA_B_Buttons = BUTTON_NONE;
+  GameEngineSubroutine = GR_UNK_0;
+  for (int i = 0; i < 6+1; i++) {
+    Enemy_Flag[i] = 0;
+  }
+  for (int i = 0; i < 6; i++) {
+    Enemy_ID[i] = A_GREEN_KOOPA;
+  }
+  Player_State = PLAYERSTATE_UNK_0;
+  for (int i = 0; i < 6; i++) {
+    Enemy_State[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_State[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Block_State[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_State[i] = 0;
+  }
+  PlayerFacingDir = 0;
+  for (int i = 0; i < 5; i++) {
+    // Note: reuses same memory as VictoryDestPageLoc, VictoryWalkControl
+    FirebarSpinDirection[i] = 0;
+  }
+
+  PowerUpType = POWERUP_MUSHROOM;
+  for (int i = 0; i < 2; i++) {
+    FireballBouncingFlag[i] = 0;
+  }
+  for (int i = 0; i < 6; i++) {
+    HammerBroJumpTimer[i] = 0;
+  }
+  Player_MovingDir = 0;
+  for (int i = 0; i < 6; i++) {
+    Enemy_MovingDir[i] = 0;
+  }
+
+  Player_X_Speed = 0;
+  for (int i = 0; i < 21; i++) {
+    // Note: reuses same memory as BlooperMoveSpeed, CheepCheepMoveMFlag, ExplosionGfxCounter, FirebarSpinState_Low, Jumpspring_FixedYPos, LakituMoveSpeed, PiranhaPlant_Y_Speed, RedPTroopaCenterYPos, XMoveSecondaryCounter, YPlatformCenterYPos
+    Enemy_X_Speed[i] = 0;
+  }
+
+  Player_PageLoc = 0;
+  Player_X_Position = 0;
+  Player_Y_HighPos = 0;
+  Player_Y_Position = 0;
+  for (int i = 0; i < 21+3; i++) {
+    Enemy_PageLoc[i] = 0;
+    Enemy_X_Position[i] = 0;
+    Enemy_Y_HighPos[i] = 0;
+    Enemy_Y_Position[i] = 0;
+  }
+
+  Player_Y_Speed = 0;
+  for (int i = 0; i < 21; i++) {
+    // Note: reuses same memory as BlooperMoveCounter, ExplosionTimerCounter, FirebarSpinState_High, LakituMoveDirection, PiranhaPlant_MoveFlag, XMovePrimaryCounter
+    Enemy_Y_Speed[i] = 0;
+  }
+
+  AreaData_addr_lo = 0;
+  AreaData_addr_hi = 0;
+  EnemyData_addr_lo = 0;
+  EnemyData_addr_hi = 0;
+  MusicData_addr_lo = 0;
+  MusicData_addr_hi = 0;
+  AreaData = 0;
+  EnemyData = 0;
+  MusicData = 0;
+
+  rEF = 0;
+
+  NoteLenLookupTblOfs = 0;
+  Square1SoundBuffer = 0;
+  Square2SoundBuffer = 0;
+  NoiseSoundBuffer = 0;
+  AreaMusicBuffer = 0;
+  MusicOffset_Square2 = 0;
+  MusicOffset_Square1 = 0;
+  MusicOffset_Triangle = 0;
+  PauseSoundQueue = 0;
+  AreaMusicQueue = 0;
+  EventMusicQueue = 0;
+  NoiseSoundQueue = 0;
+  Square2SoundQueue = 0;
+  Square1SoundQueue = 0;
+  VerticalFlipFlag = 0;
+  FlagpoleFNum_Y_Pos = 0;
+  FlagpoleFNum_YMFDummy = 0;
+  FlagpoleScore = 0;
+
+  for (int i = 0; i < 7; i++) {
+    FloateyNum_Control[i] = 0;
+    FloateyNum_X_Pos[i] = 0;
+    FloateyNum_Y_Pos[i] = 0;
+    ShellChainCounter[i] = 0;
+    FloateyNum_Timer[i] = 0;
+  }
+
+  for (int i = 0; i < 7; i++) {
+    DigitModifier_Minus1[i] = 0;
+  }
+}
+
+// Sets all variables that would be in page $0300 to 0.
+static void clear_vram_page(void) {
+  VRAM_Buffer1_Offset = 0;
+  for (int i = 0; i < 0x340-0x301; i++) {
+    VRAM_Buffer1[i] = 0;
+  }
+  VRAM_Buffer2_Offset = 0;
+  for (int i = 0; i < 0x363-0x341; i++) {
+    VRAM_Buffer2[i] = 0;
+  }
+
+  // There are some gaps that other variables do not touch. Very temporary.
+  // This is only done for the sake of RAM tests.
+  // TODO - remove, once VRAM is fully decoupled from RAM model
+#define FILLGAP(a, b) for (int i = (a) - 0x341; i < (b) + 1 - 0x341; i++) { VRAM_Buffer2[i] = 0; }
+  // Inclusive ranges
+  FILLGAP(0x36b, 0x387);
+  FILLGAP(0x38d, 0x397);
+  FILLGAP(0x39c, 0x39c);
+  FILLGAP(0x39e, 0x39f);
+  FILLGAP(0x3a7, 0x3ac);
+  FILLGAP(0x3b4, 0x3b7);
+  FILLGAP(0x3bf, 0x3c3);
+  FILLGAP(0x3cb, 0x3cf);
+#undef FILLGAP
+
+  BowserBodyControls = 0;
+  BowserFeetCounter = 0;
+  BowserMovementSpeed = 0;
+  BowserOrigXPos = 0;
+  BowserFlameTimerCtrl = 0;
+  BowserFront_Offset = 0;
+  BridgeCollapseOffset = 0;
+  BowserGfxFlag = 0;
+  for (int i = 0; i < 5; i++) {
+    FirebarSpinSpeed[i] = 0;
+  }
+  VineFlagOffset = 0;
+  VineHeight = 0;
+  for (int i = 0; i < 2; i++) {
+    VineObjOffset[i] = 0;
+  }
+  VineStart_Y_Position = 0;
+  BalPlatformAlignment = 0;
+  Platform_X_Scroll = 0;
+  for (int i = 0; i < 5; i++) {
+    // Note: reuses same memory as HammerThrowingTimer
+    PlatformCollisionFlag[i] = 0;
+  }
+  Player_Rel_XPos = 0;
+  Enemy_Rel_XPos = 0;
+  Fireball_Rel_XPos = 0;
+  Bubble_Rel_XPos = 0;
+  Block_Rel_XPos = 0;
+  Block_Rel_XPos_2 = 0;
+  Misc_Rel_XPos = 0;
+
+  Player_Rel_YPos = 0;
+  Enemy_Rel_YPos = 0;
+  Fireball_Rel_YPos = 0;
+  Bubble_Rel_YPos = 0;
+  Block_Rel_YPos = 0;
+  Block_Rel_YPos_2 = 0;
+  Misc_Rel_YPos = 0;
+
+  Player_SprAttrib = 0;
+  for (int i = 0; i < 6; i++) {
+    Enemy_SprAttrib[i] = 0;
+  }
+
+  Player_OffscreenBits = 0;
+  Enemy_OffscreenBits = 0;
+  FBall_OffscreenBits = 0;
+  Bubble_OffscreenBits = 0;
+  Block_OffscreenBits = 0;
+  Misc_OffscreenBits = 0;
+
+  for (int i = 0; i < 6; i++) {
+    EnemyOffscrBitsMasked[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Block_Orig_YPos[i] = 0;
+    Block_BBuf_Low[i]  = 0;
+    Block_Metatile[i]  = 0;
+    Block_PageLoc2[i]  = 0;
+    Block_RepFlag[i]   = 0;
+    Block_Orig_XPos[i] = 0;
+  }
+  BlockOffsetToggle = false;
+  Block_ResidualCounter = 0;
+  for (int i = 0; i < 7; i++) {
+    AttributeBuffer[i] = 0;
+  }
+}
+
+// Sets all variables that would be in page $0400 to 0.
+static void clear_objects_page(void) {
+  SprObject_X_MoveForce[0] = 0;
+  for (int i = 0; i < 21; i++) {
+    // Note: reuses same memory as RedPTroopaOrigXPos, YPlatformTopYPos
+    Enemy_X_MoveForce[i] = 0;
+  }
+
+  Player_YMF_Dummy = 0;
+  for (int i = 0; i < 21; i++) {
+    // Note: reuses same memory as BowserFlamePRandomOfs, PiranhaPlantUpYPos
+    Enemy_YMF_Dummy[i] = 0;
+  }
+
+  for (int i = 0; i < 3; i++) {
+    Bubble_YMF_Dummy[i] = 0;
+  }
+  Player_Y_MoveForce = 0;
+  for (int i = 0; i < 21; i++) {
+    // Note: reuses same memory as CheepCheepOrigYPos, PiranhaPlantDownYPos
+    Enemy_Y_MoveForce[i] = 0;
+  }
+
+  MaximumLeftSpeed = 0;
+  MaximumRightSpeed = 0;
+
+  Cannon_Or_Whirlpool_Offset = 0;
+  for (int i = 0; i < 6; i++) {
+    // Note: reuses same memory as Whirlpool_PageLoc, Whirlpool_X_Position, Whirlpool_Length, Whirlpool_Flag
+    Cannon_PageLoc[i] = 0;
+    Cannon_X_Position[i] = 0;
+    Cannon_Y_Position[i] = 0;
+    Cannon_Timer[i] = 0;
+  }
+
+  BowserHitPoints = 0;
+  StompChainCounter = 0;
+  Player_CollisionBits = 0;
+
+  for (int i = 0; i < 6; i++) {
+    Enemy_CollisionBits[i] = 0;
+  }
+
+  for (int i = 0; i < 18; i++) {
+    SprObj_BoundBoxCtrl[i] = 0;
+  }
+
+  for (int i = 0; i < 21*4; i++) {
+    BoundingBoxCoords[i] = 0;
+  }
+}
+
+static void clear_spritedata(void) {
+  for (int i = 0; i < 0x100; i++) {
+    Sprite_Data[i] = 0;
+  }
+}
+
+static void clear_blockbuffers(void) {
+  for (int i = 0; i < 0x1a0; i++) {
+    Block_Buffers[i] = MT_0;
+  }
+}
 
 
 // Set 0's in memory.
@@ -50,17 +320,14 @@ void set_world_and_level(u8 world, u8 level) {
 // SM2MAIN:6f08
 // Signature: [Y] -> []
 void InitializeMemory(u8 i) {
-#ifdef SMB1_MODE
-    memset(&RAM(0x000), 0, 0x160);
-    memset(&RAM(0x200), 0, (usize)0x700 - 0x200);
-    memset(&RAM(0x700), 0, (u8)(i + 1));
-#endif
-#ifdef SMB2J_MODE
-    memset(&RAM(0x000), 0, 0x100);
-    memset(&RAM(0x109), 0, (usize)0x160 - 0x109);
-    memset(&RAM(0x200), 0, (usize)0x700 - 0x200);
-    memset(&RAM(0x700), 0, (u8)(i + 1));
-#endif
+  clear_zero_one_pages();
+  clear_spritedata();
+  clear_vram_page();
+  clear_objects_page();
+  clear_blockbuffers();
+
+  memset(&RAM(0x6a0), 0, (usize)0x700 - 0x6a0);
+  memset(&RAM(0x700), 0, (u8)(i + 1));
 
   // Note: the original sets register "A" to 0. some callers use it.
 }
@@ -1079,11 +1346,9 @@ void ScreenRoutines(void) {
       // OperMode_Task += 1;
     }
 
-    // NES note: Zeros out pages $0300 and $0400
-    for (int i = 0; i < 256; i++) {
-      VRAM_Page[i] = 0;
-      Objects_Page[i] = 0;
-    }
+    clear_vram_page();
+    clear_objects_page();
+
     DrawMushroomIcon();
     ScreenRoutineTask = SRT_UNK_14;
     return;
@@ -1720,9 +1985,9 @@ void SecondaryGameSetup(void) {
   WindFlag = false;
   FlagpoleMusicFlag = 0;
 #endif
-  for (int i = 0; i < 256; i++) {
-    VRAM_Page[i] = 0;
-  }
+
+  clear_vram_page();
+
   GameTimerExpiredFlag = false;
   DisableIntermediate = false;
   BackloadingFlag = false;

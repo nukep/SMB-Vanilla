@@ -6,12 +6,6 @@
 // TODO: Fix aliasing with the $0300 page. Many of the variables there overlap.
 
 
-// These are used largely to zero-out the memory in these regions
-
-#define VRAM_Page                        RAMARRAY(0x0300, 0x100)
-#define Objects_Page                     RAMARRAY(0x0400, 0x100)
-
-
 // Pointers
 // Note: The port accesses data using pointers stored elsewhere instead of the 16-bit values here,
 // but we still store the 16-bit 6502 pointers to support save states (for now).
