@@ -61,7 +61,7 @@ smb2jcore = library('smb2jcore',
 )
 
 smbcore = library('smbcore',
-  ['smbcore.c', 'detectrom.c'],
+  ['smbcore.c', 'detectrom.c', 'ram_6502_serialization.c'],
   include_directories: ['..'],
   c_args: smbcore_args,
   link_with: [smb1core, smb2jcore],

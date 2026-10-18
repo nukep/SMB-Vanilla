@@ -100,10 +100,15 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 void SMB_tick(struct SMB_state *state);
 u8 *SMB_ram(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
+struct SMB_vars *SMB_get_vars(struct SMB_state *state);
 
 // Syncs up internal data structures to match the contents of RAM.
 // Call this after updating the RAM via SMB_ram().
 void SMB_ram_finishwrite(struct SMB_state *state);
+
+struct SMB_vars;
+
+bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len);
 
 #ifdef __cplusplus
 }

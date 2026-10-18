@@ -370,7 +370,7 @@ static void clear_extra1(void) {
   FireballThrowingTimer = 0;
   DeathMusicLoaded = false;
   FlagpoleSoundQueue = 0;
-  CrouchingFlag = 0;
+  CrouchingFlag = false;
   GameTimerSetting = 0;
   DisableCollisionDet = false;
   DemoAction = 0;

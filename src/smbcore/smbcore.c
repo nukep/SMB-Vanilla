@@ -306,6 +306,8 @@ u8 *SMB_ram(struct SMB_state *state) { return state->rammem; }
 
 u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 
+struct SMB_vars *SMB_get_vars(struct SMB_state *state) { return &state->vars; }
+
 void SMB_ram_finishwrite(struct SMB_state *state) {
   // Set a global variable while accessing the RAM values
   SMB_STATE = state;

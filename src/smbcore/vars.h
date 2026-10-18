@@ -228,7 +228,7 @@ struct SMB_vars {
   u8 FireballThrowingTimer;      // 0x0711
   bool DeathMusicLoaded;         // 0x0712
   u8 FlagpoleSoundQueue;         // 0x0713
-  u8 CrouchingFlag;              // 0x0714 - behaves as a boolean. values are 0 and 4 in the original, and is tested for 0/non-0
+  bool CrouchingFlag;              // 0x0714 - behaves as a boolean. values are 0 and 4 in the original, and is tested for 0/non-0
   u8 GameTimerSetting;           // 0x0715
   bool DisableCollisionDet;      // 0x0716
   u8 DemoAction;                 // 0x0717
