@@ -2,8 +2,7 @@
 
 #include "interface.h"
 #include "api.h"
-#include "base.h"
-#include "vars.h"
+#include "vars_redefs.h"
 #include "consts.h"
 #include "detectrom.h"
 

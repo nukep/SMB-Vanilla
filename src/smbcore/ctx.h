@@ -20,7 +20,7 @@ extern "C" {
 #include "smb2j_romarrays.h"
 #endif
 
-#include "vars.h"
+#include "vars_redefs.h"
 #include "consts.h"
 #include "types.h"
 
