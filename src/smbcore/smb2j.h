@@ -26,8 +26,8 @@ void smb2j_sync_data(void);
 void smb2j_set_world_and_level(u8 world, u8 level);
 #define set_world_and_level smb2j_set_world_and_level
 
-void smb2j_InitializeMemory(u8 i);
-#define InitializeMemory smb2j_InitializeMemory
+void smb2j_InitializeMemory_boot(bool warm);
+#define InitializeMemory_boot smb2j_InitializeMemory_boot
 
 void smb2j_dectimers(void);
 #define dectimers smb2j_dectimers

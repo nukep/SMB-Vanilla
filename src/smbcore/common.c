@@ -126,11 +126,11 @@ static void clear_zero_one_pages(void) {
   MusicOffset_Square1 = 0;
   MusicOffset_Triangle = 0;
   PauseSoundQueue = 0;
-  AreaMusicQueue = 0;
-  EventMusicQueue = 0;
-  NoiseSoundQueue = 0;
-  Square2SoundQueue = 0;
-  Square1SoundQueue = 0;
+  AreaMusicQueue = MUSIC_AREA_NONE;
+  EventMusicQueue = MUSIC_EVENT_NONE;
+  NoiseSoundQueue = SOUND_NOISE_NONE;
+  Square2SoundQueue = SOUND_SQ2_NONE;
+  Square1SoundQueue = SOUND_SQ1_NONE;
   VerticalFlipFlag = 0;
   FlagpoleFNum_Y_Pos = 0;
   FlagpoleFNum_YMFDummy = 0;
@@ -308,28 +308,177 @@ static void clear_blockbuffers(void) {
   }
 }
 
+// Sets all variables that would be in $6a0-$74b inclusive to 0.
+static void clear_extra1(void) {
+  BlockBufferColumnPos = 0;
+  for (int i = 0; i < 13; i++) {
+    MetatileBuffer[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    HammerEnemyOffset[i] = 0;
+  }
+  JumpCoinMiscOffset = 0;
+  BrickCoinTimerFlag = false;
+  for (int i = 0; i < 9; i++) {
+    Misc_Collision_Flag[i] = false;
+  }
+  for (int i = 0; i < 4; i++) {
+    Unused_0x6C7[i] = 0;
+  }
+  EnemyFrenzyBuffer = 0;
+  SecondaryHardMode = false;
+  EnemyFrenzyQueue = 0;
+  FireballCounter = 0;
+  DuplicateObj_Offset = 0;
+  LakituReappearTimer = 0;
+  NumberofGroupEnemies = 0;
+  ColorRotateOffset = 0;
+  WarpZoneControl = 0;
+  FireworksCounter = 0;
+  MultiLoopCorrectCntr = 0;
+  MultiLoopPassCntr = 0;
+  JumpspringForce = 0;
+  MaxRangeFromOrigin = 0;
+  BitMFilter = 0;
+  ChangeAreaTimer = 0;
+  SprShuffleAmtOffset = 0;
 
-// Set 0's in memory.
-// The provided number is up to which address in the $0700 page to set to zero.
-// e.g. if i=0x14, then clear up to $0714 inclusive.
-// Doesn't set the stack, between $0160 and $01FF inclusive.
-// On SMB2J, doesn't set $0100 to $0108 inclusive.
-// Note that this port, which doesn't target the 6502, doesn't use the stack at $0160-$01FF at all.
-//
-// SMB:90cc
-// SM2MAIN:6f08
-// Signature: [Y] -> []
-void InitializeMemory(u8 i) {
-  clear_zero_one_pages();
-  clear_spritedata();
-  clear_vram_page();
-  clear_objects_page();
-  clear_blockbuffers();
+  for (int i = 0; i < 3; i++) {
+    SprShuffleAmt[i] = 0;
+  }
 
-  memset(&RAM(0x6a0), 0, (usize)0x700 - 0x6a0);
-  memset(&RAM(0x700), 0, (u8)(i + 1));
+  Player_SprDataOffset = 0;
+  for (int i = 0; i < 23; i++) {
+    Enemy_SprDataOffset[i] = 0;
+  }
 
-  // Note: the original sets register "A" to 0. some callers use it.
+  SavedJoypadBits1 = 0;
+  SavedJoypadBits2 = 0;
+  Player_X_Scroll = 0;
+  Player_XSpeedAbsolute = 0;
+  FrictionAdderHigh = 0;
+  FrictionAdderLow = 0;
+  RunningSpeed = 0;
+  SwimmingFlag = false;
+  Player_X_MoveForce = 0;
+  DiffToHaltJump = 0;
+  JumpOrigin_Y_HighPos = 0;
+  JumpOrigin_Y_Position = 0;
+  VerticalForce = 0;
+  VerticalForceDown = 0;
+  PlayerChangeSizeFlag = false;
+  PlayerAnimTimerSet = 0;
+  PlayerAnimCtrl = 0;
+  JumpspringAnimCtrl = 0;
+  FlagpoleCollisionYPos = 0;
+  PlayerEntranceCtrl = 0;
+  FireballThrowingTimer = 0;
+  DeathMusicLoaded = false;
+  FlagpoleSoundQueue = 0;
+  CrouchingFlag = 0;
+  GameTimerSetting = 0;
+  DisableCollisionDet = false;
+  DemoAction = 0;
+  DemoActionTimer = 0;
+  PrimaryMsgCounter = 0;
+
+  ScreenLeft_PageLoc = 0;
+  ScreenRight_PageLoc = 0;
+  ScreenLeft_X_Pos = 0;
+  ScreenRight_X_Pos = 0;
+
+  ColumnSets = 0;
+  AreaParserTaskNum = 0;
+  CurrentNTAddr_High = 0;
+  CurrentNTAddr_Low = 0;
+  ScrollLock = 0;
+  CurrentPageLoc = 0;
+  CurrentColumnPos = 0;
+  TerrainControl = 0;
+  BackloadingFlag = false;
+  AreaObjectPageLoc = 0;
+  AreaObjectPageSel = false;
+  AreaDataOffset = 0;
+  for (int i = 0; i < 3; i++) {
+    AreaObjOffsetBuffer[i] = 0;
+    AreaObjectLength[i] = 0;
+  }
+  AreaStyle = 0;
+  StaircaseControl = 0;
+  for (int i = 0; i < 3; i++) {
+    MushroomLedgeHalfLen[i] = 0;
+  }
+  EnemyDataOffset = 0;
+  EnemyObjectPageLoc = 0;
+  EnemyObjectPageSel = false;
+  ScreenRoutineTask = SRT_UNK_0;
+  ScrollThirtyTwo = 0;
+  HorizontalScroll = 0;
+  VerticalScroll = 0;
+  ForegroundScenery = 0;
+  BackgroundScenery = 0;
+  CloudTypeOverride = false;
+  BackgroundColorCtrl = 0;
+  LoopCommand = 0;
+  StarFlagTaskControl = 0;
+  TimerControl = 0;
+  CoinTallyFor1Ups = 0;
+  SecondaryMsgCounter = 0;
+  JoypadBitMask1 = 0;
+  JoypadBitMask2 = 0;
+
+#ifdef SMB1_MODE
+  Sprite0HitDetectFlag = false;
+#endif
+#ifdef SMB2J_MODE
+  IRQUpdateFlag = 0;
+  MsgFractional = 0;
+#endif
+}
+
+// Sets all variables that would be in $74c-$76f inclusive to 0.
+static void clear_extra2(void) {
+  AreaType = AREA_WATER;
+  AreaAddrsLOffset = 0;
+  AreaPointer = 0;
+  EntrancePage = 0;
+  AltEntranceControl = 0;
+  CurrentPlayer = 0;
+  PlayerSize = 0;
+  Player_Pos_ForScroll = 0;
+  PlayerStatus = PLAYERSTATUS_SMALL;
+  FetchNewGameTimerFlag = false;
+  JoypadOverride = 0;
+  GameTimerExpiredFlag = false;
+  NumberofLives = 0;
+  HalfwayPage = 0;
+  LevelNumber = 0;
+  Hidden1UpFlag = false;
+  CoinTally = 0;
+  WorldNumber = 0;
+  AreaNumber = 0;
+  ScrollFractional = 0;
+  DisableIntermediate = false;
+  PrimaryHardMode = false;
+  WorldSelectNumber = 0;
+
+#ifdef SMB1_MODE
+  OffScr_NumberofLives = 0;
+  OffScr_HalfwayPage = 0;
+  OffScr_LevelNumber = 0;
+  OffScr_Hidden1UpFlag = false;
+  OffScr_CoinTally = 0;
+  OffScr_WorldNumber = 0;
+  OffScr_AreaNumber = 0;
+#endif
+#ifdef SMB2J_MODE
+  EndControlCntr = 0;
+  BlueColorOfs = 0;
+  BlueDelayFlag = 0;
+  MushroomRetDelay = 0;
+  NameTableSelect = 0;
+  IRQAckFlag = 0;
+#endif
 }
 
 
@@ -401,6 +550,59 @@ static inline void initialize_timers(void) {
   StarInvincibleTimer              = 0;
   ScreenTimer                      = 0;
   WorldEndTimer                    = 0;
+}
+
+
+// Note: The original defined a single InitializeMemory subroutine.
+// This has been split into multiple variants that clear the variables explicitly.
+//
+// SMB:90cc
+// SM2MAIN:6f08
+void InitializeMemory_boot(const bool warm) {
+  clear_zero_one_pages();
+  clear_spritedata();
+  clear_vram_page();
+  clear_objects_page();
+  clear_blockbuffers();
+  clear_extra1();
+  clear_extra2();
+  initialize_timers();
+  initialize_sound_memory();
+
+  OperMode = OM_UNK_0;
+  OperMode_Task = OMT_0_UNK_0;
+  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  DisableScreenFlag = false;
+  ScrollAmount = 0;
+  GamePauseStatus = 0;
+  GamePauseTimer = 0;
+  IntervalTimerControl = 0;
+
+#ifdef SMB1_MODE
+  NameTableSelectSMB1 = 0;
+#endif
+
+  if (!warm) {
+    for (int i = 0; i < 36; i++) {
+      DisplayDigits[i] = 0;
+    }
+
+#ifdef SMB1_MODE
+    WorldSelectEnableFlag = false;
+    ContinueWorld = 0;
+#endif
+#ifdef SMB2J_MODE
+    FantasyW9MsgFlag = 0;
+    FlagpoleMusicFlag = 0;
+    FileListNumber = 0;
+    ContinueMenuSelect = 0;
+    WindFlag = false;
+    CompletedWorlds = 0;
+    HardWorldFlag = false;
+    DiskIOTask = 0;
+    NotColdFlag = 0;
+#endif
+  }
 }
 
 
@@ -1893,8 +2095,16 @@ void InitializeGame(void) {
   }
 #endif
 
-  InitializeMemory(0x6f);
+  // Inlined: InitializeMemory
+  clear_zero_one_pages();
+  clear_spritedata();
+  clear_vram_page();
+  clear_objects_page();
+  clear_blockbuffers();
+  clear_extra1();
+  clear_extra2();
   initialize_sound_memory();
+
   DemoTimer = 0x18;
   LoadAreaPointer();
   InitializeArea();
@@ -1905,14 +2115,21 @@ void InitializeGame(void) {
 // SM2MAIN:6e39
 // Signature: [] -> []
 void InitializeArea(void) {
-  InitializeMemory(0x4b);
+  // Inlined: InitializeMemory
+  clear_zero_one_pages();
+  clear_spritedata();
+  clear_vram_page();
+  clear_objects_page();
+  clear_blockbuffers();
+  clear_extra1();
   initialize_timers();
+
   ScreenLeft_PageLoc = HalfwayPage;
   if (AltEntranceControl != 0) {
     ScreenLeft_PageLoc = EntrancePage;
   }
 
-  // Note: InitializeMemory sets these to 0
+  // Note: clear_extra1() sets these to 0
   // Doing it here again to be explicit
   ScreenLeft_X_Pos = 0;
   CurrentColumnPos = 0;

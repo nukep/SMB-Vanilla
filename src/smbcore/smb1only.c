@@ -5,16 +5,16 @@
 // SMB:8000
 // Signature: [] -> []
 void Reset(void) {
-  u8 initialize_upto = WarmBootValidation == 0xa5 ? 0xd6 : 0xfe;
+  bool warmboot = WarmBootValidation == 0xa5;
 
   for (int i = 0; i < 6; i++) {
     if (DisplayDigits[i] > 9) {
-      initialize_upto = 0xfe;
+      warmboot = false;
       break;
     }
   }
 
-  InitializeMemory(initialize_upto);
+  InitializeMemory_boot(warmboot);
   OperMode = OM_UNK_0;
   apu_dmc_raw(0);
   WarmBootValidation = 0xa5;

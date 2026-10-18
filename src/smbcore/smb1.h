@@ -18,8 +18,8 @@ void smb1_sync_data(void);
 void smb1_set_world_and_level(u8 world, u8 level);
 #define set_world_and_level smb1_set_world_and_level
 
-void smb1_InitializeMemory(u8 i);
-#define InitializeMemory smb1_InitializeMemory
+void smb1_InitializeMemory_boot(bool warm);
+#define InitializeMemory_boot smb1_InitializeMemory_boot
 
 void smb1_dectimers(void);
 #define dectimers smb1_dectimers
