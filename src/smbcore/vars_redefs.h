@@ -306,6 +306,7 @@
 
 #define WarmBootValidation               VAR(WarmBootValidation)
 /* smb1 ----------------------- */
+#ifdef SMB1_MODE
 #define Sprite0HitDetectFlag             VAR(Sprite0HitDetectFlag)
 #define OffScr_NumberofLives             VAR(OffScr_NumberofLives)
 #define OffScr_HalfwayPage               VAR(OffScr_HalfwayPage)
@@ -317,7 +318,9 @@
 #define NumberOfPlayers                  VAR(NumberOfPlayers)
 #define WorldSelectEnableFlag            VAR(WorldSelectEnableFlag)
 #define ContinueWorld                    VAR(ContinueWorld)
+#endif
 /* smb2j ----------------------- */
+#ifdef SMB2J_MODE
 #define FDSBIOS_IRQFlag                  VAR(FDSBIOS_IRQFlag)
 #define IRQUpdateFlag                    VAR(IRQUpdateFlag)
 #define MsgFractional                    VAR(MsgFractional)
@@ -336,6 +339,7 @@
 #define HardWorldFlag                    VAR(HardWorldFlag)
 #define DiskIOTask                       VAR(DiskIOTask)
 #define NotColdFlag                      VAR(NotColdFlag)
+#endif
 
 
 // reuses memory

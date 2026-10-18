@@ -917,10 +917,12 @@ void GameMenuRoutine(void) {
       return;
     }
 
+#ifdef SMB1_MODE
     if ((buttons & BUTTON_U) && ((buttons & BUTTON_D) | (buttons & BUTTON_B))) {
       // A debug feature
       WorldSelectEnableFlag = true;
     }
+#endif
 
     // not really sure why this is done. seems pointless
     SelectTimer = buttons;

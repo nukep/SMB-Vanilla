@@ -2007,10 +2007,6 @@ void AltHard_GetAreaDataAddrs(void) {
   AreaData += 2;
 }
 
-
-#endif
-
-
 static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
   if (HardWorldFlag) {
     // 121 = 0x100 - 0x87
@@ -2058,6 +2054,8 @@ static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
 
   return 0x87;
 }
+
+#endif
 
 
 // SMB:96f2
