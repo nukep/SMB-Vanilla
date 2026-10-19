@@ -1601,8 +1601,11 @@ void ScreenRoutines(void) {
   if (param_1 == SRT_UNK_14) {
     // Inlined: WriteTopScore
     expect(OperMode == OM_UNK_0);
+
     expect(OperMode_Task == OMT_0_UNK_1);
-    WriteDigits(0xb, 0x0);
+    // Inlined: WriteDigits
+    OutputNumbers(0x0);
+
     OperMode_Task = OMT_0_UNK_2;
     return;
   }
@@ -1983,16 +1986,6 @@ void InitializeNameTables(void) {
 }
 
 
-// SMB:8f06
-// SM2MAIN:6d79
-void PrintStatusBarNumbers(const u8 a, const u8 b) {
-  // Old signature: [A] -> []
-
-  OutputNumbers(a);
-  OutputNumbers(b);
-}
-
-
 // SMB:8f11
 // SM2MAIN:6d84
 // Signature: [A] -> []
@@ -2012,6 +2005,10 @@ void OutputNumbers(const u8 sbtype) {
   // sbtype 3,4   2      Coin tally
   // sbtype 5     3      Game timer
 
+  // multiples of 6
+  // these are the addresses AFTER the end of each digits array
+  static const u8 sboffset_lookup[6] = { 0x06, 0x0c, 0x12, 0x18, 0x1e, 0x24 };
+
 #ifdef SMB1_MODE
   static const u8 xpos[6] = { 16, 2, 2, 13, 13, 26 };
   static const u8 ypos[6] = { 23, 3, 3, 3, 3, 3 };
@@ -2025,16 +2022,16 @@ void OutputNumbers(const u8 sbtype) {
 
   const u8 length = sbdata_length[sbtype];
   const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos[sbtype], ypos[sbtype]);
+  const u8 sboffset = sboffset_lookup[sbtype];
 
   VRAM_Buffer1[VRAM_Buffer1_Offset + 0] = ppuaddr >> 8;
   VRAM_Buffer1[VRAM_Buffer1_Offset + 1] = ppuaddr & 0xff;
   VRAM_Buffer1[VRAM_Buffer1_Offset + 2] = length;
 
-  static const u8 sboffset_lookup[6] = { 0x06, 0x0c, 0x12, 0x18, 0x1e, 0x24 };
-
-  const u8 sboffset = sboffset_lookup[sbtype];
 
   for (int i = length; i > 0; i--) {
+    // i = length .. 1
+    // sboffset - length .. sboffset - 1
     VRAM_Buffer1[VRAM_Buffer1_Offset + 3] = DisplayDigits[sboffset - i];
     VRAM_Buffer1_Offset += 1;
   }
@@ -2042,6 +2039,22 @@ void OutputNumbers(const u8 sbtype) {
   VRAM_Buffer1[VRAM_Buffer1_Offset + 3] = 0;
 
   VRAM_Buffer1_Offset += 3;
+
+  // If writing a score, replace the leading 0 with a blank tile
+  // Note: This used to be in WriteDigits, but was moved here for robustness
+
+  bool writing_score = false;
+  writing_score |= sbtype == 0;
+  writing_score |= sbtype == 1;
+#ifdef SMB1_MODE
+  writing_score |= sbtype == 2;
+#endif
+
+  if (writing_score) {
+    if (VRAM_Buffer1[VRAM_Buffer1_Offset - 6] == BGTILE_0) {
+      VRAM_Buffer1[VRAM_Buffer1_Offset - 6] = BGTILE_BLANK_0;
+    }
+  }
 }
 
 
@@ -3854,11 +3867,12 @@ void RunGameTimer(void) {
       // Inlined: DigitsMathRoutine
       add_to_digits_6(&TimerDigits[0], -1);
 
+      // Inlined: PrintStatusBarNumbers
 #ifdef SMB1_MODE
-      PrintStatusBarNumbers(0x5, 0xb);
+      OutputNumbers(0x5);
 #endif
 #ifdef SMB2J_MODE
-      PrintStatusBarNumbers(0x3, 0xb);
+      OutputNumbers(0x3);
 #endif
     }
     break;
@@ -4455,27 +4469,21 @@ void WriteScoreAndCoinTally(void) {
   // Also called "GetSBNybbles" in the SMB1 disassembly
 
 #ifdef SMB1_MODE
+  // Inlined: WriteDigits
   if (CurrentPlayer == 0) {
-    WriteDigits(0x3, 0x1);
+    OutputNumbers(0x3);
+    OutputNumbers(0x1);
   } else {
-    WriteDigits(0x4, 0x2);
+    OutputNumbers(0x4);
+    OutputNumbers(0x2);
   }
 #endif
 
 #ifdef SMB2J_MODE
-  WriteDigits(0x2, 0x1);
+  // Inlined: WriteDigits
+  OutputNumbers(0x2);
+  OutputNumbers(0x1);
 #endif
-}
-
-
-// SMB:bc36
-// SM2MAIN:87ef
-void WriteDigits(const u8 param_1, const u8 param_2) {
-  // Old signature: [A] -> []
-  PrintStatusBarNumbers(param_1, param_2);
-  if (VRAM_Buffer1[VRAM_Buffer1_Offset - 6] == 0) {
-    VRAM_Buffer1[VRAM_Buffer1_Offset - 6] = 0x24;
-  }
 }
 
 
@@ -8079,10 +8087,13 @@ void EndAreaPoints(i32 amount) {
   }
 
   expect(CurrentPlayer < 2);
+
+  // Inlined: WriteDigits
+  OutputNumbers(0x5);
   if (CurrentPlayer == 0) {
-    WriteDigits(0x5, 0x1);
+    OutputNumbers(0x1);
   } else {
-    WriteDigits(0x5, 0x2);
+    OutputNumbers(0x2);
   }
 #endif
 
@@ -8091,7 +8102,9 @@ void EndAreaPoints(i32 amount) {
   if (OperMode != OM_UNK_0) {
     add_to_digits_6(&ScoreDigits_Player1[0], amount);
   }
-  WriteDigits(0x3, 0x1);
+  // Inlined: WriteDigits
+  OutputNumbers(0x3);
+  OutputNumbers(0x1);
 #endif
 }
 
