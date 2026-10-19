@@ -4,20 +4,6 @@
 
 #include <string.h>
 
-static inline i32 amounts_helper(void) {
-  i32 amount = 0;
-  for (int i = 0; i < 6; i++) {
-    amount = amount*10 + DigitModifier[i];
-  }
-  return amount;
-}
-
-static inline void amounts_helper_expect_0(void) {
-  for (int i = 0; i < 6; i++) {
-    expect(DigitModifier[i] == 0);
-  }
-}
-
 static void add_to_digits(u8 *digits, u8 len, i32 amount) {
   // Digits are in big-endian order
   // (i.e. order of reading, so 246 is [2, 4, 6])
@@ -171,16 +157,12 @@ static void clear_zero_one_pages(void) {
   FlagpoleFNum_YMFDummy = 0;
   FlagpoleScore = 0;
 
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 6; i++) {
     FloateyNum_Control[i] = 0;
     FloateyNum_X_Pos[i] = 0;
     FloateyNum_Y_Pos[i] = 0;
     ShellChainCounter[i] = 0;
     FloateyNum_Timer[i] = 0;
-  }
-
-  for (int i = 0; i < 7; i++) {
-    DigitModifier_Minus1[i] = 0;
   }
 }
 
@@ -1407,7 +1389,6 @@ void FloateyNumbersRoutine(const u8 objoff) {
     expect(bVar2 > 0);
     expect(bVar2 < 12);
 
-    amounts_helper_expect_0();
     AddToScore(amounts[bVar2]);
   }
 
@@ -2069,11 +2050,6 @@ void DigitsMathRoutine(u8 *digits, i32 amount) {
 
   if (OperMode != OM_UNK_0) {
     add_to_digits(digits, 6, amount);
-  }
-
-  // Zero out DigitModifier_Minus1
-  for (int i = 0; i <= 6; i++) {
-    DigitModifier_Minus1[i] = 0;
   }
 }
 
@@ -3883,8 +3859,9 @@ void RunGameTimer(void) {
         EventMusicQueue = MUSIC_EVENT_TIMERUNNINGOUT;
       }
       GameTimerCtrlTimer = 0x18;
-      amounts_helper_expect_0();
+
       DigitsMathRoutine(&TimerDigits[0], -1);
+
       PrintStatusBarNumbers(ssw(0xa4, 0xa2));
     }
     break;
@@ -3987,7 +3964,7 @@ void FlagpoleRoutine(void) {
         Square2SoundQueue = SOUND_SQ2_1UP;
       } else {
         expect(FlagpoleScore < 5);
-        amounts_helper_expect_0();
+
         AddToScore(amounts[FlagpoleScore]);
       }
       GameEngineSubroutine = GR_UNK_5;
@@ -4075,7 +4052,7 @@ void Setup_Vine(const u8 param_1, const u8 param_2) {
     // which we've designated as a temporary register used the Gfx subroutines.
     Enemy_PageLoc[param_1] = Fireball_Y_Position[1];
     Enemy_X_Position[param_1] = rEF;
-    Enemy_Y_Position[param_1] = DigitModifier[3];
+    Enemy_Y_Position[param_1] = 0;  // This is DigitModifier[3] in the original, but it's always 0 unless preparing it for DigitsMathRoutine
   }
 
   if (VineFlagOffset == 0) {
@@ -4424,8 +4401,6 @@ void MiscObjectsCore(void) {
 // SM2MAIN:87c3
 // Signature: [] -> []
 void GiveOneCoin(void) {
-  amounts_helper_expect_0();
-
 #ifdef SMB1_MODE
   if (CurrentPlayer == 0) {
     DigitsMathRoutine(&CoinDigits_Player1[0], 1);
@@ -4443,7 +4418,7 @@ void GiveOneCoin(void) {
     NumberofLives += 1;
     Square2SoundQueue = SOUND_SQ2_1UP;
   }
-  amounts_helper_expect_0();
+
   AddToScore(20);
 }
 
@@ -4810,7 +4785,7 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(sVar1);
   Player_Y_Speed = -2;
-  amounts_helper_expect_0();
+
   AddToScore(5);
 }
 
@@ -8071,7 +8046,6 @@ void AwardTimerCastle(void) {
     Square2SoundQueue = SOUND_SQ2_TIMER_TICK;
   }
 
-  amounts_helper_expect_0();
   DigitsMathRoutine(&TimerDigits[0], -1);
 
   EndAreaPoints(5);

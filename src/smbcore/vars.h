@@ -146,14 +146,11 @@
 #define FlagpoleFNum_YMFDummy            RAM(0x010E)
 #define FlagpoleScore                    RAM(0x010F)
 
-#define FloateyNum_Control               RAMARRAY(0x0110, 7)
-#define FloateyNum_X_Pos                 RAMARRAY(0x0117, 7)
-#define FloateyNum_Y_Pos                 RAMARRAY(0x011E, 7)
-#define ShellChainCounter                RAMARRAY(0x0125, 7)
-#define FloateyNum_Timer                 RAMARRAY(0x012C, 7)
-
-#define DigitModifier_Minus1             RAMARRAY(0x0133, 7)
-#define DigitModifier                    (DigitModifier_Minus1 + 1)
+#define FloateyNum_Control               RAMARRAY(0x0110, 6)
+#define FloateyNum_X_Pos                 RAMARRAY(0x0117, 6)
+#define FloateyNum_Y_Pos                 RAMARRAY(0x011E, 6)
+#define ShellChainCounter                RAMARRAY(0x0125, 6)
+#define FloateyNum_Timer                 RAMARRAY(0x012C, 6)
 
 #define Sprite_Data                      RAMARRAY(0x0200, 0x100)
 
