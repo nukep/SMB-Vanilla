@@ -122,9 +122,6 @@ void smb2j_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb2j_InitializeNameTables(void);
 #define InitializeNameTables smb2j_InitializeNameTables
 
-void smb2j_OutputNumbers(u8 param_1);
-#define OutputNumbers smb2j_OutputNumbers
-
 void smb2j_UpdateTopScore(void);
 #define UpdateTopScore smb2j_UpdateTopScore
 

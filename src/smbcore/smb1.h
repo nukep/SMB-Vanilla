@@ -120,9 +120,6 @@ void smb1_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb1_InitializeNameTables(void);
 #define InitializeNameTables smb1_InitializeNameTables
 
-void smb1_OutputNumbers(u8 param_1);
-#define OutputNumbers smb1_OutputNumbers
-
 void smb1_UpdateTopScore(void);
 #define UpdateTopScore smb1_UpdateTopScore
 

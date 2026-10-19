@@ -1,33 +1,7 @@
 #include "ctx.h"
 #include "types.h"
 #include "vars.h"
-
-#include <string.h>
-
-static void add_to_digits(u8 *digits, u8 len, i32 amount) {
-  // Digits are in big-endian order
-  // (i.e. order of reading, so 246 is [2, 4, 6])
-  //
-  // A 32-bit value can hold up to 9 digits (999,999,999)
-
-  expect(len <= 9);
-
-  u32 value = 0;
-  for (int i = 0; i < len; i++) {
-    value = value*10 + digits[i];
-  }
-
-  value += (u32)amount;
-
-  for (int i = 0; i < len; i++) {
-    digits[len-i-1] = value % 10;
-    value = value / 10;
-  }
-}
-
-static void add_to_digits_6(u8 *digits, i32 amount) {
-  add_to_digits(digits, 6, amount);
-}
+#include "util.h"
 
 
 void sync_data(void) {
@@ -1604,7 +1578,7 @@ void ScreenRoutines(void) {
 
     expect(OperMode_Task == OMT_0_UNK_1);
     // Inlined: WriteDigits
-    OutputNumbers(0x0);
+    draw_top_score_digits();
 
     OperMode_Task = OMT_0_UNK_2;
     return;
@@ -1983,78 +1957,6 @@ void InitializeNameTables(void) {
   VRAM_Buffer1[0] = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
-}
-
-
-// SMB:8f11
-// SM2MAIN:6d84
-// Signature: [A] -> []
-void OutputNumbers(const u8 sbtype) {
-  if (sbtype >= 6) {
-    return;
-  }
-
-  // NES note: SMB2J bounds-checks for sbtype < 6, even though the lookups aren't that long anymore.
-#ifdef SMB2J_MODE
-  expect(sbtype < 4);
-#endif
-
-  //        SMB1  SMB2J
-  // sbtype 0     0      Top score display on title screen
-  // sbtype 1,2   1      Player score
-  // sbtype 3,4   2      Coin tally
-  // sbtype 5     3      Game timer
-
-  // multiples of 6
-  // these are the addresses AFTER the end of each digits array
-  static const u8 sboffset_lookup[6] = { 0x06, 0x0c, 0x12, 0x18, 0x1e, 0x24 };
-
-#ifdef SMB1_MODE
-  static const u8 xpos[6] = { 16, 2, 2, 13, 13, 26 };
-  static const u8 ypos[6] = { 23, 3, 3, 3, 3, 3 };
-  static const u8 sbdata_length[6] = { 6, 6, 6, 2, 2, 3 };
-#endif
-#ifdef SMB2J_MODE
-  static const u8 xpos[6] = { 15, 2, 13, 26 };
-  static const u8 ypos[6] = { 23, 3, 3, 3 };
-  static const u8 sbdata_length[4] = { 6, 6, 2, 3 };
-#endif
-
-  const u8 length = sbdata_length[sbtype];
-  const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos[sbtype], ypos[sbtype]);
-  const u8 sboffset = sboffset_lookup[sbtype];
-
-  VRAM_Buffer1[VRAM_Buffer1_Offset + 0] = ppuaddr >> 8;
-  VRAM_Buffer1[VRAM_Buffer1_Offset + 1] = ppuaddr & 0xff;
-  VRAM_Buffer1[VRAM_Buffer1_Offset + 2] = length;
-
-
-  for (int i = length; i > 0; i--) {
-    // i = length .. 1
-    // sboffset - length .. sboffset - 1
-    VRAM_Buffer1[VRAM_Buffer1_Offset + 3] = DisplayDigits[sboffset - i];
-    VRAM_Buffer1_Offset += 1;
-  }
-
-  VRAM_Buffer1[VRAM_Buffer1_Offset + 3] = 0;
-
-  VRAM_Buffer1_Offset += 3;
-
-  // If writing a score, replace the leading 0 with a blank tile
-  // Note: This used to be in WriteDigits, but was moved here for robustness
-
-  bool writing_score = false;
-  writing_score |= sbtype == 0;
-  writing_score |= sbtype == 1;
-#ifdef SMB1_MODE
-  writing_score |= sbtype == 2;
-#endif
-
-  if (writing_score) {
-    if (VRAM_Buffer1[VRAM_Buffer1_Offset - 6] == BGTILE_0) {
-      VRAM_Buffer1[VRAM_Buffer1_Offset - 6] = BGTILE_BLANK_0;
-    }
-  }
 }
 
 
@@ -3868,12 +3770,7 @@ void RunGameTimer(void) {
       add_to_digits_6(&TimerDigits[0], -1);
 
       // Inlined: PrintStatusBarNumbers
-#ifdef SMB1_MODE
-      OutputNumbers(0x5);
-#endif
-#ifdef SMB2J_MODE
-      OutputNumbers(0x3);
-#endif
+      draw_timer_digits();
     }
     break;
   }
@@ -4471,18 +4368,18 @@ void WriteScoreAndCoinTally(void) {
 #ifdef SMB1_MODE
   // Inlined: WriteDigits
   if (CurrentPlayer == 0) {
-    OutputNumbers(0x3);
-    OutputNumbers(0x1);
+    draw_player1_coin_digits();
+    draw_player1_score_digits();
   } else {
-    OutputNumbers(0x4);
-    OutputNumbers(0x2);
+    draw_player2_coin_digits();
+    draw_player2_score_digits();
   }
 #endif
 
 #ifdef SMB2J_MODE
   // Inlined: WriteDigits
-  OutputNumbers(0x2);
-  OutputNumbers(0x1);
+  draw_player1_coin_digits();
+  draw_player1_score_digits();
 #endif
 }
 
@@ -8089,11 +7986,11 @@ void EndAreaPoints(i32 amount) {
   expect(CurrentPlayer < 2);
 
   // Inlined: WriteDigits
-  OutputNumbers(0x5);
+  draw_timer_digits();
   if (CurrentPlayer == 0) {
-    OutputNumbers(0x1);
+    draw_player1_score_digits();
   } else {
-    OutputNumbers(0x2);
+    draw_player2_score_digits();
   }
 #endif
 
@@ -8103,8 +8000,8 @@ void EndAreaPoints(i32 amount) {
     add_to_digits_6(&ScoreDigits_Player1[0], amount);
   }
   // Inlined: WriteDigits
-  OutputNumbers(0x3);
-  OutputNumbers(0x1);
+  draw_timer_digits();
+  draw_player1_score_digits();
 #endif
 }
 

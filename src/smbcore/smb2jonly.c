@@ -1,5 +1,6 @@
 #include "ctx.h"
 #include "vars.h"
+#include "util.h"
 
 
 // read $4032
@@ -1028,7 +1029,7 @@ void ScreenSubsForFinalRoom(void) {
     // Inlined: RevealPrincess
 
     // Inlined: PrintStatusBarNumbers
-    OutputNumbers(0x3);
+    draw_timer_digits();
 
     SoundEngineJsrOperandHi = 0xcc;
     SoundEngineJsrOperandLo = 0x5f;
