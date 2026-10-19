@@ -113,6 +113,15 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         // If it's 5, it's drawing the title screen.
         // The original would use this area of memory, but this port does not.
         CMPVAR_ARRAY(VRAM_Data1, 0x40);
+
+        // The SMB1 title screen overwrites these in the original,
+        // because the memory overlaps them.
+        // This port doesn't touch them.
+        // The original clears these by the next frame anyway.
+        CMPVAR_ARRAY(SprObject_X_MoveForce, 22);
+        CMPVAR_ARRAY(SprObject_YMF_Dummy, 22);
+        CMPVAR_ARRAY(Bubble_YMF_Dummy, 3);
+        CMPVAR_ARRAY(SprObject_Y_MoveForce, 22);
       }
 
       // if (SMB_which_game(userdata->smb_state) == GAME_SMB1) {

@@ -124,12 +124,6 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8_array  (2, Block_Orig_XPos)
 // V_u8_array  (7, AttributeBuffer)
 
-V_i8_array  (22, SprObject_X_MoveForce)
-
-V_u8_array  (22, SprObject_YMF_Dummy)
-
-V_u8_array  (3, Bubble_YMF_Dummy)
-V_i8_array  (22, SprObject_Y_MoveForce)
 V_i8        (MaximumLeftSpeed)
 V_i8        (MaximumRightSpeed)
 
