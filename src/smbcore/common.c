@@ -1602,7 +1602,7 @@ void ScreenRoutines(void) {
     // Inlined: WriteTopScore
     expect(OperMode == OM_UNK_0);
     expect(OperMode_Task == OMT_0_UNK_1);
-    WriteDigits(0xfa);
+    WriteDigits(0xb, 0x0);
     OperMode_Task = OMT_0_UNK_2;
     return;
   }
@@ -1985,19 +1985,18 @@ void InitializeNameTables(void) {
 
 // SMB:8f06
 // SM2MAIN:6d79
-// Signature: [A] -> []
-void PrintStatusBarNumbers(const u8 param_1) {
-  OutputNumbers(param_1);
-  OutputNumbers(param_1 >> 4);
+void PrintStatusBarNumbers(const u8 a, const u8 b) {
+  // Old signature: [A] -> []
+
+  OutputNumbers(a);
+  OutputNumbers(b);
 }
 
 
 // SMB:8f11
 // SM2MAIN:6d84
 // Signature: [A] -> []
-void OutputNumbers(const u8 param_1) {
-  const u8 sbtype = (param_1 + 1) & 0xf;
-
+void OutputNumbers(const u8 sbtype) {
   if (sbtype >= 6) {
     return;
   }
@@ -3855,7 +3854,12 @@ void RunGameTimer(void) {
       // Inlined: DigitsMathRoutine
       add_to_digits_6(&TimerDigits[0], -1);
 
-      PrintStatusBarNumbers(ssw(0xa4, 0xa2));
+#ifdef SMB1_MODE
+      PrintStatusBarNumbers(0x5, 0xb);
+#endif
+#ifdef SMB2J_MODE
+      PrintStatusBarNumbers(0x3, 0xb);
+#endif
     }
     break;
   }
@@ -4450,21 +4454,25 @@ void AddToScore(const i32 amount) {
 void WriteScoreAndCoinTally(void) {
   // Also called "GetSBNybbles" in the SMB1 disassembly
 
-  #ifdef SMB1_MODE
-    WriteDigits(CurrentPlayer == 0 ? 0x02 : 0x13);
-  #endif
+#ifdef SMB1_MODE
+  if (CurrentPlayer == 0) {
+    WriteDigits(0x3, 0x1);
+  } else {
+    WriteDigits(0x4, 0x2);
+  }
+#endif
 
-  #ifdef SMB2J_MODE
-    WriteDigits(0x01);
-  #endif
+#ifdef SMB2J_MODE
+  WriteDigits(0x2, 0x1);
+#endif
 }
 
 
 // SMB:bc36
 // SM2MAIN:87ef
-// Signature: [A] -> []
-void WriteDigits(const u8 param_1) {
-  PrintStatusBarNumbers(param_1);
+void WriteDigits(const u8 param_1, const u8 param_2) {
+  // Old signature: [A] -> []
+  PrintStatusBarNumbers(param_1, param_2);
   if (VRAM_Buffer1[VRAM_Buffer1_Offset - 6] == 0) {
     VRAM_Buffer1[VRAM_Buffer1_Offset - 6] = 0x24;
   }
@@ -8071,7 +8079,11 @@ void EndAreaPoints(i32 amount) {
   }
 
   expect(CurrentPlayer < 2);
-  WriteDigits(CurrentPlayer == 0 ? 0x04 : 0x14);
+  if (CurrentPlayer == 0) {
+    WriteDigits(0x5, 0x1);
+  } else {
+    WriteDigits(0x5, 0x2);
+  }
 #endif
 
 #ifdef SMB2J_MODE
@@ -8079,7 +8091,7 @@ void EndAreaPoints(i32 amount) {
   if (OperMode != OM_UNK_0) {
     add_to_digits_6(&ScoreDigits_Player1[0], amount);
   }
-  WriteDigits(2);
+  WriteDigits(0x3, 0x1);
 #endif
 }
 

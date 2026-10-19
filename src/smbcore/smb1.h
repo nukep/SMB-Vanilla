@@ -120,7 +120,7 @@ void smb1_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb1_InitializeNameTables(void);
 #define InitializeNameTables smb1_InitializeNameTables
 
-void smb1_PrintStatusBarNumbers(u8 param_1);
+void smb1_PrintStatusBarNumbers(u8 param_1, u8 param_2);
 #define PrintStatusBarNumbers smb1_PrintStatusBarNumbers
 
 void smb1_OutputNumbers(u8 param_1);
@@ -333,7 +333,7 @@ void smb1_AddToScore(i32 amount);
 void smb1_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb1_WriteScoreAndCoinTally
 
-void smb1_WriteDigits(u8 param_1);
+void smb1_WriteDigits(u8 param_1, u8 param_2);
 #define WriteDigits smb1_WriteDigits
 
 void smb1_SetupPowerUp(u8 param_1);

@@ -1026,7 +1026,7 @@ void ScreenSubsForFinalRoom(void) {
   }
   if (ScreenRoutineTask == SRT_W8SMB2J_UNK_6) {
     // Inlined: RevealPrincess
-    PrintStatusBarNumbers(0xa2);
+    PrintStatusBarNumbers(0x3, 0xb);
     SoundEngineJsrOperandHi = 0xcc;
     SoundEngineJsrOperandLo = 0x5f;
     // TODO: replace with named constant once fds sound engine code is implemented

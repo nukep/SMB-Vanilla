@@ -122,7 +122,7 @@ void smb2j_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb2j_InitializeNameTables(void);
 #define InitializeNameTables smb2j_InitializeNameTables
 
-void smb2j_PrintStatusBarNumbers(u8 param_1);
+void smb2j_PrintStatusBarNumbers(u8 param_1, u8 param_2);
 #define PrintStatusBarNumbers smb2j_PrintStatusBarNumbers
 
 void smb2j_OutputNumbers(u8 param_1);
@@ -326,7 +326,7 @@ void smb2j_AddToScore(i32 amount);
 void smb2j_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb2j_WriteScoreAndCoinTally
 
-void smb2j_WriteDigits(u8 param_1);
+void smb2j_WriteDigits(u8 param_1, u8 param_2);
 #define WriteDigits smb2j_WriteDigits
 
 void smb2j_SetupPowerUp(u8 param_1);
