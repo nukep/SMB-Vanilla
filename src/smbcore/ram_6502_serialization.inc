@@ -322,6 +322,7 @@ V_bool      (0x07CA, AltRegContentFlag)
 
 V_u8        (0x07FF, WarmBootValidation)
 /* smb1 ----------------------- */
+#ifdef SMB1_LAYOUT
 V_bool      (0x0722, Sprite0HitDetectFlag)
 V_u8        (0x0761, OffScr_NumberofLives)
 V_u8        (0x0762, OffScr_HalfwayPage)
@@ -342,7 +343,9 @@ V_u8_array  (0x07F5, 6, TimerDigits)
 
 V_bool      (0x07FC, WorldSelectEnableFlag)
 V_u8        (0x07FD, ContinueWorld)
+#endif
 /* smb2j ----------------------- */
+#ifdef SMB2J_LAYOUT
 V_u8        (0x0101, FDSBIOS_IRQFlag)
 V_u8        (0x0722, IRQUpdateFlag)
 V_u8        (0x0749, MsgFractional)
@@ -367,3 +370,4 @@ V_u8        (0x07FA, CompletedWorlds)
 V_bool      (0x07FB, HardWorldFlag)
 V_u8        (0x07FC, DiskIOTask)
 V_u8        (0x07FD, NotColdFlag)
+#endif

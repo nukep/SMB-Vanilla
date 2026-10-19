@@ -108,7 +108,7 @@ void SMB_ram_finishwrite(struct SMB_state *state);
 
 struct SMB_vars;
 
-bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len);
+bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
 
 #ifdef __cplusplus
 }

@@ -55,8 +55,9 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
   u8 ram[0x800];
   struct MovieButtons movie_buttons;
 
-
   struct SMB_vars movie_vars;
+
+  const int which_game = SMB_which_game(userdata->smb_state);
 
   while (movie_next(movie, &movie_buttons, ram)) {
 
@@ -67,7 +68,7 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 
       struct SMB_vars *compareto = SMB_get_vars(userdata->smb_state);
 
-      if (!SMB_deserialize_vars_from_nes(&movie_vars, &ram[0], sizeof(ram))) {
+      if (!SMB_deserialize_vars_from_nes(&movie_vars, &ram[0], sizeof(ram), which_game)) {
         return false;
       }
 
