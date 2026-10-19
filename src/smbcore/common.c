@@ -25,6 +25,10 @@ static void add_to_digits(u8 *digits, u8 len, i32 amount) {
   }
 }
 
+static void add_to_digits_6(u8 *digits, i32 amount) {
+  add_to_digits(digits, 6, amount);
+}
+
 
 void sync_data(void) {
   // The engine defines some internal data structures
@@ -2042,18 +2046,6 @@ void OutputNumbers(const u8 param_1) {
 }
 
 
-// SMB:8f5f
-// SM2MAIN:6dd2
-void DigitsMathRoutine(u8 *digits, i32 amount) {
-  // Old signature: [Y] -> []
-  // Y was an offset to the end of digits in the DisplayDigits array
-
-  if (OperMode != OM_UNK_0) {
-    add_to_digits(digits, 6, amount);
-  }
-}
-
-
 static void TopScoreCheck(const u8 score[6]) {
   // scan the digits from left to right
   for (int i = 0; i < 6; i++) {
@@ -3860,7 +3852,8 @@ void RunGameTimer(void) {
       }
       GameTimerCtrlTimer = 0x18;
 
-      DigitsMathRoutine(&TimerDigits[0], -1);
+      // Inlined: DigitsMathRoutine
+      add_to_digits_6(&TimerDigits[0], -1);
 
       PrintStatusBarNumbers(ssw(0xa4, 0xa2));
     }
@@ -4401,16 +4394,19 @@ void MiscObjectsCore(void) {
 // SM2MAIN:87c3
 // Signature: [] -> []
 void GiveOneCoin(void) {
+  // Inlined: DigitsMathRoutine
+  if (OperMode != OM_UNK_0) {
 #ifdef SMB1_MODE
-  if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&CoinDigits_Player1[0], 1);
-  } else {
-    DigitsMathRoutine(&CoinDigits_Player2[0], 1);
-  }
+    if (CurrentPlayer == 0) {
+      add_to_digits_6(&CoinDigits_Player1[0], 1);
+    } else {
+      add_to_digits_6(&CoinDigits_Player2[0], 1);
+    }
 #endif
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&CoinDigits_Player1[0], 1);
+    add_to_digits_6(&CoinDigits_Player1[0], 1);
 #endif
+  }
 
   CoinTally += 1;
   if (CoinTally == 100) {
@@ -4429,17 +4425,20 @@ void AddToScore(const i32 amount) {
   // Old signature: [] -> []
   // Modified to accept addend
 
+  // Inlined: DigitsMathRoutine
+  if (OperMode != OM_UNK_0) {
 #ifdef SMB1_MODE
-  if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
-  } else {
-    DigitsMathRoutine(&ScoreDigits_Player2[0], amount);
-  }
+    if (CurrentPlayer == 0) {
+      add_to_digits_6(&ScoreDigits_Player1[0], amount);
+    } else {
+      add_to_digits_6(&ScoreDigits_Player2[0], amount);
+    }
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
+    add_to_digits_6(&ScoreDigits_Player1[0], amount);
 #endif
+  }
 
   WriteScoreAndCoinTally();
 }
@@ -8046,7 +8045,10 @@ void AwardTimerCastle(void) {
     Square2SoundQueue = SOUND_SQ2_TIMER_TICK;
   }
 
-  DigitsMathRoutine(&TimerDigits[0], -1);
+  // Inlined: DigitsMathRoutine
+  if (OperMode != OM_UNK_0) {
+    add_to_digits_6(&TimerDigits[0], -1);
+  }
 
   EndAreaPoints(5);
 }
@@ -8059,17 +8061,24 @@ void EndAreaPoints(i32 amount) {
   // Modified to accept addend
 
 #ifdef SMB1_MODE
-  if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
-  } else {
-    DigitsMathRoutine(&ScoreDigits_Player2[0], amount);
+  // Inlined: DigitsMathRoutine
+  if (OperMode != OM_UNK_0) {
+    if (CurrentPlayer == 0) {
+      add_to_digits_6(&ScoreDigits_Player1[0], amount);
+    } else {
+      add_to_digits_6(&ScoreDigits_Player2[0], amount);
+    }
   }
+
   expect(CurrentPlayer < 2);
   WriteDigits(CurrentPlayer == 0 ? 0x04 : 0x14);
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
+  // Inlined: DigitsMathRoutine
+  if (OperMode != OM_UNK_0) {
+    add_to_digits_6(&ScoreDigits_Player1[0], amount);
+  }
   WriteDigits(2);
 #endif
 }

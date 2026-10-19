@@ -128,9 +128,6 @@ void smb2j_PrintStatusBarNumbers(u8 param_1);
 void smb2j_OutputNumbers(u8 param_1);
 #define OutputNumbers smb2j_OutputNumbers
 
-void smb2j_DigitsMathRoutine(u8 *digits, i32 amount);
-#define DigitsMathRoutine smb2j_DigitsMathRoutine
-
 void smb2j_UpdateTopScore(void);
 #define UpdateTopScore smb2j_UpdateTopScore
 

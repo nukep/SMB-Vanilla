@@ -126,9 +126,6 @@ void smb1_PrintStatusBarNumbers(u8 param_1);
 void smb1_OutputNumbers(u8 param_1);
 #define OutputNumbers smb1_OutputNumbers
 
-void smb1_DigitsMathRoutine(u8 *digits, i32 amount);
-#define DigitsMathRoutine smb1_DigitsMathRoutine
-
 void smb1_UpdateTopScore(void);
 #define UpdateTopScore smb1_UpdateTopScore
 
