@@ -1,0 +1,126 @@
+// Have an bunch of unsorted "utility" functions here until they find a better home
+// These should all be static-inline
+
+#ifndef SMBCORE_UTIL_H
+#define SMBCORE_UTIL_H
+
+#include "ctx.h"
+
+static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {
+  // Digits are in big-endian order
+  // (i.e. order of reading, so 246 is [2, 4, 6])
+  //
+  // A 32-bit value can hold up to 9 digits (999,999,999)
+
+  expect(len <= 9);
+
+  u32 value = 0;
+  for (int i = 0; i < len; i++) {
+    value = value*10 + digits[i];
+  }
+
+  value += (u32)amount;
+
+  for (int i = 0; i < len; i++) {
+    digits[len-i-1] = value % 10;
+    value = value / 10;
+  }
+}
+
+static inline void add_to_digits_6(u8 *digits, i32 amount) {
+  add_to_digits(digits, 6, amount);
+}
+
+static inline void draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
+  const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
+
+  // VRAM_Buffer1_Offset is not big enough to wraparound
+  expect(VRAM_Buffer1_Offset < 256 - 3 - length);
+
+  u8 off = VRAM_Buffer1_Offset;
+
+  VRAM_Buffer1[off++] = ppuaddr >> 8;
+  VRAM_Buffer1[off++] = ppuaddr & 0xff;
+  VRAM_Buffer1[off++] = length;
+
+  for (int i = 0; i < length; i++) {
+    VRAM_Buffer1[off++] = digits[i];
+  }
+
+  VRAM_Buffer1[off] = 0;
+  VRAM_Buffer1_Offset = off;
+}
+
+// Specialized from OutputNumbers
+static inline void draw_top_score_digits(void) {
+  const u8 xpos = ssw(16, 15);
+  const u8 ypos = 23;
+  const u8 length = 6;
+
+  draw_digits(xpos, ypos, &ScoreDigits_Top[0], length);
+
+  // Replace the leading 0 with a blank tile
+
+  const u8 off = VRAM_Buffer1_Offset;
+  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
+    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  }
+}
+
+static inline void draw_player_score_digits_helper(const u8 *digits) {
+  const u8 xpos = 2;
+  const u8 ypos = 3;
+  const u8 length = 6;
+
+  draw_digits(xpos, ypos, digits, length);
+
+  // Replace the leading 0 with a blank tile
+
+  const u8 off = VRAM_Buffer1_Offset;
+  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
+    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  }
+}
+
+static inline void draw_player_coin_digits_helper(const u8 *digits) {
+  const u8 xpos = 13;
+  const u8 ypos = 3;
+  const u8 length = 2;
+
+  draw_digits(xpos, ypos, digits+4, length);
+}
+
+// Specialized from OutputNumbers
+static inline void draw_player1_score_digits(void) {
+  draw_player_score_digits_helper(&ScoreDigits_Player1[0]);
+}
+
+// Specialized from OutputNumbers
+static inline void draw_player1_coin_digits(void) {
+  draw_player_coin_digits_helper(&CoinDigits_Player1[0]);
+}
+
+#ifdef SMB1_MODE
+// Specialized from OutputNumbers
+static inline void draw_player2_score_digits(void) {
+  draw_player_score_digits_helper(&ScoreDigits_Player2[0]);
+}
+
+// Specialized from OutputNumbers
+static inline void draw_player2_coin_digits(void) {
+  draw_player_coin_digits_helper(&CoinDigits_Player2[0]);
+}
+#endif
+
+// Specialized from OutputNumbers
+static inline void draw_timer_digits(void) {
+  const u8 xpos = 26;
+  const u8 ypos = 3;
+  const u8 length = 3;
+
+  // Draw the last 3 digits of TimerDigits
+  draw_digits(xpos, ypos, &TimerDigits[3], length);
+}
+
+
+#endif

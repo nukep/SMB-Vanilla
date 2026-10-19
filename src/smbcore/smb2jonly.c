@@ -1,5 +1,6 @@
 #include "ctx.h"
 #include "vars.h"
+#include "util.h"
 
 
 // read $4032
@@ -99,7 +100,7 @@ void Reset(void) {
   bool warmboot = WarmBootValidation == 0xa5;
 
   for (int i = 0; i < 6; i++) {
-    if (DisplayDigits[i] > 9) {
+    if (ScoreDigits_Top[i] > 9) {
       warmboot = false;
       break;
     }
@@ -818,8 +819,11 @@ void GameOverMenu(void) {
   LevelNumber = 0;
   AreaNumber = 0;
   CoinTally = 0;
-  for (int i = 0; i < 12; i++) {
-    DisplayDigits[i + 6] = 0;
+  for (int i = 0; i < 6; i++) {
+    ScoreDigits_Player1[i] = 0;
+  }
+  for (int i = 0; i < 6; i++) {
+    CoinDigits_Player1[i] = 0;
   }
   Hidden1UpFlag = true;
   ContinueGame();
@@ -1023,7 +1027,10 @@ void ScreenSubsForFinalRoom(void) {
   }
   if (ScreenRoutineTask == SRT_W8SMB2J_UNK_6) {
     // Inlined: RevealPrincess
-    PrintStatusBarNumbers(0xa2);
+
+    // Inlined: PrintStatusBarNumbers
+    draw_timer_digits();
+
     SoundEngineJsrOperandHi = 0xcc;
     SoundEngineJsrOperandLo = 0x5f;
     // TODO: replace with named constant once fds sound engine code is implemented
@@ -1099,8 +1106,8 @@ void AwardExtraLives(void) {
       SelectTimer = 0x30;
       Square2SoundQueue = SOUND_SQ2_1UP;
       NumberofLives -= 1;
-      DigitModifier[1] = 1;
-      EndAreaPoints();
+
+      EndAreaPoints(10000);
       return;
     }
   }

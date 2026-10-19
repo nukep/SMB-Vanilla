@@ -122,20 +122,8 @@ void smb2j_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb2j_InitializeNameTables(void);
 #define InitializeNameTables smb2j_InitializeNameTables
 
-void smb2j_PrintStatusBarNumbers(u8 param_1);
-#define PrintStatusBarNumbers smb2j_PrintStatusBarNumbers
-
-void smb2j_OutputNumbers(u8 param_1);
-#define OutputNumbers smb2j_OutputNumbers
-
-void smb2j_DigitsMathRoutine(u8 param_1);
-#define DigitsMathRoutine smb2j_DigitsMathRoutine
-
 void smb2j_UpdateTopScore(void);
 #define UpdateTopScore smb2j_UpdateTopScore
-
-void smb2j_TopScoreCheck(u8 param_1);
-#define TopScoreCheck smb2j_TopScoreCheck
 
 void smb2j_InitializeArea(void);
 #define InitializeArea smb2j_InitializeArea
@@ -326,14 +314,11 @@ void smb2j_MiscObjectsCore(void);
 void smb2j_GiveOneCoin(void);
 #define GiveOneCoin smb2j_GiveOneCoin
 
-void smb2j_AddToScore(void);
+void smb2j_AddToScore(i32 amount);
 #define AddToScore smb2j_AddToScore
 
 void smb2j_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb2j_WriteScoreAndCoinTally
-
-void smb2j_WriteDigits(u8 param_1);
-#define WriteDigits smb2j_WriteDigits
 
 void smb2j_SetupPowerUp(u8 param_1);
 #define SetupPowerUp smb2j_SetupPowerUp
@@ -674,7 +659,7 @@ void smb2j_GameTimerFireworks(u8 param_1);
 void smb2j_AwardTimerCastle(void);
 #define AwardTimerCastle smb2j_AwardTimerCastle
 
-void smb2j_EndAreaPoints(void);
+void smb2j_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb2j_EndAreaPoints
 
 void smb2j_DrawStarFlag(u8 param_1);

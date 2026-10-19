@@ -1,5 +1,6 @@
 #include "ctx.h"
 #include "vars.h"
+#include "util.h"
 
 
 // SMB:8000
@@ -8,7 +9,7 @@ void Reset(void) {
   bool warmboot = WarmBootValidation == 0xa5;
 
   for (int i = 0; i < 6; i++) {
-    if (DisplayDigits[i] > 9) {
+    if (ScoreDigits_Top[i] > 9) {
       warmboot = false;
       break;
     }

@@ -146,14 +146,11 @@
 #define FlagpoleFNum_YMFDummy            RAM(0x010E)
 #define FlagpoleScore                    RAM(0x010F)
 
-#define FloateyNum_Control               RAMARRAY(0x0110, 7)
-#define FloateyNum_X_Pos                 RAMARRAY(0x0117, 7)
-#define FloateyNum_Y_Pos                 RAMARRAY(0x011E, 7)
-#define ShellChainCounter                RAMARRAY(0x0125, 7)
-#define FloateyNum_Timer                 RAMARRAY(0x012C, 7)
-
-#define DigitModifier_Minus1             RAMARRAY(0x0133, 7)
-#define DigitModifier                    (DigitModifier_Minus1 + 1)
+#define FloateyNum_Control               RAMARRAY(0x0110, 6)
+#define FloateyNum_X_Pos                 RAMARRAY(0x0117, 6)
+#define FloateyNum_Y_Pos                 RAMARRAY(0x011E, 6)
+#define ShellChainCounter                RAMARRAY(0x0125, 6)
+#define FloateyNum_Timer                 RAMARRAY(0x012C, 6)
 
 #define Sprite_Data                      RAMARRAY(0x0200, 0x100)
 
@@ -486,8 +483,6 @@
 #define GroundMusicHeaderOfs             RAM(0x7C7)
 #define AltRegContentFlag                RAM_bool(0x7CA)     // this behaves like a boolean. the original sets to 0 and 0x94
 
-#define DisplayDigits                    RAMARRAY(0x07D7, 36)
-
 #define WarmBootValidation               RAM(0x07FF)
 /* smb1 ----------------------- */
 #define Sprite0HitDetectFlag             RAM_bool(0x0722)  // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. Sprite0HitDetectFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
@@ -499,11 +494,20 @@
 #define OffScr_WorldNumber               RAM(0x0766)
 #define OffScr_AreaNumber                RAM(0x0767)
 #define NumberOfPlayers                  RAM(0x077A)
+
 #ifdef SMB1_MODE
-#define GameTimerDisplay                 (DisplayDigits + 33)
+#define ScoreDigits_Top                  RAMARRAY(0x7D7, 6)
+#define ScoreDigits_Player1              RAMARRAY(0x7DD, 6)
+#define ScoreDigits_Player2              RAMARRAY(0x7E3, 6)
+#define CoinDigits_Player1               RAMARRAY(0x7E9, 6)
+#define CoinDigits_Player2               RAMARRAY(0x7EF, 6)
+#define TimerDigits                      RAMARRAY(0x7F5, 6)
+#define GameTimerDisplay                 (TimerDigits + 3)
 #endif
+
 #define WorldSelectEnableFlag            RAM_bool(0x07FC)
 #define ContinueWorld                    RAM(0x07FD)
+
 /* smb2j ----------------------- */
 #define FDSBIOS_IRQFlag                  RAM(0x0101)
 #define IRQUpdateFlag                    RAM(0x0722)
@@ -514,10 +518,17 @@
 #define MushroomRetDelay                 RAM(0x0764)
 #define NameTableSelect                  RAM(0x077A)
 #define IRQAckFlag                       RAM(0x077B)
-#define CoinDisplay                      (DisplayDigits + 16)
+
 #ifdef SMB2J_MODE
-#define GameTimerDisplay                 (DisplayDigits + 21)
+#define ScoreDigits_Top                  RAMARRAY(0x7D7, 6)
+#define ScoreDigits_Player1              RAMARRAY(0x7DD, 6)
+#define CoinDigits_Player1               RAMARRAY(0x7E3, 6)
+#define TimerDigits                      RAMARRAY(0x7E9, 6)
+#define GameTimerDisplay                 (TimerDigits + 3)
+
+#define CoinDisplay                      (CoinDigits_Player1 + 4)
 #endif
+
 #define FantasyW9MsgFlag                 RAM(0x07F5)
 #define FlagpoleMusicFlag                RAM(0x07F6)
 #define FileListNumber                   RAM(0x07F7)

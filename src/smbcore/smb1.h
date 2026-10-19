@@ -120,20 +120,8 @@ void smb1_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
 void smb1_InitializeNameTables(void);
 #define InitializeNameTables smb1_InitializeNameTables
 
-void smb1_PrintStatusBarNumbers(u8 param_1);
-#define PrintStatusBarNumbers smb1_PrintStatusBarNumbers
-
-void smb1_OutputNumbers(u8 param_1);
-#define OutputNumbers smb1_OutputNumbers
-
-void smb1_DigitsMathRoutine(u8 param_1);
-#define DigitsMathRoutine smb1_DigitsMathRoutine
-
 void smb1_UpdateTopScore(void);
 #define UpdateTopScore smb1_UpdateTopScore
-
-void smb1_TopScoreCheck(u8 param_1);
-#define TopScoreCheck smb1_TopScoreCheck
 
 void smb1_InitializeGame(void);
 #define InitializeGame smb1_InitializeGame
@@ -333,14 +321,11 @@ void smb1_MiscObjectsCore(void);
 void smb1_GiveOneCoin(void);
 #define GiveOneCoin smb1_GiveOneCoin
 
-void smb1_AddToScore(void);
+void smb1_AddToScore(i32 amount);
 #define AddToScore smb1_AddToScore
 
 void smb1_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb1_WriteScoreAndCoinTally
-
-void smb1_WriteDigits(u8 param_1);
-#define WriteDigits smb1_WriteDigits
 
 void smb1_SetupPowerUp(u8 param_1);
 #define SetupPowerUp smb1_SetupPowerUp
@@ -678,7 +663,7 @@ void smb1_GameTimerFireworks(u8 param_1);
 void smb1_AwardTimerCastle(void);
 #define AwardTimerCastle smb1_AwardTimerCastle
 
-void smb1_EndAreaPoints(void);
+void smb1_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb1_EndAreaPoints
 
 void smb1_DrawStarFlag(u8 param_1);
