@@ -483,8 +483,6 @@
 #define GroundMusicHeaderOfs             RAM(0x7C7)
 #define AltRegContentFlag                RAM_bool(0x7CA)     // this behaves like a boolean. the original sets to 0 and 0x94
 
-#define DisplayDigits                    RAMARRAY(0x07D7, 36)
-
 #define WarmBootValidation               RAM(0x07FF)
 /* smb1 ----------------------- */
 #define Sprite0HitDetectFlag             RAM_bool(0x0722)  // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. Sprite0HitDetectFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
@@ -498,12 +496,12 @@
 #define NumberOfPlayers                  RAM(0x077A)
 
 #ifdef SMB1_MODE
-#define ScoreDigits_Top                  (DisplayDigits + (0x7d7 - 0x7d7))
-#define ScoreDigits_Player1              (DisplayDigits + (0x7dd - 0x7d7))
-#define ScoreDigits_Player2              (DisplayDigits + (0x7e3 - 0x7d7))
-#define CoinDigits_Player1               (DisplayDigits + (0x7e9 - 0x7d7))
-#define CoinDigits_Player2               (DisplayDigits + (0x7ef - 0x7d7))
-#define TimerDigits                      (DisplayDigits + (0x7f5 - 0x7d7))
+#define ScoreDigits_Top                  RAMARRAY(0x7D7, 6)
+#define ScoreDigits_Player1              RAMARRAY(0x7DD, 6)
+#define ScoreDigits_Player2              RAMARRAY(0x7E3, 6)
+#define CoinDigits_Player1               RAMARRAY(0x7E9, 6)
+#define CoinDigits_Player2               RAMARRAY(0x7EF, 6)
+#define TimerDigits                      RAMARRAY(0x7F5, 6)
 #define GameTimerDisplay                 (TimerDigits + 3)
 #endif
 
@@ -522,10 +520,10 @@
 #define IRQAckFlag                       RAM(0x077B)
 
 #ifdef SMB2J_MODE
-#define ScoreDigits_Top                  (DisplayDigits + (0x7d7 - 0x7d7))
-#define ScoreDigits_Player1              (DisplayDigits + (0x7dd - 0x7d7))
-#define CoinDigits_Player1               (DisplayDigits + (0x7e3 - 0x7d7))
-#define TimerDigits                      (DisplayDigits + (0x7e9 - 0x7d7))
+#define ScoreDigits_Top                  RAMARRAY(0x7D7, 6)
+#define ScoreDigits_Player1              RAMARRAY(0x7DD, 6)
+#define CoinDigits_Player1               RAMARRAY(0x7E3, 6)
+#define TimerDigits                      RAMARRAY(0x7E9, 6)
 #define GameTimerDisplay                 (TimerDigits + 3)
 
 #define CoinDisplay                      (CoinDigits_Player1 + 4)
