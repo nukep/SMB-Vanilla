@@ -132,9 +132,6 @@ void smb1_DigitsMathRoutine(u8 param_1);
 void smb1_UpdateTopScore(void);
 #define UpdateTopScore smb1_UpdateTopScore
 
-void smb1_TopScoreCheck(u8 param_1);
-#define TopScoreCheck smb1_TopScoreCheck
-
 void smb1_InitializeGame(void);
 #define InitializeGame smb1_InitializeGame
 

@@ -134,9 +134,6 @@ void smb2j_DigitsMathRoutine(u8 param_1);
 void smb2j_UpdateTopScore(void);
 #define UpdateTopScore smb2j_UpdateTopScore
 
-void smb2j_TopScoreCheck(u8 param_1);
-#define TopScoreCheck smb2j_TopScoreCheck
-
 void smb2j_InitializeArea(void);
 #define InitializeArea smb2j_InitializeArea
 

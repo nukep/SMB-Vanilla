@@ -2054,27 +2054,11 @@ void DigitsMathRoutine(const u8 param_1) {
 }
 
 
-// SMB:8f97
-// SM2MAIN:6e08
-// Signature: [] -> []
-void UpdateTopScore(void) {
-  TopScoreCheck(5);
-#ifdef SMB1_MODE
-  TopScoreCheck(11);
-#endif
-}
-
-
-// SMB:8f9e
-// SM2MAIN:6e0a
-// Signature: [X] -> []
-void TopScoreCheck(const u8 last_digit_offset) {
-  // last_digit_offset is 5 or 11
-
+static void TopScoreCheck(const u8 score[6]) {
   // scan the digits from left to right
   for (int i = 0; i < 6; i++) {
-      const u8 player_digit = DisplayDigits[i + last_digit_offset + 1];
-      const u8 top_digit = DisplayDigits[i];
+      const u8 player_digit = score[i];
+      const u8 top_digit = ScoreDigits_Top[i];
       if (player_digit < top_digit) {
           // definitely below than top score
           return;
@@ -2087,8 +2071,19 @@ void TopScoreCheck(const u8 last_digit_offset) {
 
   // new (or equal) top score!
   for (int i = 0; i < 6; i++) {
-    DisplayDigits[i] = DisplayDigits[i + last_digit_offset + 1];
+    ScoreDigits_Top[i] = score[i];
   }
+}
+
+
+// SMB:8f97
+// SM2MAIN:6e08
+// Signature: [] -> []
+void UpdateTopScore(void) {
+  TopScoreCheck(&ScoreDigits_Player1[0]);
+#ifdef SMB1_MODE
+  TopScoreCheck(&ScoreDigits_Player2[0]);
+#endif
 }
 
 
