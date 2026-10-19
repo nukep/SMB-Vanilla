@@ -126,7 +126,7 @@ void smb1_PrintStatusBarNumbers(u8 param_1);
 void smb1_OutputNumbers(u8 param_1);
 #define OutputNumbers smb1_OutputNumbers
 
-void smb1_DigitsMathRoutine(u8 *digits);
+void smb1_DigitsMathRoutine(u8 *digits, i32 amount);
 #define DigitsMathRoutine smb1_DigitsMathRoutine
 
 void smb1_UpdateTopScore(void);
@@ -330,7 +330,7 @@ void smb1_MiscObjectsCore(void);
 void smb1_GiveOneCoin(void);
 #define GiveOneCoin smb1_GiveOneCoin
 
-void smb1_AddToScore(void);
+void smb1_AddToScore(i32 amount);
 #define AddToScore smb1_AddToScore
 
 void smb1_WriteScoreAndCoinTally(void);
@@ -675,7 +675,7 @@ void smb1_GameTimerFireworks(u8 param_1);
 void smb1_AwardTimerCastle(void);
 #define AwardTimerCastle smb1_AwardTimerCastle
 
-void smb1_EndAreaPoints(void);
+void smb1_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb1_EndAreaPoints
 
 void smb1_DrawStarFlag(u8 param_1);

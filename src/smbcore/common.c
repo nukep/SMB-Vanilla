@@ -4,6 +4,19 @@
 
 #include <string.h>
 
+static inline i32 amounts_helper(void) {
+  i32 amount = 0;
+  for (int i = 0; i < 6; i++) {
+    amount = amount*10 + DigitModifier[i];
+  }
+  return amount;
+}
+
+static inline void amounts_helper_expect_0(void) {
+  for (int i = 0; i < 6; i++) {
+    expect(DigitModifier[i] == 0);
+  }
+}
 
 static void add_to_digits(u8 *digits, u8 len, i32 amount) {
   // Digits are in big-endian order
@@ -1389,11 +1402,13 @@ void FloateyNumbersRoutine(const u8 objoff) {
       Square2SoundQueue = SOUND_SQ2_1UP;
     }
 
-    static const u8 digit_to_add_to[12] = { 15,4,4,4,4,4,3,3,3,3,3,0 };
-    static const u8 add_by[12]          = { 15,1,2,4,5,8,1,2,4,5,8,0 };
+    static const i32 amounts[12] = { 0, 10, 20, 40, 50, 80, 100, 200, 400, 500, 800, 0 };
 
-    DigitModifier[digit_to_add_to[bVar2]] = add_by[bVar2];
-    AddToScore();
+    expect(bVar2 > 0);
+    expect(bVar2 < 12);
+
+    amounts_helper_expect_0();
+    AddToScore(amounts[bVar2]);
   }
 
   const u8 actor_id = actor_get_id(objoff);
@@ -2048,33 +2063,11 @@ void OutputNumbers(const u8 param_1) {
 
 // SMB:8f5f
 // SM2MAIN:6dd2
-void DigitsMathRoutine(u8 *digits) {
+void DigitsMathRoutine(u8 *digits, i32 amount) {
   // Old signature: [Y] -> []
   // Y was an offset to the end of digits in the DisplayDigits array
 
   if (OperMode != OM_UNK_0) {
-    // Either:
-    //   All values in DigitModifier are < 10
-    // or:
-    //   DigitModifier = [0 0 0 0 0 0xff]
-
-    i32 amount = 0;
-
-    if (DigitModifier[5] == 0xff) {
-      for (int i = 0; i < 5; i++) {
-        expect(DigitModifier[i] == 0);
-      }
-      amount = -1;
-    } else {
-      for (int i = 0; i < 6; i++) {
-        expect(DigitModifier[i] < 10);
-      }
-
-      for (int i = 0; i < 6; i++) {
-        amount = amount*10 + DigitModifier[i];
-      }
-    }
-
     add_to_digits(digits, 6, amount);
   }
 
@@ -3890,8 +3883,8 @@ void RunGameTimer(void) {
         EventMusicQueue = MUSIC_EVENT_TIMERUNNINGOUT;
       }
       GameTimerCtrlTimer = 0x18;
-      DigitModifier[5] = 0xff;
-      DigitsMathRoutine(&TimerDigits[0]);
+      amounts_helper_expect_0();
+      DigitsMathRoutine(&TimerDigits[0], -1);
       PrintStatusBarNumbers(ssw(0xa4, 0xa2));
     }
     break;
@@ -3979,8 +3972,7 @@ void FlagpoleRoutine(void) {
     return;
   }
 
-  static const u8 score_digits[5] = { 3, 3, 4, 4, 4 };
-  static const u8 score_mods[5]   = { 5, 2, 8, 4, 1 };
+  static const i32 amounts[5] = { 500, 200, 80, 40, 10 };
 
   if ((GameEngineSubroutine == GR_UNK_4) && (Player_State == PLAYERSTATE_UNK_3)) {
     if ((Enemy_Y_Position[5] >= 0xaa) || (Player_Y_Position >= 0xa2)) {
@@ -3995,8 +3987,8 @@ void FlagpoleRoutine(void) {
         Square2SoundQueue = SOUND_SQ2_1UP;
       } else {
         expect(FlagpoleScore < 5);
-        DigitModifier[score_digits[FlagpoleScore]] = score_mods[FlagpoleScore];
-        AddToScore();
+        amounts_helper_expect_0();
+        AddToScore(amounts[FlagpoleScore]);
       }
       GameEngineSubroutine = GR_UNK_5;
     } else {
@@ -4432,17 +4424,17 @@ void MiscObjectsCore(void) {
 // SM2MAIN:87c3
 // Signature: [] -> []
 void GiveOneCoin(void) {
-  DigitModifier[5] = 1;
+  amounts_helper_expect_0();
 
 #ifdef SMB1_MODE
   if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&CoinDigits_Player1[0]);
+    DigitsMathRoutine(&CoinDigits_Player1[0], 1);
   } else {
-    DigitsMathRoutine(&CoinDigits_Player2[0]);
+    DigitsMathRoutine(&CoinDigits_Player2[0], 1);
   }
 #endif
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&CoinDigits_Player1[0]);
+  DigitsMathRoutine(&CoinDigits_Player1[0], 1);
 #endif
 
   CoinTally += 1;
@@ -4451,25 +4443,27 @@ void GiveOneCoin(void) {
     NumberofLives += 1;
     Square2SoundQueue = SOUND_SQ2_1UP;
   }
-  DigitModifier[4] = 2;
-  AddToScore();
+  amounts_helper_expect_0();
+  AddToScore(20);
 }
 
 
 // SMB:bc27
 // SM2MAIN:87e8
-// Signature: [] -> []
-void AddToScore(void) {
+void AddToScore(const i32 amount) {
+  // Old signature: [] -> []
+  // Modified to accept addend
+
 #ifdef SMB1_MODE
   if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&ScoreDigits_Player1[0]);
+    DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
   } else {
-    DigitsMathRoutine(&ScoreDigits_Player2[0]);
+    DigitsMathRoutine(&ScoreDigits_Player2[0], amount);
   }
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&ScoreDigits_Player1[0]);
+  DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
 #endif
 
   WriteScoreAndCoinTally();
@@ -4816,8 +4810,8 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(sVar1);
   Player_Y_Speed = -2;
-  DigitModifier[5] = 5;
-  AddToScore();
+  amounts_helper_expect_0();
+  AddToScore(5);
 }
 
 
@@ -7951,8 +7945,7 @@ void RunFireworks(const u8 objoff) {
     if (ExplosionGfxCounter[objoff] > 2) {
       actor_deactivate(objoff);
       Square2SoundQueue = SOUND_SQ2_KABOOM;
-      DigitModifier[4] = 5;
-      EndAreaPoints();
+      EndAreaPoints(50);
       return;
     }
   }
@@ -8077,29 +8070,32 @@ void AwardTimerCastle(void) {
   if ((FrameCounter & 4) != 0) {
     Square2SoundQueue = SOUND_SQ2_TIMER_TICK;
   }
-  DigitModifier[5] = 0xff;
-  DigitsMathRoutine(&TimerDigits[0]);
-  DigitModifier[5] = 5;
-  EndAreaPoints();
+
+  amounts_helper_expect_0();
+  DigitsMathRoutine(&TimerDigits[0], -1);
+
+  EndAreaPoints(5);
 }
 
 
 // SMB:d336
 // SM2MAIN:9f70
-// Signature: [] -> []
-void EndAreaPoints(void) {
+void EndAreaPoints(i32 amount) {
+  // Old signature: [] -> []
+  // Modified to accept addend
+
 #ifdef SMB1_MODE
   if (CurrentPlayer == 0) {
-    DigitsMathRoutine(&ScoreDigits_Player1[0]);
+    DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
   } else {
-    DigitsMathRoutine(&ScoreDigits_Player2[0]);
+    DigitsMathRoutine(&ScoreDigits_Player2[0], amount);
   }
   expect(CurrentPlayer < 2);
   WriteDigits(CurrentPlayer == 0 ? 0x04 : 0x14);
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(&ScoreDigits_Player1[0]);
+  DigitsMathRoutine(&ScoreDigits_Player1[0], amount);
   WriteDigits(2);
 #endif
 }

@@ -128,7 +128,7 @@ void smb2j_PrintStatusBarNumbers(u8 param_1);
 void smb2j_OutputNumbers(u8 param_1);
 #define OutputNumbers smb2j_OutputNumbers
 
-void smb2j_DigitsMathRoutine(u8 *digits);
+void smb2j_DigitsMathRoutine(u8 *digits, i32 amount);
 #define DigitsMathRoutine smb2j_DigitsMathRoutine
 
 void smb2j_UpdateTopScore(void);
@@ -323,7 +323,7 @@ void smb2j_MiscObjectsCore(void);
 void smb2j_GiveOneCoin(void);
 #define GiveOneCoin smb2j_GiveOneCoin
 
-void smb2j_AddToScore(void);
+void smb2j_AddToScore(i32 amount);
 #define AddToScore smb2j_AddToScore
 
 void smb2j_WriteScoreAndCoinTally(void);
@@ -671,7 +671,7 @@ void smb2j_GameTimerFireworks(u8 param_1);
 void smb2j_AwardTimerCastle(void);
 #define AwardTimerCastle smb2j_AwardTimerCastle
 
-void smb2j_EndAreaPoints(void);
+void smb2j_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb2j_EndAreaPoints
 
 void smb2j_DrawStarFlag(u8 param_1);

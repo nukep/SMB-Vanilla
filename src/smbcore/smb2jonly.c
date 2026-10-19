@@ -1102,8 +1102,8 @@ void AwardExtraLives(void) {
       SelectTimer = 0x30;
       Square2SoundQueue = SOUND_SQ2_1UP;
       NumberofLives -= 1;
-      DigitModifier[1] = 1;
-      EndAreaPoints();
+
+      EndAreaPoints(10000);
       return;
     }
   }
