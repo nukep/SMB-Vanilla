@@ -5,6 +5,28 @@
 #include <string.h>
 
 
+static void add_to_digits(u8 *digits, u8 len, i32 amount) {
+  // Digits are in big-endian order
+  // (i.e. order of reading, so 246 is [2, 4, 6])
+  //
+  // A 32-bit value can hold up to 9 digits (999,999,999)
+
+  expect(len <= 9);
+
+  u32 value = 0;
+  for (int i = 0; i < len; i++) {
+    value = value*10 + digits[i];
+  }
+
+  value += (u32)amount;
+
+  for (int i = 0; i < len; i++) {
+    digits[len-i-1] = value % 10;
+    value = value / 10;
+  }
+}
+
+
 void sync_data(void) {
   // The engine defines some internal data structures
   // Synchronize them by reading the game RAM
@@ -2026,28 +2048,37 @@ void OutputNumbers(const u8 param_1) {
 
 // SMB:8f5f
 // SM2MAIN:6dd2
-// Signature: [Y] -> []
-void DigitsMathRoutine(const u8 param_1) {
-  // In SMB1 and SMB2J, DigitModifier is often accessed as DigitModifier-1.
+void DigitsMathRoutine(u8 *digits) {
+  // Old signature: [Y] -> []
+  // Y was an offset to the end of digits in the DisplayDigits array
 
   if (OperMode != OM_UNK_0) {
-    for (int i = 6; i >= 1; i--) {
-      i8 bVar1 = DigitModifier_Minus1[i] + DisplayDigits[param_1 + i - 6];
-      if (bVar1 >= 0) {
-        if (bVar1 >= 10) {
-          bVar1 -= 10;
-          DigitModifier_Minus1[i-1] += 1;
-        }
-        DisplayDigits[param_1 + i - 6] = (u8)bVar1;
-      } else {
-        DigitModifier_Minus1[i-1] -= 1;
-        DisplayDigits[param_1 + i - 6] = 9;
+    // Either:
+    //   All values in DigitModifier are < 10
+    // or:
+    //   DigitModifier = [0 0 0 0 0 0xff]
+
+    i32 amount = 0;
+
+    if (DigitModifier[5] == 0xff) {
+      for (int i = 0; i < 5; i++) {
+        expect(DigitModifier[i] == 0);
+      }
+      amount = -1;
+    } else {
+      for (int i = 0; i < 6; i++) {
+        expect(DigitModifier[i] < 10);
+      }
+
+      for (int i = 0; i < 6; i++) {
+        amount = amount*10 + DigitModifier[i];
       }
     }
+
+    add_to_digits(digits, 6, amount);
   }
 
   // Zero out DigitModifier_Minus1
-
   for (int i = 0; i <= 6; i++) {
     DigitModifier_Minus1[i] = 0;
   }
@@ -3860,7 +3891,7 @@ void RunGameTimer(void) {
       }
       GameTimerCtrlTimer = 0x18;
       DigitModifier[5] = 0xff;
-      DigitsMathRoutine(ssw(0x23, 0x17));
+      DigitsMathRoutine(&TimerDigits[0]);
       PrintStatusBarNumbers(ssw(0xa4, 0xa2));
     }
     break;
@@ -4404,10 +4435,14 @@ void GiveOneCoin(void) {
   DigitModifier[5] = 1;
 
 #ifdef SMB1_MODE
-  DigitsMathRoutine(CurrentPlayer == 0 ? 0x17 : 0x1d);
+  if (CurrentPlayer == 0) {
+    DigitsMathRoutine(&CoinDigits_Player1[0]);
+  } else {
+    DigitsMathRoutine(&CoinDigits_Player2[0]);
+  }
 #endif
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(0x11);
+  DigitsMathRoutine(&CoinDigits_Player1[0]);
 #endif
 
   CoinTally += 1;
@@ -4426,11 +4461,15 @@ void GiveOneCoin(void) {
 // Signature: [] -> []
 void AddToScore(void) {
 #ifdef SMB1_MODE
-  DigitsMathRoutine(CurrentPlayer == 0 ? 0x0b : 0x11);
+  if (CurrentPlayer == 0) {
+    DigitsMathRoutine(&ScoreDigits_Player1[0]);
+  } else {
+    DigitsMathRoutine(&ScoreDigits_Player2[0]);
+  }
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(0xb);
+  DigitsMathRoutine(&ScoreDigits_Player1[0]);
 #endif
 
   WriteScoreAndCoinTally();
@@ -8039,7 +8078,7 @@ void AwardTimerCastle(void) {
     Square2SoundQueue = SOUND_SQ2_TIMER_TICK;
   }
   DigitModifier[5] = 0xff;
-  DigitsMathRoutine(ssw(0x23, 0x17));
+  DigitsMathRoutine(&TimerDigits[0]);
   DigitModifier[5] = 5;
   EndAreaPoints();
 }
@@ -8050,13 +8089,17 @@ void AwardTimerCastle(void) {
 // Signature: [] -> []
 void EndAreaPoints(void) {
 #ifdef SMB1_MODE
-  DigitsMathRoutine(CurrentPlayer == 0 ? 0xb : 0x11);
+  if (CurrentPlayer == 0) {
+    DigitsMathRoutine(&ScoreDigits_Player1[0]);
+  } else {
+    DigitsMathRoutine(&ScoreDigits_Player2[0]);
+  }
   expect(CurrentPlayer < 2);
   WriteDigits(CurrentPlayer == 0 ? 0x04 : 0x14);
 #endif
 
 #ifdef SMB2J_MODE
-  DigitsMathRoutine(0xb);
+  DigitsMathRoutine(&ScoreDigits_Player1[0]);
   WriteDigits(2);
 #endif
 }
