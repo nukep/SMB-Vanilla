@@ -583,9 +583,22 @@ void InitializeMemory_boot(const bool warm) {
 #endif
 
   if (!warm) {
-    for (int i = 0; i < 36; i++) {
-      DisplayDigits[i] = 0;
+    for (int i = 0; i < 6; i++) {
+      ScoreDigits_Top[i] = 0;
+      ScoreDigits_Player1[i] = 0;
     }
+    for (int i = 0; i < 6; i++) {
+      CoinDigits_Player1[i] = 0;
+    }
+
+#ifdef SMB1_MODE
+    for (int i = 0; i < 6; i++) {
+      ScoreDigits_Player2[i] = 0;
+    }
+    for (int i = 0; i < 6; i++) {
+      CoinDigits_Player2[i] = 0;
+    }
+#endif
 
 #ifdef SMB1_MODE
     WorldSelectEnableFlag = false;
@@ -951,8 +964,13 @@ void GameMenuRoutine(void) {
 
     PrimaryHardMode = WorldSelectEnableFlag;
     DemoTimer = 0;
-    for (int i = 0; i < 12*2; i++) {
-      DisplayDigits[i + 6] = 0;
+    for (int i = 0; i < 6; i++) {
+      ScoreDigits_Player1[i] = 0;
+      ScoreDigits_Player2[i] = 0;
+    }
+    for (int i = 0; i < 6; i++) {
+      CoinDigits_Player1[i] = 0;
+      CoinDigits_Player2[i] = 0;
     }
 #endif
 #ifdef SMB2J_MODE
@@ -968,8 +986,11 @@ void GameMenuRoutine(void) {
     WorldNumber = 0;
     LevelNumber = 0;
     AreaNumber = 0;
-    for (int i = 0; i < 12; i++) {
-      DisplayDigits[i + 6] = 0;
+    for (int i = 0; i < 6; i++) {
+      ScoreDigits_Player1[i] = 0;
+    }
+    for (int i = 0; i < 6; i++) {
+      CoinDigits_Player1[i] = 0;
     }
 #endif
     return;
@@ -4410,7 +4431,7 @@ void GiveOneCoin(void) {
 // Signature: [] -> []
 void AddToScore(void) {
 #ifdef SMB1_MODE
-  DigitsMathRoutine(CurrentPlayer == 0 ? 11 : 17);
+  DigitsMathRoutine(CurrentPlayer == 0 ? 0x0b : 0x11);
 #endif
 
 #ifdef SMB2J_MODE
@@ -8035,7 +8056,8 @@ void AwardTimerCastle(void) {
 void EndAreaPoints(void) {
 #ifdef SMB1_MODE
   DigitsMathRoutine(CurrentPlayer == 0 ? 0xb : 0x11);
-  WriteDigits((CurrentPlayer * 16) + 4);
+  expect(CurrentPlayer < 2);
+  WriteDigits(CurrentPlayer == 0 ? 0x04 : 0x14);
 #endif
 
 #ifdef SMB2J_MODE

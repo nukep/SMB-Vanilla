@@ -99,7 +99,7 @@ void Reset(void) {
   bool warmboot = WarmBootValidation == 0xa5;
 
   for (int i = 0; i < 6; i++) {
-    if (DisplayDigits[i] > 9) {
+    if (ScoreDigits_Top[i] > 9) {
       warmboot = false;
       break;
     }
@@ -818,8 +818,11 @@ void GameOverMenu(void) {
   LevelNumber = 0;
   AreaNumber = 0;
   CoinTally = 0;
-  for (int i = 0; i < 12; i++) {
-    DisplayDigits[i + 6] = 0;
+  for (int i = 0; i < 6; i++) {
+    ScoreDigits_Player1[i] = 0;
+  }
+  for (int i = 0; i < 6; i++) {
+    CoinDigits_Player1[i] = 0;
   }
   Hidden1UpFlag = true;
   ContinueGame();
