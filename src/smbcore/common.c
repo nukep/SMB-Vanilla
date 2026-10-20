@@ -12112,6 +12112,8 @@ static inline u8 process_player_action(void) {
 
   const bool big = PlayerSize == 0;
 
+  expect(Player_State <= PLAYERSTATE_UNK_3);
+
   if (Player_State == PLAYERSTATE_UNK_3) {
     if (Player_Y_Speed != 0) {
       play_frames = 2;
