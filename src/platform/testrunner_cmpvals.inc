@@ -7,13 +7,15 @@
 // V_u8        (MusicData_addr_lo)
 // V_u8        (MusicData_addr_hi)
 
-V_u8        (FrameCounter)
+// FDS may modify $00-$0F with BIOS subroutines, so they're unreliable
+// V_u8        (FrameCounter)
 // V_u8        (A_B_Buttons)
 // V_u8        (Up_Down_Buttons)
 // V_u8        (Left_Right_Buttons)
 // V_u8        (PreviousA_B_Buttons)
-V_u8        (GameEngineSubroutine)
-V_u8_array  (6+1, Enemy_Flag)
+// V_u8        (GameEngineSubroutine)
+// V_u8_array  (6+1, Enemy_Flag)
+
 V_u8_array  (6, Enemy_ID)
 V_u8        (Player_State)
 V_u8_array  (6, Enemy_State)
@@ -48,7 +50,8 @@ V_u8        (Square1SoundBuffer)
 V_u8        (Square2SoundBuffer)
 V_u8        (NoiseSoundBuffer)
 V_u8        (AreaMusicBuffer)
-// SMB2J - the FDS may modify $F5-$FF with BIOS subroutines, so they're unreliable
+
+// FDS may modify $F5-$FF with BIOS subroutines, so they're unreliable
 // V_u8        (MusicOffset_Square2)
 // V_u8        (MusicOffset_Square1)
 // V_u8        (MusicOffset_Triangle)
