@@ -427,7 +427,6 @@ static void clear_extra1(void) {
 #endif
 #ifdef SMB2J_MODE
   IRQUpdateFlag = 0;
-  MsgFractional = 0;
 #endif
 }
 

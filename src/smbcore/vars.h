@@ -383,7 +383,6 @@ struct SMB_vars {
   /* smb2j ----------------------- */
   u8 FDSBIOS_IRQFlag;
   u8 IRQUpdateFlag;
-  u8 MsgFractional;
   u8 EndControlCntr;
   u8 BlueColorOfs;
   u8 BlueDelayFlag;

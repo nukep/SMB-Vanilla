@@ -323,7 +323,6 @@
 #ifdef SMB2J_MODE
 #define FDSBIOS_IRQFlag                  VAR(FDSBIOS_IRQFlag)
 #define IRQUpdateFlag                    VAR(IRQUpdateFlag)
-#define MsgFractional                    VAR(MsgFractional)
 #define EndControlCntr                   VAR(EndControlCntr)
 #define BlueColorOfs                     VAR(BlueColorOfs)
 #define BlueDelayFlag                    VAR(BlueDelayFlag)

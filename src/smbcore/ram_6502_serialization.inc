@@ -331,7 +331,7 @@ V_bool      (0x0764, OffScr_Hidden1UpFlag)
 V_u8        (0x0765, OffScr_CoinTally)
 V_u8        (0x0766, OffScr_WorldNumber)
 V_u8        (0x0767, OffScr_AreaNumber)
-V_u8        (0x0778, NameTableSelectSMB1)
+// V_u8        (0x0778, NameTableSelectSMB1)  // I think this memory address was repurposed for this variable, and doesn't truly map to its contents
 V_u8        (0x077A, NumberOfPlayers)
 
 V_u8_array  (0x07D7, 6, ScoreDigits_Top)
@@ -348,7 +348,6 @@ V_u8        (0x07FD, ContinueWorld)
 #ifdef SMB2J_LAYOUT
 V_u8        (0x0101, FDSBIOS_IRQFlag)
 V_u8        (0x0722, IRQUpdateFlag)
-V_u8        (0x0749, MsgFractional)
 V_u8        (0x0761, EndControlCntr)
 V_u8        (0x0762, BlueColorOfs)
 V_u8        (0x0763, BlueDelayFlag)
