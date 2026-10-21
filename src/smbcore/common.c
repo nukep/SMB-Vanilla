@@ -2596,7 +2596,7 @@ void ScrollHandler(void) {
       }
     }
 
-    ScrollScreen(bVar1);
+    ScrollScreen((u8)bVar1);
   } else {
     ScrollAmount = 0;
     ChkPOffscr();
@@ -6366,12 +6366,10 @@ void RunEnemyObjectsCore(const u8 objoff) {
   const u8 actor_id = actor_get_id(objoff);
 
   u8 bVar1;
-  u8 bVar2;
 
   bVar1 = 0;
-  bVar2 = Enemy_ID[objoff];
-  if (bVar2 >= 0x15) {
-    bVar1 = (bVar2 - 0x14) - (bVar2 < 0x15);
+  if (actor_id >= 0x15) {
+    bVar1 = (actor_id - 0x14) - (actor_id < 0x15);
   }
 
   const u8 param_1 = bVar1;
@@ -7367,7 +7365,7 @@ void MoveFlyingCheepCheep(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
   ImposeGravity(0, objoff + 1, 0xd, 0, 5);
-  u8 bVar3 = (Enemy_Y_MoveForce[objoff] >> 4) & 0xf;
+  u8 bVar3 = ((u8)Enemy_Y_MoveForce[objoff] >> 4) & 0xf;
 
   i8 bVar1 = Enemy_Y_Position[objoff] - ypos_sub_lookup[bVar3];
 
@@ -8399,7 +8397,7 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
 
   const i16 sl = ScreenLeft;
   const i16 sr = ScreenRight;
-  const i16 e  = LOAD_i16(Enemy_PageLoc[idx], Enemy_X_Position[idx]);
+  const i16 e  = (i16)LOAD_16(Enemy_PageLoc[idx], Enemy_X_Position[idx]);
 
   i16 left_bound  = sl - 0x48;
   i16 right_bound = sr + 0x48;
@@ -9280,7 +9278,7 @@ void PositionPlayerOnVPlat(const u8 param_1) {
     return;
   }
 
-  const i16 e = LOAD_i16(Enemy_Y_HighPos[param_1], Enemy_Y_Position[param_1]);
+  const i16 e = (i16)LOAD_16(Enemy_Y_HighPos[param_1], Enemy_Y_Position[param_1]);
 
   if (e >= 0x100 && e < 0x200) {
     STORE_16(Player_Y_HighPos, Player_Y_Position,
@@ -10281,7 +10279,7 @@ void SmallPlatformBoundBox(const u8 objoff) {
 // SM2MAIN:aef0
 // Signature: [X, Y, r00] -> []
 void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
-  const i16 e = LOAD_i16(Enemy_PageLoc[objoff], Enemy_X_Position[objoff]);
+  const i16 e = (i16)LOAD_16(Enemy_PageLoc[objoff], Enemy_X_Position[objoff]);
   const i16 sl = ScreenLeft;
 
   u8 bits = Enemy_OffscreenBits;
@@ -12375,7 +12373,7 @@ u8 GetXOffscreenBits(const u8 idx) {
 
   const i16 sl = ScreenLeft;
   const i16 sr = ScreenRight;
-  const i16 x  = LOAD_i16(SprObject_PageLoc[idx], SprObject_X_Position[idx]);
+  const i16 x  = (i16)LOAD_16(SprObject_PageLoc[idx], SprObject_X_Position[idx]);
 
   const i16 diff_r = sr - x;
   const i16 diff_l = sl - x;
@@ -12432,7 +12430,7 @@ u8 GetXOffscreenBits(const u8 idx) {
 u8 GetYOffscreenBits(const u8 idx) {
   // This is very very simplified!
 
-  const i16 y = LOAD_i16(SprObject_Y_HighPos[idx], SprObject_Y_Position[idx]);
+  const i16 y = (i16)LOAD_16(SprObject_Y_HighPos[idx], SprObject_Y_Position[idx]);
 
   // Note: The original SMB2J would check the top of the screen first, then the bottom.
   // The outcome is exactly the same.
