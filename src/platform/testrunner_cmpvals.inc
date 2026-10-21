@@ -200,10 +200,8 @@ V_u8        (DemoAction)
 V_u8        (DemoActionTimer)
 V_u8        (PrimaryMsgCounter)
 
-// V_u8        (ScreenLeft_PageLoc)
-// V_u8        (ScreenRight_PageLoc)
-// V_u8        (ScreenLeft_X_Pos)
-// V_u8        (ScreenRight_X_Pos)
+V_u16       (ScreenLeft)
+V_u16       (ScreenRight)
 
 V_i8        (ColumnSets)
 V_u8        (AreaParserTaskNum)

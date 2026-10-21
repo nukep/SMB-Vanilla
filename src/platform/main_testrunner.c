@@ -96,8 +96,12 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 #define V_u8(name) CMPVAR(name);
 #define V_i8(name) CMPVAR(name);
 #define V_bool(name) CMPVAR(name);
+#define V_u16(name) CMPVAR(name);
+#define V_i16(name) CMPVAR(name);
 #define V_u8_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_i8_array(len, name) CMPVAR_ARRAY(name, len);
+#define V_u16_array(len, name) CMPVAR_ARRAY(name, len);
+#define V_i16_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_bool_array(len, name) CMPVAR_ARRAY(name, len);
 
 #include "testrunner_cmpvals.inc"
@@ -105,8 +109,12 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 #undef V_u8
 #undef V_i8
 #undef V_bool
+#undef V_u16
+#undef V_i16
 #undef V_u8_array
 #undef V_i8_array
+#undef V_u16_array
+#undef V_i16_array
 #undef V_bool_array
 
       if (movie_vars.VRAM_Buffer_AddrCtrl != 5) {

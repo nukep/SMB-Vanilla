@@ -196,10 +196,8 @@ V_u8        (0x0717, DemoAction)
 V_u8        (0x0718, DemoActionTimer)
 V_u8        (0x0719, PrimaryMsgCounter)
 
-// V_u8        (0x071A, ScreenLeft_PageLoc)
-// V_u8        (0x071B, ScreenRight_PageLoc)
-// V_u8        (0x071C, ScreenLeft_X_Pos)
-// V_u8        (0x071D, ScreenRight_X_Pos)
+V_u16       (0x71A, 0x71C, ScreenLeft)
+V_u16       (0x71B, 0x71D, ScreenRight)
 
 V_i8        (0x071E, ColumnSets)
 V_u8        (0x071F, AreaParserTaskNum)
