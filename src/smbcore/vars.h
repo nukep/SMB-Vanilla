@@ -240,8 +240,7 @@ struct SMB_vars {
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
-  u8 CurrentNTAddr_High;
-  u8 CurrentNTAddr_Low;
+  u16 CurrentNTAddr;
   u8 ScrollLock;
   u8 CurrentPageLoc;
   u8 CurrentColumnPos;

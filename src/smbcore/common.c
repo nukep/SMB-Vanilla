@@ -365,8 +365,7 @@ static void clear_extra1(void) {
 
   ColumnSets = 0;
   AreaParserTaskNum = 0;
-  CurrentNTAddr_High = 0;
-  CurrentNTAddr_Low = 0;
+  CurrentNTAddr = 0;
   ScrollLock = 0;
   CurrentPageLoc = 0;
   CurrentColumnPos = 0;
@@ -2043,8 +2042,7 @@ void InitializeArea(void) {
 
   const bool screenright_is_even_page = (ScreenRight & 0x100) == 0;
 
-  CurrentNTAddr_High = screenright_is_even_page ? 0x20 : 0x24;
-  CurrentNTAddr_Low = 0x80;
+  CurrentNTAddr = screenright_is_even_page ? 0x2080 : 0x2480;
   BlockBufferColumnPos = screenright_is_even_page ? 0 : 16;
   AreaObjectLength[0] -= 1;
   AreaObjectLength[1] -= 1;

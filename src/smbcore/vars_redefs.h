@@ -184,8 +184,7 @@
 
 #define ColumnSets                       VAR(ColumnSets)
 #define AreaParserTaskNum                VAR(AreaParserTaskNum)
-#define CurrentNTAddr_High               VAR(CurrentNTAddr_High)
-#define CurrentNTAddr_Low                VAR(CurrentNTAddr_Low)
+#define CurrentNTAddr                    VAR(CurrentNTAddr)
 #define ScrollLock                       VAR(ScrollLock)
 #define CurrentPageLoc                   VAR(CurrentPageLoc)
 #define CurrentColumnPos                 VAR(CurrentColumnPos)

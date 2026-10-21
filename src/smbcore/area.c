@@ -164,8 +164,8 @@ void RenderAreaGraphics(const bool left_side) {
 
   u8 off = VRAM_Buffer2_Offset;
 
-  VRAM_Buffer2[off++] = CurrentNTAddr_High;
-  VRAM_Buffer2[off++] = CurrentNTAddr_Low;
+  VRAM_Buffer2[off++] = CurrentNTAddr >> 8;
+  VRAM_Buffer2[off++] = CurrentNTAddr & 0xff;
   VRAM_Buffer2[off++] = DRAW_FLAG_VERTICAL | (13*2);
 
   for (int i = 0; i < 13; i++) {
@@ -196,11 +196,12 @@ void RenderAreaGraphics(const bool left_side) {
   VRAM_Buffer2[off] = 0;
   VRAM_Buffer2_Offset = off;
 
-  CurrentNTAddr_Low += 1;
+  CurrentNTAddr += 1;
 
-  if ((CurrentNTAddr_Low & 0x1f) == 0) {
-    CurrentNTAddr_Low = 0x80;
-    CurrentNTAddr_High ^= 4;
+  if ((CurrentNTAddr & 0x1f) == 0) {
+    CurrentNTAddr &= 0xff00;
+    CurrentNTAddr ^= 0x0400;
+    CurrentNTAddr |= 0x0080;
   }
 
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
@@ -211,15 +212,15 @@ void RenderAreaGraphics(const bool left_side) {
 // SM2MAIN:6847
 // Signature: [] -> []
 void RenderAttributeTables(void) {
-  bool even_page = (CurrentNTAddr_High & 0x04) == 0;
-  const u8 nt_lo = (CurrentNTAddr_Low - 4) & 0x1f;
+  bool even_page = (CurrentNTAddr & 0x0400) == 0;
+  const u8 nt_lo = (CurrentNTAddr - 4) & 0x1f;
   if (nt_lo >= 32 - 4) {
     even_page = !even_page;
   }
 
-  // NES note: this bit is unlikely to be set, because CurrentNTAddr_Low seems to always be a multiple of 4.
+  // NES note: this bit is unlikely to be set, because CurrentNTAddr seems to always be a multiple of 4.
   // But this is what the original game does.
-  const u8 carry_bug = CurrentNTAddr_Low & 0x02 ? 1 : 0;
+  const u8 carry_bug = CurrentNTAddr & 0x02 ? 1 : 0;
 
   const u16 attrtable = even_page ? 0x23c0 : 0x27c0;
 
