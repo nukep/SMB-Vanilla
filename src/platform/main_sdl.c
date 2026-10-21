@@ -133,44 +133,8 @@ bool load_palette(u8 *rgb_palette, const char *filename) {
   return io_readtobuffer(filename, (size_t)0x40*3, rgb_palette);
 }
 
-bool load_ppuram(struct SMB_state *state, const char *filename) {
-  return io_readtobuffer(filename, 0x4000, SMB_ppuram(state));
-}
-
 bool dump_ppuram(struct SMB_state *state, const char *filename) {
   return io_writefrombuffer(filename, 0x4000, SMB_ppuram(state));
-}
-
-bool load_ram(struct SMB_state *state, const char *filename) {
-  if (!io_readtobuffer(filename, 0x800, SMB_ram(state))) {
-    return false;
-  }
-  SMB_ram_finishwrite(state);
-  return true;
-}
-
-bool dump_ram(struct SMB_state *state, const char *filename) {
-  return io_writefrombuffer(filename, 0x800, SMB_ram(state));
-}
-
-void dump_ram_to_stdout(struct SMB_state *state) {
-  u8 *ram = SMB_ram(state);
-  for (int i = 0; i < 0x80; i++) {
-    if ((i % 0x10) == 0) {
-      printf("\n");
-    }
-    printf("%04X |", (i*0x10));
-    for (int j = 0; j < 0x10; j++) {
-      u8 v = *ram++;
-
-      if (v == 0) {
-        printf(" __");
-      } else {
-        printf(" %02X", v);
-      }
-    }
-    printf("\n");
-  }
 }
 
 u8 smb2j_load_games_beaten(void *userdata) {
@@ -213,24 +177,10 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
 
   if (isdown) {
     switch (sc) {
-    case SDL_SCANCODE_1:
-      if (load_ppuram(smb_state, fe->cfg->debug.dump_ppu_filename)) {
-        if (!load_ram(smb_state, fe->cfg->debug.dump_ram_filename)) {
-          // Couldn't load RAM - exit
-          return 1;
-        }
-      }
-      break;
-
     case SDL_SCANCODE_0:
-      // dump the RAM and PPU
+      // dump the PPU
       dump_ppuram(smb_state, fe->cfg->debug.dump_ppu_filename);
-      dump_ram(smb_state, fe->cfg->debug.dump_ram_filename);
-      break;
-
-    case SDL_SCANCODE_GRAVE:
-      // hex dump
-      dump_ram_to_stdout(smb_state);
+      // TODO - implement dumping SMB_vars fields
       break;
 
     case SDL_SCANCODE_ESCAPE:
@@ -714,25 +664,16 @@ int main(int argc, char *argv[]) {
   if (cfg.movie_prefix) {
     static const size_t filename_size = 1024;
     char *buttons_filename = 0;
-    char *ram_filename = 0;
 
     buttons_filename = malloc(filename_size);
     snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg.movie_prefix);
 
-    if (cfg.movie_readram) {
-      ram_filename = malloc(filename_size);
-      snprintf(ram_filename, filename_size, "%smovie-ram.bin", cfg.movie_prefix);
-    }
-
     fe.movie = malloc(sizeof(struct Movie));
 
-    if (!movie_init(fe.movie, buttons_filename, ram_filename)) {
+    if (!movie_init(fe.movie, buttons_filename, 0)) {
       log_error("Could not load movie");
       free(fe.movie);
       fe.movie = 0;
-    }
-    if (ram_filename) {
-      free(ram_filename);
     }
     if (buttons_filename) {
       free(buttons_filename);
@@ -742,19 +683,14 @@ int main(int argc, char *argv[]) {
   int skipto = cfg.movie_skip_to_before_frame;
 
   if (skipto > 0) {
-    bool movie_is_valid = true;
-
     if (fe.movie) {
       for (int i = 0; i < skipto; i++) {
         if (advance_movie(&fe)) {
           SMB_tick(smb_state);
         } else {
-          movie_is_valid = false;
+          // movie is not valid
           break;
         }
-      }
-      if (movie_is_valid && cfg.movie_readram) {
-        movie_readram(fe.movie, SMB_ram(smb_state));
       }
     }
   }

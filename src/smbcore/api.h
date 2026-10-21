@@ -98,7 +98,6 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
 int SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 void SMB_tick(struct SMB_state *state);
-u8 *SMB_ram(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
 struct SMB_vars *SMB_get_vars(struct SMB_state *state);
 

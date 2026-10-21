@@ -302,8 +302,6 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level) {
 
 int SMB_which_game(const struct SMB_state *state) { return state->which_game; }
 
-u8 *SMB_ram(struct SMB_state *state) { return state->rammem; }
-
 u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 
 struct SMB_vars *SMB_get_vars(struct SMB_state *state) { return &state->vars; }
