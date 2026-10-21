@@ -6,15 +6,6 @@
 // read $4032
 static inline u8 FDS_drive_status(void) { return 0; }
 
-static inline void FDSBIOS_Delay132(u8 val) {
-  (void)val;
-}
-static inline void FDS_Ctrl(u8 ctrl) {
-  // $4025
-  (void)ctrl;
-}
-
-
 // SM2MAIN:c0f4
 // Signature: [] -> [A, Y, Z]
 struct_ayz LoadFiles(void) {
@@ -51,18 +42,26 @@ struct_ayz LoadFiles(void) {
     // This isn't an issue for the other file loads, because when the worlds are loaded,
     // the memory is unused and is cleared on the next frame with InitializeMemory.
 
-    // These are values when FileListNumber = 2, during a specific run of the game (idk if this changes):
-    // TODO - set these to their corresponding variables when we're more sure what's going on
-    RAM(0x08) = 0x0F;
-    RAM(0x09) = 0x00;
-    RAM(0x0A) = 0xA0;
-    RAM(0x0B) = 0xD2;
-    RAM(0x0C) = 0xFF;
-    RAM(0x0D) = 0xFF;
-    RAM(0x0E) = 0x03;
-    RAM(0x0F) = 0x01;
-    RAM(0xF9) = 0xF7;
-    RAM(0xFA) = 0x27;
+    // These are values when FileListNumber = 2.
+    // These values appear to be the same across different runs.
+
+    FrameCounter = 0;                 // RAM 0x09
+    A_B_Buttons = 0xA0;               // RAM 0x0a
+    Up_Down_Buttons = 0xD2;           // RAM 0x0b
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
+    PreviousA_B_Buttons = 0xFF;       // RAM 0x0d
+    GameEngineSubroutine = GR_UNK_3;  // RAM 0x0e
+
+    // These values seem to change by having their bits sets and cleared.
+    // Surrounding variables are unchanged.
+    // I'm unsure if the logic below is exhaustively true, but I tried it with a bunch of prior values (00, 55, 77, 99, AA, FF), and they all follow the pattern
+
+    MusicOffset_Triangle |= 0x80;     // RAM 0xf9
+
+    PauseSoundQueue &= 0x08;          // RAM 0xfa
+    PauseSoundQueue |= 0x27;
+
+    Square2SoundQueue &= 0xE7;        // RAM 0xfe
     break;
   case 3: // Worlds A-D: SM2DATA4
     smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA4);
@@ -89,8 +88,6 @@ end:
 // SM2MAIN:6000
 // Signature: [] -> []
 void Reset(void) {
-  FDS_Ctrl(RAM(0xfa) & INVBITS_u8(0x08));
-
   // On a hard reset, the World number is a value such as 0xFF
   // assuming a hard reset:
   WorldNumber = 0xFF;

@@ -43,7 +43,6 @@ struct config {
 
   const char *movie_prefix;
   unsigned int movie_skip_to_before_frame;
-  bool movie_readram;
   int world;
   int level;
 
@@ -108,10 +107,6 @@ static bool parse_cli_args(int argc, char *argv[], struct config *cfg) {
       } else {
         return false;
       }
-    }
-    if (PEEK_EQ("--movie-readram")) {
-      POP();
-      cfg->movie_readram = true;
     }
     if (PEEK_EQ("--level") || PEEK_EQ("-l")) {
       int world = 0;

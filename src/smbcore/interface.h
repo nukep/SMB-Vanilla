@@ -3,6 +3,7 @@
 
 #include "api.h"
 #include "base.h"
+#include "vars.h"
 
 struct ppu_state {
   u16 scroll_x;
@@ -30,6 +31,7 @@ struct SMB_state {
   u8 rammem[0x10000];
   u8 chrrom[0x2000];
   u8 ppuram[0x4000];
+  struct SMB_vars vars;
   int which_game;
   bool reset_occurred;
   u8 start_on_world;
@@ -59,6 +61,10 @@ extern struct SMB_state *SMB_STATE;
 #define RAM(offset) (SMB_STATE->rammem[offset])
 #define RAM_bool(offset) (((bool*)SMB_STATE->rammem)[offset])
 #define RAM_i8(offset) (((i8*)SMB_STATE->rammem)[offset])
+
+#define VAR(name) (SMB_STATE->vars.name)
+#define VAR_array(name) VAR(name)
+
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])
 #define RAM_CONST(offset) ((const u8)SMB_STATE->rammem[offset])

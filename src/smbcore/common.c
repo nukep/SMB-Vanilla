@@ -370,7 +370,7 @@ static void clear_extra1(void) {
   FireballThrowingTimer = 0;
   DeathMusicLoaded = false;
   FlagpoleSoundQueue = 0;
-  CrouchingFlag = 0;
+  CrouchingFlag = false;
   GameTimerSetting = 0;
   DisableCollisionDet = false;
   DemoAction = 0;
@@ -427,7 +427,6 @@ static void clear_extra1(void) {
 #endif
 #ifdef SMB2J_MODE
   IRQUpdateFlag = 0;
-  MsgFractional = 0;
 #endif
 }
 
@@ -917,10 +916,12 @@ void GameMenuRoutine(void) {
       return;
     }
 
+#ifdef SMB1_MODE
     if ((buttons & BUTTON_U) && ((buttons & BUTTON_D) | (buttons & BUTTON_B))) {
       // A debug feature
       WorldSelectEnableFlag = true;
     }
+#endif
 
     // not really sure why this is done. seems pointless
     SelectTimer = buttons;
@@ -12110,6 +12111,8 @@ static inline u8 process_player_action(void) {
   u8 idx = 0;
 
   const bool big = PlayerSize == 0;
+
+  expect(Player_State <= PLAYERSTATE_UNK_3);
 
   if (Player_State == PLAYERSTATE_UNK_3) {
     if (Player_Y_Speed != 0) {

@@ -1,4 +1,5 @@
 #include "smbcore/api.h"
+#include "smbcore/vars.h"
 #include "movie.h"
 #include <inttypes.h>
 #include <stdint.h>
@@ -29,16 +30,34 @@ bool smb2j_save_games_beaten(void *userdata, u8 games_beaten) {
   return true;
 }
 
+uint32_t framecounter = 0;
+bool success = true;
+
+const int max_errorcount = 100;
+
+int errorcount = 0;
+bool printerrors = true;
+
+static void report_var(const char *name, int expected, int actual) {
+  if (printerrors) {
+    fprintf(stderr, "Caused by frame %05d: Vars not equal: %s: 0x%02X expected vs 0x%02X actual\n",
+            framecounter - 1, name, expected, actual);
+    errorcount += 1;
+    if (errorcount >= max_errorcount) {
+      printerrors = false;
+      fprintf(stderr, "Too many errors. Not printing any more...\n");
+    }
+    success = false;
+  }
+}
+
 bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32_t upto_frame) {
   u8 ram[0x800];
   struct MovieButtons movie_buttons;
-  uint32_t framecounter = 0;
-  bool success = true;
 
-  int errorcount = 0;
-  bool printerrors = true;
+  struct SMB_vars movie_vars;
 
-  const int max_errorcount = 100;
+  const int which_game = SMB_which_game(userdata->smb_state);
 
   while (movie_next(movie, &movie_buttons, ram)) {
 
@@ -47,136 +66,78 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       // NMI. SMB_tick calls Reset if it hasn't been called before. If we're here, then Reset has never been called.
       // Additionally, we can go without comparing it, as memory before the first NMI is not very interesting.
 
-      u8 *compareto = SMB_ram(userdata->smb_state);
+      struct SMB_vars *compareto = SMB_get_vars(userdata->smb_state);
 
-#define RANGE_N 64
-
-#define mem_eq_range(from, upto) { \
-        if (range_curidx >= RANGE_N) { fprintf(stderr, "FATAL: too many memory ranges\n"); return false; } \
-        range_from[range_curidx] = from; \
-        range_upto[range_curidx] = upto; \
-        range_curidx += 1; \
+      if (!SMB_deserialize_vars_from_nes(&movie_vars, &ram[0], sizeof(ram), which_game)) {
+        return false;
       }
 
-      int range_curidx = 0;
-      int range_from[RANGE_N] = { 0 };
-      int range_upto[RANGE_N] = { 0 };
-
-      // Missing ranges:
-      // $00-$08 are temporary registers
-      // $0A is A_B_Buttons
-      // $0B is Up_Down_Buttons
-      // $0C is Left_Right_Buttons
-      // $0D is PreviousA_B_Buttons
-      // $E7-$EA are pointers
-      // $EB-$EF are temporary registers
-      // $F5-F6 is a pointer
-      // $109 is a temporary variable
-      // $132-$138 is DigitModifier-1
-      // $160-$1FF is the stack (this port doesn't use this)
-      // $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-      // $6D5 is PlayerGfxOffset
-      // $729 is a temporary variable
-      // $735 is a temporary variable
-      // $778-779 are temporary variables
-      // $6FC is SavedJoypadBits1
-      // $6FD is SavedJoypadBits2
-      // $74A is JoypadBitMask1
-      // $74B is JoypadBitMask2
-
-      // These are ignored due to them being booleans in the port, but are other non-0 values in the original:
-      // $714 is CrouchingFlag
-      // $728 is BackloadingFlag
-      // $743 is CloudTypeOverride
-      // $757 is FetchNewGameTimerFlag
-      // $774 is DisableScreenFlag
-      // $7CA is AltRegContentFlag
-      // $75D is Hidden1UpFlag
-      // $7C6 is PauseModeFlag
-
-      // These are usually checked:
-      // $0300-$0439 (SMB1 only). Not checked during title screen draw.
-
-      if (SMB_which_game(userdata->smb_state) == GAME_SMB1) {
-        mem_eq_range(0x0009, 0x0009);
-        mem_eq_range(0x000E, 0x00E6);
-        mem_eq_range(0x00F0, 0x00F4);
-        mem_eq_range(0x00F7, 0x00FF);
-        mem_eq_range(0x0100, 0x0108);
-        mem_eq_range(0x010a, 0x0131);
-        mem_eq_range(0x0139, 0x015F);
-        mem_eq_range(0x0200, 0x02FF);
-
-        if (ram[0x0773] != 5) {
-          // $0773 is the VRAM selector. If it's 5, it's drawing the title screen.
-          // The original would use this area of memory, but this port does not.
-          mem_eq_range(0x0300, 0x03C3);
-          mem_eq_range(0x03CB, 0x0439);
-        }
-
-        mem_eq_range(0x043A, 0x06D4);
-        mem_eq_range(0x06D6, 0x06FB);
-        mem_eq_range(0x06FE, 0x0713);
-        mem_eq_range(0x0715, 0x0727);
-        mem_eq_range(0x072A, 0x0734);
-        mem_eq_range(0x0736, 0x0742);
-        mem_eq_range(0x0744, 0x0749);
-        mem_eq_range(0x074C, 0x0756);
-        mem_eq_range(0x0758, 0x075C);
-        mem_eq_range(0x075E, 0x0773);
-        mem_eq_range(0x0775, 0x0777);
-        mem_eq_range(0x077A, 0x07C5);
-        mem_eq_range(0x07C7, 0x07C9);
-        mem_eq_range(0x07CB, 0x07FF);
-      } else if (SMB_which_game(userdata->smb_state) == GAME_SMB2J) {
-        // FDS may modify $00-$0F and $F5-$FF with BIOS subroutines, so they're unreliable
-        mem_eq_range(0x0010, 0x00E6);
-        mem_eq_range(0x010a, 0x0131);
-        mem_eq_range(0x0139, 0x015F);
-        mem_eq_range(0x0200, 0x03C3);
-        mem_eq_range(0x03CB, 0x06D4);
-        mem_eq_range(0x06D6, 0x06FB);
-        mem_eq_range(0x06FE, 0x0713);
-        mem_eq_range(0x0715, 0x0727);
-        mem_eq_range(0x072A, 0x0734);
-        mem_eq_range(0x0736, 0x0742);
-        mem_eq_range(0x0744, 0x0749);
-        mem_eq_range(0x074C, 0x0756);
-        mem_eq_range(0x0758, 0x075C);
-        mem_eq_range(0x075E, 0x0773);
-        mem_eq_range(0x0775, 0x0777);
-        mem_eq_range(0x077A, 0x07C5);
-        mem_eq_range(0x07C7, 0x07C9);
-        mem_eq_range(0x07CB, 0x07FF);
+#define CMPVAR(name) \
+      if (movie_vars.name != compareto->name) { \
+        if (userdata->mode_failframe) { \
+          userdata->failframe_result = framecounter - 1; \
+          return false; \
+        } \
+        report_var(#name, movie_vars.name, compareto->name); \
+      }
+#define CMPVAR_ARRAY(name, len) \
+      for (int i = 0; i < (len); i++) { \
+        if (movie_vars.name[i] != compareto->name[i]) { \
+          if (userdata->mode_failframe) { \
+            userdata->failframe_result = framecounter - 1; \
+            return false; \
+          } \
+          char namebuf[256]; \
+          snprintf(namebuf, sizeof(namebuf), "%s[0x%02x]", #name, i); \
+          report_var(namebuf, movie_vars.name[i], compareto->name[i]); \
+        } \
       }
 
-      for (int j = 0; j < range_curidx; j++) {
-        const u8 *a = ram;
-        const u8 *b = compareto;
-        const int from = range_from[j];
-        const int upto = range_upto[j];
+#define V_u8(name) CMPVAR(name);
+#define V_i8(name) CMPVAR(name);
+#define V_bool(name) CMPVAR(name);
+#define V_u8_array(len, name) CMPVAR_ARRAY(name, len);
+#define V_i8_array(len, name) CMPVAR_ARRAY(name, len);
+#define V_bool_array(len, name) CMPVAR_ARRAY(name, len);
 
-        for (int i = from; i <= upto; i++) {
-          if (a[i] != b[i]) {
+#include "testrunner_cmpvals.inc"
 
-            if (userdata->mode_failframe) {
-              userdata->failframe_result = framecounter - 1;
-              return false;
-            }
+#undef V_u8
+#undef V_i8
+#undef V_bool
+#undef V_u8_array
+#undef V_i8_array
+#undef V_bool_array
 
-            if (printerrors) {
-              fprintf(stderr, "Caused by frame %05d: RAM not equal: At %04X: %02X expected vs %02X actual\n",
-                      framecounter - 1, i, a[i], b[i]);
-              errorcount += 1;
-              if (errorcount >= max_errorcount) {
-                printerrors = false;
-                fprintf(stderr, "Too many errors. Not printing any more...\n");
-              }
-              success = false;
-            }
-          }
-        }
+      if (movie_vars.VRAM_Buffer_AddrCtrl != 5) {
+        // If it's 5, it's drawing the title screen.
+        // The original would use this area of memory, but this port does not.
+        CMPVAR_ARRAY(VRAM_Data1, 0x40);
+
+        // The SMB1 title screen overwrites these in the original,
+        // because the memory overlaps them.
+        // This port doesn't touch them.
+        // The original clears these by the next frame anyway.
+        CMPVAR_ARRAY(SprObject_X_MoveForce, 22);
+        CMPVAR_ARRAY(SprObject_YMF_Dummy, 22);
+        CMPVAR_ARRAY(Bubble_YMF_Dummy, 3);
+        CMPVAR_ARRAY(SprObject_Y_MoveForce, 22);
       }
+
+      // if (SMB_which_game(userdata->smb_state) == GAME_SMB1) {
+        // CMPVAR(FrameCounter);
+        // CMPVAR(OperMode);
+        // CMPVAR(OperMode_Task);
+        // CMPVAR(GameEngineSubroutine);
+        // CMPVAR(Player_State);
+        // CMPVAR(PlayerFacingDir);
+        // CMPVAR_ARRAY(Enemy_ID, 6);
+        // CMPVAR_ARRAY(Sprite_Data, 0x100);
+        // CMPVAR_ARRAY(SprObject_X_Position, 7);
+        // CMPVAR_ARRAY(SprObject_Y_Position, 7);
+        // CMPVAR(VRAM_Buffer_AddrCtrl);
+
+      // }
     }
 
     if (upto_frame != 0 && framecounter == upto_frame + 1) {
