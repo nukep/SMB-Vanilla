@@ -1,10 +1,3 @@
-V_u8        (0x00E7, AreaData_addr_lo)
-V_u8        (0x00E8, AreaData_addr_hi)
-V_u8        (0x00E9, EnemyData_addr_lo)
-V_u8        (0x00EA, EnemyData_addr_hi)
-V_u8        (0x00F5, MusicData_addr_lo)
-V_u8        (0x00F6, MusicData_addr_hi)
-
 V_u8        (0x0009, FrameCounter)
 V_u8        (0x000A, A_B_Buttons)
 V_u8        (0x000B, Up_Down_Buttons)
@@ -39,6 +32,8 @@ V_u8_array  (0x00B5, 25, SprObject_Y_HighPos)
 
 V_u8_array  (0x00CE, 25, SprObject_Y_Position)
 
+// Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
+
 V_u8        (0x00EF, rEF)
 
 V_u8        (0x00F0, NoteLenLookupTblOfs)
@@ -46,6 +41,9 @@ V_u8        (0x00F1, Square1SoundBuffer)
 V_u8        (0x00F2, Square2SoundBuffer)
 V_u8        (0x00F3, NoiseSoundBuffer)
 V_u8        (0x00F4, AreaMusicBuffer)
+
+// Note: MusicData is a pointer, so it's not (de)serialized (0xF5 - 0xF6)
+
 V_u8        (0x00F7, MusicOffset_Square2)
 V_u8        (0x00F8, MusicOffset_Square1)
 V_u8        (0x00F9, MusicOffset_Triangle)

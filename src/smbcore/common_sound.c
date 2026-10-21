@@ -989,7 +989,6 @@ void LoadHeader(const u8 param_1) {
   MusicOffset_Noise    = MusicHeaderData[off + 5];
 
   const u16 addr = (hi << 8) | lo;
-  STORE_16(MusicData_addr_hi, MusicData_addr_lo, addr);
   MusicData = rom_ptr(addr);
 
   Squ2_NoteLenCounter = 1;

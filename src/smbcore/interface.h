@@ -40,13 +40,6 @@ struct SMB_state {
   struct SMB_state_options opts;
   struct ppu_state ppu;
 
-  // Native pointers to ROM
-  // (right now these are either null or point to somewhere in rammmem)
-
-  const u8 *area_data;
-  const u8 *enemy_data;
-  const u8 *music_data;
-
   // For SMB2J
   u8 patch_current_player;
 };
@@ -68,10 +61,6 @@ extern struct SMB_state *SMB_STATE;
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])
 #define RAM_CONST(offset) ((const u8)SMB_STATE->rammem[offset])
-
-#define AreaData (SMB_STATE->area_data)
-#define EnemyData (SMB_STATE->enemy_data)
-#define MusicData (SMB_STATE->music_data)
 
 #define PatchCurrentPlayer (SMB_STATE->patch_current_player)
 

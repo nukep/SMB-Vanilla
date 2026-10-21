@@ -6,12 +6,10 @@
 #include "interface.h"
 
 
-#define AreaData_addr_lo                 VAR(AreaData_addr_lo)
-#define AreaData_addr_hi                 VAR(AreaData_addr_hi)
-#define EnemyData_addr_lo                VAR(EnemyData_addr_lo)
-#define EnemyData_addr_hi                VAR(EnemyData_addr_hi)
-#define MusicData_addr_lo                VAR(MusicData_addr_lo)
-#define MusicData_addr_hi                VAR(MusicData_addr_hi)
+#define AreaData                         VAR(AreaData)
+#define EnemyData                        VAR(EnemyData)
+#define MusicData                        VAR(MusicData)
+
 #define NameTableSelectSMB1              VAR(NameTableSelectSMB1)
 /* common ----------------------- */
 #define FrameCounter                     VAR(FrameCounter)

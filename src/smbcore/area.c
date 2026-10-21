@@ -1881,7 +1881,6 @@ void GetAreaDataAddrs(void) {
     const u8 hi = EnemyDataAddrs[off + 1];
 #endif
     const u16 addr = (hi << 8) | lo;
-    STORE_16(EnemyData_addr_hi, EnemyData_addr_lo, addr);
     EnemyData = rom_ptr(addr);
   }
 
@@ -1897,7 +1896,6 @@ void GetAreaDataAddrs(void) {
     const u8 hi = AreaDataAddrs[off + 1];
 #endif
     const u16 addr = (hi << 8) | lo;
-    STORE_16(AreaData_addr_hi, AreaData_addr_lo, addr);
     AreaData = rom_ptr(addr);
   }
 
@@ -1933,8 +1931,6 @@ void GetAreaDataAddrs(void) {
     AreaStyle = aa;
   }
 
-  ADD_UNSIGNED_16_8(AreaData_addr_hi, AreaData_addr_lo,
-                    2);
   AreaData += 2;
 }
 
@@ -1956,7 +1952,6 @@ void AltHard_GetAreaDataAddrs(void) {
     const u8 lo = AltHard_EnemyDataAddrs[(u8)(off * 2)];
     const u8 hi = AltHard_EnemyDataAddrs[(u8)(off * 2) + 1];
     const u16 addr = (hi << 8) | lo;
-    STORE_16(EnemyData_addr_hi, EnemyData_addr_lo, addr);
     EnemyData = rom_ptr(addr);
   }
 
@@ -1965,7 +1960,6 @@ void AltHard_GetAreaDataAddrs(void) {
     const u8 lo = AltHard_AreaDataAddrs[off];
     const u8 hi = AltHard_AreaDataAddrs[off + 1];
     const u16 addr = (hi << 8) | lo;
-    STORE_16(AreaData_addr_hi, AreaData_addr_lo, addr);
     AreaData = rom_ptr(addr);
   }
 
@@ -2002,8 +1996,6 @@ void AltHard_GetAreaDataAddrs(void) {
     AreaStyle = aa;
   }
 
-  ADD_UNSIGNED_16_8(AreaData_addr_hi, AreaData_addr_lo,
-                    2);
   AreaData += 2;
 }
 

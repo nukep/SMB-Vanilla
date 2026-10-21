@@ -4,17 +4,10 @@
 #include "base_public.h"
 
 struct SMB_vars {
-  // Pointers
-  // Note: The port accesses data using pointers stored elsewhere instead of the 16-bit values here,
-  // but we still store the 16-bit 6502 pointers to support save states (for now).
-  // These are pointers to ROM.
-
-  u8 AreaData_addr_lo;
-  u8 AreaData_addr_hi;
-  u8 EnemyData_addr_lo;
-  u8 EnemyData_addr_hi;
-  u8 MusicData_addr_lo;
-  u8 MusicData_addr_hi;
+  // Pointers. Points to ROM data
+  const u8 *AreaData;
+  const u8 *EnemyData;
+  const u8 *MusicData;
 
   // Temporary
 

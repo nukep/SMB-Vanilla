@@ -1,12 +1,5 @@
 // A list of values to compare in main_testrunner.c
 
-// V_u8        (AreaData_addr_lo)
-// V_u8        (AreaData_addr_hi)
-// V_u8        (EnemyData_addr_lo)
-// V_u8        (EnemyData_addr_hi)
-// V_u8        (MusicData_addr_lo)
-// V_u8        (MusicData_addr_hi)
-
 // FDS may modify $00-$0F with BIOS subroutines, so they're unreliable
 // V_u8        (FrameCounter)
 // V_u8        (A_B_Buttons)
@@ -43,6 +36,8 @@ V_u8_array  (25, SprObject_Y_HighPos)
 
 V_u8_array  (25, SprObject_Y_Position)
 
+// Note: AreaData, EnemyData are pointers, so they're not compared
+
 // V_u8        (rEF)
 
 V_u8        (NoteLenLookupTblOfs)
@@ -50,6 +45,8 @@ V_u8        (Square1SoundBuffer)
 V_u8        (Square2SoundBuffer)
 V_u8        (NoiseSoundBuffer)
 V_u8        (AreaMusicBuffer)
+
+// Note: MusicData is a pointer, so it's not compared
 
 // FDS may modify $F5-$FF with BIOS subroutines, so they're unreliable
 // V_u8        (MusicOffset_Square2)
