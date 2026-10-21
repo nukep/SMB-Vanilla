@@ -12,9 +12,6 @@ void smb1_NMI(void);
 bool smb1_TransposePlayers(void);
 #define TransposePlayers smb1_TransposePlayers
 
-void smb1_sync_data(void);
-#define sync_data smb1_sync_data
-
 void smb1_set_world_and_level(u8 world, u8 level);
 #define set_world_and_level smb1_set_world_and_level
 

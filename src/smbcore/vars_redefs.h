@@ -11,6 +11,7 @@
 #define MusicData                        VAR(MusicData)
 
 #define NameTableSelectSMB1              VAR(NameTableSelectSMB1)
+#define PatchCurrentPlayer               VAR(PatchCurrentPlayer)
 /* common ----------------------- */
 #define FrameCounter                     VAR(FrameCounter)
 #define A_B_Buttons                      VAR(A_B_Buttons)

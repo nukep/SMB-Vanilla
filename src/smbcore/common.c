@@ -4,14 +4,6 @@
 #include "util.h"
 
 
-void sync_data(void) {
-  // The engine defines some internal data structures
-  // Synchronize them by reading the game RAM
-
-  PatchCurrentPlayer = CurrentPlayer;
-}
-
-
 // Custom feature for this port :)
 void set_world_and_level(u8 world, u8 level) {
   // This hack only works in SMB1 right now

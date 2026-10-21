@@ -16,9 +16,6 @@ bool smb2j_load_file(struct SMB_state *state, int file_id);
 void smb2j_Reset(void);
 void smb2j_NMI(void);
 
-void smb1_sync_data(void);
-void smb2j_sync_data(void);
-
 void smb1_set_world_and_level(u8 world, u8 level);
 void smb2j_set_world_and_level(u8 world, u8 level);
 
@@ -290,8 +287,6 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
     return false;
   }
 
-  SMB_ram_finishwrite(state);
-
   return true;
 }
 
@@ -305,18 +300,6 @@ int SMB_which_game(const struct SMB_state *state) { return state->which_game; }
 u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 
 struct SMB_vars *SMB_get_vars(struct SMB_state *state) { return &state->vars; }
-
-void SMB_ram_finishwrite(struct SMB_state *state) {
-  // Set a global variable while accessing the RAM values
-  SMB_STATE = state;
-
-  if (state->which_game == GAME_SMB1) {
-    smb1_sync_data();
-  }
-  if (state->which_game == GAME_SMB2J) {
-    smb2j_sync_data();
-  }
-}
 
 void SMB_tick(struct SMB_state *state) {
   // Set a global variable while it's being ticked

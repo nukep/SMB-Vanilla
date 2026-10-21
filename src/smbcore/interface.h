@@ -39,9 +39,6 @@ struct SMB_state {
 
   struct SMB_state_options opts;
   struct ppu_state ppu;
-
-  // For SMB2J
-  u8 patch_current_player;
 };
 
 // The singleton SMB_state used during the SMB_tick() invocation. This is considered internal and should not be used by callers of the library.
@@ -61,8 +58,6 @@ extern struct SMB_state *SMB_STATE;
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])
 #define RAM_CONST(offset) ((const u8)SMB_STATE->rammem[offset])
-
-#define PatchCurrentPlayer (SMB_STATE->patch_current_player)
 
 #ifdef SMB1_MODE
 #  define SMB1_ONLY (true)

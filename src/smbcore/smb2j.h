@@ -20,9 +20,6 @@ void smb2j_Reset(void);
 void smb2j_NMI(void);
 #define NMI smb2j_NMI
 
-void smb2j_sync_data(void);
-#define sync_data smb2j_sync_data
-
 void smb2j_set_world_and_level(u8 world, u8 level);
 #define set_world_and_level smb2j_set_world_and_level
 

@@ -16,6 +16,11 @@ struct SMB_vars {
   // TODO - move this to a better place
   u8 NameTableSelectSMB1;
 
+  // SMB2J only
+  // This is almost always equal to CurrentPlayer
+  // see GetPlayerColors() for more details
+  u8 PatchCurrentPlayer;
+
 
   /* common ----------------------- */
   u8 FrameCounter;
