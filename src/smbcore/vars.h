@@ -232,11 +232,11 @@ struct SMB_vars {
   u8 DemoActionTimer;
   u8 PrimaryMsgCounter;
 
-  // Sometimes screen-left can be negative. It's rare, but it happens.
+  // Sometimes screen-left can wraparound before 0. It's rare, but it happens.
   // World 5-3 in SMB2J loops back to the start of the level, which causes a negative screen-left.
 
-  i16 ScreenLeft;
-  i16 ScreenRight;
+  u16 ScreenLeft;
+  u16 ScreenRight;
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
