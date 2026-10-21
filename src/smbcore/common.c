@@ -360,10 +360,10 @@ static void clear_extra1(void) {
   DemoActionTimer = 0;
   PrimaryMsgCounter = 0;
 
-  ScreenLeft_PageLoc = 0;
-  ScreenRight_PageLoc = 0;
-  ScreenLeft_X_Pos = 0;
-  ScreenRight_X_Pos = 0;
+  ScreenLeft = (ScreenLeft & 0xff) | ((0) << 8);
+  ScreenRight = (ScreenRight & 0xff) | ((0) << 8);
+  ScreenLeft = (ScreenLeft & 0xff00) | (0);
+  ScreenRight = (ScreenRight & 0xff00) | (0);
 
   ColumnSets = 0;
   AreaParserTaskNum = 0;
@@ -1239,7 +1239,7 @@ void VictoryModeSubroutines(void) {
 // SM2MAIN:62ff
 // Signature: [] -> []
 void SetupVictoryMode(void) {
-  VictoryDestPageLoc = ScreenRight_PageLoc + 1;
+  VictoryDestPageLoc = ((ScreenRight >> 8) & 0xff) + 1;
   #ifdef SMB2J_MODE
     CompletedWorlds |= 1 << WorldNumber;
     if (HardWorldFlag && WorldNumber > 2) {
@@ -1267,7 +1267,7 @@ void PlayerVictoryWalk(void) {
     AutoControlPlayer(1);
   }
 
-  if (ScreenLeft_PageLoc != VictoryDestPageLoc) {
+  if (((ScreenLeft >> 8) & 0xff) != VictoryDestPageLoc) {
     const bool bVar1 = (ScrollFractional & 0x80) != 0;
     ScrollFractional ^= 0x80;
     ScrollScreen(bVar1 ? 2 : 1);
@@ -2027,24 +2027,24 @@ void InitializeArea(void) {
   clear_extra1();
   initialize_timers();
 
-  ScreenLeft_PageLoc = HalfwayPage;
+  ScreenLeft = (ScreenLeft & 0xff) | ((HalfwayPage) << 8);
   if (AltEntranceControl != 0) {
-    ScreenLeft_PageLoc = EntrancePage;
+    ScreenLeft = (ScreenLeft & 0xff) | ((EntrancePage) << 8);
   }
 
   // Note: clear_extra1() sets these to 0
   // Doing it here again to be explicit
-  ScreenLeft_X_Pos = 0;
+  ScreenLeft = (ScreenLeft & 0xff00) | (0);
   CurrentColumnPos = 0;
 
-  CurrentPageLoc = ScreenLeft_PageLoc;
+  CurrentPageLoc = ((ScreenLeft >> 8) & 0xff);
 
   // Note: BackloadingFlag behaves like a boolean when read. The original would set this to exactly ScreenLeft_PageLoc. Our port tests non-zero and assigns a boolean (0 or 1).
-  BackloadingFlag = ScreenLeft_PageLoc != 0;
+  BackloadingFlag = ((ScreenLeft >> 8) & 0xff) != 0;
 
   GetScreenPosition();
 
-  const bool screenright_is_even_page = (ScreenRight_PageLoc & 1) == 0;
+  const bool screenright_is_even_page = (((ScreenRight >> 8) & 0xff) & 1) == 0;
 
   CurrentNTAddr_High = screenright_is_even_page ? 0x20 : 0x24;
   CurrentNTAddr_Low = 0x80;
@@ -2112,7 +2112,7 @@ void SecondaryGameSetup(void) {
   DisableIntermediate = false;
   BackloadingFlag = false;
   BalPlatformAlignment = -1;
-  NameTableSelect = ScreenLeft_PageLoc & 1;
+  NameTableSelect = ((ScreenLeft >> 8) & 0xff) & 1;
   GetAreaMusic();
   SprShuffleAmt[2] = 0x38;
   SprShuffleAmt[1] = 0x48;
@@ -2185,7 +2185,7 @@ void Entrance_GameTimerSetup(void) {
   // This function is always called from a jumptable, which sets $07 to the high byte of the function (0x91 or 0x6f depending on SMB1 or SMB2J)
   // It's eventually passed to SetupBubble.
 
-  Player_PageLoc = ScreenLeft_PageLoc;
+  Player_PageLoc = ((ScreenLeft >> 8) & 0xff);
   VerticalForceDown = 0x28;
   PlayerFacingDir = DIR_RIGHT;
   Player_Y_HighPos = 1;
@@ -2302,7 +2302,7 @@ void PlayerLoseLife(void) {
     bVar1 >>= 4;
   }
   HalfwayPage = bVar1 & 0xf;
-  if ((HalfwayPage != ScreenLeft_PageLoc) && (ScreenLeft_PageLoc <= HalfwayPage)) {
+  if ((HalfwayPage != ((ScreenLeft >> 8) & 0xff)) && (((ScreenLeft >> 8) & 0xff) <= HalfwayPage)) {
     HalfwayPage = 0;
   }
 #ifdef SMB1_MODE
@@ -2610,12 +2610,11 @@ void ScrollScreen(const u8 amount) {
   ScrollAmount = amount;
   ScrollThirtyTwo += amount;
 
-  ADD_UNSIGNED_16_8(ScreenLeft_PageLoc, ScreenLeft_X_Pos,
-                    amount);
+  ScreenLeft += amount;
 
-  HorizontalScroll = ScreenLeft_X_Pos;
+  HorizontalScroll = (ScreenLeft & 0xff);
 
-  NameTableSelect = ScreenLeft_PageLoc & 1;
+  NameTableSelect = ((ScreenLeft >> 8) & 0xff) & 1;
 
   GetScreenPosition();
   ScrollIntervalTimer = 8;
@@ -2636,7 +2635,7 @@ void ChkPOffscr(void) {
     const u8 xsubtracterdata = 0;
 
     SET_16_16(Player_PageLoc, Player_X_Position,
-              ScreenLeft_PageLoc, ScreenLeft_X_Pos);
+              ((ScreenLeft >> 8) & 0xff), (ScreenLeft & 0xff));
     SUB_UNSIGNED_16_8(Player_PageLoc, Player_X_Position,
                       xsubtracterdata);
 
@@ -2647,7 +2646,7 @@ void ChkPOffscr(void) {
     const u8 xsubtracterdata = 0x10;
 
     SET_16_16(Player_PageLoc, Player_X_Position,
-              ScreenRight_PageLoc, ScreenRight_X_Pos);
+              ((ScreenRight >> 8) & 0xff), (ScreenRight & 0xff));
     SUB_UNSIGNED_16_8(Player_PageLoc, Player_X_Position,
                       xsubtracterdata);
 
@@ -2664,16 +2663,9 @@ void ChkPOffscr(void) {
 // SM2MAIN:7b90
 // Signature: [] -> []
 void GetScreenPosition(void) {
-  // Modify ScreenRight's x position by making it ScreenLeft + screen width - 1
-
   const u16 screen_width = 256;
 
-  i16 x = LOAD_i16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
-
-  x += screen_width - 1;
-
-  STORE_16(ScreenRight_PageLoc, ScreenRight_X_Pos,
-           x);
+  ScreenRight = ScreenLeft + screen_width - 1;
 
   // NES note: register A is set to ScreenRight_PageLoc. InitializeArea would use this.
 }
@@ -4001,7 +3993,7 @@ void VineObjectHandler(const u8 objoff) {
 #ifdef SMB2J_MODE
 
   const u16 xpos = LOAD_16(Enemy_PageLoc[5], Enemy_X_Position[5]);
-  const u16 screen_xpos = LOAD_16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
+  const u16 screen_xpos = (u16)ScreenLeft;
 
   const i16 diff = xpos - screen_xpos;
 
@@ -5033,8 +5025,10 @@ void EnemiesAndLoopsCore(const u8 objoff) {
 void ExecGameLoopback(const u8 param_1) {
   Player_PageLoc -= 4;
   CurrentPageLoc -= 4;
-  ScreenLeft_PageLoc -= 4;
-  ScreenRight_PageLoc -= 4;
+
+  ScreenLeft -= 0x400;
+  ScreenRight -= 0x400;
+
   AreaObjectPageLoc -= 4;
   EnemyObjectPageSel = false;
   AreaObjectPageSel = false;
@@ -5127,8 +5121,8 @@ void ProcLoopCommand(const u8 objoff) {
       return;
     }
 
-    u8 bVar1 = ScreenRight_X_Pos + 0x30;
-    const u8 bVar2 = ScreenRight_PageLoc + (ScreenRight_X_Pos >= 0xd0);
+    u8 bVar1 = (ScreenRight & 0xff) + 0x30;
+    const u8 bVar2 = ((ScreenRight >> 8) & 0xff) + ((ScreenRight & 0xff) >= 0xd0);
     const u8 bVar5 = EnemyDataOffset + 1;
     if ((char)EnemyData[bVar5] < 0 && !EnemyObjectPageSel) {
       EnemyObjectPageSel = true;
@@ -5139,8 +5133,8 @@ void ProcLoopCommand(const u8 objoff) {
       Enemy_PageLoc[objoff] = EnemyObjectPageLoc;
       bVar3 = EnemyData[bVar4] & 0xf0;
       Enemy_X_Position[objoff] = bVar3;
-      if ((ScreenRight_X_Pos <= bVar3 && ScreenRight_PageLoc <= Enemy_PageLoc[objoff])
-          || (ScreenRight_X_Pos > bVar3 && ScreenRight_PageLoc < Enemy_PageLoc[objoff])) {
+      if (((ScreenRight & 0xff) <= bVar3 && ((ScreenRight >> 8) & 0xff) <= Enemy_PageLoc[objoff])
+          || ((ScreenRight & 0xff) > bVar3 && ((ScreenRight >> 8) & 0xff) < Enemy_PageLoc[objoff])) {
         bVar6 = (bVar1 & 0xf0) < Enemy_X_Position[objoff];
         if ((bVar6 || bVar2 < Enemy_PageLoc[objoff]) && (!bVar6 || bVar2 <= Enemy_PageLoc[objoff])) {
           // CheckFrenzyBuffer
@@ -5954,9 +5948,9 @@ void InitBowserFlame(const u8 objoff) {
 // Signature: [A, X] -> []
 void PutAtRightExtent(const u8 param_1, const u8 param_2) {
   Enemy_Y_Position[param_2] = param_1;
-  const bool bVar1 = ScreenRight_X_Pos >= 0xe0;
-  Enemy_X_Position[param_2] = ScreenRight_X_Pos + 0x20;
-  Enemy_PageLoc[param_2] = ScreenRight_PageLoc + bVar1;
+  const bool bVar1 = (ScreenRight & 0xff) >= 0xe0;
+  Enemy_X_Position[param_2] = (ScreenRight & 0xff) + 0x20;
+  Enemy_PageLoc[param_2] = ((ScreenRight >> 8) & 0xff) + bVar1;
   Enemy_BoundBoxCtrl[param_2] = 8;
   Enemy_Y_HighPos[param_2] = 1;
   Enemy_X_MoveForce[param_2] = 0;
@@ -6123,8 +6117,8 @@ void HandleGroupEnemies(const u8 param_1) {
 
   NumberofGroupEnemies = (groupenemy_data & 1) ? 3 : 2;
 
-  u8 xpos = ScreenRight_X_Pos;
-  u8 pageloc = ScreenRight_PageLoc;
+  u8 xpos = (ScreenRight & 0xff);
+  u8 pageloc = ((ScreenRight >> 8) & 0xff);
 
   do {
     int k;
@@ -8404,8 +8398,8 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
     return false;
   }
 
-  const i16 sl = LOAD_i16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
-  const i16 sr = LOAD_i16(ScreenRight_PageLoc, ScreenRight_X_Pos);
+  const i16 sl = ScreenLeft;
+  const i16 sr = ScreenRight;
   const i16 e  = LOAD_i16(Enemy_PageLoc[idx], Enemy_X_Position[idx]);
 
   i16 left_bound  = sl - 0x48;
@@ -9598,7 +9592,8 @@ static void CheckSideMTiles(const u8 dir, const u8 bVar5, const u8 bVar2, const 
     }
     Player_SprAttrib |= 0x20;
     if ((Player_X_Position & 0xf) != 0) {
-      ChangeAreaTimer = ScreenLeft_PageLoc != 0 ? 0x34 : 0xa0;
+      const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
+      ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
     }
 
     // 7 != 8, so this seems redundant. But it's in the assembly.
@@ -9665,7 +9660,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
   Player_State = PLAYERSTATE_UNK_3;
   Player_X_Speed = 0;
   Player_X_MoveForce = 0;
-  if ((u8)(Player_X_Position - ScreenLeft_X_Pos) < 0x10) {
+  if ((u8)(Player_X_Position - (ScreenLeft & 0xff)) < 0x10) {
     PlayerFacingDir = DIR_LEFT;
   }
 
@@ -9690,7 +9685,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
   if ((mt_x % 32) == 0) {
     // mt_x is the first column of an even page
 
-    Player_PageLoc = ScreenRight_PageLoc + ploc_adder_lookup[PlayerFacingDir];
+    Player_PageLoc = ((ScreenRight >> 8) & 0xff) + ploc_adder_lookup[PlayerFacingDir];
   }
 }
 
@@ -10288,7 +10283,7 @@ void SmallPlatformBoundBox(const u8 objoff) {
 // Signature: [X, Y, r00] -> []
 void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
   const i16 e = LOAD_i16(Enemy_PageLoc[objoff], Enemy_X_Position[objoff]);
-  const i16 sl = LOAD_i16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
+  const i16 sl = LOAD_i16(((ScreenLeft >> 8) & 0xff), (ScreenLeft & 0xff));
 
   u8 bits = Enemy_OffscreenBits;
 
@@ -10393,7 +10388,7 @@ void CheckRightScreenBBox(const u8 param_1) {
   // NES note: The "Y" register is technically an input, but's always X*4 (param_1*4) in practice.
   // This value comes from BoundingBoxCore.
 
-  const u16 screen_left_pos = LOAD_16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
+  const u16 screen_left_pos = (u16)ScreenLeft;
   const u16 object_x_pos = LOAD_16(SprObject_PageLoc[param_1], SprObject_X_Position[param_1]);
 
   const u8 a = BBOX_BOTRIGHT_X(param_1);
@@ -11707,7 +11702,7 @@ void DrawBrickChunks(const u8 objoff) {
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
 
-  const u8 b = Block_Orig_XPos[objoff] - ScreenLeft_X_Pos;
+  const u8 b = Block_Orig_XPos[objoff] - (ScreenLeft & 0xff);
 
   // Set X for all 4 sprites
   SPRITE_X(off, 0) = x1;
@@ -12242,7 +12237,7 @@ void DrawPlayer_Intermediate(void) {
 void RelativePlayerPosition(void) {
   // Inlined: GetObjRelativePosition
   Player_Rel_YPos = Player_Y_Position;
-  Player_Rel_XPos = Player_X_Position - ScreenLeft_X_Pos;
+  Player_Rel_XPos = Player_X_Position - (ScreenLeft & 0xff);
 
   // Note: Register Y is set to 0. Some callers assume this.
 }
@@ -12255,7 +12250,7 @@ void RelativeBubblePosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
   Bubble_Rel_YPos = Bubble_Y_Position[objoff];
-  Bubble_Rel_XPos = Bubble_X_Position[objoff] - ScreenLeft_X_Pos;
+  Bubble_Rel_XPos = Bubble_X_Position[objoff] - (ScreenLeft & 0xff);
 }
 
 
@@ -12266,7 +12261,7 @@ void RelativeFireballPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
   Fireball_Rel_YPos = Fireball_Y_Position[objoff];
-  Fireball_Rel_XPos = Fireball_X_Position[objoff] - ScreenLeft_X_Pos;
+  Fireball_Rel_XPos = Fireball_X_Position[objoff] - (ScreenLeft & 0xff);
 }
 
 
@@ -12277,7 +12272,7 @@ void RelativeMiscPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
   Misc_Rel_YPos = Misc_Y_Position[objoff];
-  Misc_Rel_XPos = Misc_X_Position[objoff] - ScreenLeft_X_Pos;
+  Misc_Rel_XPos = Misc_X_Position[objoff] - (ScreenLeft & 0xff);
 }
 
 
@@ -12287,7 +12282,7 @@ void RelativeMiscPosition(const u8 objoff) {
 void RelativeEnemyPosition(const u8 param_1) {
   // Inlined: GetObjRelativePosition
   Enemy_Rel_YPos = Enemy_Y_Position[param_1];
-  Enemy_Rel_XPos = Enemy_X_Position[param_1] - ScreenLeft_X_Pos;
+  Enemy_Rel_XPos = Enemy_X_Position[param_1] - (ScreenLeft & 0xff);
 }
 
 
@@ -12297,9 +12292,9 @@ void RelativeEnemyPosition(const u8 param_1) {
 void RelativeBlockPosition(const u8 objoff) {
   // Inlined: GetObjRelativePosition
   Block_Rel_YPos   = Block_Y_Position[objoff];
-  Block_Rel_XPos   = Block_X_Position[objoff] - ScreenLeft_X_Pos;
+  Block_Rel_XPos   = Block_X_Position[objoff] - (ScreenLeft & 0xff);
   Block_Rel_YPos_2 = Block_Y_Position[objoff + 2];
-  Block_Rel_XPos_2 = Block_X_Position[objoff + 2] - ScreenLeft_X_Pos;
+  Block_Rel_XPos_2 = Block_X_Position[objoff + 2] - (ScreenLeft & 0xff);
 }
 
 
@@ -12379,8 +12374,8 @@ void GetBlockOffscreenBits(const u8 param_1) {
 u8 GetXOffscreenBits(const u8 idx) {
   // This is very very simplified!
 
-  const i16 sl = LOAD_i16(ScreenLeft_PageLoc, ScreenLeft_X_Pos);
-  const i16 sr = LOAD_i16(ScreenRight_PageLoc, ScreenRight_X_Pos);
+  const i16 sl = ScreenLeft;
+  const i16 sr = ScreenRight;
   const i16 x  = LOAD_i16(SprObject_PageLoc[idx], SprObject_X_Position[idx]);
 
   const i16 diff_r = sr - x;

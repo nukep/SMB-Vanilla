@@ -178,10 +178,10 @@
 #define DemoAction                       VAR(DemoAction)
 #define DemoActionTimer                  VAR(DemoActionTimer)
 #define PrimaryMsgCounter                VAR(PrimaryMsgCounter)
-#define ScreenLeft_PageLoc               VAR(ScreenLeft_PageLoc)
-#define ScreenRight_PageLoc              VAR(ScreenRight_PageLoc)
-#define ScreenLeft_X_Pos                 VAR(ScreenLeft_X_Pos)
-#define ScreenRight_X_Pos                VAR(ScreenRight_X_Pos)
+
+#define ScreenLeft                       VAR(ScreenLeft)
+#define ScreenRight                      VAR(ScreenRight)
+
 #define ColumnSets                       VAR(ColumnSets)
 #define AreaParserTaskNum                VAR(AreaParserTaskNum)
 #define CurrentNTAddr_High               VAR(CurrentNTAddr_High)

@@ -196,10 +196,10 @@ V_u8        (0x0717, DemoAction)
 V_u8        (0x0718, DemoActionTimer)
 V_u8        (0x0719, PrimaryMsgCounter)
 
-V_u8        (0x071A, ScreenLeft_PageLoc)
-V_u8        (0x071B, ScreenRight_PageLoc)
-V_u8        (0x071C, ScreenLeft_X_Pos)
-V_u8        (0x071D, ScreenRight_X_Pos)
+// V_u8        (0x071A, ScreenLeft_PageLoc)
+// V_u8        (0x071B, ScreenRight_PageLoc)
+// V_u8        (0x071C, ScreenLeft_X_Pos)
+// V_u8        (0x071D, ScreenRight_X_Pos)
 
 V_i8        (0x071E, ColumnSets)
 V_u8        (0x071F, AreaParserTaskNum)
@@ -329,7 +329,6 @@ V_bool      (0x0764, OffScr_Hidden1UpFlag)
 V_u8        (0x0765, OffScr_CoinTally)
 V_u8        (0x0766, OffScr_WorldNumber)
 V_u8        (0x0767, OffScr_AreaNumber)
-// V_u8        (0x0778, NameTableSelectSMB1)  // I think this memory address was repurposed for this variable, and doesn't truly map to its contents
 V_u8        (0x077A, NumberOfPlayers)
 
 V_u8_array  (0x07D7, 6, ScoreDigits_Top)

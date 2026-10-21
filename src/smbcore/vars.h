@@ -235,10 +235,8 @@ struct SMB_vars {
   // Sometimes screen-left can be negative. It's rare, but it happens.
   // World 5-3 in SMB2J loops back to the start of the level, which causes a negative screen-left.
 
-  u8 ScreenLeft_PageLoc;
-  u8 ScreenRight_PageLoc;
-  u8 ScreenLeft_X_Pos;
-  u8 ScreenRight_X_Pos;
+  i16 ScreenLeft;
+  i16 ScreenRight;
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
