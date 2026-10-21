@@ -554,10 +554,7 @@ void InitializeMemory_boot(const bool warm) {
   GamePauseStatus = 0;
   GamePauseTimer = 0;
   IntervalTimerControl = 0;
-
-#ifdef SMB1_MODE
-  NameTableSelectSMB1 = 0;
-#endif
+  NameTableSelect = 0;
 
   if (!warm) {
     for (int i = 0; i < 6; i++) {
@@ -1912,7 +1909,7 @@ void RemoveCoin_Axe(const u16 mt_x, const u16 mt_y) {
 // Signature: [] -> []
 void InitializeNameTables(void) {
 #ifdef SMB1_MODE
-  NameTableSelectSMB1 = 0;
+  NameTableSelect = 0;
 #endif
 
   // Inlined: WriteNTAddr
@@ -2115,12 +2112,7 @@ void SecondaryGameSetup(void) {
   DisableIntermediate = false;
   BackloadingFlag = false;
   BalPlatformAlignment = -1;
-#ifdef SMB1_MODE
-  NameTableSelectSMB1 = ScreenLeft_PageLoc & 1;
-#endif
-#ifdef SMB2J_MODE
   NameTableSelect = ScreenLeft_PageLoc & 1;
-#endif
   GetAreaMusic();
   SprShuffleAmt[2] = 0x38;
   SprShuffleAmt[1] = 0x48;
@@ -2623,12 +2615,7 @@ void ScrollScreen(const u8 amount) {
 
   HorizontalScroll = ScreenLeft_X_Pos;
 
-#ifdef SMB1_MODE
-  NameTableSelectSMB1 = ScreenLeft_PageLoc & 1;
-#endif
-#ifdef SMB2J_MODE
   NameTableSelect = ScreenLeft_PageLoc & 1;
-#endif
 
   GetScreenPosition();
   ScrollIntervalTimer = 8;

@@ -10,8 +10,8 @@
 #define EnemyData                        VAR(EnemyData)
 #define MusicData                        VAR(MusicData)
 
-#define NameTableSelectSMB1              VAR(NameTableSelectSMB1)
 #define PatchCurrentPlayer               VAR(PatchCurrentPlayer)
+#define NameTableSelect                  VAR(NameTableSelect)
 /* common ----------------------- */
 #define FrameCounter                     VAR(FrameCounter)
 #define A_B_Buttons                      VAR(A_B_Buttons)
@@ -326,7 +326,6 @@
 #define BlueColorOfs                     VAR(BlueColorOfs)
 #define BlueDelayFlag                    VAR(BlueDelayFlag)
 #define MushroomRetDelay                 VAR(MushroomRetDelay)
-#define NameTableSelect                  VAR(NameTableSelect)
 #define IRQAckFlag                       VAR(IRQAckFlag)
 #define FantasyW9MsgFlag                 VAR(FantasyW9MsgFlag)
 #define FlagpoleMusicFlag                VAR(FlagpoleMusicFlag)

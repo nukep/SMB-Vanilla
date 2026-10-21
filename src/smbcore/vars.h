@@ -11,10 +11,9 @@ struct SMB_vars {
 
   // Temporary
 
-  // This address is Mirror_PPU_CTRL_REG1 in SMB1,
-  // but we're currently reusing it to act more like SMB2J's NameTableSelect
-  // TODO - move this to a better place
-  u8 NameTableSelectSMB1;
+  // This is a variable in the original SMB2J.
+  // This port also reuses it for SMB1, but it doesn't correspond to any variable in the original. It reflects the contents of what used to be Mirror_PPU_CTRL_REG1.
+  u8 NameTableSelect;
 
   // SMB2J only
   // This is almost always equal to CurrentPlayer
@@ -385,7 +384,6 @@ struct SMB_vars {
   u8 BlueColorOfs;
   u8 BlueDelayFlag;
   u8 MushroomRetDelay;
-  u8 NameTableSelect;
   u8 IRQAckFlag;
   u8 FantasyW9MsgFlag;
   u8 FlagpoleMusicFlag;

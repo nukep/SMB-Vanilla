@@ -116,7 +116,7 @@ void NMI(void) {
     // In the NES version, the game wastes 101 CPU cycles here to get the PPU off the bottom of the status bar.
   }
 
-  ppuscroll_xy(NameTableSelectSMB1 * 256 + HorizontalScroll, VerticalScroll);
+  ppuscroll_xy(NameTableSelect * 256 + HorizontalScroll, VerticalScroll);
   // NES note: PPUCTRL was set here, so the increment mode would also normally be assigned.
   // But we can ignore it because no writes to PPUDATA occur for the rest of the NMI.
 
