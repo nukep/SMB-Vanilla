@@ -26,9 +26,7 @@ V_u8_array  (6, Enemy_MovingDir)
 
 V_i8_array  (22, SprObject_X_Speed)
 
-V_u8_array  (25, SprObject_PageLoc)
-
-V_u8_array  (25, SprObject_X_Position)
+V_u16_array (25, SprObject_X)
 
 V_i8_array  (22, SprObject_Y_Speed)
 

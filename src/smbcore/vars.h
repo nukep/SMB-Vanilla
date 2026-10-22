@@ -50,9 +50,7 @@ struct SMB_vars {
     u8 Unsigned_0x57[22];
   };
 
-  u8 SprObject_PageLoc[25];      // 3 more, because of bubbles
-
-  u8 SprObject_X_Position[25];   // 3 more, because of bubbles
+  u16 SprObject_X[25];           // 3 more, because of bubbles
 
   union {
     i8 SprObject_Y_Speed[22];

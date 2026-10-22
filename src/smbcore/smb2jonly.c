@@ -918,9 +918,8 @@ void BlowPlayerAround(void) {
   if (WindFlag && AreaType == AREA_GROUND) {
     const u8 mask = (FrameCounter & 0x80) ? 1 : 3;
     if ((FrameCounter & mask) == 0) {
-      Player_PageLoc += Player_X_Position == 0xff;
       Player_X_Scroll += 1;
-      Player_X_Position += 1;
+      Player_X += 1;
     }
   }
 }

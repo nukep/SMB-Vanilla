@@ -35,8 +35,7 @@
 #define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
 #define SprObject_X_Speed                VAR_array(SprObject_X_Speed)
 #define Unsigned_0x57                    VAR_array(Unsigned_0x57)
-#define SprObject_PageLoc                VAR_array(SprObject_PageLoc)
-#define SprObject_X_Position             VAR_array(SprObject_X_Position)
+#define SprObject_X                      VAR_array(SprObject_X)
 #define SprObject_Y_Speed                VAR_array(SprObject_Y_Speed)
 #define Unsigned_0x9F                    VAR_array(Unsigned_0x9F)
 #define SprObject_Y_HighPos              VAR_array(SprObject_Y_HighPos)
@@ -362,18 +361,13 @@
 #define XMoveSecondaryCounter            Unsigned_0x58
 #define YPlatformCenterYPos              Unsigned_0x58
 
-#define Player_PageLoc                   SprObject_PageLoc[0]
-#define Enemy_PageLoc                    (SprObject_PageLoc + 1)
-#define Fireball_PageLoc                 (SprObject_PageLoc + 7)
-#define Block_PageLoc                    (SprObject_PageLoc + 9)
-#define Misc_PageLoc                     (SprObject_PageLoc + 13)
-#define Bubble_PageLoc                   (SprObject_PageLoc + 22)
-#define Player_X_Position                SprObject_X_Position[0]
-#define Enemy_X_Position                 (SprObject_X_Position + 1)
-#define Fireball_X_Position              (SprObject_X_Position + 7)
-#define Block_X_Position                 (SprObject_X_Position + 9)
-#define Misc_X_Position                  (SprObject_X_Position + 13)
-#define Bubble_X_Position                (SprObject_X_Position + 22)
+#define Player_X                         SprObject_X[0]
+#define Enemy_X                          (SprObject_X + 1)
+#define Fireball_X                       (SprObject_X + 7)
+#define Block_X                          (SprObject_X + 9)
+#define Misc_X                           (SprObject_X + 13)
+#define Bubble_X                         (SprObject_X + 22)
+
 #define Player_Y_Speed                   SprObject_Y_Speed[0]
 #define Enemy_Y_Speed                    (SprObject_Y_Speed + 1)
 #define Fireball_Y_Speed                 (SprObject_Y_Speed + 7)

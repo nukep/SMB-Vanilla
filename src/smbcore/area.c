@@ -1280,8 +1280,7 @@ void CastleObject(const u8 objoff) {
 
       expect(i != NO_AVAIL_ENEMY_SLOT);
 
-      Enemy_X_Position[i] = GetAreaObjXPosition();
-      Enemy_PageLoc[i] = CurrentPageLoc;
+      Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
       Enemy_Y_HighPos[i] = 1;
       actor_activate(i, A_STARFLAG);
       Enemy_Y_Position[i] = 0x90;
@@ -1372,8 +1371,7 @@ void ExitPipe(const u8 objoff) {
 // Signature: [A, X, r07] -> []
 void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
   const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  Enemy_X_Position[param_2] = xpos & 0xff;
-  Enemy_PageLoc[param_2] = xpos >> 8;
+  Enemy_X[param_2] = xpos;
 
   Enemy_Y_HighPos[param_2] = 1;
   Enemy_Y_Position[param_2] = GetAreaObjYPosition(param_3);
@@ -1533,8 +1531,7 @@ void FlagpoleObject(void) {
   u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   x -= 8;
 
-  STORE_16(Enemy_PageLoc[5], Enemy_X_Position[5],
-           x);
+  Enemy_X[5] = x;
 
   Enemy_Y_Position[5] = 0x30;
   FlagpoleFNum_Y_Pos = 0xb0;
@@ -1690,8 +1687,7 @@ void Jumpspring(const u8 param_1) {
   }
 #endif
 
-  Enemy_X_Position[i] = GetAreaObjXPosition();
-  Enemy_PageLoc[i] = CurrentPageLoc;
+  Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
   Enemy_Y_Position[i] = bVar2;
   Jumpspring_FixedYPos[i] = bVar2;
