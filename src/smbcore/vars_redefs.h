@@ -103,12 +103,12 @@
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
 #define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
-#define Player_X_MoveForce_alt           VAR_array(Player_X_MoveForce_alt)
-#define Enemy_X_MoveForce                VAR_array(Enemy_X_MoveForce)
+#define Player_X_Position_frac           VAR_array(Player_X_Position_frac)
+#define Enemy_X_Position_frac            VAR_array(Enemy_X_Position_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define SprObject_YMF_Dummy              VAR_array(SprObject_YMF_Dummy)
-#define Bubble_YMF_Dummy                 VAR_array(Bubble_YMF_Dummy)
-#define SprObject_Y_MoveForce            VAR_array(SprObject_Y_MoveForce)
+#define SprObject_Y_Position_frac        VAR_array(SprObject_Y_Position_frac)
+#define Bubble_Y_Position_frac           VAR_array(Bubble_Y_Position_frac)
+#define SprObject_Y_Speed_frac           VAR_array(SprObject_Y_Speed_frac)
 #define Unsigned_0x433                   VAR_array(Unsigned_0x433)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
@@ -158,7 +158,7 @@
 #define FrictionAdderLow                 VAR(FrictionAdderLow)
 #define RunningSpeed                     VAR(RunningSpeed)
 #define SwimmingFlag                     VAR(SwimmingFlag)
-#define Player_X_MoveForce               VAR(Player_X_MoveForce)
+#define Player_X_Speed_frac              VAR(Player_X_Speed_frac)
 #define DiffToHaltJump                   VAR(DiffToHaltJump)
 #define JumpOrigin_Y_HighPos             VAR(JumpOrigin_Y_HighPos)
 #define JumpOrigin_Y_Position            VAR(JumpOrigin_Y_Position)
@@ -431,18 +431,18 @@
 #define Player_SprAttrib                 SprObject_Attrib[0]
 #define Enemy_SprAttrib                  (SprObject_Attrib + 1)
 
-#define RedPTroopaOrigXPos               Enemy_X_MoveForce
-#define YPlatformTopYPos                 Enemy_X_MoveForce
+#define RedPTroopaOrigXPos               Enemy_X_Position_frac
+#define YPlatformTopYPos                 Enemy_X_Position_frac
 
-#define Player_YMF_Dummy   SprObject_YMF_Dummy[0]
-#define Enemy_YMF_Dummy                  (SprObject_YMF_Dummy + 1)
+#define Player_Y_Position_frac   SprObject_Y_Position_frac[0]
+#define Enemy_Y_Position_frac            (SprObject_Y_Position_frac + 1)
 
-#define BowserFlamePRandomOfs            Enemy_YMF_Dummy
-#define PiranhaPlantUpYPos               Enemy_YMF_Dummy
+#define BowserFlamePRandomOfs            Enemy_Y_Position_frac
+#define PiranhaPlantUpYPos               Enemy_Y_Position_frac
 
-#define Player_Y_MoveForce               SprObject_Y_MoveForce[0]
-#define Enemy_Y_MoveForce                (SprObject_Y_MoveForce + 1)
-#define Block_Y_MoveForce                (SprObject_Y_MoveForce + 9)
+#define Player_Y_Speed_frac              SprObject_Y_Speed_frac[0]
+#define Enemy_Y_Speed_frac               (SprObject_Y_Speed_frac + 1)
+#define Block_Y_Speed_frac               (SprObject_Y_Speed_frac + 9)
 
 #define Unsigned_0x434                   (Unsigned_0x433+1)
 #define CheepCheepOrigYPos               Unsigned_0x434

@@ -144,14 +144,14 @@ struct SMB_vars {
   u8 Block_Orig_XPos[2];
   u8 AttributeBuffer[7];
 
-  u8 Player_X_MoveForce_alt;
-  u8 Enemy_X_MoveForce[21];
+  u8 Player_X_Position_frac;
+  u8 Enemy_X_Position_frac[21];
 
-  u8 SprObject_YMF_Dummy[22];
+  u8 SprObject_Y_Position_frac[22];
 
-  u8 Bubble_YMF_Dummy[3];
+  u8 Bubble_Y_Position_frac[3];
   union {
-    i8 SprObject_Y_MoveForce[22];
+    i8 SprObject_Y_Speed_frac[22];
     u8 Unsigned_0x433[22];
   };
   i8 MaximumLeftSpeed;
@@ -208,7 +208,7 @@ struct SMB_vars {
   u8 FrictionAdderLow;
   i8 RunningSpeed;
   bool SwimmingFlag;
-  i8 Player_X_MoveForce;
+  i8 Player_X_Speed_frac;
   u8 DiffToHaltJump;
   u8 JumpOrigin_Y_HighPos;
   u8 JumpOrigin_Y_Position;
