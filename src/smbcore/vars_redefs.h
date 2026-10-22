@@ -103,7 +103,8 @@
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
 #define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
-#define SprObject_X_MoveForce            VAR_array(SprObject_X_MoveForce)
+#define Player_X_MoveForce_alt           VAR_array(Player_X_MoveForce_alt)
+#define Enemy_X_MoveForce                VAR_array(Enemy_X_MoveForce)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
 #define SprObject_YMF_Dummy              VAR_array(SprObject_YMF_Dummy)
 #define Bubble_YMF_Dummy                 VAR_array(Bubble_YMF_Dummy)
@@ -430,10 +431,8 @@
 #define Player_SprAttrib                 SprObject_Attrib[0]
 #define Enemy_SprAttrib                  (SprObject_Attrib + 1)
 
-#define Enemy_X_MoveForce                (SprObject_X_MoveForce + 1)
-#define Unsigned_0x401                   (Unsigned_0x400+1)
-#define RedPTroopaOrigXPos               Unsigned_0x401
-#define YPlatformTopYPos                 Unsigned_0x401
+#define RedPTroopaOrigXPos               Enemy_X_MoveForce
+#define YPlatformTopYPos                 Enemy_X_MoveForce
 
 #define Player_YMF_Dummy   SprObject_YMF_Dummy[0]
 #define Enemy_YMF_Dummy                  (SprObject_YMF_Dummy + 1)

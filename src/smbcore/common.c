@@ -224,7 +224,7 @@ static void clear_vram_page(void) {
 
 // Sets all variables that would be in page $0400 to 0.
 static void clear_objects_page(void) {
-  SprObject_X_MoveForce[0] = 0;
+  Player_X_MoveForce_alt = 0;
   for (int i = 0; i < 21; i++) {
     // Note: reuses same memory as RedPTroopaOrigXPos, YPlatformTopYPos
     Enemy_X_MoveForce[i] = 0;
@@ -4833,7 +4833,18 @@ void BlockObjMT_Updater(void) {
 // SM2MAIN:8ad3
 // Signature: [X] -> [A]
 i8 MoveEnemyHorizontally(const u8 param_1) {
-  return MoveObjectHorizontally(param_1 + 1);
+  // Inlined: MoveObjectHorizontally
+
+  const u8 old_x = Enemy_X_Position[param_1];
+
+  u32 q = LOAD_24(Enemy_PageLoc[param_1], Enemy_X_Position[param_1], Enemy_X_MoveForce[param_1]);
+
+  q += (u32)(Enemy_X_Speed[param_1] * 16);
+
+  STORE_24(Enemy_PageLoc[param_1], Enemy_X_Position[param_1], Enemy_X_MoveForce[param_1],
+           q);
+
+  return Enemy_X_Position[param_1] - old_x;
 }
 
 
@@ -4841,30 +4852,38 @@ i8 MoveEnemyHorizontally(const u8 param_1) {
 // SM2MAIN:8ada
 // Signature: [] -> [A]
 i8 MovePlayerHorizontally(void) {
-  if (JumpspringAnimCtrl == 0) {
-    return MoveObjectHorizontally(0);
+  if (JumpspringAnimCtrl != 0) {
+    return (i8)JumpspringAnimCtrl;
   }
-  return (i8)JumpspringAnimCtrl;
+
+  // Inlined: MoveObjectHorizontally
+
+  const u8 old_x = Player_X_Position;
+
+  u32 q = LOAD_24(Player_PageLoc, Player_X_Position, Player_X_MoveForce_alt);
+
+  q += (u32)(Player_X_Speed * 16);
+
+  STORE_24(Player_PageLoc, Player_X_Position, Player_X_MoveForce_alt,
+           q);
+
+  return Player_X_Position - old_x;
 }
 
 
 // SMB:bf0f
 // SM2MAIN:8ae0
-// Signature: [X] -> [A]
-i8 MoveObjectHorizontally(const u8 param_1) {
-  // NES note: the original sign-extends the high nibble (ORA #$F0), but we just cast it to signed here.
-  const i16 b = ((i16)(i8)SprObject_X_Speed[param_1]) * 16;
+// Signature: [X] -> []
+void MoveObjectHorizontally(const u8 param_1) {
+  expect(param_1 != 0);
+  const u8 idx = param_1 - 1;
 
-  const u8 old_x = SprObject_X_Position[param_1];
+  u32 q = LOAD_24(Enemy_PageLoc[idx], Enemy_X_Position[idx], Enemy_X_MoveForce[idx]);
 
-  ADD_SIGNED_24_16(SprObject_PageLoc[param_1], SprObject_X_Position[param_1], SprObject_X_MoveForce[param_1],
-                   (i8)(b>>8), (i8)(b&0xff));
+  q += (u32)(Enemy_X_Speed[idx] * 16);
 
-  // The NES version is a bit tricker with the way it carries the bytes around,
-  // but the return value ends up being the difference in the x position.
-
-  // The return value of this function is eventually used by PositionPlayerOnHPlat.
-  return SprObject_X_Position[param_1] - old_x;
+  STORE_24(Enemy_PageLoc[idx], Enemy_X_Position[idx], Enemy_X_MoveForce[idx],
+           q);
 }
 
 

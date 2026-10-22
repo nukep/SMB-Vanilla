@@ -126,7 +126,8 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         // because the memory overlaps them.
         // This port doesn't touch them.
         // The original clears these by the next frame anyway.
-        CMPVAR_ARRAY(SprObject_X_MoveForce, 22);
+        CMPVAR(Player_X_MoveForce_alt);
+        CMPVAR_ARRAY(Enemy_X_MoveForce, 21);
         CMPVAR_ARRAY(SprObject_YMF_Dummy, 22);
         CMPVAR_ARRAY(Bubble_YMF_Dummy, 3);
         CMPVAR_ARRAY(SprObject_Y_MoveForce, 22);

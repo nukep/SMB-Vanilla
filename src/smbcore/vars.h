@@ -144,10 +144,8 @@ struct SMB_vars {
   u8 Block_Orig_XPos[2];
   u8 AttributeBuffer[7];
 
-  union {
-    i8 SprObject_X_MoveForce[22];
-    u8 Unsigned_0x400[22];
-  };
+  u8 Player_X_MoveForce_alt;
+  u8 Enemy_X_MoveForce[21];
 
   u8 SprObject_YMF_Dummy[22];
 

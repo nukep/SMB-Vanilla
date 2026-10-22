@@ -137,6 +137,19 @@ static inline i16 LOAD_i16(const i8 src_hi, const i8 src_lo) {
   dst_lo = (val_to_store) & 0xff; \
 }
 
+static inline u32 LOAD_24(const u8 src_hi, const u8 src_me, const u8 src_lo) {
+  return (u32)(((u32)src_hi << 16) | ((u32)src_me << 8) | (u32)src_lo);
+}
+
+// Store a 24-bit value into three 8-bit values from a 24-bit value.
+// Unsigned and signed.
+#define STORE_24(dst_hi, dst_me, dst_lo, val) { \
+  u32 val_to_store = val; \
+  dst_hi = (val_to_store) >> 16; \
+  dst_me = ((val_to_store) >> 8) & 0xff; \
+  dst_lo = (val_to_store) & 0xff; \
+}
+
 // Performs `dst = src`.
 // Mostly here for symmetry with the other arithmetic operators
 // Unsigned and signed.

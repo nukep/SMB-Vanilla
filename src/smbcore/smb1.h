@@ -375,7 +375,7 @@ i8 smb1_MoveEnemyHorizontally(u8 param_1);
 i8 smb1_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb1_MovePlayerHorizontally
 
-i8 smb1_MoveObjectHorizontally(u8 param_1);
+void smb1_MoveObjectHorizontally(u8 param_1);
 #define MoveObjectHorizontally smb1_MoveObjectHorizontally
 
 void smb1_MovePlayerVertically(void);
