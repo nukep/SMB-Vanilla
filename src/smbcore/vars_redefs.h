@@ -111,9 +111,8 @@
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
 #define Cannon_Or_Whirlpool_Offset       VAR(Cannon_Or_Whirlpool_Offset)
-#define Cannon_PageLoc                   VAR_array(Cannon_PageLoc)
-#define Cannon_X_Position                VAR_array(Cannon_X_Position)
-#define Cannon_Y_Position                VAR_array(Cannon_Y_Position)
+#define Cannon_X                         VAR_array(Cannon_X)
+#define Cannon_Y                         VAR_array(Cannon_Y)
 #define Cannon_Timer                     VAR_array(Cannon_Timer)
 #define BowserHitPoints                  VAR(BowserHitPoints)
 #define StompChainCounter                VAR(StompChainCounter)
@@ -436,9 +435,8 @@
 #define PiranhaPlantDownYPos             Unsigned_0x434
 
 // the whirlpools reuse memory from the cannons (or vice-versa)
-#define Whirlpool_PageLoc                Cannon_PageLoc
-#define Whirlpool_X_Position             Cannon_X_Position
-#define Whirlpool_Length                 Cannon_Y_Position
+#define Whirlpool_X                      Cannon_X
+#define Whirlpool_Length                 Cannon_Y
 #define Whirlpool_Flag                   Cannon_Timer[0]
 
 #define Player_BoundBoxCtrl              SprObj_BoundBoxCtrl[0]

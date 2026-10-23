@@ -1645,10 +1645,8 @@ void BulletBillCannon(const u8 param_1) {
   }
 
   const u8 y = GetAreaObjYPosition(bVar1);
-  Cannon_Y_Position[Cannon_Or_Whirlpool_Offset] = y;
-  Cannon_PageLoc[Cannon_Or_Whirlpool_Offset] = CurrentPageLoc;
-  const u8 x = GetAreaObjXPosition();
-  Cannon_X_Position[Cannon_Or_Whirlpool_Offset] = x;
+  Cannon_Y[Cannon_Or_Whirlpool_Offset] = y;
+  Cannon_X[Cannon_Or_Whirlpool_Offset] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {
@@ -1710,8 +1708,7 @@ void Hole_Empty(const u8 param_1) {
 
     x -= 0x10;
 
-    STORE_16(Whirlpool_PageLoc[Cannon_Or_Whirlpool_Offset], Whirlpool_X_Position[Cannon_Or_Whirlpool_Offset],
-             x);
+    Whirlpool_X[Cannon_Or_Whirlpool_Offset] = x;
 
     Whirlpool_Length[Cannon_Or_Whirlpool_Offset] = (bVar2 + 2) * 0x10;
 

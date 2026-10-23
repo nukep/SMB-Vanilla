@@ -124,9 +124,8 @@ V_i8        (MaximumLeftSpeed)
 V_i8        (MaximumRightSpeed)
 
 V_u8        (Cannon_Or_Whirlpool_Offset)
-V_u8_array  (6, Cannon_PageLoc)
-V_u8_array  (6, Cannon_X_Position)
-V_u8_array  (6, Cannon_Y_Position)
+V_u16_array (6, Cannon_X)
+V_u8_array  (6, Cannon_Y)
 V_u8_array  (6, Cannon_Timer)
 
 V_u8        (BowserHitPoints)

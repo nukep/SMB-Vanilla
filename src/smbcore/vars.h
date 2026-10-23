@@ -154,9 +154,8 @@ struct SMB_vars {
   i8 MaximumRightSpeed;
 
   u8 Cannon_Or_Whirlpool_Offset;
-  u8 Cannon_PageLoc[6];
-  u8 Cannon_X_Position[6];
-  u8 Cannon_Y_Position[6];
+  u16 Cannon_X[6];
+  u8 Cannon_Y[6];
   u8 Cannon_Timer[6];
 
   u8 BowserHitPoints;

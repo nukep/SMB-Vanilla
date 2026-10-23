@@ -121,9 +121,8 @@ V_i8        (0x0450, MaximumLeftSpeed)
 V_i8        (0x0456, MaximumRightSpeed)
 
 V_u8        (0x046A, Cannon_Or_Whirlpool_Offset)
-V_u8_array  (0x046B, 6, Cannon_PageLoc)
-V_u8_array  (0x0471, 6, Cannon_X_Position)
-V_u8_array  (0x0477, 6, Cannon_Y_Position)
+V_u16_array (0x046B, 0x0471, 6, Cannon_X)
+V_u8_array  (0x0477, 6, Cannon_Y)
 V_u8_array  (0x047D, 6, Cannon_Timer)
 
 V_u8        (0x0483, BowserHitPoints)

@@ -248,10 +248,9 @@ static void clear_objects_page(void) {
 
   Cannon_Or_Whirlpool_Offset = 0;
   for (int i = 0; i < 6; i++) {
-    // Note: reuses same memory as Whirlpool_PageLoc, Whirlpool_X_Position, Whirlpool_Length, Whirlpool_Flag
-    Cannon_PageLoc[i] = 0;
-    Cannon_X_Position[i] = 0;
-    Cannon_Y_Position[i] = 0;
+    // Note: reuses same memory as Whirlpool_X, Whirlpool_Length, Whirlpool_Flag
+    Cannon_X[i] = 0;
+    Cannon_Y[i] = 0;
     Cannon_Timer[i] = 0;
   }
 
@@ -3776,7 +3775,7 @@ void ProcessWhirlpools(void) {
     const u8 length = Whirlpool_Length[i];
 
     const u16 player_x    = Player_X;
-    const u16 whirlpool_x = LOAD_16(Whirlpool_PageLoc[i], Whirlpool_X_Position[i]);
+    const u16 whirlpool_x = Whirlpool_X[i];
 
     if (whirlpool_x < 256) {
       continue;
@@ -4031,7 +4030,7 @@ void ProcessCannons(void) {
       const u8 rng = PseudoRandomBitReg[i + 1] & (!SecondaryHardMode ? 15 : 7);
 
       if (rng < 6) {
-        if (Cannon_PageLoc[rng] != 0) {
+        if (Cannon_X[rng] >= 0x100) {
           if (Cannon_Timer[rng] != 0) {
             Cannon_Timer[rng] -= 1;
           } else if (TimerControl == 0) {
@@ -4040,9 +4039,9 @@ void ProcessCannons(void) {
             // Note: cannon timer is decremented after this
             Cannon_Timer[rng] = 14;
 
-            Enemy_X[i] = (Cannon_PageLoc[rng] << 8) | Cannon_X_Position[rng];
+            Enemy_X[i] = Cannon_X[rng];
 
-            Enemy_Y[i] = 0x0100 + ((Cannon_Y_Position[rng] - 8) & 0xff);
+            Enemy_Y[i] = 0x0100 + ((Cannon_Y[rng] - 8) & 0xff);
             actor_activate(i, A_BULLET_BILL_CANNON);
             actor_state_set_raw(i, ACTOR_STATE_NORMAL);
             Enemy_BoundBoxCtrl[i] = 9;
