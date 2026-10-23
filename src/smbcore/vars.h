@@ -3,6 +3,13 @@
 
 #include "base_public.h"
 
+struct SMB_boundingbox {
+  u8 tl_x;
+  u8 tl_y;
+  u8 br_x;
+  u8 br_y;
+};
+
 struct SMB_vars {
   // Pointers. Points to ROM data
   const u8 *AreaData;
@@ -175,7 +182,7 @@ struct SMB_vars {
 
   u8 Enemy_CollisionBits[6];
 
-  u8 BoundingBoxCoords[21*4];
+  struct SMB_boundingbox BoundingBoxCoords[21];
 
   u8 Block_Buffers[0x1A0];
 

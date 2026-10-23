@@ -147,7 +147,6 @@ V_u8        (Player_CollisionBits)
 V_u8_array  (6, Enemy_CollisionBits)
 
 V_u8_array  (18, SprObj_BoundBoxCtrl)
-V_u8_array  (21*4, BoundingBoxCoords)
 
 V_u8_array  (0x1A0, Block_Buffers)
 

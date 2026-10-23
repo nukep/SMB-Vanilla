@@ -265,8 +265,11 @@ static void clear_objects_page(void) {
     SprObj_BoundBoxCtrl[i] = 0;
   }
 
-  for (int i = 0; i < 21*4; i++) {
-    BoundingBoxCoords[i] = 0;
+  for (int i = 0; i < 21; i++) {
+    BoundingBoxCoords[i].tl_x = 0;
+    BoundingBoxCoords[i].tl_y = 0;
+    BoundingBoxCoords[i].br_x = 0;
+    BoundingBoxCoords[i].br_y = 0;
   }
 }
 
@@ -10390,20 +10393,20 @@ void CheckRightScreenBBox(const u8 param_1) {
 
   const u16 object_x_pos = SprObject_X[param_1];
 
-  const u8 a = BBOX_BOTRIGHT_X(param_1);
-  const u8 b = BBOX_TOPLEFT_X(param_1);
+  const u8 br_x = BBOX_BOTRIGHT_X(param_1);
+  const u8 tl_x = BBOX_TOPLEFT_X(param_1);
 
   if (object_x_pos >= (ScreenLeft + 0x80)) {
-    if (a < 0x80) {
-      if (b < 0x80) {
+    if (br_x < 0x80) {
+      if (tl_x < 0x80) {
         BBOX_TOPLEFT_X(param_1) = 0xff;
       }
       BBOX_BOTRIGHT_X(param_1) = 0xff;
     }
   } else {
     // CheckLeftScreenBBox
-    if (b >= 0xa0) {
-      if (a >= 0x80) {
+    if (tl_x >= 0xa0) {
+      if (br_x >= 0x80) {
         BBOX_BOTRIGHT_X(param_1) = 0;
       }
       BBOX_TOPLEFT_X(param_1) = 0;
@@ -10427,22 +10430,32 @@ bool SprObjectCollisionCore(const u8 param_1, const u8 param_2) {
   expect(param_1 % 4 == 0);
   expect(param_2 % 4 == 0);
 
-  // Iterate on both the X and Y axes
-  for (int i = 0; i < 2; i++) {
-    const u8 tl1 = BoundingBoxCoords[param_1+i];
-    const u8 tl2 = BoundingBoxCoords[param_2+i];
-    const u8 br1 = BoundingBoxCoords[param_1+i + 2];
-    const u8 br2 = BoundingBoxCoords[param_2+i + 2];
+  const u8 tl1_x = BBOX_TOPLEFT_X(param_1 / 4);
+  const u8 br1_x = BBOX_BOTRIGHT_X(param_1 / 4);
+  const u8 tl2_x = BBOX_TOPLEFT_X(param_2 / 4);
+  const u8 br2_x = BBOX_BOTRIGHT_X(param_2 / 4);
 
-    // This is _almost_ symmetrical, but not quite!
+  const u8 tl1_y = BBOX_TOPLEFT_Y(param_1 / 4);
+  const u8 br1_y = BBOX_BOTRIGHT_Y(param_1 / 4);
+  const u8 tl2_y = BBOX_TOPLEFT_Y(param_2 / 4);
+  const u8 br2_y = BBOX_BOTRIGHT_Y(param_2 / 4);
 
-    if (tl2 < tl1 && br2 < tl1 && (tl1 <= br1 || (tl2 > br1 && tl2 <= br2))) {
-      return false;
-    }
+  // This is _almost_ symmetrical, but not quite!
 
-    if (tl2 > tl1 && br1 < tl2 && (tl2 <= br2 || (tl1 > br2))) {
-      return false;
-    }
+  if (tl2_x < tl1_x && br2_x < tl1_x && (tl1_x <= br1_x || (tl2_x > br1_x && tl2_x <= br2_x))) {
+    return false;
+  }
+
+  if (tl2_x > tl1_x && br1_x < tl2_x && (tl2_x <= br2_x || (tl1_x > br2_x))) {
+    return false;
+  }
+
+  if (tl2_y < tl1_y && br2_y < tl1_y && (tl1_y <= br1_y || (tl2_y > br1_y && tl2_y <= br2_y))) {
+    return false;
+  }
+
+  if (tl2_y > tl1_y && br1_y < tl2_y && (tl2_y <= br2_y || (tl1_y > br2_y))) {
+    return false;
   }
 
   return true;

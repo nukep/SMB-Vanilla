@@ -80,6 +80,16 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         } \
         report_var(#name, movie_vars.name, compareto->name); \
       }
+#define CMPVAR_FIELD(name, idx, fname) \
+      if (movie_vars.name[idx].fname != compareto->name[idx].fname) { \
+        if (userdata->mode_failframe) { \
+          userdata->failframe_result = framecounter - 1; \
+          return false; \
+        } \
+        char namebuf[256]; \
+        snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s", #name, i, #fname); \
+        report_var(namebuf, movie_vars.name[idx].fname, compareto->name[idx].fname); \
+      }
 #define CMPVAR_ARRAY(name, len) \
       for (int i = 0; i < (len); i++) { \
         if (movie_vars.name[i] != compareto->name[i]) { \
@@ -117,6 +127,8 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 #undef V_i16_array
 #undef V_bool_array
 
+      // Specialized comparisons
+
       if (movie_vars.VRAM_Buffer_AddrCtrl != 5) {
         // If it's 5, it's drawing the title screen.
         // The original would use this area of memory, but this port does not.
@@ -133,20 +145,12 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         CMPVAR_ARRAY(SprObject_Y_Speed_frac, 22);
       }
 
-      // if (SMB_which_game(userdata->smb_state) == GAME_SMB1) {
-        // CMPVAR(FrameCounter);
-        // CMPVAR(OperMode);
-        // CMPVAR(OperMode_Task);
-        // CMPVAR(GameEngineSubroutine);
-        // CMPVAR(Player_State);
-        // CMPVAR(PlayerFacingDir);
-        // CMPVAR_ARRAY(Enemy_ID, 6);
-        // CMPVAR_ARRAY(Sprite_Data, 0x100);
-        // CMPVAR_ARRAY(SprObject_X_Position, 7);
-        // CMPVAR_ARRAY(SprObject_Y_Position, 7);
-        // CMPVAR(VRAM_Buffer_AddrCtrl);
-
-      // }
+      for (int i = 0; i < 21; i++) {
+        CMPVAR_FIELD(BoundingBoxCoords, i, tl_x);
+        CMPVAR_FIELD(BoundingBoxCoords, i, tl_y);
+        CMPVAR_FIELD(BoundingBoxCoords, i, br_x);
+        CMPVAR_FIELD(BoundingBoxCoords, i, br_y);
+      }
     }
 
     if (upto_frame != 0 && framecounter == upto_frame + 1) {
