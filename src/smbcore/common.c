@@ -2849,8 +2849,19 @@ void PlayerCtrlRoutine(void) {
   ScrollHandler();
   GetPlayerOffscreenBits();
   RelativePlayerPosition();
-  BoundingBoxCore(0, Player_Rel_XPos, Player_Rel_YPos);
+
+  // Inlined: BoundingBoxCore
+  const u8 ctrl = Player_BoundBoxCtrl;
+  expect(ctrl < 12);
+
+  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+  PLAYER_BBOX_TOPLEFT_X  = Player_Rel_XPos + bbox.tl_x;
+  PLAYER_BBOX_TOPLEFT_Y  = Player_Rel_YPos + bbox.tl_y;
+  PLAYER_BBOX_BOTRIGHT_X = Player_Rel_XPos + bbox.br_x;
+  PLAYER_BBOX_BOTRIGHT_Y = Player_Rel_YPos + bbox.br_y;
+
   PlayerBGCollision();
+
   if ((Player_Y & 0xff) >= 0x40) {
     expect(is_gameroutine_valid(GameEngineSubroutine));
 
@@ -10276,9 +10287,22 @@ void FireballBGCollision(const u8 objoff) {
 // SM2MAIN:aecb
 // Signature: [X] -> []
 void GetFireballBoundBox(const u8 objoff) {
-  const u8 bVar1 = objoff + 7;
-  BoundingBoxCore(bVar1, Fireball_Rel_XPos, Fireball_Rel_YPos);
-  CheckRightScreenBBox(bVar1);
+  expect_is_fireballoff(objoff);
+
+  // Inlined: BoundingBoxCore
+  const u8 ctrl = Fireball_BoundBoxCtrl[objoff];
+  expect(ctrl < 12);
+
+  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+  FIREBALL_BBOX_TOPLEFT_X(objoff)  = Fireball_Rel_XPos + bbox.tl_x;
+  FIREBALL_BBOX_TOPLEFT_Y(objoff)  = Fireball_Rel_YPos + bbox.tl_y;
+  FIREBALL_BBOX_BOTRIGHT_X(objoff) = Fireball_Rel_XPos + bbox.br_x;
+  FIREBALL_BBOX_BOTRIGHT_Y(objoff) = Fireball_Rel_YPos + bbox.br_y;
+
+  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
+  // The ports omits it for clarity.
+
+  CheckRightScreenBBox(objoff + 7);
 }
 
 
@@ -10286,9 +10310,22 @@ void GetFireballBoundBox(const u8 objoff) {
 // SM2MAIN:aed4
 // Signature: [X] -> []
 void GetMiscBoundBox(const u8 objoff) {
-  const u8 bVar1 = objoff + 9;
-  BoundingBoxCore(bVar1, Misc_Rel_XPos, Misc_Rel_YPos);
-  CheckRightScreenBBox(bVar1);
+  expect_is_miscoff(objoff);
+
+  // Inlined: BoundingBoxCore
+  const u8 ctrl = Misc_BoundBoxCtrl[objoff];
+  expect(ctrl < 12);
+
+  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+  MISC_BBOX_TOPLEFT_X(objoff)  = Misc_Rel_XPos + bbox.tl_x;
+  MISC_BBOX_TOPLEFT_Y(objoff)  = Misc_Rel_YPos + bbox.tl_y;
+  MISC_BBOX_BOTRIGHT_X(objoff) = Misc_Rel_XPos + bbox.br_x;
+  MISC_BBOX_BOTRIGHT_Y(objoff) = Misc_Rel_YPos + bbox.br_y;
+
+  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
+  // The ports omits it for clarity.
+
+  CheckRightScreenBBox(objoff + 9);
 }
 
 
@@ -10350,9 +10387,23 @@ void LargePlatformBoundBox(const u8 objoff) {
 // SM2MAIN:af1a
 // Signature: [X] -> []
 void SetupEOffsetFBBox(const u8 objoff) {
-  const u8 bVar1 = objoff + 1;
-  BoundingBoxCore(bVar1, Enemy_Rel_XPos, Enemy_Rel_YPos);
-  CheckRightScreenBBox(bVar1);
+  expect_is_enemyoff(objoff);
+
+  // Inlined: BoundingBoxCore
+  const u8 ctrl = Enemy_BoundBoxCtrl[objoff];
+  expect(ctrl < 12);
+
+  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+
+  ENEMY_BBOX_TOPLEFT_X(objoff)  = Enemy_Rel_XPos + bbox.tl_x;
+  ENEMY_BBOX_TOPLEFT_Y(objoff)  = Enemy_Rel_YPos + bbox.tl_y;
+  ENEMY_BBOX_BOTRIGHT_X(objoff) = Enemy_Rel_XPos + bbox.br_x;
+  ENEMY_BBOX_BOTRIGHT_Y(objoff) = Enemy_Rel_YPos + bbox.br_y;
+
+  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
+  // The ports omits it for clarity.
+
+  CheckRightScreenBBox(objoff + 1);
 }
 
 
@@ -10366,27 +10417,6 @@ void MoveBoundBoxOffscreen(const u8 objoff) {
   ENEMY_BBOX_TOPLEFT_Y(objoff)  = 0xff;
   ENEMY_BBOX_BOTRIGHT_X(objoff) = 0xff;
   ENEMY_BBOX_BOTRIGHT_Y(objoff) = 0xff;
-}
-
-
-// SMB:e29c
-// SM2MAIN:af3a
-void BoundingBoxCore(const u8 param_1, const u8 xpos, const u8 ypos) {
-  // Original signature: [X, Y] -> []
-
-  const u8 ctrl = SprObj_BoundBoxCtrl[param_1];
-
-  expect(ctrl < 12);
-
-  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
-
-  BBOX_TOPLEFT_X(param_1)  = xpos + bbox.tl_x;
-  BBOX_TOPLEFT_Y(param_1)  = ypos + bbox.tl_y;
-  BBOX_BOTRIGHT_X(param_1) = xpos + bbox.br_x;
-  BBOX_BOTRIGHT_Y(param_1) = ypos + bbox.br_y;
-
-  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
-  // The ports omits it for clarity.
 }
 
 

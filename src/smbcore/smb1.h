@@ -858,9 +858,6 @@ void smb1_SetupEOffsetFBBox(u8 param_1);
 void smb1_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb1_MoveBoundBoxOffscreen
 
-void smb1_BoundingBoxCore(u8 param_1,u8 xpos, u8 ypos);
-#define BoundingBoxCore smb1_BoundingBoxCore
-
 void smb1_CheckRightScreenBBox(u8 param_1);
 #define CheckRightScreenBBox smb1_CheckRightScreenBBox
 

@@ -37,6 +37,16 @@
 #define ENEMY_BBOX_BOTRIGHT_X(i) BBOX_BOTRIGHT_X((i)+1)
 #define ENEMY_BBOX_BOTRIGHT_Y(i) BBOX_BOTRIGHT_Y((i)+1)
 
+#define FIREBALL_BBOX_TOPLEFT_X(i) BBOX_TOPLEFT_X((i)+7)
+#define FIREBALL_BBOX_TOPLEFT_Y(i) BBOX_TOPLEFT_Y((i)+7)
+#define FIREBALL_BBOX_BOTRIGHT_X(i) BBOX_BOTRIGHT_X((i)+7)
+#define FIREBALL_BBOX_BOTRIGHT_Y(i) BBOX_BOTRIGHT_Y((i)+7)
+
+#define MISC_BBOX_TOPLEFT_X(i) BBOX_TOPLEFT_X((i)+9)
+#define MISC_BBOX_TOPLEFT_Y(i) BBOX_TOPLEFT_Y((i)+9)
+#define MISC_BBOX_BOTRIGHT_X(i) BBOX_BOTRIGHT_X((i)+9)
+#define MISC_BBOX_BOTRIGHT_Y(i) BBOX_BOTRIGHT_Y((i)+9)
+
 // #define _sprite_offset_assert(offset) expect(((offset) % 4) == 0),
 #define _sprite_offset_assert(offset)
 
