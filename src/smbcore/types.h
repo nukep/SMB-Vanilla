@@ -27,6 +27,16 @@
 #define NOWRAP_BBOX_BOTRIGHT_X(i) BoundingBoxCoords[i].br_x
 #define NOWRAP_BBOX_BOTRIGHT_Y(i) BoundingBoxCoords[i].br_y
 
+#define PLAYER_BBOX_TOPLEFT_X BBOX_TOPLEFT_X(0)
+#define PLAYER_BBOX_TOPLEFT_Y BBOX_TOPLEFT_Y(0)
+#define PLAYER_BBOX_BOTRIGHT_X BBOX_BOTRIGHT_X(0)
+#define PLAYER_BBOX_BOTRIGHT_Y BBOX_BOTRIGHT_Y(0)
+
+#define ENEMY_BBOX_TOPLEFT_X(i) BBOX_TOPLEFT_X((i)+1)
+#define ENEMY_BBOX_TOPLEFT_Y(i) BBOX_TOPLEFT_Y((i)+1)
+#define ENEMY_BBOX_BOTRIGHT_X(i) BBOX_BOTRIGHT_X((i)+1)
+#define ENEMY_BBOX_BOTRIGHT_Y(i) BBOX_BOTRIGHT_Y((i)+1)
+
 // #define _sprite_offset_assert(offset) expect(((offset) % 4) == 0),
 #define _sprite_offset_assert(offset)
 

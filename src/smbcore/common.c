@@ -9198,6 +9198,8 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
 // SM2MAIN:a7f0
 // Signature: [X] -> []
 void SmallPlatformCollision(const u8 objoff) {
+  expect_is_enemyoff(objoff);
+
   if (TimerControl != 0) {
     return;
   }
@@ -9214,16 +9216,16 @@ void SmallPlatformCollision(const u8 objoff) {
     if ((Enemy_OffscreenBits & 0x2) != 0) {
       return;
     }
-    const u8 bVar1 = objoff + 1;
-    if ((BBOX_TOPLEFT_Y(bVar1) >= 0x20)) {
+    if ((ENEMY_BBOX_TOPLEFT_Y(objoff) >= 0x20)) {
+      const u8 bVar1 = objoff + 1;
       const bool bVar3 = PlayerCollisionCore(bVar1 * 4);
       if (bVar3) {
         ProcLPlatCollisions(objoff, bVar1 * 4, i, objoff);
         return;
       }
     }
-    BBOX_TOPLEFT_Y(bVar1) += 0x80;
-    BBOX_BOTRIGHT_Y(bVar1) += 0x80;
+    ENEMY_BBOX_TOPLEFT_Y(objoff) += 0x80;
+    ENEMY_BBOX_BOTRIGHT_Y(objoff) += 0x80;
   }
 }
 
@@ -9236,21 +9238,25 @@ void ProcLPlatCollisions(const u8 param_1, const u8 param_2, const u8 param_3, c
   // TODO: check if any other values would make sense and if param_2 should be eliminated
   expect(param_2 == (param_1+1)*4);
   const u8 param_2_div4 = param_2 / 4;
+  expect(param_2_div4 != 0);
+  const u8 i = param_2_div4 - 1;
 
-  if (((u8)(BBOX_BOTRIGHT_Y(param_2_div4) - BBOX_TOPLEFT_Y(0)) < 4) && (Player_Y_Speed < 0)) {
+  expect_is_enemyoff(i);
+
+  if (((u8)(ENEMY_BBOX_BOTRIGHT_Y(i) - PLAYER_BBOX_TOPLEFT_Y) < 4) && (Player_Y_Speed < 0)) {
     Player_Y_Speed = 1;
   }
 
-  if (((u8)(BBOX_BOTRIGHT_Y(0) - BBOX_TOPLEFT_Y(param_2_div4)) < 6) && (Player_Y_Speed >= 0)) {
+  if (((u8)(PLAYER_BBOX_BOTRIGHT_Y - ENEMY_BBOX_TOPLEFT_Y(i)) < 6) && (Player_Y_Speed >= 0)) {
     u8 tmp3 = param_3;
     if (!actor_is(param_1, A_SMALLPLATFORM_1) && (!actor_is(param_1, A_SMALLPLATFORM_2))) {
       tmp3 = param_1;
     }
     PlatformCollisionFlag[objoff] = tmp3;
     Player_State = PLAYERSTATE_UNK_0;
-  } else if ((u8)(BBOX_BOTRIGHT_X(0) - BBOX_TOPLEFT_X(param_2_div4)) <= 7) {
+  } else if ((u8)(PLAYER_BBOX_BOTRIGHT_X - ENEMY_BBOX_TOPLEFT_X(i)) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
-  } else if ((u8)(BBOX_BOTRIGHT_X(param_2_div4) - BBOX_TOPLEFT_X(0) - 1) <= 8) {
+  } else if ((u8)(ENEMY_BBOX_BOTRIGHT_X(i) - PLAYER_BBOX_TOPLEFT_X - 1) <= 8) {
     ImpedePlayerMove(DIR_LEFT);
   }
 }
@@ -10334,14 +10340,12 @@ void SetupEOffsetFBBox(const u8 objoff) {
 // SM2MAIN:af27
 // Signature: [X] -> []
 void MoveBoundBoxOffscreen(const u8 objoff) {
-  // This condition being false would create wraparound behavior with the bounding box arrays,
-  // so assume it never happens
-  expect(objoff % 64 != 63);
+  expect_is_enemyoff(objoff);
 
-  BBOX_TOPLEFT_X(objoff + 1)  = 0xff;
-  BBOX_TOPLEFT_Y(objoff + 1)  = 0xff;
-  BBOX_BOTRIGHT_X(objoff + 1) = 0xff;
-  BBOX_BOTRIGHT_Y(objoff + 1) = 0xff;
+  ENEMY_BBOX_TOPLEFT_X(objoff)  = 0xff;
+  ENEMY_BBOX_TOPLEFT_Y(objoff)  = 0xff;
+  ENEMY_BBOX_BOTRIGHT_X(objoff) = 0xff;
+  ENEMY_BBOX_BOTRIGHT_Y(objoff) = 0xff;
 }
 
 
