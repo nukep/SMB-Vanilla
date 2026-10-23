@@ -58,9 +58,7 @@ struct SMB_vars {
     u8 Unsigned_0x9F[22];
   };
 
-  u8 SprObject_Y_HighPos[25];    // 3 more, because of bubbles
-
-  u8 SprObject_Y_Position[25];   // 3 more, because of bubbles
+  u16 SprObject_Y[25];           // 3 more, because of bubbles
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;

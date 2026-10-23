@@ -26,9 +26,7 @@ V_u16_array (0x006D, 0x0086, 25, SprObject_X)
 
 V_i8_array  (0x009F, 22, SprObject_Y_Speed)
 
-V_u8_array  (0x00B5, 25, SprObject_Y_HighPos)
-
-V_u8_array  (0x00CE, 25, SprObject_Y_Position)
+V_u16_array (0x00B5, 0x00CE, 25, SprObject_Y)
 
 // Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
 

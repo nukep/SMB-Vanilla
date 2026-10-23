@@ -1281,9 +1281,8 @@ void CastleObject(const u8 objoff) {
       expect(i != NO_AVAIL_ENEMY_SLOT);
 
       Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
-      Enemy_Y_HighPos[i] = 1;
+      Enemy_Y[i] = 0x0190;
       actor_activate(i, A_STARFLAG);
-      Enemy_Y_Position[i] = 0x90;
     }
   }
 }
@@ -1373,8 +1372,7 @@ void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
   const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
   Enemy_X[param_2] = xpos;
 
-  Enemy_Y_HighPos[param_2] = 1;
-  Enemy_Y_Position[param_2] = GetAreaObjYPosition(param_3);
+  Enemy_Y[param_2] = 0x0100 + GetAreaObjYPosition(param_3);
 
   actor_activate(param_2, actor_id);
 
@@ -1533,7 +1531,9 @@ void FlagpoleObject(void) {
 
   Enemy_X[5] = x;
 
-  Enemy_Y_Position[5] = 0x30;
+  Enemy_Y[5] &= 0xff00;
+  Enemy_Y[5] |= 0x30;
+
   FlagpoleFNum_Y_Pos = 0xb0;
 
   // Original incremented the value
@@ -1689,9 +1689,8 @@ void Jumpspring(const u8 param_1) {
 
   Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  Enemy_Y_Position[i] = bVar2;
   Jumpspring_FixedYPos[i] = bVar2;
-  Enemy_Y_HighPos[i] = 1;
+  Enemy_Y[i] = 0x0100 + bVar2;
 
   // Original incremented the value
   expect_weak(!actor_is_active(i));
@@ -2175,9 +2174,10 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     const u8 bVar4 = FindEmptyEnemySlot();
     if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
       SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
-      const u8 cVar1 = bVar3 * 0x10 + Enemy_Y_Position[bVar4];
+      const u8 cVar1 = bVar3 * 0x10 + (Enemy_Y[bVar4] & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      Enemy_Y_Position[bVar4] = bVar2;
+      Enemy_Y[bVar4] &= 0xff00;
+      Enemy_Y[bVar4] |= (bVar2) & 0xff;
       PiranhaPlantDownYPos[bVar4] = bVar2;
       PiranhaPlantUpYPos[bVar4] = cVar1 + 0xe;
       PiranhaPlant_MoveFlag[bVar4] += 1;

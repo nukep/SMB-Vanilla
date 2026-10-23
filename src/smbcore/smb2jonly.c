@@ -903,8 +903,9 @@ void MoveUpsideDownPiranhaP(const u8 param_1) {
       bVar3 = PiranhaPlantDownYPos[param_1];
     }
 
-    Enemy_Y_Position[param_1] += PiranhaPlant_Y_Speed[param_1];
-    if (Enemy_Y_Position[param_1] == bVar3) {
+    Enemy_Y[param_1] = add_low_wraparound(Enemy_Y[param_1], (u8)PiranhaPlant_Y_Speed[param_1]);
+
+    if ((Enemy_Y[param_1] & 0xff) == bVar3) {
       PiranhaPlant_MoveFlag[param_1] = 0;
       EnemyFrameTimer[param_1] = 0x20;
     }
@@ -1281,7 +1282,8 @@ void MushroomRetainersForW8(void) {
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
-      Enemy_Y_Position[0] = MRetainerYPos[BlueColorOfs];
+      Enemy_Y[0] &= 0xff00;
+      Enemy_Y[0] |= (MRetainerYPos[BlueColorOfs]) & 0xff;
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
       EnemyGfxHandler(0);
@@ -1290,7 +1292,8 @@ void MushroomRetainersForW8(void) {
   BlueColorOfs = bVar1;
   WorldNumber = bStack0000;
   Enemy_SprDataOffset[0] = 0x30;
-  Enemy_Y_Position[0] = 0xb8;
+  Enemy_Y[0] &= 0xff00;
+  Enemy_Y[0] |= 0xb8;
 }
 
 

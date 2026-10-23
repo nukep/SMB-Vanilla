@@ -6,6 +6,15 @@
 
 #include "ctx.h"
 
+// temporary checks until the arrays are properly bounds-checkable
+// TODO: look into separating out the backing arrays
+
+#define expect_is_enemyoff(x) expect((x) < 6)
+#define expect_is_fireballoff(x) expect((x) < 2)
+#define expect_is_blockoff(x) expect((x) < 4)
+#define expect_is_miscoff(x) expect((x) < 9)
+#define expect_is_bubbleoff(x) expect((x) < 3)
+
 static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {
   // Digits are in big-endian order
   // (i.e. order of reading, so 246 is [2, 4, 6])

@@ -30,9 +30,7 @@ V_u16_array (25, SprObject_X)
 
 V_i8_array  (22, SprObject_Y_Speed)
 
-V_u8_array  (25, SprObject_Y_HighPos)
-
-V_u8_array  (25, SprObject_Y_Position)
+V_u16_array (25, SprObject_Y)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 

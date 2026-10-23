@@ -38,8 +38,7 @@
 #define SprObject_X                      VAR_array(SprObject_X)
 #define SprObject_Y_Speed                VAR_array(SprObject_Y_Speed)
 #define Unsigned_0x9F                    VAR_array(Unsigned_0x9F)
-#define SprObject_Y_HighPos              VAR_array(SprObject_Y_HighPos)
-#define SprObject_Y_Position             VAR_array(SprObject_Y_Position)
+#define SprObject_Y                      VAR_array(SprObject_Y)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -382,18 +381,12 @@
 #define PiranhaPlant_MoveFlag            Unsigned_0xA0
 #define XMovePrimaryCounter              Unsigned_0xA0
 
-#define Player_Y_HighPos                 SprObject_Y_HighPos[0]
-#define Enemy_Y_HighPos                  (SprObject_Y_HighPos + 1)
-#define Fireball_Y_HighPos               (SprObject_Y_HighPos + 7)
-#define Block_Y_HighPos                  (SprObject_Y_HighPos + 9)
-#define Misc_Y_HighPos                   (SprObject_Y_HighPos + 13)
-#define Bubble_Y_HighPos                 (SprObject_Y_HighPos + 22)
-#define Player_Y_Position                SprObject_Y_Position[0]
-#define Enemy_Y_Position                 (SprObject_Y_Position + 1)
-#define Fireball_Y_Position              (SprObject_Y_Position + 7)
-#define Block_Y_Position                 (SprObject_Y_Position + 9)
-#define Misc_Y_Position                  (SprObject_Y_Position + 13)
-#define Bubble_Y_Position                (SprObject_Y_Position + 22)
+#define Player_Y                         SprObject_Y[0]
+#define Enemy_Y                          (SprObject_Y + 1)
+#define Fireball_Y                       (SprObject_Y + 7)
+#define Block_Y                          (SprObject_Y + 9)
+#define Misc_Y                           (SprObject_Y + 13)
+#define Bubble_Y                         (SprObject_Y + 22)
 
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
