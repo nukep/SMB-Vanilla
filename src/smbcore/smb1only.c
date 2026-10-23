@@ -156,55 +156,69 @@ bool TransposePlayers() {
 // SMB:83f6
 // Signature: [] -> []
 void PrintVictoryMessages(void) {
+  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
+
   bool inc_msg_counter = true;
+  bool finish = false;
 
-  static const u8 addrctrl_world8_lookup[] = {
-    ADDRCTRL_SMB1_YOURQUESTISOVER,
-    ADDRCTRL_SMB1_WEPRESENTYOUANEWQUEST,
-    ADDRCTRL_SMB1_PUSHBUTTONB,
-    ADDRCTRL_SMB1_TOSELECTAWORLD,
-  };
+  if (WorldNumber != 7) {
 
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter == 0) {
+    // Got Toad
+
+    switch (MsgCounter) {
+    case 0x000:
       VRAM_Buffer_AddrCtrl = (CurrentPlayer == 0) ? ADDRCTRL_SMB1_THANKYOUMARIO : ADDRCTRL_SMB1_THANKYOULUIGI;
-    } else if (PrimaryMsgCounter < 9) {
-      if (WorldNumber != 7) {
-        if (PrimaryMsgCounter == 2) {
-          VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_BUTOURPRINCESSISINANOTHERCASTLE;
-        }
+      break;
 
-        if (PrimaryMsgCounter >= 4) {
-          inc_msg_counter = false;
-        }
-      } else {
-        if (PrimaryMsgCounter >= 3) {
-            if (PrimaryMsgCounter == 3) {
-              EventMusicQueue = MUSIC_EVENT_PRINCESS;
-            }
+    case 0x200:
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_BUTOURPRINCESSISINANOTHERCASTLE;
+      break;
 
-            // Anything over 6 would overflow the address control lookup
-            expect(PrimaryMsgCounter <= 6);
-
-            VRAM_Buffer_AddrCtrl = addrctrl_world8_lookup[PrimaryMsgCounter - 3];
-        }
-      }
+    case 0x400:
+      inc_msg_counter = false;
+      finish = true;
+      break;
     }
+
+  } else {
+
+    // Rescued the princess
+
+    switch (MsgCounter) {
+    case 0x000:
+      VRAM_Buffer_AddrCtrl = (CurrentPlayer == 0) ? ADDRCTRL_SMB1_THANKYOUMARIO : ADDRCTRL_SMB1_THANKYOULUIGI;
+      break;
+
+    case 0x300:
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_YOURQUESTISOVER;
+      EventMusicQueue = MUSIC_EVENT_PRINCESS;
+      break;
+
+    case 0x400: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_WEPRESENTYOUANEWQUEST; break;
+
+    case 0x500: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_PUSHBUTTONB; break;
+
+    case 0x600: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_TOSELECTAWORLD; break;
+
+    case 0x700 - 4:
+      MsgCounter = 0x700;
+      inc_msg_counter = false;
+      finish = true;
+      break;
+    }
+
   }
 
   if (inc_msg_counter) {
-    ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                      4);
-
-    if (PrimaryMsgCounter <= 6) {
-      return;
-    }
+    MsgCounter += 4;
   }
 
-  WorldEndTimer = 6;
+  if (finish) {
+    WorldEndTimer = 6;
 
-  expect(OperMode_Task == OMT_2_UNK_3);
-  OperMode_Task = OMT_2_UNK_4;
+    expect(OperMode_Task == OMT_2_UNK_3);
+    OperMode_Task = OMT_2_UNK_4;
+  }
 }
 
 

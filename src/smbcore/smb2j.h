@@ -302,9 +302,6 @@ bool smb2j_SpawnHammerObj(u8 objoff);
 void smb2j_CoinBlock(u8 param_1);
 #define CoinBlock smb2j_CoinBlock
 
-void smb2j_JCoinC(u8 param_1,u8 param_2);
-#define JCoinC smb2j_JCoinC
-
 void smb2j_MiscObjectsCore(void);
 #define MiscObjectsCore smb2j_MiscObjectsCore
 
@@ -328,9 +325,6 @@ void smb2j_PowerUpObjHandler(u8 objoff);
 
 void smb2j_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
 #define PlayerHeadCollision smb2j_PlayerHeadCollision
-
-void smb2j_InitBlock_XY_Pos(u8 param_1);
-#define InitBlock_XY_Pos smb2j_InitBlock_XY_Pos
 
 void smb2j_BumpBlock(u16 mt_x,u16 mt_y,u8 param_2);
 #define BumpBlock smb2j_BumpBlock
@@ -371,7 +365,7 @@ i8 smb2j_MoveEnemyHorizontally(u8 param_1);
 i8 smb2j_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb2j_MovePlayerHorizontally
 
-i8 smb2j_MoveObjectHorizontally(u8 param_1);
+void smb2j_MoveObjectHorizontally(u8 param_1);
 #define MoveObjectHorizontally smb2j_MoveObjectHorizontally
 
 void smb2j_MovePlayerVertically(void);

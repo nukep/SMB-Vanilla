@@ -35,12 +35,10 @@
 #define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
 #define SprObject_X_Speed                VAR_array(SprObject_X_Speed)
 #define Unsigned_0x57                    VAR_array(Unsigned_0x57)
-#define SprObject_PageLoc                VAR_array(SprObject_PageLoc)
-#define SprObject_X_Position             VAR_array(SprObject_X_Position)
+#define SprObject_X                      VAR_array(SprObject_X)
 #define SprObject_Y_Speed                VAR_array(SprObject_Y_Speed)
 #define Unsigned_0x9F                    VAR_array(Unsigned_0x9F)
-#define SprObject_Y_HighPos              VAR_array(SprObject_Y_HighPos)
-#define SprObject_Y_Position             VAR_array(SprObject_Y_Position)
+#define SprObject_Y                      VAR_array(SprObject_Y)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -57,8 +55,7 @@
 #define Square2SoundQueue                VAR(Square2SoundQueue)
 #define Square1SoundQueue                VAR(Square1SoundQueue)
 #define VerticalFlipFlag                 VAR(VerticalFlipFlag)
-#define FlagpoleFNum_Y_Pos               VAR(FlagpoleFNum_Y_Pos)
-#define FlagpoleFNum_YMFDummy            VAR(FlagpoleFNum_YMFDummy)
+#define FlagpoleFNum_Y_f                 VAR(FlagpoleFNum_Y_f)
 #define FlagpoleScore                    VAR(FlagpoleScore)
 #define FloateyNum_Control               VAR_array(FloateyNum_Control)
 #define FloateyNum_X_Pos                 VAR_array(FloateyNum_X_Pos)
@@ -103,18 +100,18 @@
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
 #define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
-#define SprObject_X_MoveForce            VAR_array(SprObject_X_MoveForce)
+#define Player_X_frac                    VAR_array(Player_X_frac)
+#define Enemy_X_frac                     VAR_array(Enemy_X_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define SprObject_YMF_Dummy              VAR_array(SprObject_YMF_Dummy)
-#define Bubble_YMF_Dummy                 VAR_array(Bubble_YMF_Dummy)
-#define SprObject_Y_MoveForce            VAR_array(SprObject_Y_MoveForce)
+#define SprObject_Y_frac                 VAR_array(SprObject_Y_frac)
+#define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
+#define SprObject_Y_Speed_frac           VAR_array(SprObject_Y_Speed_frac)
 #define Unsigned_0x433                   VAR_array(Unsigned_0x433)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
 #define Cannon_Or_Whirlpool_Offset       VAR(Cannon_Or_Whirlpool_Offset)
-#define Cannon_PageLoc                   VAR_array(Cannon_PageLoc)
-#define Cannon_X_Position                VAR_array(Cannon_X_Position)
-#define Cannon_Y_Position                VAR_array(Cannon_Y_Position)
+#define Cannon_X                         VAR_array(Cannon_X)
+#define Cannon_Y                         VAR_array(Cannon_Y)
 #define Cannon_Timer                     VAR_array(Cannon_Timer)
 #define BowserHitPoints                  VAR(BowserHitPoints)
 #define StompChainCounter                VAR(StompChainCounter)
@@ -157,10 +154,9 @@
 #define FrictionAdderLow                 VAR(FrictionAdderLow)
 #define RunningSpeed                     VAR(RunningSpeed)
 #define SwimmingFlag                     VAR(SwimmingFlag)
-#define Player_X_MoveForce               VAR(Player_X_MoveForce)
+#define Player_X_Speed_frac              VAR(Player_X_Speed_frac)
 #define DiffToHaltJump                   VAR(DiffToHaltJump)
-#define JumpOrigin_Y_HighPos             VAR(JumpOrigin_Y_HighPos)
-#define JumpOrigin_Y_Position            VAR(JumpOrigin_Y_Position)
+#define JumpOrigin_Y                     VAR(JumpOrigin_Y)
 #define VerticalForce                    VAR(VerticalForce)
 #define VerticalForceDown                VAR(VerticalForceDown)
 #define PlayerChangeSizeFlag             VAR(PlayerChangeSizeFlag)
@@ -177,15 +173,14 @@
 #define DisableCollisionDet              VAR(DisableCollisionDet)
 #define DemoAction                       VAR(DemoAction)
 #define DemoActionTimer                  VAR(DemoActionTimer)
-#define PrimaryMsgCounter                VAR(PrimaryMsgCounter)
-#define ScreenLeft_PageLoc               VAR(ScreenLeft_PageLoc)
-#define ScreenRight_PageLoc              VAR(ScreenRight_PageLoc)
-#define ScreenLeft_X_Pos                 VAR(ScreenLeft_X_Pos)
-#define ScreenRight_X_Pos                VAR(ScreenRight_X_Pos)
+#define MsgCounter                       VAR(MsgCounter)
+
+#define ScreenLeft                       VAR(ScreenLeft)
+#define ScreenRight                      VAR(ScreenRight)
+
 #define ColumnSets                       VAR(ColumnSets)
 #define AreaParserTaskNum                VAR(AreaParserTaskNum)
-#define CurrentNTAddr_High               VAR(CurrentNTAddr_High)
-#define CurrentNTAddr_Low                VAR(CurrentNTAddr_Low)
+#define CurrentNTAddr                    VAR(CurrentNTAddr)
 #define ScrollLock                       VAR(ScrollLock)
 #define CurrentPageLoc                   VAR(CurrentPageLoc)
 #define CurrentColumnPos                 VAR(CurrentColumnPos)
@@ -214,7 +209,6 @@
 #define StarFlagTaskControl              VAR(StarFlagTaskControl)
 #define TimerControl                     VAR(TimerControl)
 #define CoinTallyFor1Ups                 VAR(CoinTallyFor1Ups)
-#define SecondaryMsgCounter              VAR(SecondaryMsgCounter)
 #define JoypadBitMask1                   VAR(JoypadBitMask1)
 #define JoypadBitMask2                   VAR(JoypadBitMask2)
 #define AreaType                         VAR(AreaType)
@@ -362,18 +356,13 @@
 #define XMoveSecondaryCounter            Unsigned_0x58
 #define YPlatformCenterYPos              Unsigned_0x58
 
-#define Player_PageLoc                   SprObject_PageLoc[0]
-#define Enemy_PageLoc                    (SprObject_PageLoc + 1)
-#define Fireball_PageLoc                 (SprObject_PageLoc + 7)
-#define Block_PageLoc                    (SprObject_PageLoc + 9)
-#define Misc_PageLoc                     (SprObject_PageLoc + 13)
-#define Bubble_PageLoc                   (SprObject_PageLoc + 22)
-#define Player_X_Position                SprObject_X_Position[0]
-#define Enemy_X_Position                 (SprObject_X_Position + 1)
-#define Fireball_X_Position              (SprObject_X_Position + 7)
-#define Block_X_Position                 (SprObject_X_Position + 9)
-#define Misc_X_Position                  (SprObject_X_Position + 13)
-#define Bubble_X_Position                (SprObject_X_Position + 22)
+#define Player_X                         SprObject_X[0]
+#define Enemy_X                          (SprObject_X + 1)
+#define Fireball_X                       (SprObject_X + 7)
+#define Block_X                          (SprObject_X + 9)
+#define Misc_X                           (SprObject_X + 13)
+#define Bubble_X                         (SprObject_X + 22)
+
 #define Player_Y_Speed                   SprObject_Y_Speed[0]
 #define Enemy_Y_Speed                    (SprObject_Y_Speed + 1)
 #define Fireball_Y_Speed                 (SprObject_Y_Speed + 7)
@@ -388,18 +377,12 @@
 #define PiranhaPlant_MoveFlag            Unsigned_0xA0
 #define XMovePrimaryCounter              Unsigned_0xA0
 
-#define Player_Y_HighPos                 SprObject_Y_HighPos[0]
-#define Enemy_Y_HighPos                  (SprObject_Y_HighPos + 1)
-#define Fireball_Y_HighPos               (SprObject_Y_HighPos + 7)
-#define Block_Y_HighPos                  (SprObject_Y_HighPos + 9)
-#define Misc_Y_HighPos                   (SprObject_Y_HighPos + 13)
-#define Bubble_Y_HighPos                 (SprObject_Y_HighPos + 22)
-#define Player_Y_Position                SprObject_Y_Position[0]
-#define Enemy_Y_Position                 (SprObject_Y_Position + 1)
-#define Fireball_Y_Position              (SprObject_Y_Position + 7)
-#define Block_Y_Position                 (SprObject_Y_Position + 9)
-#define Misc_Y_Position                  (SprObject_Y_Position + 13)
-#define Bubble_Y_Position                (SprObject_Y_Position + 22)
+#define Player_Y                         SprObject_Y[0]
+#define Enemy_Y                          (SprObject_Y + 1)
+#define Fireball_Y                       (SprObject_Y + 7)
+#define Block_Y                          (SprObject_Y + 9)
+#define Misc_Y                           (SprObject_Y + 13)
+#define Bubble_Y                         (SprObject_Y + 22)
 
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
@@ -431,29 +414,26 @@
 #define Player_SprAttrib                 SprObject_Attrib[0]
 #define Enemy_SprAttrib                  (SprObject_Attrib + 1)
 
-#define Enemy_X_MoveForce                (SprObject_X_MoveForce + 1)
-#define Unsigned_0x401                   (Unsigned_0x400+1)
-#define RedPTroopaOrigXPos               Unsigned_0x401
-#define YPlatformTopYPos                 Unsigned_0x401
+#define RedPTroopaOrigXPos               Enemy_X_frac
+#define YPlatformTopYPos                 Enemy_X_frac
 
-#define Player_YMF_Dummy   SprObject_YMF_Dummy[0]
-#define Enemy_YMF_Dummy                  (SprObject_YMF_Dummy + 1)
+#define Player_Y_frac                    SprObject_Y_frac[0]
+#define Enemy_Y_frac                     (SprObject_Y_frac + 1)
 
-#define BowserFlamePRandomOfs            Enemy_YMF_Dummy
-#define PiranhaPlantUpYPos               Enemy_YMF_Dummy
+#define BowserFlamePRandomOfs            Enemy_Y_frac
+#define PiranhaPlantUpYPos               Enemy_Y_frac
 
-#define Player_Y_MoveForce               SprObject_Y_MoveForce[0]
-#define Enemy_Y_MoveForce                (SprObject_Y_MoveForce + 1)
-#define Block_Y_MoveForce                (SprObject_Y_MoveForce + 9)
+#define Player_Y_Speed_frac              SprObject_Y_Speed_frac[0]
+#define Enemy_Y_Speed_frac               (SprObject_Y_Speed_frac + 1)
+#define Block_Y_Speed_frac               (SprObject_Y_Speed_frac + 9)
 
 #define Unsigned_0x434                   (Unsigned_0x433+1)
 #define CheepCheepOrigYPos               Unsigned_0x434
 #define PiranhaPlantDownYPos             Unsigned_0x434
 
 // the whirlpools reuse memory from the cannons (or vice-versa)
-#define Whirlpool_PageLoc                Cannon_PageLoc
-#define Whirlpool_X_Position             Cannon_X_Position
-#define Whirlpool_Length                 Cannon_Y_Position
+#define Whirlpool_X                      Cannon_X
+#define Whirlpool_Length                 Cannon_Y
 #define Whirlpool_Flag                   Cannon_Timer[0]
 
 #define Player_BoundBoxCtrl              SprObj_BoundBoxCtrl[0]

@@ -50,9 +50,7 @@ struct SMB_vars {
     u8 Unsigned_0x57[22];
   };
 
-  u8 SprObject_PageLoc[25];      // 3 more, because of bubbles
-
-  u8 SprObject_X_Position[25];   // 3 more, because of bubbles
+  u16 SprObject_X[25];           // 3 more, because of bubbles
 
   union {
     i8 SprObject_Y_Speed[22];
@@ -60,9 +58,7 @@ struct SMB_vars {
     u8 Unsigned_0x9F[22];
   };
 
-  u8 SprObject_Y_HighPos[25];    // 3 more, because of bubbles
-
-  u8 SprObject_Y_Position[25];   // 3 more, because of bubbles
+  u16 SprObject_Y[25];           // 3 more, because of bubbles
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;
@@ -82,8 +78,7 @@ struct SMB_vars {
   u8 Square2SoundQueue;
   u8 Square1SoundQueue;
   u8 VerticalFlipFlag;
-  u8 FlagpoleFNum_Y_Pos;
-  u8 FlagpoleFNum_YMFDummy;
+  u16 FlagpoleFNum_Y_f;
   u8 FlagpoleScore;
 
   u8 FloateyNum_Control[6];
@@ -144,25 +139,22 @@ struct SMB_vars {
   u8 Block_Orig_XPos[2];
   u8 AttributeBuffer[7];
 
-  union {
-    i8 SprObject_X_MoveForce[22];
-    u8 Unsigned_0x400[22];
-  };
+  u8 Player_X_frac;
+  u8 Enemy_X_frac[21];
 
-  u8 SprObject_YMF_Dummy[22];
+  u8 SprObject_Y_frac[22];
 
-  u8 Bubble_YMF_Dummy[3];
+  u8 Bubble_Y_frac[3];
   union {
-    i8 SprObject_Y_MoveForce[22];
+    i8 SprObject_Y_Speed_frac[22];
     u8 Unsigned_0x433[22];
   };
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;
 
   u8 Cannon_Or_Whirlpool_Offset;
-  u8 Cannon_PageLoc[6];
-  u8 Cannon_X_Position[6];
-  u8 Cannon_Y_Position[6];
+  u16 Cannon_X[6];
+  u8 Cannon_Y[6];
   u8 Cannon_Timer[6];
 
   u8 BowserHitPoints;
@@ -210,10 +202,9 @@ struct SMB_vars {
   u8 FrictionAdderLow;
   i8 RunningSpeed;
   bool SwimmingFlag;
-  i8 Player_X_MoveForce;
+  i8 Player_X_Speed_frac;
   u8 DiffToHaltJump;
-  u8 JumpOrigin_Y_HighPos;
-  u8 JumpOrigin_Y_Position;
+  u16 JumpOrigin_Y;
   u8 VerticalForce;
   u8 VerticalForceDown;
   bool PlayerChangeSizeFlag;
@@ -230,20 +221,18 @@ struct SMB_vars {
   bool DisableCollisionDet;
   u8 DemoAction;
   u8 DemoActionTimer;
-  u8 PrimaryMsgCounter;
 
-  // Sometimes screen-left can be negative. It's rare, but it happens.
+  u16 MsgCounter;
+
+  // Sometimes screen-left can wraparound before 0. It's rare, but it happens.
   // World 5-3 in SMB2J loops back to the start of the level, which causes a negative screen-left.
 
-  u8 ScreenLeft_PageLoc;
-  u8 ScreenRight_PageLoc;
-  u8 ScreenLeft_X_Pos;
-  u8 ScreenRight_X_Pos;
+  u16 ScreenLeft;
+  u16 ScreenRight;
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
-  u8 CurrentNTAddr_High;
-  u8 CurrentNTAddr_Low;
+  u16 CurrentNTAddr;
   u8 ScrollLock;
   u8 CurrentPageLoc;
   u8 CurrentColumnPos;
@@ -272,7 +261,6 @@ struct SMB_vars {
   u8 StarFlagTaskControl;
   u8 TimerControl;
   u8 CoinTallyFor1Ups;
-  u8 SecondaryMsgCounter;
   u8 JoypadBitMask1;
   u8 JoypadBitMask2;
   u8 AreaType;

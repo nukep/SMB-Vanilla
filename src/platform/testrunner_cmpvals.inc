@@ -26,15 +26,11 @@ V_u8_array  (6, Enemy_MovingDir)
 
 V_i8_array  (22, SprObject_X_Speed)
 
-V_u8_array  (25, SprObject_PageLoc)
-
-V_u8_array  (25, SprObject_X_Position)
+V_u16_array (25, SprObject_X)
 
 V_i8_array  (22, SprObject_Y_Speed)
 
-V_u8_array  (25, SprObject_Y_HighPos)
-
-V_u8_array  (25, SprObject_Y_Position)
+V_u16_array (25, SprObject_Y)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -61,8 +57,7 @@ V_u8        (AreaMusicBuffer)
 
 // Temporary variable
 // V_u8        (VerticalFlipFlag)
-V_u8        (FlagpoleFNum_Y_Pos)
-V_u8        (FlagpoleFNum_YMFDummy)
+V_u16       (FlagpoleFNum_Y_f)
 V_u8        (FlagpoleScore)
 
 V_u8_array  (6, FloateyNum_Control)
@@ -128,9 +123,8 @@ V_i8        (MaximumLeftSpeed)
 V_i8        (MaximumRightSpeed)
 
 V_u8        (Cannon_Or_Whirlpool_Offset)
-V_u8_array  (6, Cannon_PageLoc)
-V_u8_array  (6, Cannon_X_Position)
-V_u8_array  (6, Cannon_Y_Position)
+V_u16_array (6, Cannon_X)
+V_u8_array  (6, Cannon_Y)
 V_u8_array  (6, Cannon_Timer)
 
 V_u8        (BowserHitPoints)
@@ -178,10 +172,9 @@ V_u8        (FrictionAdderHigh)
 V_u8        (FrictionAdderLow)
 V_i8        (RunningSpeed)
 V_bool      (SwimmingFlag)
-V_i8        (Player_X_MoveForce)
+V_i8        (Player_X_Speed_frac)
 V_u8        (DiffToHaltJump)
-V_u8        (JumpOrigin_Y_HighPos)
-V_u8        (JumpOrigin_Y_Position)
+V_u16       (JumpOrigin_Y)
 V_u8        (VerticalForce)
 V_u8        (VerticalForceDown)
 V_bool      (PlayerChangeSizeFlag)
@@ -198,17 +191,14 @@ V_u8        (GameTimerSetting)
 V_bool      (DisableCollisionDet)
 V_u8        (DemoAction)
 V_u8        (DemoActionTimer)
-V_u8        (PrimaryMsgCounter)
+V_u16       (MsgCounter)
 
-V_u8        (ScreenLeft_PageLoc)
-V_u8        (ScreenRight_PageLoc)
-V_u8        (ScreenLeft_X_Pos)
-V_u8        (ScreenRight_X_Pos)
+V_u16       (ScreenLeft)
+V_u16       (ScreenRight)
 
 V_i8        (ColumnSets)
 V_u8        (AreaParserTaskNum)
-V_u8        (CurrentNTAddr_High)
-V_u8        (CurrentNTAddr_Low)
+V_u16       (CurrentNTAddr)
 V_u8        (ScrollLock)
 V_u8        (CurrentPageLoc)
 V_u8        (CurrentColumnPos)
@@ -237,7 +227,6 @@ V_u8        (LoopCommand)
 V_u8        (StarFlagTaskControl)
 V_u8        (TimerControl)
 V_u8        (CoinTallyFor1Ups)
-V_u8        (SecondaryMsgCounter)
 // V_u8        (JoypadBitMask1)
 // V_u8        (JoypadBitMask2)
 V_u8        (AreaType)

@@ -311,31 +311,36 @@ void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
 // SM2MAIN:636d
 // Signature: [] -> []
 void PrintVictoryMessages(void) {
-  bool inc_msg_counter = true;
+  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
 
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter == 0) {
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGE;
-    } else if (PrimaryMsgCounter == 1) {
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_BUTOURPRINCESSISINANOTHERCASTLE;
-    } else if (PrimaryMsgCounter >= 3 && PrimaryMsgCounter < 8) {
-      inc_msg_counter = false;
-    }
+  bool inc_msg_counter = true;
+  bool finish = false;
+
+  switch (MsgCounter) {
+  case 0x000:
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGE;
+    break;
+
+  case 0x100:
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_BUTOURPRINCESSISINANOTHERCASTLE;
+    break;
+
+  case 0x300:
+    inc_msg_counter = false;
+    finish = true;
+    break;
   }
 
   if (inc_msg_counter) {
-    ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                      4);
-
-    if (PrimaryMsgCounter <= 5) {
-      return;
-    }
+    MsgCounter += 4;
   }
 
-  WorldEndTimer = 8;
-  expect(OperMode == OM_UNK_2);
-  expect(OperMode_Task == OMT_2_UNK_3);
-  OperMode_Task = OMT_2_UNK_5;
+  if (finish) {
+    WorldEndTimer = 8;
+    expect(OperMode == OM_UNK_2);
+    expect(OperMode_Task == OMT_2_UNK_3);
+    OperMode_Task = OMT_2_UNK_5;
+  }
 }
 
 
@@ -903,8 +908,9 @@ void MoveUpsideDownPiranhaP(const u8 param_1) {
       bVar3 = PiranhaPlantDownYPos[param_1];
     }
 
-    Enemy_Y_Position[param_1] += PiranhaPlant_Y_Speed[param_1];
-    if (Enemy_Y_Position[param_1] == bVar3) {
+    add_low_wraparound(&Enemy_Y[param_1], PiranhaPlant_Y_Speed[param_1]);
+
+    if ((Enemy_Y[param_1] & 0xff) == bVar3) {
       PiranhaPlant_MoveFlag[param_1] = 0;
       EnemyFrameTimer[param_1] = 0x20;
     }
@@ -918,9 +924,8 @@ void BlowPlayerAround(void) {
   if (WindFlag && AreaType == AREA_GROUND) {
     const u8 mask = (FrameCounter & 0x80) ? 1 : 3;
     if ((FrameCounter & mask) == 0) {
-      Player_PageLoc += Player_X_Position == 0xff;
       Player_X_Scroll += 1;
-      Player_X_Position += 1;
+      Player_X += 1;
     }
   }
 }
@@ -1048,36 +1053,42 @@ void ScreenSubsForFinalRoom(void) {
 // SM2DATA3:c642
 // Signature: [] -> []
 void PrintVictoryMsgsForWorld8(void) {
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter >= 10) {
-      WorldEndTimer = 0xc;
-      OperMode_Task += 1;
-      EraseEndingCounters();
-      return;
-    }
+  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
 
-    if (PrimaryMsgCounter == 2) {
-      EventMusicQueue = MUSIC_EVENT_PRINCESS;
-    }
+  bool inc_msg_counter = true;
+  bool finish = false;
 
-    static const u8 addrctrl_lookup[10] = {
-      ADDRCTRL_SMB2J_FINALROOMPALETTE,
-      ADDRCTRL_SMB2J_THANKYOUMESSAGEFINAL,
-      ADDRCTRL_SMB2J_PEACEISPAVED,
-      ADDRCTRL_SMB2J_WITHKINGDOMSAVED,
-      ADDRCTRL_SMB2J_HURRAH,
-      ADDRCTRL_SMB2J_OURONLYHERO,
-      ADDRCTRL_SMB2J_THISENDSYOURTRIP,
-      ADDRCTRL_SMB2J_OFALONGFRIENDSHIP,
-      ADDRCTRL_SMB2J_POINTSADDED,
-      ADDRCTRL_SMB2J_FOREACHPLAYERLEFT,
-    };
+  switch (MsgCounter) {
+  case 0x000: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FINALROOMPALETTE; break;
+  case 0x100: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGEFINAL; break;
+  case 0x200:
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PEACEISPAVED;
+    EventMusicQueue = MUSIC_EVENT_PRINCESS;
+    break;
 
-    VRAM_Buffer_AddrCtrl = addrctrl_lookup[PrimaryMsgCounter];
+  case 0x300: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_WITHKINGDOMSAVED; break;
+  case 0x400: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_HURRAH; break;
+  case 0x500: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OURONLYHERO; break;
+  case 0x600: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THISENDSYOURTRIP; break;
+  case 0x700: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OFALONGFRIENDSHIP; break;
+  case 0x800: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_POINTSADDED; break;
+  case 0x900: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FOREACHPLAYERLEFT; break;
+
+  case 0xa00:
+    inc_msg_counter = false;
+    finish = true;
+    break;
   }
 
-  ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                    4);
+  if (inc_msg_counter) {
+    MsgCounter += 4;
+  }
+
+  if (finish) {
+    WorldEndTimer = 0xc;
+    OperMode_Task += 1;
+    EraseEndingCounters();
+  }
 }
 
 
@@ -1282,7 +1293,7 @@ void MushroomRetainersForW8(void) {
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
-      Enemy_Y_Position[0] = MRetainerYPos[BlueColorOfs];
+      set_16_lo(&Enemy_Y[0], MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
       EnemyGfxHandler(0);
@@ -1291,7 +1302,8 @@ void MushroomRetainersForW8(void) {
   BlueColorOfs = bVar1;
   WorldNumber = bStack0000;
   Enemy_SprDataOffset[0] = 0x30;
-  Enemy_Y_Position[0] = 0xb8;
+  Enemy_Y[0] &= 0xff00;
+  Enemy_Y[0] |= 0xb8;
 }
 
 

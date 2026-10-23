@@ -132,14 +132,14 @@ enum ADDRCTRL_SMB2J {
 // Run-length encoding
 #define DRAW_FLAG_RLE 0x40
 
-static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, int count, const u8 *items) {
+static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
   const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
   const u8 vramoff = VRAM_Buffer1_Offset;
 
   VRAM_Buffer1[vramoff + 0] = ppu_addr >> 8;
   VRAM_Buffer1[vramoff + 1] = ppu_addr & 0xff;
   VRAM_Buffer1[vramoff + 2] = flags | (count & 0x3f);
-  for (int i = 0; i < count; i++) {
+  for (unsigned int i = 0; i < count; i++) {
     VRAM_Buffer1[vramoff + 3 + i] = items[i];
   }
   VRAM_Buffer1[vramoff + 3 + count] = 0;
@@ -159,10 +159,10 @@ static inline void vram_buffer1_rle(u16 ppu_addr, bool vertical, int count, u8 v
 
 #ifdef __cplusplus
 
-  static inline void vram_buffer1_draw_int(u16 ppu_addr, bool vertical, int count, const int *items) {
+  static inline void vram_buffer1_draw_int(u16 ppu_addr, bool vertical, unsigned int count, const int *items) {
     // This exists solely because of the VRAM1_DRAW macro. C++ forbids integer narrowing in constant literals. In C, this wouldn't be necessary.
     u8 arr[count];
-    for (int i = 0; i < count; i++) {
+    for (unsigned int i = 0; i < count; i++) {
       arr[i] = items[i];
     }
 

@@ -309,9 +309,6 @@ bool smb1_SpawnHammerObj(u8 objoff);
 void smb1_CoinBlock(u8 param_1);
 #define CoinBlock smb1_CoinBlock
 
-void smb1_JCoinC(u8 param_1,u8 param_2);
-#define JCoinC smb1_JCoinC
-
 void smb1_MiscObjectsCore(void);
 #define MiscObjectsCore smb1_MiscObjectsCore
 
@@ -335,9 +332,6 @@ void smb1_PowerUpObjHandler(u8 objoff);
 
 void smb1_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
 #define PlayerHeadCollision smb1_PlayerHeadCollision
-
-void smb1_InitBlock_XY_Pos(u8 param_1);
-#define InitBlock_XY_Pos smb1_InitBlock_XY_Pos
 
 void smb1_BumpBlock(u16 mt_x,u16 mt_y,u8 param_2);
 #define BumpBlock smb1_BumpBlock
@@ -375,7 +369,7 @@ i8 smb1_MoveEnemyHorizontally(u8 param_1);
 i8 smb1_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb1_MovePlayerHorizontally
 
-i8 smb1_MoveObjectHorizontally(u8 param_1);
+void smb1_MoveObjectHorizontally(u8 param_1);
 #define MoveObjectHorizontally smb1_MoveObjectHorizontally
 
 void smb1_MovePlayerVertically(void);

@@ -164,8 +164,8 @@ void RenderAreaGraphics(const bool left_side) {
 
   u8 off = VRAM_Buffer2_Offset;
 
-  VRAM_Buffer2[off++] = CurrentNTAddr_High;
-  VRAM_Buffer2[off++] = CurrentNTAddr_Low;
+  VRAM_Buffer2[off++] = CurrentNTAddr >> 8;
+  VRAM_Buffer2[off++] = CurrentNTAddr & 0xff;
   VRAM_Buffer2[off++] = DRAW_FLAG_VERTICAL | (13*2);
 
   for (int i = 0; i < 13; i++) {
@@ -196,11 +196,12 @@ void RenderAreaGraphics(const bool left_side) {
   VRAM_Buffer2[off] = 0;
   VRAM_Buffer2_Offset = off;
 
-  CurrentNTAddr_Low += 1;
+  CurrentNTAddr += 1;
 
-  if ((CurrentNTAddr_Low & 0x1f) == 0) {
-    CurrentNTAddr_Low = 0x80;
-    CurrentNTAddr_High ^= 4;
+  if ((CurrentNTAddr & 0x1f) == 0) {
+    CurrentNTAddr &= 0xff00;
+    CurrentNTAddr ^= 0x0400;
+    CurrentNTAddr |= 0x0080;
   }
 
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
@@ -211,15 +212,15 @@ void RenderAreaGraphics(const bool left_side) {
 // SM2MAIN:6847
 // Signature: [] -> []
 void RenderAttributeTables(void) {
-  bool even_page = (CurrentNTAddr_High & 0x04) == 0;
-  const u8 nt_lo = (CurrentNTAddr_Low - 4) & 0x1f;
+  bool even_page = (CurrentNTAddr & 0x0400) == 0;
+  const u8 nt_lo = (CurrentNTAddr - 4) & 0x1f;
   if (nt_lo >= 32 - 4) {
     even_page = !even_page;
   }
 
-  // NES note: this bit is unlikely to be set, because CurrentNTAddr_Low seems to always be a multiple of 4.
+  // NES note: this bit is unlikely to be set, because CurrentNTAddr seems to always be a multiple of 4.
   // But this is what the original game does.
-  const u8 carry_bug = CurrentNTAddr_Low & 0x02 ? 1 : 0;
+  const u8 carry_bug = CurrentNTAddr & 0x02 ? 1 : 0;
 
   const u16 attrtable = even_page ? 0x23c0 : 0x27c0;
 
@@ -1279,11 +1280,9 @@ void CastleObject(const u8 objoff) {
 
       expect(i != NO_AVAIL_ENEMY_SLOT);
 
-      Enemy_X_Position[i] = GetAreaObjXPosition();
-      Enemy_PageLoc[i] = CurrentPageLoc;
-      Enemy_Y_HighPos[i] = 1;
+      Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      Enemy_Y[i] = 0x0190;
       actor_activate(i, A_STARFLAG);
-      Enemy_Y_Position[i] = 0x90;
     }
   }
 }
@@ -1371,11 +1370,9 @@ void ExitPipe(const u8 objoff) {
 // Signature: [A, X, r07] -> []
 void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
   const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  Enemy_X_Position[param_2] = xpos & 0xff;
-  Enemy_PageLoc[param_2] = xpos >> 8;
+  Enemy_X[param_2] = xpos;
 
-  Enemy_Y_HighPos[param_2] = 1;
-  Enemy_Y_Position[param_2] = GetAreaObjYPosition(param_3);
+  Enemy_Y[param_2] = 0x0100 + GetAreaObjYPosition(param_3);
 
   actor_activate(param_2, actor_id);
 
@@ -1532,11 +1529,10 @@ void FlagpoleObject(void) {
   u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   x -= 8;
 
-  STORE_16(Enemy_PageLoc[5], Enemy_X_Position[5],
-           x);
+  Enemy_X[5] = x;
+  set_16_lo(&Enemy_Y[5], 0x30);
 
-  Enemy_Y_Position[5] = 0x30;
-  FlagpoleFNum_Y_Pos = 0xb0;
+  FlagpoleFNum_Y_f = 0xb000;
 
   // Original incremented the value
   expect_weak(!actor_is_active(5));
@@ -1649,10 +1645,8 @@ void BulletBillCannon(const u8 param_1) {
   }
 
   const u8 y = GetAreaObjYPosition(bVar1);
-  Cannon_Y_Position[Cannon_Or_Whirlpool_Offset] = y;
-  Cannon_PageLoc[Cannon_Or_Whirlpool_Offset] = CurrentPageLoc;
-  const u8 x = GetAreaObjXPosition();
-  Cannon_X_Position[Cannon_Or_Whirlpool_Offset] = x;
+  Cannon_Y[Cannon_Or_Whirlpool_Offset] = y;
+  Cannon_X[Cannon_Or_Whirlpool_Offset] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {
@@ -1689,12 +1683,10 @@ void Jumpspring(const u8 param_1) {
   }
 #endif
 
-  Enemy_X_Position[i] = GetAreaObjXPosition();
-  Enemy_PageLoc[i] = CurrentPageLoc;
+  Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  Enemy_Y_Position[i] = bVar2;
   Jumpspring_FixedYPos[i] = bVar2;
-  Enemy_Y_HighPos[i] = 1;
+  Enemy_Y[i] = 0x0100 + bVar2;
 
   // Original incremented the value
   expect_weak(!actor_is_active(i));
@@ -1716,8 +1708,7 @@ void Hole_Empty(const u8 param_1) {
 
     x -= 0x10;
 
-    STORE_16(Whirlpool_PageLoc[Cannon_Or_Whirlpool_Offset], Whirlpool_X_Position[Cannon_Or_Whirlpool_Offset],
-             x);
+    Whirlpool_X[Cannon_Or_Whirlpool_Offset] = x;
 
     Whirlpool_Length[Cannon_Or_Whirlpool_Offset] = (bVar2 + 2) * 0x10;
 
@@ -2178,9 +2169,9 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     const u8 bVar4 = FindEmptyEnemySlot();
     if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
       SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
-      const u8 cVar1 = bVar3 * 0x10 + Enemy_Y_Position[bVar4];
+      const u8 cVar1 = bVar3 * 0x10 + (Enemy_Y[bVar4] & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      Enemy_Y_Position[bVar4] = bVar2;
+      set_16_lo(&Enemy_Y[bVar4], bVar2);
       PiranhaPlantDownYPos[bVar4] = bVar2;
       PiranhaPlantUpYPos[bVar4] = cVar1 + 0xe;
       PiranhaPlant_MoveFlag[bVar4] += 1;
