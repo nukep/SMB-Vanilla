@@ -313,21 +313,20 @@ void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
 void PrintVictoryMessages(void) {
   bool inc_msg_counter = true;
 
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter == 0) {
+  if ((MsgCounter & 0xff) == 0) {
+    if ((MsgCounter >> 8) == 0) {
       VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGE;
-    } else if (PrimaryMsgCounter == 1) {
+    } else if ((MsgCounter >> 8) == 1) {
       VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_BUTOURPRINCESSISINANOTHERCASTLE;
-    } else if (PrimaryMsgCounter >= 3 && PrimaryMsgCounter < 8) {
+    } else if ((MsgCounter >> 8) >= 3 && (MsgCounter >> 8) < 8) {
       inc_msg_counter = false;
     }
   }
 
   if (inc_msg_counter) {
-    ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                      4);
+    MsgCounter += 4;
 
-    if (PrimaryMsgCounter <= 5) {
+    if ((MsgCounter >> 8) <= 5) {
       return;
     }
   }
@@ -1048,15 +1047,15 @@ void ScreenSubsForFinalRoom(void) {
 // SM2DATA3:c642
 // Signature: [] -> []
 void PrintVictoryMsgsForWorld8(void) {
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter >= 10) {
+  if ((MsgCounter & 0xff) == 0) {
+    if ((MsgCounter >> 8) >= 10) {
       WorldEndTimer = 0xc;
       OperMode_Task += 1;
       EraseEndingCounters();
       return;
     }
 
-    if (PrimaryMsgCounter == 2) {
+    if ((MsgCounter >> 8) == 2) {
       EventMusicQueue = MUSIC_EVENT_PRINCESS;
     }
 
@@ -1073,11 +1072,10 @@ void PrintVictoryMsgsForWorld8(void) {
       ADDRCTRL_SMB2J_FOREACHPLAYERLEFT,
     };
 
-    VRAM_Buffer_AddrCtrl = addrctrl_lookup[PrimaryMsgCounter];
+    VRAM_Buffer_AddrCtrl = addrctrl_lookup[(MsgCounter >> 8)];
   }
 
-  ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                    4);
+  MsgCounter += 4;
 }
 
 

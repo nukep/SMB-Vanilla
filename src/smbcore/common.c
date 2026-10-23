@@ -354,7 +354,7 @@ static void clear_extra1(void) {
   DisableCollisionDet = false;
   DemoAction = 0;
   DemoActionTimer = 0;
-  PrimaryMsgCounter = 0;
+  MsgCounter = 0;
 
   ScreenLeft = 0;
   ScreenRight = 0;
@@ -394,7 +394,6 @@ static void clear_extra1(void) {
   StarFlagTaskControl = 0;
   TimerControl = 0;
   CoinTallyFor1Ups = 0;
-  SecondaryMsgCounter = 0;
   JoypadBitMask1 = 0;
   JoypadBitMask2 = 0;
 

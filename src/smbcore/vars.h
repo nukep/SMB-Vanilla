@@ -222,7 +222,8 @@ struct SMB_vars {
   bool DisableCollisionDet;
   u8 DemoAction;
   u8 DemoActionTimer;
-  u8 PrimaryMsgCounter;
+
+  u16 MsgCounter;
 
   // Sometimes screen-left can wraparound before 0. It's rare, but it happens.
   // World 5-3 in SMB2J loops back to the start of the level, which causes a negative screen-left.
@@ -261,7 +262,6 @@ struct SMB_vars {
   u8 StarFlagTaskControl;
   u8 TimerControl;
   u8 CoinTallyFor1Ups;
-  u8 SecondaryMsgCounter;
   u8 JoypadBitMask1;
   u8 JoypadBitMask2;
   u8 AreaType;

@@ -165,38 +165,37 @@ void PrintVictoryMessages(void) {
     ADDRCTRL_SMB1_TOSELECTAWORLD,
   };
 
-  if (SecondaryMsgCounter == 0) {
-    if (PrimaryMsgCounter == 0) {
+  if ((MsgCounter & 0xff) == 0) {
+    if ((MsgCounter >> 8) == 0) {
       VRAM_Buffer_AddrCtrl = (CurrentPlayer == 0) ? ADDRCTRL_SMB1_THANKYOUMARIO : ADDRCTRL_SMB1_THANKYOULUIGI;
-    } else if (PrimaryMsgCounter < 9) {
+    } else if ((MsgCounter >> 8) < 9) {
       if (WorldNumber != 7) {
-        if (PrimaryMsgCounter == 2) {
+        if ((MsgCounter >> 8) == 2) {
           VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_BUTOURPRINCESSISINANOTHERCASTLE;
         }
 
-        if (PrimaryMsgCounter >= 4) {
+        if ((MsgCounter >> 8) >= 4) {
           inc_msg_counter = false;
         }
       } else {
-        if (PrimaryMsgCounter >= 3) {
-            if (PrimaryMsgCounter == 3) {
+        if ((MsgCounter >> 8) >= 3) {
+            if ((MsgCounter >> 8) == 3) {
               EventMusicQueue = MUSIC_EVENT_PRINCESS;
             }
 
             // Anything over 6 would overflow the address control lookup
-            expect(PrimaryMsgCounter <= 6);
+            expect((MsgCounter >> 8) <= 6);
 
-            VRAM_Buffer_AddrCtrl = addrctrl_world8_lookup[PrimaryMsgCounter - 3];
+            VRAM_Buffer_AddrCtrl = addrctrl_world8_lookup[(MsgCounter >> 8) - 3];
         }
       }
     }
   }
 
   if (inc_msg_counter) {
-    ADD_UNSIGNED_16_8(PrimaryMsgCounter, SecondaryMsgCounter,
-                      4);
+    MsgCounter += 4;
 
-    if (PrimaryMsgCounter <= 6) {
+    if (MsgCounter < 0x700) {
       return;
     }
   }

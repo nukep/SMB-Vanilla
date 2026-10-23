@@ -174,7 +174,7 @@
 #define DisableCollisionDet              VAR(DisableCollisionDet)
 #define DemoAction                       VAR(DemoAction)
 #define DemoActionTimer                  VAR(DemoActionTimer)
-#define PrimaryMsgCounter                VAR(PrimaryMsgCounter)
+#define MsgCounter                       VAR(MsgCounter)
 
 #define ScreenLeft                       VAR(ScreenLeft)
 #define ScreenRight                      VAR(ScreenRight)
@@ -210,7 +210,6 @@
 #define StarFlagTaskControl              VAR(StarFlagTaskControl)
 #define TimerControl                     VAR(TimerControl)
 #define CoinTallyFor1Ups                 VAR(CoinTallyFor1Ups)
-#define SecondaryMsgCounter              VAR(SecondaryMsgCounter)
 #define JoypadBitMask1                   VAR(JoypadBitMask1)
 #define JoypadBitMask2                   VAR(JoypadBitMask2)
 #define AreaType                         VAR(AreaType)
