@@ -57,8 +57,7 @@ V_u8        (AreaMusicBuffer)
 
 // Temporary variable
 // V_u8        (VerticalFlipFlag)
-V_u8        (FlagpoleFNum_Y_Pos)
-V_u8        (FlagpoleFNum_YMFDummy)
+V_u16       (FlagpoleFNum_Y_f)
 V_u8        (FlagpoleScore)
 
 V_u8_array  (6, FloateyNum_Control)

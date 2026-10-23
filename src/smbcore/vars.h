@@ -78,8 +78,7 @@ struct SMB_vars {
   u8 Square2SoundQueue;
   u8 Square1SoundQueue;
   u8 VerticalFlipFlag;
-  u8 FlagpoleFNum_Y_Pos;
-  u8 FlagpoleFNum_YMFDummy;
+  u16 FlagpoleFNum_Y_f;
   u8 FlagpoleScore;
 
   u8 FloateyNum_Control[6];

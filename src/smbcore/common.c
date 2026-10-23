@@ -112,8 +112,7 @@ static void clear_zero_one_pages(void) {
   Square2SoundQueue = SOUND_SQ2_NONE;
   Square1SoundQueue = SOUND_SQ1_NONE;
   VerticalFlipFlag = 0;
-  FlagpoleFNum_Y_Pos = 0;
-  FlagpoleFNum_YMFDummy = 0;
+  FlagpoleFNum_Y_f = 0;
   FlagpoleScore = 0;
 
   for (int i = 0; i < 6; i++) {
@@ -3840,8 +3839,9 @@ void FlagpoleRoutine(void) {
       const u8 bVar1 = (Enemy_Y_frac[5] - 1) + bVar3;
       add_low_wraparound(&Enemy_Y[5], 1);
       add_low_wraparound(&Enemy_Y[5], (Enemy_Y_frac[5] != 0) || (bVar3 && bVar1 == 0));
-      FlagpoleFNum_Y_Pos = (FlagpoleFNum_Y_Pos - 1) - (FlagpoleFNum_YMFDummy != 0xff);
-      FlagpoleFNum_YMFDummy += 1;
+
+      FlagpoleFNum_Y_f -= 0x1ff;
+
       Enemy_Y_frac[5] = bVar1;
     }
   }
@@ -10650,7 +10650,7 @@ void FlagpoleGfxHandler(const u8 objoff) {
     const u8 left_tileidx  = score_tiles[FlagpoleScore][0];
     const u8 right_tileidx = score_tiles[FlagpoleScore][1];
     const u8 xposN = xpos + 20;
-    const u8 yposN = FlagpoleFNum_Y_Pos;
+    const u8 yposN = FlagpoleFNum_Y_f >> 8;
     const u8 attrs = 1;
     const bool flip_horz = false;
     draw_sprite_row(0, off + 3*4, left_tileidx, right_tileidx, xposN, yposN, attrs, flip_horz);

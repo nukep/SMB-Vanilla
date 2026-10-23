@@ -1532,7 +1532,7 @@ void FlagpoleObject(void) {
   Enemy_X[5] = x;
   set_16_lo(&Enemy_Y[5], 0x30);
 
-  FlagpoleFNum_Y_Pos = 0xb0;
+  FlagpoleFNum_Y_f = 0xb000;
 
   // Original incremented the value
   expect_weak(!actor_is_active(5));
