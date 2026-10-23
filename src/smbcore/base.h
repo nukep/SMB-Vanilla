@@ -149,10 +149,18 @@ static inline u16 add_low_wraparound(u16 a, u8 b) {
   return (a & 0xff00) | ((a + b) & 0x00ff);
 }
 
+static inline void add_low_wraparound_i(u16 *a, u8 b) {
+  *a = (*a & 0xff00) | ((*a + b) & 0x00ff);
+}
+
 // Returns `a - b`, but keeps the high byte of `a` unmodified.
 // e.g. 0x100 - 0x01 = 0x01FF
 static inline u16 subtract_low_wraparound(u16 a, u8 b) {
   return (a & 0xff00) | ((a - b) & 0x00ff);
+}
+
+static inline void subtract_low_wraparound_i(u16 *a, u8 b) {
+  *a = (*a & 0xff00) | ((*a - b) & 0x00ff);
 }
 
 // Loads a 16-bit value from two 8-bit values.

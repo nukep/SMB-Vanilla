@@ -1530,9 +1530,7 @@ void FlagpoleObject(void) {
   x -= 8;
 
   Enemy_X[5] = x;
-
-  Enemy_Y[5] &= 0xff00;
-  Enemy_Y[5] |= 0x30;
+  set_16_lo(&Enemy_Y[5], 0x30);
 
   FlagpoleFNum_Y_Pos = 0xb0;
 
@@ -2176,8 +2174,7 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
       SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
       const u8 cVar1 = bVar3 * 0x10 + (Enemy_Y[bVar4] & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      Enemy_Y[bVar4] &= 0xff00;
-      Enemy_Y[bVar4] |= (bVar2) & 0xff;
+      set_16_lo(&Enemy_Y[bVar4], bVar2);
       PiranhaPlantDownYPos[bVar4] = bVar2;
       PiranhaPlantUpYPos[bVar4] = cVar1 + 0xe;
       PiranhaPlant_MoveFlag[bVar4] += 1;

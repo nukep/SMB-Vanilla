@@ -1282,8 +1282,7 @@ void MushroomRetainersForW8(void) {
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
-      Enemy_Y[0] &= 0xff00;
-      Enemy_Y[0] |= (MRetainerYPos[BlueColorOfs]) & 0xff;
+      set_16_lo(&Enemy_Y[0], MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
       EnemyGfxHandler(0);
