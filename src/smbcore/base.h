@@ -135,6 +135,10 @@ static inline void add_16_8_frac(u16 *a, u8 *frac, u16 v, u8 v_frac) {
   *frac = t & 0xff;
 }
 
+static inline void add_16_8_frac_2(u16 *a, u8 *frac, i32 full) {
+  add_16_8_frac(a, frac, full >> 8, full & 0xff);
+}
+
 static inline void sub_16_8_frac(u16 *a, u8 *frac, u16 v, u8 v_frac) {
   u32 t = ((u32)*a << 8) | (*frac);
   t -= (u32)v << 8;
@@ -171,10 +175,6 @@ static inline i16 LOAD_i16(const i8 src_hi, const i8 src_lo) {
   u16 val_to_store = (u16)(val); \
   dst_hi = (val_to_store) >> 8; \
   dst_lo = (val_to_store) & 0xff; \
-}
-
-static inline u32 LOAD_24(const u8 src_hi, const u8 src_me, const u8 src_lo) {
-  return (u32)(((u32)src_hi << 16) | ((u32)src_me << 8) | (u32)src_lo);
 }
 
 // Performs `dst = dst + src`.

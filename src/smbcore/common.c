@@ -4839,12 +4839,10 @@ i8 MoveEnemyHorizontally(const u8 param_1) {
 
   const u8 old_x = Enemy_X[param_1] & 0xff;
 
-  u32 q = LOAD_24((Enemy_X[param_1] >> 8), (Enemy_X[param_1] & 0xff), Enemy_X_Position_frac[param_1]);
+  const i32 speed_16 = Enemy_X_Speed[param_1] * 16;
 
-  q += (u32)(Enemy_X_Speed[param_1] * 16);
-
-  Enemy_X[param_1] = q >> 8;
-  Enemy_X_Position_frac[param_1] = q & 0xff;
+  add_16_8_frac_2(&Enemy_X[param_1], &Enemy_X_Position_frac[param_1],
+                  speed_16);
 
   return (Enemy_X[param_1] & 0xff) - old_x;
 }
@@ -4862,12 +4860,10 @@ i8 MovePlayerHorizontally(void) {
 
   const u8 old_x = (Player_X & 0xff);
 
-  u32 q = LOAD_24((Player_X >> 8), (Player_X & 0xff), Player_X_Position_frac);
+  const i32 speed_16 = Player_X_Speed * 16;
 
-  q += (u32)(Player_X_Speed * 16);
-
-  Player_X = q >> 8;
-  Player_X_Position_frac = q & 0xff;
+  add_16_8_frac_2(&Player_X, &Player_X_Position_frac,
+                  speed_16);
 
   return (Player_X & 0xff) - old_x;
 }
@@ -4880,13 +4876,10 @@ void MoveObjectHorizontally(const u8 param_1) {
   expect(param_1 != 0);
   const u8 idx = param_1 - 1;
 
-  u32 q = LOAD_24((Enemy_X[idx] >> 8), (Enemy_X[idx] & 0xff),
-                  Enemy_X_Position_frac[idx]);
+  const i32 speed_16 = Enemy_X_Speed[idx] * 16;
 
-  q += (u32)(Enemy_X_Speed[idx] * 16);
-
-  Enemy_X[idx] = q >> 8;
-  Enemy_X_Position_frac[idx] = q & 0xff;
+  add_16_8_frac_2(&Enemy_X[idx], &Enemy_X_Position_frac[idx],
+                  speed_16);
 }
 
 
