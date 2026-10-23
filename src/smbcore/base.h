@@ -143,23 +143,15 @@ static inline void sub_16_8_frac(u16 *a, u8 *frac, u16 v, u8 v_frac) {
   *frac = t & 0xff;
 }
 
-// Returns `a + b`, but keeps the high byte of `a` unmodified.
+// Sets `a` to `a + b`, but keeps the high byte of `a` unmodified.
 // e.g. 0x01FF + 0x01 = 0x0100
-static inline u16 add_low_wraparound(u16 a, u8 b) {
-  return (a & 0xff00) | ((a + b) & 0x00ff);
-}
-
-static inline void add_low_wraparound_i(u16 *a, u8 b) {
+static inline void add_low_wraparound(u16 *a, u8 b) {
   *a = (*a & 0xff00) | ((*a + b) & 0x00ff);
 }
 
-// Returns `a - b`, but keeps the high byte of `a` unmodified.
+// Sets `a` to `a - b`, but keeps the high byte of `a` unmodified.
 // e.g. 0x100 - 0x01 = 0x01FF
-static inline u16 subtract_low_wraparound(u16 a, u8 b) {
-  return (a & 0xff00) | ((a - b) & 0x00ff);
-}
-
-static inline void subtract_low_wraparound_i(u16 *a, u8 b) {
+static inline void sub_low_wraparound(u16 *a, u8 b) {
   *a = (*a & 0xff00) | ((*a - b) & 0x00ff);
 }
 

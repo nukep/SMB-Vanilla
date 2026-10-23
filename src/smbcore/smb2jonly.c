@@ -903,7 +903,7 @@ void MoveUpsideDownPiranhaP(const u8 param_1) {
       bVar3 = PiranhaPlantDownYPos[param_1];
     }
 
-    Enemy_Y[param_1] = add_low_wraparound(Enemy_Y[param_1], (u8)PiranhaPlant_Y_Speed[param_1]);
+    add_low_wraparound(&Enemy_Y[param_1], (u8)PiranhaPlant_Y_Speed[param_1]);
 
     if ((Enemy_Y[param_1] & 0xff) == bVar3) {
       PiranhaPlant_MoveFlag[param_1] = 0;

@@ -2737,7 +2737,7 @@ void PlayerEntrance(void) {
   if (AltEntranceControl == 2) {
     if (JoypadOverride == 0) {
       // Inlined: MovePlayerYAxis
-      Player_Y = add_low_wraparound(Player_Y, 0xff);
+      add_low_wraparound(&Player_Y, 0xff);
 
       if ((Player_Y & 0xff) > 0x90) {
         return;
@@ -2900,7 +2900,7 @@ void Vine_AutoClimb(void) {
 // Signature: [] -> []
 void VerticalPipeEntry(void) {
   // Inlined: MovePlayerYAxis
-  Player_Y = add_low_wraparound(Player_Y, 1);
+  add_low_wraparound(&Player_Y, 1);
 
   ScrollHandler();
   ChangeAreaTimer -= 1;
@@ -3842,8 +3842,8 @@ void FlagpoleRoutine(void) {
     } else {
       const bool bVar3 = (Player_Y & 0xff) >= 0xa2;
       const u8 bVar1 = (Enemy_Y_Position_frac[5] - 1) + bVar3;
-      add_low_wraparound_i(&Enemy_Y[5], 1);
-      add_low_wraparound_i(&Enemy_Y[5], (Enemy_Y_Position_frac[5] != 0) || (bVar3 && bVar1 == 0));
+      add_low_wraparound(&Enemy_Y[5], 1);
+      add_low_wraparound(&Enemy_Y[5], (Enemy_Y_Position_frac[5] != 0) || (bVar3 && bVar1 == 0));
       FlagpoleFNum_Y_Pos = (FlagpoleFNum_Y_Pos - 1) - (FlagpoleFNum_YMFDummy != 0xff);
       FlagpoleFNum_YMFDummy += 1;
       Enemy_Y_Position_frac[5] = bVar1;
@@ -3867,9 +3867,9 @@ void JumpspringHandler(const u8 objoff) {
     expect(animctrl < 5);
 
     if (animctrl <= 2) {
-      Player_Y = add_low_wraparound(Player_Y, 2);
+      add_low_wraparound(&Player_Y, 2);
     } else {
-      Player_Y = subtract_low_wraparound(Player_Y, 2);
+      sub_low_wraparound(&Player_Y, 2);
     }
 
     static const u8 ypos_lookup[4] = { 8, 16, 8, 0 };
@@ -3957,7 +3957,7 @@ void VineObjectHandler(const u8 objoff) {
 
   if (VineHeight != checkheight) {
     if ((FrameCounter & 2) != 0) {
-      Enemy_Y[5] = subtract_low_wraparound(Enemy_Y[5], 1);
+      sub_low_wraparound(&Enemy_Y[5], 1);
       VineHeight += 1;
     }
   }
@@ -4155,7 +4155,7 @@ void CoinBlock(const u8 param_1) {
   // NES Note: There's a bug where the carry flag is unmodified by FindEmptyMiscSlot.
   // It's usually set by this point, but in the below case, it's not.
   if (Misc_State[8] == 0) {
-    Misc_Y[JumpCoinMiscOffset] = subtract_low_wraparound(Misc_Y[JumpCoinMiscOffset], 1);
+    sub_low_wraparound(&Misc_Y[JumpCoinMiscOffset], 1);
   }
 
   // Inlined: JCoinC
@@ -4414,7 +4414,7 @@ void PowerUpObjHandler(const u8 objoff) {
     u8 counter = actor_state_get_raw(objoff);
 
     if ((FrameCounter & 3) == 0) {
-      Enemy_Y[objoff] = subtract_low_wraparound(Enemy_Y[objoff], 1);
+      sub_low_wraparound(&Enemy_Y[objoff], 1);
 
       if (counter > 0x10) {
         counter = 0x80;
@@ -4483,7 +4483,8 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   Block_PageLoc2[sprdataoff] = (Block_X[sprdataoff] >> 8);
 
   const u8 yadderdata = (!CrouchingFlag && PlayerSize == 0) ? 0x4 : 0x12;
-  Block_Y[sprdataoff] = add_low_wraparound(Player_Y, yadderdata);
+  Block_Y[sprdataoff] = Player_Y;
+  add_low_wraparound(&Block_Y[sprdataoff], yadderdata);
   Block_Y[sprdataoff] &= 0xfff0;
 
   set_metatile(mt_x, mt_y, MT_SPECIAL_BLOCKHIT);
@@ -4685,7 +4686,7 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
 
   // NES note: carry quirk
   if (mt_x & 0x10) {
-    Misc_Y[JumpCoinMiscOffset] = add_low_wraparound(Misc_Y[JumpCoinMiscOffset], 1);
+    add_low_wraparound(&Misc_Y[JumpCoinMiscOffset], 1);
   }
 
   // Inlined: JCoinC
@@ -5243,7 +5244,7 @@ void CheckpointEnemyID(const u8 param_1) {
   expect(!is_actor_groupenemy(actor_id));
 
   if (is_actor_enemy(actor_id)) {
-    Enemy_Y[param_1] = add_low_wraparound(Enemy_Y[param_1], 8);
+    add_low_wraparound(&Enemy_Y[param_1], 8);
     EnemyOffscrBitsMasked[param_1] = 1;
   }
 
@@ -5764,7 +5765,7 @@ void InitShortFirebar(const u8 objoff) {
   FirebarSpinState_Low[objoff] = 0;
   FirebarSpinSpeed[objoff] = speed;
   FirebarSpinDirection[objoff] = dir;
-  Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff], 4);
+  add_low_wraparound(&Enemy_Y[objoff], 4);
 
   Enemy_X[objoff] += 4;
 
@@ -5930,7 +5931,7 @@ void InitBowserFlame(const u8 objoff) {
   const u8 rng = PseudoRandomBitReg[objoff] & 3;
 
   Enemy_X[objoff] = Enemy_X[BowserFront_Offset];
-  subtract_low_wraparound_i(&Enemy_X[objoff], 0xe);
+  sub_low_wraparound(&Enemy_X[objoff], 0xe);
 
   Enemy_Y[objoff] = 0x0100 + ((Enemy_Y[BowserFront_Offset] + 8) & 0xff);
   BowserFlamePRandomOfs[objoff] = rng;
@@ -6236,8 +6237,7 @@ void InitJumpGPTroopa(const u8 objoff) {
 // SM2MAIN:9414
 // Signature: [X] -> []
 void InitBalPlatform(const u8 objoff) {
-  Enemy_Y[objoff] = subtract_low_wraparound(Enemy_Y[objoff], 1);
-  Enemy_Y[objoff] = subtract_low_wraparound(Enemy_Y[objoff], 1);
+  sub_low_wraparound(&Enemy_Y[objoff], 2);
   if (!SecondaryHardMode) {
     PosPlatform(objoff, 2);
   }
@@ -6969,7 +6969,7 @@ void ProcMoveRedPTroopa(const u8 objoff) {
     Enemy_Y_Position_frac[objoff] = 0;
     if ((Enemy_Y[objoff] & 0xff) < RedPTroopaOrigXPos[objoff]) {
       if ((FrameCounter & 7) == 0) {
-        Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff], 1);
+        add_low_wraparound(&Enemy_Y[objoff], 1);
       }
       return;
     }
@@ -6997,7 +6997,7 @@ void MoveFlyGreenPTroopa(const u8 objoff) {
     if ((FrameCounter & 0x40) == 0) {
       cVar2 = -1;
     }
-    Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff], cVar2);
+    add_low_wraparound(&Enemy_Y[objoff], cVar2);
   }
 }
 
@@ -7111,7 +7111,7 @@ void ProcSwimmingB(const u8 param_1, const bool param_2) {
       && ((Player_Y & 0xff) <= (u8)((Enemy_Y[param_1] & 0xff) + 0x10 + param_2))) {
     BlooperMoveCounter[param_1] = 0;
   } else if ((FrameCounter & 1) == 0) {
-    Enemy_Y[param_1] = add_low_wraparound(Enemy_Y[param_1], 1);
+    add_low_wraparound(&Enemy_Y[param_1], 1);
   }
 }
 
@@ -7615,7 +7615,7 @@ HammerChk:
       EnemyFrameTimer[objoff] = random_lookup[PseudoRandomBitReg[objoff] & 3];
     }
   } else if (EnemyFrameTimer[objoff] == 1) {
-    Enemy_Y[objoff] = subtract_low_wraparound(Enemy_Y[objoff], 1);
+    sub_low_wraparound(&Enemy_Y[objoff], 1);
     // Inlined: InitVStf
     Enemy_Y_Speed_frac[objoff] = 0;
     Enemy_Y_Speed[objoff] = -2;
@@ -7739,8 +7739,7 @@ void ProcBowserFlame(const u8 objoff) {
     Enemy_X_Position_frac[objoff] = x & 0xff;
 
     if ((Enemy_Y[objoff] & 0xff) != FlameYPosData[BowserFlamePRandomOfs[objoff]]) {
-      Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff],
-                                           Enemy_Y_Speed_frac[objoff]);
+      add_low_wraparound(&Enemy_Y[objoff], Enemy_Y_Speed_frac[objoff]);
     }
   }
 
@@ -7835,7 +7834,7 @@ void RunStarFlagObj(const u8 objoff) {
   if (param_1 == STARFLAGTASK_UNK_3) {
     // RaiseFlagSetoffFWorks(objoff);
     if ((Enemy_Y[objoff] & 0xff) >= 0x72) {
-      Enemy_Y[objoff] = subtract_low_wraparound(Enemy_Y[objoff], 1);
+      sub_low_wraparound(&Enemy_Y[objoff], 1);
       DrawStarFlag(objoff);
     } else if ((FireworksCounter != 0) && (FireworksCounter < 0x80)) {
       EnemyFrenzyBuffer = A_FIREWORKS;
@@ -8025,8 +8024,7 @@ void MovePiranhaPlant(const u8 objoff) {
 #endif
 
       if (cond1) {
-        Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff],
-                                             PiranhaPlant_Y_Speed[objoff]);
+        add_low_wraparound(&Enemy_Y[objoff], PiranhaPlant_Y_Speed[objoff]);
 
         if ((Enemy_Y[objoff] & 0xff) == bVar3) {
           PiranhaPlant_MoveFlag[objoff] = 0;
@@ -8176,8 +8174,7 @@ void BalancePlatform(const u8 objoff) {
 
   expect(actor_state_get_raw(objoff) == idx);
 
-  Enemy_Y[idx] = add_low_wraparound(Enemy_Y[idx],
-                                    (bStack0000 - (Enemy_Y[objoff] & 0xff)));
+  add_low_wraparound(&Enemy_Y[idx], (bStack0000 - (Enemy_Y[objoff] & 0xff)));
 
   if ((PlatformCollisionFlag[objoff] & 0x80) == 0) {
     PositionPlayerOnVPlat(PlatformCollisionFlag[objoff]);
@@ -8269,7 +8266,7 @@ void YMovingPlatform(const u8 objoff) {
     Enemy_Y_Position_frac[objoff] = 0;
     if ((Enemy_Y[objoff] & 0xff) < YPlatformTopYPos[objoff]) {
       if ((FrameCounter & 7) == 0) {
-        Enemy_Y[objoff] = add_low_wraparound(Enemy_Y[objoff], 1);
+        add_low_wraparound(&Enemy_Y[objoff], 1);
       }
       ChkYPCollision(objoff);
       return;
@@ -8582,13 +8579,13 @@ void ShellOrBlockDefeat(const u8 param_1) {
 #ifdef SMB2J_MODE
   if (actor_id == A_PIRANHA_PLANT_SMB2J) {
     // +1 is possible oversight in original game, didn't clc before adc
-    add_low_wraparound_i(&Enemy_Y[param_1], 0x18 + 1 - 0x31);
+    add_low_wraparound(&Enemy_Y[param_1], 0x18 + 1 - 0x31);
   }
 #endif
 
   if (actor_id == A_PIRANHA_PLANT) {
     // +1 is possible oversight in original game, didn't clc before adc
-    add_low_wraparound_i(&Enemy_Y[param_1], 0x18 + 1);
+    add_low_wraparound(&Enemy_Y[param_1], 0x18 + 1);
   }
 
 #ifdef SMB1_MODE
@@ -10024,8 +10021,7 @@ void EnemyToBGCollisionDet(const u8 objoff) {
 // SM2MAIN:accd
 // Signature: [X] -> []
 void SetStun2(const u8 param_1) {
-  Enemy_Y[param_1] = subtract_low_wraparound(Enemy_Y[param_1], 1);
-  Enemy_Y[param_1] = subtract_low_wraparound(Enemy_Y[param_1], 1);
+  sub_low_wraparound(&Enemy_Y[param_1], 2);
 
   if (actor_is(param_1, A_BLOOBER) || (AreaType == AREA_WATER)) {
     Enemy_Y_Speed[param_1] = -1;
@@ -10772,7 +10768,7 @@ void JCoinGfxHandler(const u8 objoff) {
     SPRITE_ATTR(bVar2, 1) = 0x82;
   } else {
     if ((FrameCounter & 1) == 0) {
-      Misc_Y[objoff] = subtract_low_wraparound(Misc_Y[objoff], 1);
+      sub_low_wraparound(&Misc_Y[objoff], 1);
     }
 
     // Inlined: DumpTwoSpr
