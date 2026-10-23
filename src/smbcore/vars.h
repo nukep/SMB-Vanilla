@@ -28,7 +28,7 @@ struct SMB_vars {
   u8 Left_Right_Buttons;
   u8 PreviousA_B_Buttons;
   u8 GameEngineSubroutine;
-  u8 Enemy_Flag[6+1];            // + 1, because SpawnHammerObj regularly accesses Enemy_Flag[6].
+  u8 Enemy_Flag[6];
   u8 Enemy_ID[6];
   u8 Player_State;
   u8 Enemy_State[6];

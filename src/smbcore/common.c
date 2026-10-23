@@ -35,7 +35,7 @@ static void clear_zero_one_pages(void) {
   Left_Right_Buttons = BUTTON_NONE;
   PreviousA_B_Buttons = BUTTON_NONE;
   GameEngineSubroutine = GR_UNK_0;
-  for (int i = 0; i < 6+1; i++) {
+  for (int i = 0; i < 6; i++) {
     Enemy_Flag[i] = 0;
   }
   for (int i = 0; i < 6; i++) {
@@ -4117,13 +4117,21 @@ bool SpawnHammerObj(const u8 objoff) {
   // ofs = 4, 5, 6
   const u8 ofs = 4 + bVar2 / 3;
 
-  if ((Misc_State[bVar2] == 0) && (!actor_is_active(ofs))) {
-    HammerEnemyOffset[bVar2] = objoff;
-    Misc_State[bVar2] = 0x90;
-    Misc_BoundBoxCtrl[bVar2] = 7;
-    return true;
+  // NES Note: `ofs < 6`, because the original would access Enemy_Flag[6],
+  // which is out of bounds, yet does not overlap with other memory. It's always set to 0.
+
+  if (ofs < 6 && actor_is_active(ofs)) {
+    return false;
   }
-  return false;
+
+  if (Misc_State[bVar2] != 0) {
+    return false;
+  }
+
+  HammerEnemyOffset[bVar2] = objoff;
+  Misc_State[bVar2] = 0x90;
+  Misc_BoundBoxCtrl[bVar2] = 7;
+  return true;
 }
 
 

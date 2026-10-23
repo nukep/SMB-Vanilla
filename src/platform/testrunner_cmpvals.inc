@@ -7,7 +7,7 @@
 // V_u8        (Left_Right_Buttons)
 // V_u8        (PreviousA_B_Buttons)
 // V_u8        (GameEngineSubroutine)
-// V_u8_array  (6+1, Enemy_Flag)
+// V_u8_array  (6, Enemy_Flag)
 
 V_u8_array  (6, Enemy_ID)
 V_u8        (Player_State)
