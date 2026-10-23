@@ -337,8 +337,7 @@ static void clear_extra1(void) {
   SwimmingFlag = false;
   Player_X_Speed_frac = 0;
   DiffToHaltJump = 0;
-  JumpOrigin_Y_HighPos = 0;
-  JumpOrigin_Y_Position = 0;
+  JumpOrigin_Y = 0;
   VerticalForce = 0;
   VerticalForceDown = 0;
   PlayerChangeSizeFlag = false;
@@ -3202,7 +3201,7 @@ void FallingSub(void) {
 void JumpSwimSub(void) {
   if ((Player_Y_Speed >= 0)
       || (((A_B_Buttons & BUTTON_A & PreviousA_B_Buttons) == 0
-           && (DiffToHaltJump <= (u8)(JumpOrigin_Y_Position - (Player_Y & 0xff)))))) {
+           && (DiffToHaltJump <= (u8)(JumpOrigin_Y - Player_Y))))) {
     VerticalForce = VerticalForceDown;
   }
   if (SwimmingFlag) {
@@ -3314,8 +3313,7 @@ void PlayerPhysicsSub(void) {
     if (Player_State == PLAYERSTATE_UNK_0 || (SwimmingFlag && (JumpSwimTimer != 0 || (Player_Y_Speed >= 0)))) {
       JumpSwimTimer = 0x20;
       Player_Y_frac = 0;
-      JumpOrigin_Y_HighPos = (Player_Y >> 8);
-      JumpOrigin_Y_Position = (Player_Y & 0xff);
+      JumpOrigin_Y = Player_Y;
       Player_State = PLAYERSTATE_UNK_1;
 
       u8 bVar1;

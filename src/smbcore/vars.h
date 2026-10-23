@@ -205,8 +205,7 @@ struct SMB_vars {
   bool SwimmingFlag;
   i8 Player_X_Speed_frac;
   u8 DiffToHaltJump;
-  u8 JumpOrigin_Y_HighPos;
-  u8 JumpOrigin_Y_Position;
+  u16 JumpOrigin_Y;
   u8 VerticalForce;
   u8 VerticalForceDown;
   bool PlayerChangeSizeFlag;
