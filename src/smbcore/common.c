@@ -3633,8 +3633,8 @@ static inline void check_and_setup_bubble(const u8 param_1, const bool random, c
 
   const u16 old_y = Bubble_Y[param_1];
 
-  sub_16_8_frac(&Bubble_Y[param_1], &Bubble_Y_frac[param_1],
-                0, bubble_mforce_data);
+  sub_16_8_frac_2(&Bubble_Y[param_1], &Bubble_Y_frac[param_1],
+                  bubble_mforce_data);
 
   // Quirk: keep high byte unmodified
   set_16_hi(&Bubble_Y[param_1], old_y >> 8);
@@ -4478,7 +4478,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   Block_X[sprdataoff] &= 0xfff0;
   Block_PageLoc2[sprdataoff] = (Block_X[sprdataoff] >> 8);
 
-  const u8 yadderdata = (!CrouchingFlag && PlayerSize == 0) ? 0x4 : 0x12;
+  const i8 yadderdata = (!CrouchingFlag && PlayerSize == 0) ? 0x4 : 0x12;
   Block_Y[sprdataoff] = Player_Y;
   add_low_wraparound(&Block_Y[sprdataoff], yadderdata);
   Block_Y[sprdataoff] &= 0xfff0;
@@ -7137,11 +7137,11 @@ void MoveSwimmingCheepCheep(const u8 objoff) {
 
   if (objoff > 1) {
     if (CheepCheepMoveMFlag[objoff] < 0x10) {
-      sub_16_8_frac(&Enemy_Y[objoff], &Enemy_Y_frac[objoff],
-                    0, ssw(0x20, 0x40));
+      sub_16_8_frac_2(&Enemy_Y[objoff], &Enemy_Y_frac[objoff],
+                      ssw(0x20, 0x40));
     } else {
-      add_16_8_frac(&Enemy_Y[objoff], &Enemy_Y_frac[objoff],
-                    0, ssw(0x20, 0x40));
+      add_16_8_frac_2(&Enemy_Y[objoff], &Enemy_Y_frac[objoff],
+                      ssw(0x20, 0x40));
     }
 
     const i8 bVar3 = (Enemy_Y[objoff] & 0xff) - CheepCheepOrigYPos[objoff];

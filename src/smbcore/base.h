@@ -127,10 +127,10 @@ static inline void set_16_lo(u16 *a, u8 lo) {
   *a = ((*a) & 0xff00) | (lo);
 }
 
-static inline void add_16_8_frac(u16 *a, u8 *frac, u16 v, u8 v_frac) {
+static inline void add_16_8_frac(u16 *a, u8 *frac, i16 v, i8 v_frac) {
   u32 t = ((u32)*a << 8) | (*frac);
   t += (u32)v << 8;
-  t += v_frac;
+  t += (u8)v_frac;
   *a = t >> 8;
   *frac = t & 0xff;
 }
@@ -139,23 +139,27 @@ static inline void add_16_8_frac_2(u16 *a, u8 *frac, i32 full) {
   add_16_8_frac(a, frac, full >> 8, full & 0xff);
 }
 
-static inline void sub_16_8_frac(u16 *a, u8 *frac, u16 v, u8 v_frac) {
+static inline void sub_16_8_frac(u16 *a, u8 *frac, i16 v, i8 v_frac) {
   u32 t = ((u32)*a << 8) | (*frac);
   t -= (u32)v << 8;
-  t -= v_frac;
+  t -= (u8)v_frac;
   *a = t >> 8;
   *frac = t & 0xff;
 }
 
+static inline void sub_16_8_frac_2(u16 *a, u8 *frac, i32 full) {
+  sub_16_8_frac(a, frac, full >> 8, full & 0xff);
+}
+
 // Sets `a` to `a + b`, but keeps the high byte of `a` unmodified.
 // e.g. 0x01FF + 0x01 = 0x0100
-static inline void add_low_wraparound(u16 *a, u8 b) {
+static inline void add_low_wraparound(u16 *a, i8 b) {
   *a = (*a & 0xff00) | ((*a + b) & 0x00ff);
 }
 
 // Sets `a` to `a - b`, but keeps the high byte of `a` unmodified.
 // e.g. 0x100 - 0x01 = 0x01FF
-static inline void sub_low_wraparound(u16 *a, u8 b) {
+static inline void sub_low_wraparound(u16 *a, i8 b) {
   *a = (*a & 0xff00) | ((*a - b) & 0x00ff);
 }
 
