@@ -5,6 +5,26 @@
 #include "util.h"
 #include "vars_redefs.h"
 
+// From BoundingBoxCore
+static const struct SMB_boundingbox BBOX_LOOKUP[12] = {
+  { 2, 8, 14, 32 },
+  { 3, 20, 13, 32 },
+  { 2, 20, 14, 32 },
+  { 2, 9, 14, 21 },
+  { 0, 0, 24, 6 },
+  { 0, 0, 32, 13 },
+  { 0, 0, 48, 13 },
+  { 0, 0, 8, 8 },
+  { 6, 4, 10, 8 },
+#ifdef SMB1_MODE
+  { 3, 14, 13, 20 },
+#endif
+#ifdef SMB2J_MODE
+  { 3, 14, 13, 22 },
+#endif
+  { 0, 2, 16, 21 },
+  { 4, 4, 12, 28 },
+};
 
 // Custom feature for this port :)
 void set_world_and_level(u8 world, u8 level) {
@@ -10354,34 +10374,16 @@ void MoveBoundBoxOffscreen(const u8 objoff) {
 void BoundingBoxCore(const u8 param_1, const u8 xpos, const u8 ypos) {
   // Original signature: [X, Y] -> []
 
-  static const u8 lookup[12][4] = {
-    { 2, 8, 14, 32 },
-    { 3, 20, 13, 32 },
-    { 2, 20, 14, 32 },
-    { 2, 9, 14, 21 },
-    { 0, 0, 24, 6 },
-    { 0, 0, 32, 13 },
-    { 0, 0, 48, 13 },
-    { 0, 0, 8, 8 },
-    { 6, 4, 10, 8 },
-#ifdef SMB1_MODE
-    { 3, 14, 13, 20 },
-#endif
-#ifdef SMB2J_MODE
-    { 3, 14, 13, 22 },
-#endif
-    { 0, 2, 16, 21 },
-    { 4, 4, 12, 28 },
-  };
-
   const u8 ctrl = SprObj_BoundBoxCtrl[param_1];
 
   expect(ctrl < 12);
 
-  BBOX_TOPLEFT_X(param_1)  = xpos + lookup[ctrl][0];
-  BBOX_TOPLEFT_Y(param_1)  = ypos + lookup[ctrl][1];
-  BBOX_BOTRIGHT_X(param_1) = xpos + lookup[ctrl][2];
-  BBOX_BOTRIGHT_Y(param_1) = ypos + lookup[ctrl][3];
+  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+
+  BBOX_TOPLEFT_X(param_1)  = xpos + bbox.tl_x;
+  BBOX_TOPLEFT_Y(param_1)  = ypos + bbox.tl_y;
+  BBOX_BOTRIGHT_X(param_1) = xpos + bbox.br_x;
+  BBOX_BOTRIGHT_Y(param_1) = ypos + bbox.br_y;
 
   // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
   // The ports omits it for clarity.
