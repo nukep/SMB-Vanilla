@@ -101,11 +101,11 @@
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
 #define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
-#define Player_X_Position_frac           VAR_array(Player_X_Position_frac)
-#define Enemy_X_Position_frac            VAR_array(Enemy_X_Position_frac)
+#define Player_X_frac                    VAR_array(Player_X_frac)
+#define Enemy_X_frac                     VAR_array(Enemy_X_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define SprObject_Y_Position_frac        VAR_array(SprObject_Y_Position_frac)
-#define Bubble_Y_Position_frac           VAR_array(Bubble_Y_Position_frac)
+#define SprObject_Y_frac                 VAR_array(SprObject_Y_frac)
+#define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
 #define SprObject_Y_Speed_frac           VAR_array(SprObject_Y_Speed_frac)
 #define Unsigned_0x433                   VAR_array(Unsigned_0x433)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
@@ -417,14 +417,14 @@
 #define Player_SprAttrib                 SprObject_Attrib[0]
 #define Enemy_SprAttrib                  (SprObject_Attrib + 1)
 
-#define RedPTroopaOrigXPos               Enemy_X_Position_frac
-#define YPlatformTopYPos                 Enemy_X_Position_frac
+#define RedPTroopaOrigXPos               Enemy_X_frac
+#define YPlatformTopYPos                 Enemy_X_frac
 
-#define Player_Y_Position_frac   SprObject_Y_Position_frac[0]
-#define Enemy_Y_Position_frac            (SprObject_Y_Position_frac + 1)
+#define Player_Y_frac                    SprObject_Y_frac[0]
+#define Enemy_Y_frac                     (SprObject_Y_frac + 1)
 
-#define BowserFlamePRandomOfs            Enemy_Y_Position_frac
-#define PiranhaPlantUpYPos               Enemy_Y_Position_frac
+#define BowserFlamePRandomOfs            Enemy_Y_frac
+#define PiranhaPlantUpYPos               Enemy_Y_frac
 
 #define Player_Y_Speed_frac              SprObject_Y_Speed_frac[0]
 #define Enemy_Y_Speed_frac               (SprObject_Y_Speed_frac + 1)

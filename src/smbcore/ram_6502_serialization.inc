@@ -110,12 +110,12 @@ V_u8        (0x03F0, Block_ResidualCounter)
 V_u8_array  (0x03F1, 2, Block_Orig_XPos)
 V_u8_array  (0x03F9, 7, AttributeBuffer)
 
-V_u8        (0x0400, Player_X_Position_frac)
-V_u8_array  (0x0401, 21, Enemy_X_Position_frac)
+V_u8        (0x0400, Player_X_frac)
+V_u8_array  (0x0401, 21, Enemy_X_frac)
 
-V_u8_array  (0x0416, 22, SprObject_Y_Position_frac)
+V_u8_array  (0x0416, 22, SprObject_Y_frac)
 
-V_u8_array  (0x042C, 3, Bubble_Y_Position_frac)
+V_u8_array  (0x042C, 3, Bubble_Y_frac)
 V_i8_array  (0x0433, 22, SprObject_Y_Speed_frac)
 V_i8        (0x0450, MaximumLeftSpeed)
 V_i8        (0x0456, MaximumRightSpeed)
