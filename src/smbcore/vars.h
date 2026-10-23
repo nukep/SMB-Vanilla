@@ -44,21 +44,33 @@ struct SMB_vars {
   u8 Player_MovingDir;
   u8 Enemy_MovingDir[6];         // as many as Enemy_ID
 
+  u16 SprObject_X[25];           // 3 more, because of bubbles
+  u16 SprObject_Y[25];           // 3 more, because of bubbles
+  u8 SprObject_Y_frac[22];
+  u8 Bubble_Y_frac[3];
+
   union {
     i8 SprObject_X_Speed[22];
     // temporary, just so it doesn't inherit the signedness
     u8 Unsigned_0x57[22];
   };
 
-  u16 SprObject_X[25];           // 3 more, because of bubbles
-
   union {
     i8 SprObject_Y_Speed[22];
     // temporary, just so it doesn't inherit the signedness
     u8 Unsigned_0x9F[22];
   };
+  union {
+    i8 SprObject_Y_Speed_frac[22];
+    u8 Unsigned_0x433[22];
+  };
 
-  u16 SprObject_Y[25];           // 3 more, because of bubbles
+  u8 SprObject_Rel_XPos[7];
+  u8 SprObject_Rel_YPos[7];
+
+  u8 SprObject_Attrib[7];
+
+  u8 SprObj_BoundBoxCtrl[18];
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;
@@ -114,12 +126,6 @@ struct SMB_vars {
   u8 PlatformCollisionFlag[5];
 
 
-  u8 SprObject_Rel_XPos[7];
-
-  u8 SprObject_Rel_YPos[7];
-
-  u8 SprObject_Attrib[7];
-
   u8 Player_OffscreenBits;
   u8 Enemy_OffscreenBits;
   u8 FBall_OffscreenBits;
@@ -142,13 +148,6 @@ struct SMB_vars {
   u8 Player_X_frac;
   u8 Enemy_X_frac[21];
 
-  u8 SprObject_Y_frac[22];
-
-  u8 Bubble_Y_frac[3];
-  union {
-    i8 SprObject_Y_Speed_frac[22];
-    u8 Unsigned_0x433[22];
-  };
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;
 
@@ -163,7 +162,6 @@ struct SMB_vars {
 
   u8 Enemy_CollisionBits[6];
 
-  u8 SprObj_BoundBoxCtrl[18];
   u8 BoundingBoxCoords[21*4];
 
   u8 Block_Buffers[0x1A0];
