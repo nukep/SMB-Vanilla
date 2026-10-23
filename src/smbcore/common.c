@@ -2826,7 +2826,7 @@ void PlayerCtrlRoutine(void) {
   ScrollHandler();
   GetPlayerOffscreenBits();
   RelativePlayerPosition();
-  BoundingBoxCore(0, 0);
+  BoundingBoxCore(0, Player_Rel_XPos, Player_Rel_YPos);
   PlayerBGCollision();
   if ((Player_Y & 0xff) >= 0x40) {
     expect(is_gameroutine_valid(GameEngineSubroutine));
@@ -10248,7 +10248,7 @@ void FireballBGCollision(const u8 objoff) {
 // Signature: [X] -> []
 void GetFireballBoundBox(const u8 objoff) {
   const u8 bVar1 = objoff + 7;
-  BoundingBoxCore(bVar1, 2);
+  BoundingBoxCore(bVar1, Fireball_Rel_XPos, Fireball_Rel_YPos);
   CheckRightScreenBBox(bVar1);
 }
 
@@ -10258,7 +10258,7 @@ void GetFireballBoundBox(const u8 objoff) {
 // Signature: [X] -> []
 void GetMiscBoundBox(const u8 objoff) {
   const u8 bVar1 = objoff + 9;
-  BoundingBoxCore(bVar1, 6);
+  BoundingBoxCore(bVar1, Misc_Rel_XPos, Misc_Rel_YPos);
   CheckRightScreenBBox(bVar1);
 }
 
@@ -10322,7 +10322,7 @@ void LargePlatformBoundBox(const u8 objoff) {
 // Signature: [X] -> []
 void SetupEOffsetFBBox(const u8 objoff) {
   const u8 bVar1 = objoff + 1;
-  BoundingBoxCore(bVar1, 1);
+  BoundingBoxCore(bVar1, Enemy_Rel_XPos, Enemy_Rel_YPos);
   CheckRightScreenBBox(bVar1);
 }
 
@@ -10344,8 +10344,9 @@ void MoveBoundBoxOffscreen(const u8 objoff) {
 
 // SMB:e29c
 // SM2MAIN:af3a
-// Signature: [X, Y] -> []
-void BoundingBoxCore(const u8 param_1, const u8 param_2) {
+void BoundingBoxCore(const u8 param_1, const u8 xpos, const u8 ypos) {
+  // Original signature: [X, Y] -> []
+
   static const u8 lookup[12][4] = {
     { 2, 8, 14, 32 },
     { 3, 20, 13, 32 },
@@ -10367,8 +10368,6 @@ void BoundingBoxCore(const u8 param_1, const u8 param_2) {
   };
 
   const u8 ctrl = SprObj_BoundBoxCtrl[param_1];
-  const u8 ypos = SprObject_Rel_YPos[param_2];
-  const u8 xpos = SprObject_Rel_XPos[param_2];
 
   expect(ctrl < 12);
 

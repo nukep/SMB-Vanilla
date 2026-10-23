@@ -83,6 +83,23 @@
 #define PlatformCollisionFlag            VAR_array(PlatformCollisionFlag)
 #define SprObject_Rel_XPos               VAR_array(SprObject_Rel_XPos)
 #define SprObject_Rel_YPos               VAR_array(SprObject_Rel_YPos)
+
+#define Player_Rel_XPos                  VAR(Player_Rel_XPos)
+#define Enemy_Rel_XPos                   VAR(Enemy_Rel_XPos)
+#define Fireball_Rel_XPos                VAR(Fireball_Rel_XPos)
+#define Bubble_Rel_XPos                  VAR(Bubble_Rel_XPos)
+#define Block_Rel_XPos                   VAR(Block_Rel_XPos)
+#define Block_Rel_XPos_2                 VAR(Block_Rel_XPos_2)
+#define Misc_Rel_XPos                    VAR(Misc_Rel_XPos)
+
+#define Player_Rel_YPos                  VAR(Player_Rel_YPos)
+#define Enemy_Rel_YPos                   VAR(Enemy_Rel_YPos)
+#define Fireball_Rel_YPos                VAR(Fireball_Rel_YPos)
+#define Bubble_Rel_YPos                  VAR(Bubble_Rel_YPos)
+#define Block_Rel_YPos                   VAR(Block_Rel_YPos)
+#define Block_Rel_YPos_2                 VAR(Block_Rel_YPos_2)
+#define Misc_Rel_YPos                    VAR(Misc_Rel_YPos)
+
 #define SprObject_Attrib                 VAR_array(SprObject_Attrib)
 #define Player_OffscreenBits             VAR(Player_OffscreenBits)
 #define Enemy_OffscreenBits              VAR(Enemy_OffscreenBits)
@@ -394,22 +411,6 @@
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)
 
 #define HammerThrowingTimer PlatformCollisionFlag
-
-#define Player_Rel_XPos                  SprObject_Rel_XPos[0]
-#define Enemy_Rel_XPos                   SprObject_Rel_XPos[1]
-#define Fireball_Rel_XPos                SprObject_Rel_XPos[2]
-#define Bubble_Rel_XPos                  SprObject_Rel_XPos[3]
-#define Block_Rel_XPos                   SprObject_Rel_XPos[4]
-#define Block_Rel_XPos_2                 SprObject_Rel_XPos[5]
-#define Misc_Rel_XPos                    SprObject_Rel_XPos[6]
-
-#define Player_Rel_YPos                  SprObject_Rel_YPos[0]
-#define Enemy_Rel_YPos                   SprObject_Rel_YPos[1]
-#define Fireball_Rel_YPos                SprObject_Rel_YPos[2]
-#define Bubble_Rel_YPos                  SprObject_Rel_YPos[3]
-#define Block_Rel_YPos                   SprObject_Rel_YPos[4]
-#define Block_Rel_YPos_2                 SprObject_Rel_YPos[5]
-#define Misc_Rel_YPos                    SprObject_Rel_YPos[6]
 
 #define Player_SprAttrib                 SprObject_Attrib[0]
 #define Enemy_SprAttrib                  (SprObject_Attrib + 1)

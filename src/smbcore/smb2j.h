@@ -857,7 +857,7 @@ void smb2j_SetupEOffsetFBBox(u8 param_1);
 void smb2j_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb2j_MoveBoundBoxOffscreen
 
-void smb2j_BoundingBoxCore(u8 param_1,u8 param_2);
+void smb2j_BoundingBoxCore(u8 param_1,u8 xpos, u8 ypos);
 #define BoundingBoxCore smb2j_BoundingBoxCore
 
 void smb2j_CheckRightScreenBBox(u8 param_1);

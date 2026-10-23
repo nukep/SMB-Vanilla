@@ -83,10 +83,21 @@ V_i8        (0x03A1, Platform_X_Scroll)
 
 V_u8_array  (0x03A2, 5, PlatformCollisionFlag)
 
+V_u8        (0x03AD, Player_Rel_XPos)
+V_u8        (0x03AE, Enemy_Rel_XPos)
+V_u8        (0x03AF, Fireball_Rel_XPos)
+V_u8        (0x03B0, Bubble_Rel_XPos)
+V_u8        (0x03B1, Block_Rel_XPos)
+V_u8        (0x03B2, Block_Rel_XPos_2)
+V_u8        (0x03B3, Misc_Rel_XPos)
 
-V_u8_array  (0x03AD, 7, SprObject_Rel_XPos)
-
-V_u8_array  (0x03B8, 7, SprObject_Rel_YPos)
+V_u8        (0x03B8, Player_Rel_YPos)
+V_u8        (0x03B9, Enemy_Rel_YPos)
+V_u8        (0x03BA, Fireball_Rel_YPos)
+V_u8        (0x03BB, Bubble_Rel_YPos)
+V_u8        (0x03BC, Block_Rel_YPos)
+V_u8        (0x03BD, Block_Rel_YPos_2)
+V_u8        (0x03BE, Misc_Rel_YPos)
 
 V_u8_array  (0x03C4, 7, SprObject_Attrib)
 

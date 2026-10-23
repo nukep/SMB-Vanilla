@@ -93,9 +93,22 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8_array  (5, PlatformCollisionFlag)
 //
 //
-// V_u8_array  (7, SprObject_Rel_XPos)
-//
-// V_u8_array  (7, SprObject_Rel_YPos)
+// V_u8        (Player_Rel_XPos)
+// V_u8        (Enemy_Rel_XPos)
+// V_u8        (Fireball_Rel_XPos)
+// V_u8        (Bubble_Rel_XPos)
+// V_u8        (Block_Rel_XPos)
+// V_u8        (Block_Rel_XPos_2)
+// V_u8        (Misc_Rel_XPos)
+
+// V_u8        (Player_Rel_YPos)
+// V_u8        (Enemy_Rel_YPos)
+// V_u8        (Fireball_Rel_YPos)
+// V_u8        (Bubble_Rel_YPos)
+// V_u8        (Block_Rel_YPos)
+// V_u8        (Block_Rel_YPos_2)
+// V_u8        (Misc_Rel_YPos)
+
 //
 // $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
 // V_u8_array  (7, SprObject_Attrib)
