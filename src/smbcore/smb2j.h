@@ -857,14 +857,8 @@ void smb2j_SetupEOffsetFBBox(u8 param_1);
 void smb2j_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb2j_MoveBoundBoxOffscreen
 
-void smb2j_CheckRightScreenBBox(u8 param_1);
-#define CheckRightScreenBBox smb2j_CheckRightScreenBBox
-
 bool smb2j_PlayerCollisionCore(u8 param_1);
 #define PlayerCollisionCore smb2j_PlayerCollisionCore
-
-bool smb2j_SprObjectCollisionCore(u8 param_1,u8 param_2);
-#define SprObjectCollisionCore smb2j_SprObjectCollisionCore
 
 struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_2,u8 param_3);
 #define BlockBufferCollision_coords smb2j_BlockBufferCollision_coords

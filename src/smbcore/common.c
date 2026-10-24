@@ -26,6 +26,108 @@ static const struct SMB_boundingbox BBOX_LOOKUP[12] = {
   { 4, 4, 12, 28 },
 };
 
+// combines BoundingBoxCore and CheckRightScreenBBox
+static void set_entity_boundingbox_helper(
+    struct SMB_boundingbox *bbox,
+    u16 x, u16 y,
+    const struct SMB_boundingbox *bbox_offset,
+    u16 x_quirk
+) {
+  bbox->tl_x = bbox_offset->tl_x + x - ScreenLeft;
+  bbox->tl_y = bbox_offset->tl_y + y;
+  bbox->br_x = bbox_offset->br_x + x - ScreenLeft;
+  bbox->br_y = bbox_offset->br_y + y;
+
+  // The code below clips the bounding box to the screen.
+  // It's exactly how the original does it.
+
+  // x_quirk = x, except for Misc entities
+
+  const bool entity_on_right_side = x_quirk >= (u16)(ScreenLeft + 0x80);
+
+  if (entity_on_right_side) {
+    if (bbox->br_x < 0x80 && bbox->tl_x < 0x80) {
+      bbox->tl_x = 0xff;
+    }
+    if (bbox->br_x < 0x80) {
+      bbox->br_x = 0xff;
+    }
+  } else {
+    if (bbox->tl_x >= 0xa0 && bbox->br_x >= 0x80) {
+      bbox->br_x = 0;
+    }
+    if (bbox->tl_x >= 0xa0) {
+      bbox->tl_x = 0;
+    }
+  }
+}
+
+static void set_player_boundingbox() {
+  const u16 x = Player_X;
+  const u16 y = Player_Y;
+
+  expect(Player_Rel_XPos == ((x - ScreenLeft) & 0xff));
+  expect(Player_Rel_YPos == (y & 0xff));
+
+  // Inlined: BoundingBoxCore
+  const u8 ctrl = Player_BoundBoxCtrl;
+
+  const struct SMB_boundingbox *bbox_offset = &BBOX_LOOKUP[ctrl];
+  struct SMB_boundingbox *bbox = &BoundingBoxCoords[0];
+  bbox->tl_x = bbox_offset->tl_x + x - ScreenLeft;
+  bbox->tl_y = bbox_offset->tl_y + y;
+  bbox->br_x = bbox_offset->br_x + x - ScreenLeft;
+  bbox->br_y = bbox_offset->br_y + y;
+}
+
+
+// Returns true if the two bounding boxes overlap.
+static bool boundingbox_overlaps(const struct SMB_boundingbox *a, const struct SMB_boundingbox *b) {
+  // Matches the exact logic of the original's SprObjectCollisionCore.
+  // The bounding boxes exist in a wraparound space (modulo 256), so boxes that wraparound the edges can overlap.
+  // The X and Y axis both use the same logic.
+
+  /*
+  If A and B are within the screen:
+      *------
+      |    A|
+      |   *------
+      |___|_|  B|
+          |     |
+          |_____|
+
+  If A is not within the screen (wraps-around):
+  ----          *---
+    A|          |A
+   *------      |
+  _|_|  B|      |___
+   |     |
+   |_____|
+  */
+
+  // This is _almost_ symmetrical, but not quite!
+
+  const u8 a_tl_x = a->tl_x; const u8 a_tl_y = a->tl_y; const u8 a_br_x = a->br_x; const u8 a_br_y = a->br_y;
+  const u8 b_tl_x = b->tl_x; const u8 b_tl_y = b->tl_y; const u8 b_br_x = b->br_x; const u8 b_br_y = b->br_y;
+
+  const bool a_x_within = a_tl_x <= a_br_x;
+  const bool b_x_within = b_tl_x <= b_br_x;
+
+  const bool cx1 = a_tl_x <= b_tl_x || a_tl_x <= b_br_x || (!a_x_within && (a_br_x >= b_tl_x || !b_x_within));
+  const bool cx2 = b_tl_x <= a_tl_x || b_tl_x <= a_br_x || (!b_x_within && (b_br_x >= a_tl_x));
+  const bool cx = cx1 && cx2;
+
+  const bool a_y_within = a_tl_y <= a_br_y;
+  const bool b_y_within = b_tl_y <= b_br_y;
+
+  const bool cy1 = a_tl_y <= b_tl_y || a_tl_y <= b_br_y || (!a_y_within && (a_br_y >= b_tl_y || !b_y_within));
+  const bool cy2 = b_tl_y <= a_tl_y || b_tl_y <= a_br_y || (!b_y_within && (b_br_y >= a_tl_y));
+  const bool cy = cy1 && cy2;
+
+  return cx && cy;
+}
+
+
 // Custom feature for this port :)
 void set_world_and_level(u8 world, u8 level) {
   // This hack only works in SMB1 right now
@@ -2850,15 +2952,7 @@ void PlayerCtrlRoutine(void) {
   GetPlayerOffscreenBits();
   RelativePlayerPosition();
 
-  // Inlined: BoundingBoxCore
-  const u8 ctrl = Player_BoundBoxCtrl;
-  expect(ctrl < 12);
-
-  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
-  PLAYER_BBOX_TOPLEFT_X  = Player_Rel_XPos + bbox.tl_x;
-  PLAYER_BBOX_TOPLEFT_Y  = Player_Rel_YPos + bbox.tl_y;
-  PLAYER_BBOX_BOTRIGHT_X = Player_Rel_XPos + bbox.br_x;
-  PLAYER_BBOX_BOTRIGHT_Y = Player_Rel_YPos + bbox.br_y;
+  set_player_boundingbox();
 
   PlayerBGCollision();
 
@@ -8537,7 +8631,9 @@ void FireballEnemyCollision(const u8 objoff) {
     if (actor_id == A_GOOMBA && actor_state_get_raw(i) >= 2) { continue; }
     if (EnemyOffscrBitsMasked[i] != 0) { continue; }
 
-    const bool bVar3 = SprObjectCollisionCore(i * 4 + 4, objoff * 4 + 0x1c);
+    const bool bVar3 = boundingbox_overlaps(&BoundingBoxCoords[i+1],
+                                            &BoundingBoxCoords[objoff + 7]);
+
     if (bVar3) {
       Fireball_State[objoff] = 0x80;
       HandleEnemyFBallCol(i);
@@ -9084,6 +9180,8 @@ static inline bool EnemiesCollision_condition(const u8 enemyoff) {
 // SM2MAIN:a69c
 // Signature: [X] -> []
 void EnemiesCollision(const u8 objoff) {
+  expect_is_enemyoff(objoff);
+
   if ((FrameCounter & 1) == 0) {
     return;
   }
@@ -9092,14 +9190,11 @@ void EnemiesCollision(const u8 objoff) {
     return;
   }
 
-  expect(objoff >= 0 && objoff < 6);
-
   if (EnemiesCollision_condition(objoff)) {
     return;
   }
 
   // Inlined: GetEnemyBoundBoxOfs
-  const u8 bStack0000 = objoff * 4 + 4;
 
   for (int i = objoff - 1; i >= 0; i--) {
     if (!actor_is_active(i)) {
@@ -9110,7 +9205,8 @@ void EnemiesCollision(const u8 objoff) {
       continue;
     }
 
-    const bool bVar2 = SprObjectCollisionCore(i * 4 + 4, bStack0000);
+    const bool bVar2 = boundingbox_overlaps(&BoundingBoxCoords[i+1],
+                                            &BoundingBoxCoords[objoff + 1]);
 
     if (!bVar2) {
       actor_collideswith_actor_clear(i, objoff);
@@ -10291,18 +10387,15 @@ void GetFireballBoundBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Fireball_BoundBoxCtrl[objoff];
-  expect(ctrl < 12);
+  struct SMB_boundingbox *bbox = &BoundingBoxCoords[objoff + 7];
+  const u16 x = Fireball_X[objoff];
+  const u16 y = Fireball_Y[objoff];
 
-  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
-  FIREBALL_BBOX_TOPLEFT_X(objoff)  = Fireball_Rel_XPos + bbox.tl_x;
-  FIREBALL_BBOX_TOPLEFT_Y(objoff)  = Fireball_Rel_YPos + bbox.tl_y;
-  FIREBALL_BBOX_BOTRIGHT_X(objoff) = Fireball_Rel_XPos + bbox.br_x;
-  FIREBALL_BBOX_BOTRIGHT_Y(objoff) = Fireball_Rel_YPos + bbox.br_y;
+  // Every caller sets these values
+  expect(Fireball_Rel_XPos == ((x - ScreenLeft) & 0xff));
+  expect(Fireball_Rel_YPos == (y & 0xff));
 
-  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
-  // The ports omits it for clarity.
-
-  CheckRightScreenBBox(objoff + 7);
+  set_entity_boundingbox_helper(bbox, x, y, &BBOX_LOOKUP[ctrl], x);
 }
 
 
@@ -10314,18 +10407,24 @@ void GetMiscBoundBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Misc_BoundBoxCtrl[objoff];
-  expect(ctrl < 12);
+  struct SMB_boundingbox *bbox = &BoundingBoxCoords[objoff + 9];
+  const u16 x = Misc_X[objoff];
+  const u16 y = Misc_Y[objoff];
 
-  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
-  MISC_BBOX_TOPLEFT_X(objoff)  = Misc_Rel_XPos + bbox.tl_x;
-  MISC_BBOX_TOPLEFT_Y(objoff)  = Misc_Rel_YPos + bbox.tl_y;
-  MISC_BBOX_BOTRIGHT_X(objoff) = Misc_Rel_XPos + bbox.br_x;
-  MISC_BBOX_BOTRIGHT_Y(objoff) = Misc_Rel_YPos + bbox.br_y;
+  // Every caller sets these values
+  expect(Misc_Rel_XPos == ((x - ScreenLeft) & 0xff));
+  expect(Misc_Rel_YPos == (y & 0xff));
 
-  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
-  // The ports omits it for clarity.
+  u16 x_quirk;
 
-  CheckRightScreenBBox(objoff + 9);
+  // NES note: This is a likely oversight in the original
+  if (objoff < 4) {
+    x_quirk = Block_X[objoff];
+  } else {
+    x_quirk = Misc_X[objoff - 4];
+  }
+
+  set_entity_boundingbox_helper(bbox, x, y, &BBOX_LOOKUP[ctrl], x_quirk);
 }
 
 
@@ -10391,19 +10490,15 @@ void SetupEOffsetFBBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Enemy_BoundBoxCtrl[objoff];
-  expect(ctrl < 12);
+  struct SMB_boundingbox *bbox = &BoundingBoxCoords[objoff + 1];
+  const u16 x = Enemy_X[objoff];
+  const u16 y = Enemy_Y[objoff];
 
-  struct SMB_boundingbox bbox = BBOX_LOOKUP[ctrl];
+  // Every caller sets these values
+  expect(Enemy_Rel_XPos == ((x - ScreenLeft) & 0xff));
+  expect(Enemy_Rel_YPos == (y & 0xff));
 
-  ENEMY_BBOX_TOPLEFT_X(objoff)  = Enemy_Rel_XPos + bbox.tl_x;
-  ENEMY_BBOX_TOPLEFT_Y(objoff)  = Enemy_Rel_YPos + bbox.tl_y;
-  ENEMY_BBOX_BOTRIGHT_X(objoff) = Enemy_Rel_XPos + bbox.br_x;
-  ENEMY_BBOX_BOTRIGHT_Y(objoff) = Enemy_Rel_YPos + bbox.br_y;
-
-  // NES note: The "Y" register is param_1*4, and may eventually be used in CheckRightScreenBBox.
-  // The ports omits it for clarity.
-
-  CheckRightScreenBBox(objoff + 1);
+  set_entity_boundingbox_helper(bbox, x, y, &BBOX_LOOKUP[ctrl], x);
 }
 
 
@@ -10420,82 +10515,16 @@ void MoveBoundBoxOffscreen(const u8 objoff) {
 }
 
 
-// SMB:e2de
-// SM2MAIN:af7c
-// Signature: [X] -> []
-void CheckRightScreenBBox(const u8 param_1) {
-  // NES note: The "Y" register is technically an input, but's always X*4 (param_1*4) in practice.
-  // This value comes from BoundingBoxCore.
-
-  const u16 object_x_pos = SprObject_X[param_1];
-
-  const u8 br_x = BBOX_BOTRIGHT_X(param_1);
-  const u8 tl_x = BBOX_TOPLEFT_X(param_1);
-
-  if (object_x_pos >= (ScreenLeft + 0x80)) {
-    if (br_x < 0x80) {
-      if (tl_x < 0x80) {
-        BBOX_TOPLEFT_X(param_1) = 0xff;
-      }
-      BBOX_BOTRIGHT_X(param_1) = 0xff;
-    }
-  } else {
-    // CheckLeftScreenBBox
-    if (tl_x >= 0xa0) {
-      if (br_x >= 0x80) {
-        BBOX_BOTRIGHT_X(param_1) = 0;
-      }
-      BBOX_TOPLEFT_X(param_1) = 0;
-    }
-  }
-}
-
-
 // SMB:e325
 // SM2MAIN:afc3
 // Signature: [Y] -> [C]
 bool PlayerCollisionCore(const u8 param_1) {
-  return SprObjectCollisionCore(0, param_1);
-}
-
-
-// SMB:e327
-// SM2MAIN:afc5
-// Signature: [X, Y] -> [C]
-bool SprObjectCollisionCore(const u8 param_1, const u8 param_2) {
   expect(param_1 % 4 == 0);
-  expect(param_2 % 4 == 0);
-
-  const u8 tl1_x = BBOX_TOPLEFT_X(param_1 / 4);
-  const u8 br1_x = BBOX_BOTRIGHT_X(param_1 / 4);
-  const u8 tl2_x = BBOX_TOPLEFT_X(param_2 / 4);
-  const u8 br2_x = BBOX_BOTRIGHT_X(param_2 / 4);
-
-  const u8 tl1_y = BBOX_TOPLEFT_Y(param_1 / 4);
-  const u8 br1_y = BBOX_BOTRIGHT_Y(param_1 / 4);
-  const u8 tl2_y = BBOX_TOPLEFT_Y(param_2 / 4);
-  const u8 br2_y = BBOX_BOTRIGHT_Y(param_2 / 4);
-
-  // This is _almost_ symmetrical, but not quite!
-
-  if (tl2_x < tl1_x && br2_x < tl1_x && (tl1_x <= br1_x || (tl2_x > br1_x && tl2_x <= br2_x))) {
-    return false;
-  }
-
-  if (tl2_x > tl1_x && br1_x < tl2_x && (tl2_x <= br2_x || (tl1_x > br2_x))) {
-    return false;
-  }
-
-  if (tl2_y < tl1_y && br2_y < tl1_y && (tl1_y <= br1_y || (tl2_y > br1_y && tl2_y <= br2_y))) {
-    return false;
-  }
-
-  if (tl2_y > tl1_y && br1_y < tl2_y && (tl2_y <= br2_y || (tl1_y > br2_y))) {
-    return false;
-  }
-
-  return true;
+  const bool r = boundingbox_overlaps(&BoundingBoxCoords[0],
+                                      &BoundingBoxCoords[param_1 / 4]);
+  return r;
 }
+
 
 struct blockbuffer_colli_result BlockBufferCollision_coords(const u8 param_2, const u8 param_3) {
   // Adapted from BlockBufferCollision:
