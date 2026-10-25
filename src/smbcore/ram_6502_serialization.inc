@@ -20,7 +20,27 @@ V_u8_array  (0x003C, 6, HammerBroJumpTimer)
 V_u8        (0x0045, Player_MovingDir)
 V_u8_array  (0x0046, 6, Enemy_MovingDir)
 
-V_i8_array  (0x0057, 22, SprObject_X_Speed)
+V_i8        (0x0057, Player_X_Speed)
+V_i8_array  (0x0058, 6, Enemy_X_Speed)
+V_i8_array  (0X005E, 2, Fireball_X_Speed)
+V_i8_array  (0X0060, 4, Block_X_Speed)
+V_i8_array  (0X0064, 9, Misc_X_Speed)
+
+V_i8        (0x009F, Player_Y_Speed)
+V_i8_array  (0x00A0, 6, Enemy_Y_Speed)
+V_i8_array  (0X00A6, 2, Fireball_Y_Speed)
+V_i8_array  (0X00A8, 4, Block_Y_Speed)
+V_i8_array  (0X00AC, 9, Misc_Y_Speed)
+
+V_i8        (0x0433, Player_Y_Speed_frac)
+V_i8_array  (0x0434, 6, Enemy_Y_Speed_frac)
+V_i8_array  (0X043A, 2, Fireball_Y_Speed_frac)
+V_i8_array  (0X043C, 4, Block_Y_Speed_frac)
+V_i8_array  (0X0440, 9, Misc_Y_Speed_frac)
+
+V_i8        (0x0705, Player_X_Speed_frac)
+
+V_u8_array  (0x03C4, 7, SprObject_Attrib)
 
 V_u16       (0x006D, 0x0086, Player_X)
 V_u16_array (0x006E, 0x0087, 6, Enemy_X)
@@ -43,7 +63,6 @@ V_u8_array  (0x041F, 4, Block_Y_frac)
 V_u8_array  (0x0423, 9, Misc_Y_frac)
 V_u8_array  (0x042C, 3, Bubble_Y_frac)
 
-V_i8_array  (0x009F, 22, SprObject_Y_Speed)
 
 // Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
 
@@ -116,7 +135,6 @@ V_u8        (0x03BC, Block_Rel_YPos)
 V_u8        (0x03BD, Block_Rel_YPos_2)
 V_u8        (0x03BE, Misc_Rel_YPos)
 
-V_u8_array  (0x03C4, 7, SprObject_Attrib)
 
 V_u8        (0x03D0, Player_OffscreenBits)
 V_u8        (0x03D1, Enemy_OffscreenBits)
@@ -145,7 +163,6 @@ V_u8_array  (0x040d, 9, Misc_X_frac)
 
 
 V_u8_array  (0x042C, 3, Bubble_Y_frac)
-V_i8_array  (0x0433, 22, SprObject_Y_Speed_frac)
 V_i8        (0x0450, MaximumLeftSpeed)
 V_i8        (0x0456, MaximumRightSpeed)
 
@@ -198,7 +215,6 @@ V_u8        (0x0701, FrictionAdderHigh)
 V_u8        (0x0702, FrictionAdderLow)
 V_i8        (0x0703, RunningSpeed)
 V_bool      (0x0704, SwimmingFlag)
-V_i8        (0x0705, Player_X_Speed_frac)
 V_u8        (0x0706, DiffToHaltJump)
 V_u16       (0x0707, 0x708, JumpOrigin_Y)
 V_u8        (0x0709, VerticalForce)

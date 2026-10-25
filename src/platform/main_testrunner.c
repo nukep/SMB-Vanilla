@@ -151,7 +151,11 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         CMPVAR_ARRAY(Misc_Y_frac, 9);
         CMPVAR_ARRAY(Bubble_Y_frac, 3);
 
-        CMPVAR_ARRAY(SprObject_Y_Speed_frac, 22);
+        CMPVAR(Player_Y_Speed_frac)
+        CMPVAR_ARRAY(Enemy_Y_Speed_frac, 6);
+        CMPVAR_ARRAY(Fireball_Y_Speed_frac, 2);
+        CMPVAR_ARRAY(Block_Y_Speed_frac, 4);
+        CMPVAR_ARRAY(Misc_Y_Speed_frac, 9);
       }
 
       for (int i = 0; i < 21; i++) {

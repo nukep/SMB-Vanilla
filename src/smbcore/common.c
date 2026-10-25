@@ -272,9 +272,18 @@ static void clear_zero_one_pages(void) {
   }
 
   Player_X_Speed = 0;
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as BlooperMoveSpeed, CheepCheepMoveMFlag, ExplosionGfxCounter, FirebarSpinState_Low, Jumpspring_FixedYPos, LakituMoveSpeed, PiranhaPlant_Y_Speed, RedPTroopaCenterYPos, XMoveSecondaryCounter, YPlatformCenterYPos
     Enemy_X_Speed[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_X_Speed[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    Block_X_Speed[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_X_Speed[i] = 0;
   }
 
   Player_X = 0;
@@ -301,9 +310,18 @@ static void clear_zero_one_pages(void) {
   }
 
   Player_Y_Speed = 0;
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as BlooperMoveCounter, ExplosionTimerCounter, FirebarSpinState_High, LakituMoveDirection, PiranhaPlant_MoveFlag, XMovePrimaryCounter
     Enemy_Y_Speed[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_Y_Speed[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    Block_Y_Speed[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_Y_Speed[i] = 0;
   }
 
   AreaData = 0;
@@ -437,45 +455,40 @@ static void clear_vram_page(void) {
 // Sets all variables that would be in page $0400 to 0.
 static void clear_objects_page(void) {
   Player_X_frac = 0;
+  Player_Y_frac = 0;
+  Player_Y_Speed_frac = 0;
+
   for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as RedPTroopaOrigXPos, YPlatformTopYPos
     Enemy_X_frac[i] = 0;
-  }
-  for (int i = 0; i < 2; i++) {
-    Fireball_X_frac[i] = 0;
-  }
-  for (int i = 0; i < 4; i++) {
-    Block_X_frac[i] = 0;
-  }
-  for (int i = 0; i < 9; i++) {
-    Misc_X_frac[i] = 0;
-  }
 
-  Player_Y_frac = 0;
-  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as BowserFlamePRandomOfs, PiranhaPlantUpYPos
     Enemy_Y_frac[i] = 0;
+
+    // Note: reuses same memory as CheepCheepOrigYPos, PiranhaPlantDownYPos
+    Enemy_Y_Speed_frac[i] = 0;
   }
+
   for (int i = 0; i < 2; i++) {
+    Fireball_X_frac[i] = 0;
     Fireball_Y_frac[i] = 0;
+    Fireball_Y_Speed_frac[i] = 0;
   }
+
   for (int i = 0; i < 4; i++) {
+    Block_X_frac[i] = 0;
     Block_Y_frac[i] = 0;
+    Block_Y_Speed_frac[i] = 0;
   }
+
   for (int i = 0; i < 9; i++) {
+    Misc_X_frac[i] = 0;
     Misc_Y_frac[i] = 0;
-  }
-  for (int i = 0; i < 3; i++) {
-    Bubble_Y_frac[i] = 0;
+    Misc_Y_Speed_frac[i] = 0;
   }
 
   for (int i = 0; i < 3; i++) {
     Bubble_Y_frac[i] = 0;
-  }
-  Player_Y_Speed_frac = 0;
-  for (int i = 0; i < 21; i++) {
-    // Note: reuses same memory as CheepCheepOrigYPos, PiranhaPlantDownYPos
-    Enemy_Y_Speed_frac[i] = 0;
   }
 
   MaximumLeftSpeed = 0;

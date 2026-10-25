@@ -33,8 +33,26 @@
 #define HammerBroJumpTimer               VAR_array(HammerBroJumpTimer)
 #define Player_MovingDir                 VAR(Player_MovingDir)
 #define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
-#define SprObject_X_Speed                VAR_array(SprObject_X_Speed)
-#define Unsigned_0x57                    VAR_array(Unsigned_0x57)
+
+#define Player_X_Speed                   VAR(Player_X_Speed)
+#define Enemy_X_Speed                    VAR_array(Enemy_X_Speed)
+#define Fireball_X_Speed                 VAR_array(Fireball_X_Speed)
+#define Block_X_Speed                    VAR_array(Block_X_Speed)
+#define Misc_X_Speed                     VAR_array(Misc_X_Speed)
+
+#define Player_Y_Speed                   VAR(Player_Y_Speed)
+#define Enemy_Y_Speed                    VAR_array(Enemy_Y_Speed)
+#define Fireball_Y_Speed                 VAR_array(Fireball_Y_Speed)
+#define Block_Y_Speed                    VAR_array(Block_Y_Speed)
+#define Misc_Y_Speed                     VAR_array(Misc_Y_Speed)
+
+#define Player_Y_Speed_frac              VAR(Player_Y_Speed_frac)
+#define Enemy_Y_Speed_frac               VAR_array(Enemy_Y_Speed_frac)
+#define Fireball_Y_Speed_frac            VAR_array(Fireball_Y_Speed_frac)
+#define Block_Y_Speed_frac               VAR_array(Block_Y_Speed_frac)
+#define Misc_Y_Speed_frac                VAR_array(Misc_Y_Speed_frac)
+
+#define Unsigned_0x58                    VAR_array(Unsigned_0x58)
 
 #define Player_X                         VAR(Player_X)
 #define Enemy_X                          VAR_array(Enemy_X)
@@ -57,8 +75,7 @@
 #define Misc_Y_frac                      VAR_array(Misc_Y_frac)
 #define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
 
-#define SprObject_Y_Speed                VAR_array(SprObject_Y_Speed)
-#define Unsigned_0x9F                    VAR_array(Unsigned_0x9F)
+#define Unsigned_0xA0                    VAR_array(Unsigned_0xA0)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -143,8 +160,7 @@
 #define Block_X_frac                     VAR_array(Block_X_frac)
 #define Misc_X_frac                      VAR_array(Misc_X_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define SprObject_Y_Speed_frac           VAR_array(SprObject_Y_Speed_frac)
-#define Unsigned_0x433                   VAR_array(Unsigned_0x433)
+#define Unsigned_0x434                   VAR_array(Unsigned_0x434)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
 #define Cannon_Or_Whirlpool_Offset       VAR(Cannon_Or_Whirlpool_Offset)
@@ -376,14 +392,7 @@
 #define VictoryDestPageLoc               FirebarSpinDirection[0]
 #define VictoryWalkControl               FirebarSpinDirection[1]
 
-#define Player_X_Speed                   SprObject_X_Speed[0]
-#define Enemy_X_Speed                    (SprObject_X_Speed + 1)
-#define Fireball_X_Speed                 (SprObject_X_Speed + 7)
-#define Block_X_Speed                    (SprObject_X_Speed + 9)
-#define Misc_X_Speed                     (SprObject_X_Speed + 13)
-
 #define BlooperMoveSpeed                 Enemy_X_Speed
-#define Unsigned_0x58                    (Unsigned_0x57+1)
 #define CheepCheepMoveMFlag              Unsigned_0x58
 #define ExplosionGfxCounter              Unsigned_0x58
 #define FirebarSpinState_Low             Unsigned_0x58
@@ -394,13 +403,6 @@
 #define XMoveSecondaryCounter            Unsigned_0x58
 #define YPlatformCenterYPos              Unsigned_0x58
 
-#define Player_Y_Speed                   SprObject_Y_Speed[0]
-#define Enemy_Y_Speed                    (SprObject_Y_Speed + 1)
-#define Fireball_Y_Speed                 (SprObject_Y_Speed + 7)
-#define Block_Y_Speed                    (SprObject_Y_Speed + 9)
-#define Misc_Y_Speed                     (SprObject_Y_Speed + 13)
-
-#define Unsigned_0xA0                    (Unsigned_0x9F+1)
 #define BlooperMoveCounter               Unsigned_0xA0
 #define ExplosionTimerCounter            Unsigned_0xA0
 #define FirebarSpinState_High            Unsigned_0xA0
@@ -428,13 +430,6 @@
 #define BowserFlamePRandomOfs            Enemy_Y_frac
 #define PiranhaPlantUpYPos               Enemy_Y_frac
 
-#define Player_Y_Speed_frac              SprObject_Y_Speed_frac[0]
-#define Enemy_Y_Speed_frac               (SprObject_Y_Speed_frac + 1)
-#define Fireball_Y_Speed_frac            (SprObject_Y_Speed_frac + 7)
-#define Block_Y_Speed_frac               (SprObject_Y_Speed_frac + 9)
-#define Misc_Y_Speed_frac                (SprObject_Y_Speed_frac + 13)
-
-#define Unsigned_0x434                   (Unsigned_0x433+1)
 #define CheepCheepOrigYPos               Unsigned_0x434
 #define PiranhaPlantDownYPos             Unsigned_0x434
 

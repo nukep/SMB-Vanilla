@@ -72,21 +72,35 @@ struct SMB_vars {
   u8 Misc_Y_frac[9];
   u8 Bubble_Y_frac[3];
 
+  i8 Player_X_Speed;
   union {
-    i8 SprObject_X_Speed[22];
+    i8 Enemy_X_Speed[6];
     // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x57[22];
+    u8 Unsigned_0x58[6];
   };
+  i8 Fireball_X_Speed[2];
+  i8 Block_X_Speed[4];
+  i8 Misc_X_Speed[9];
 
+  i8 Player_Y_Speed;
   union {
-    i8 SprObject_Y_Speed[22];
+    i8 Enemy_Y_Speed[6];
     // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x9F[22];
+    u8 Unsigned_0xA0[6];
   };
+  i8 Fireball_Y_Speed[2];
+  i8 Block_Y_Speed[4];
+  i8 Misc_Y_Speed[9];
+
+  i8 Player_Y_Speed_frac;
   union {
-    i8 SprObject_Y_Speed_frac[22];
-    u8 Unsigned_0x433[22];
+    i8 Enemy_Y_Speed_frac[6];
+    // temporary, just so it doesn't inherit the signedness
+    u8 Unsigned_0x434[6];
   };
+  i8 Fireball_Y_Speed_frac[2];
+  i8 Block_Y_Speed_frac[4];
+  i8 Misc_Y_Speed_frac[9];
 
   u8 SprObject_Attrib[7];
 

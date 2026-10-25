@@ -38,10 +38,20 @@ V_u16_array (4, Block_Y)
 V_u16_array (9, Misc_Y)
 V_u16_array (3, Bubble_Y)
 
-V_i8_array  (22, SprObject_X_Speed)
+V_i8       (Player_X_Speed)
+V_i8_array (6, Enemy_X_Speed)
+V_i8_array (2, Fireball_X_Speed)
+V_i8_array (4, Block_X_Speed)
+V_i8_array (9, Misc_X_Speed)
 
-V_i8_array  (22, SprObject_Y_Speed)
+V_i8       (Player_Y_Speed)
+V_i8_array (6, Enemy_Y_Speed)
+V_i8_array (2, Fireball_Y_Speed)
+V_i8_array (4, Block_Y_Speed)
+V_i8_array (9, Misc_Y_Speed)
 
+// $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+// V_u8_array  (7, SprObject_Attrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -120,10 +130,6 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8        (Block_Rel_YPos_2)
 // V_u8        (Misc_Rel_YPos)
 
-//
-// $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-// V_u8_array  (7, SprObject_Attrib)
-//
 // V_u8        (Player_OffscreenBits)
 // V_u8        (Enemy_OffscreenBits)
 // V_u8        (FBall_OffscreenBits)
