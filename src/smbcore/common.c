@@ -9441,7 +9441,8 @@ void SmallPlatformCollision(const u8 objoff) {
     if ((Enemy_OffscreenBits & 0x2) != 0) {
       return;
     }
-    if ((ENEMY_BBOX_TOPLEFT_Y(objoff) >= 0x20)) {
+
+    if ((Enemy_BoundingBox[objoff].tl_y >= 0x20)) {
       const u8 bVar1 = objoff + 1;
       const bool bVar3 = PlayerCollisionCore(bVar1 * 4);
       if (bVar3) {
@@ -9449,8 +9450,9 @@ void SmallPlatformCollision(const u8 objoff) {
         return;
       }
     }
-    ENEMY_BBOX_TOPLEFT_Y(objoff) += 0x80;
-    ENEMY_BBOX_BOTRIGHT_Y(objoff) += 0x80;
+
+    Enemy_BoundingBox[objoff].tl_y += 0x80;
+    Enemy_BoundingBox[objoff].br_y += 0x80;
   }
 }
 
@@ -9468,20 +9470,20 @@ void ProcLPlatCollisions(const u8 param_1, const u8 param_2, const u8 param_3, c
 
   expect_is_enemyoff(i);
 
-  if (((u8)(ENEMY_BBOX_BOTRIGHT_Y(i) - PLAYER_BBOX_TOPLEFT_Y) < 4) && (Player_Y_Speed < 0)) {
+  if (((u8)(Enemy_BoundingBox[i].br_y - Player_BoundingBox.tl_y) < 4) && (Player_Y_Speed < 0)) {
     Player_Y_Speed = 1;
   }
 
-  if (((u8)(PLAYER_BBOX_BOTRIGHT_Y - ENEMY_BBOX_TOPLEFT_Y(i)) < 6) && (Player_Y_Speed >= 0)) {
+  if (((u8)(Player_BoundingBox.br_y - Enemy_BoundingBox[i].tl_y) < 6) && (Player_Y_Speed >= 0)) {
     u8 tmp3 = param_3;
     if (!actor_is(param_1, A_SMALLPLATFORM_1) && (!actor_is(param_1, A_SMALLPLATFORM_2))) {
       tmp3 = param_1;
     }
     PlatformCollisionFlag[objoff] = tmp3;
     Player_State = PLAYERSTATE_UNK_0;
-  } else if ((u8)(PLAYER_BBOX_BOTRIGHT_X - ENEMY_BBOX_TOPLEFT_X(i)) <= 7) {
+  } else if ((u8)(Player_BoundingBox.br_x - Enemy_BoundingBox[i].tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
-  } else if ((u8)(ENEMY_BBOX_BOTRIGHT_X(i) - PLAYER_BBOX_TOPLEFT_X - 1) <= 8) {
+  } else if ((u8)(Enemy_BoundingBox[i].br_x - Player_BoundingBox.tl_x - 1) <= 8) {
     ImpedePlayerMove(DIR_LEFT);
   }
 }
@@ -10606,10 +10608,10 @@ void SetupEOffsetFBBox(const u8 objoff) {
 void MoveBoundBoxOffscreen(const u8 objoff) {
   expect_is_enemyoff(objoff);
 
-  ENEMY_BBOX_TOPLEFT_X(objoff)  = 0xff;
-  ENEMY_BBOX_TOPLEFT_Y(objoff)  = 0xff;
-  ENEMY_BBOX_BOTRIGHT_X(objoff) = 0xff;
-  ENEMY_BBOX_BOTRIGHT_Y(objoff) = 0xff;
+  Enemy_BoundingBox[objoff].tl_x = 0xff;
+  Enemy_BoundingBox[objoff].tl_y = 0xff;
+  Enemy_BoundingBox[objoff].br_x = 0xff;
+  Enemy_BoundingBox[objoff].br_y = 0xff;
 }
 
 

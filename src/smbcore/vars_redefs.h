@@ -456,5 +456,9 @@
 
 #define CoinDisplay                      (CoinDigits_Player1 + 4)
 
+#define Player_BoundingBox               (BoundingBoxCoords[0])
+#define Enemy_BoundingBox                (BoundingBoxCoords + 1)
+#define Fireball_BoundingBox             (BoundingBoxCoords + 7)
+#define Misc_BoundingBox                 (BoundingBoxCoords + 9)
 
 #endif
