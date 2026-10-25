@@ -24,13 +24,24 @@ V_u8_array  (6, HammerBroJumpTimer)
 V_u8        (Player_MovingDir)
 V_u8_array  (6, Enemy_MovingDir)
 
-V_i8_array  (22, SprObject_X_Speed)
+V_u16       (Player_X)
+V_u16_array (6, Enemy_X)
+V_u16_array (2, Fireball_X)
+V_u16_array (4, Block_X)
+V_u16_array (9, Misc_X)
+V_u16_array (3, Bubble_X)
 
-V_u16_array (25, SprObject_X)
+V_u16       (Player_Y)
+V_u16_array (6, Enemy_Y)
+V_u16_array (2, Fireball_Y)
+V_u16_array (4, Block_Y)
+V_u16_array (9, Misc_Y)
+V_u16_array (3, Bubble_Y)
+
+V_i8_array  (22, SprObject_X_Speed)
 
 V_i8_array  (22, SprObject_Y_Speed)
 
-V_u16_array (25, SprObject_Y)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 

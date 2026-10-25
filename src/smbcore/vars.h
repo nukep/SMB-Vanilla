@@ -51,9 +51,25 @@ struct SMB_vars {
   u8 Player_MovingDir;
   u8 Enemy_MovingDir[6];         // as many as Enemy_ID
 
-  u16 SprObject_X[25];           // 3 more, because of bubbles
-  u16 SprObject_Y[25];           // 3 more, because of bubbles
-  u8 SprObject_Y_frac[22];
+  u16 Player_X;
+  u16 Enemy_X[6];
+  u16 Fireball_X[2];
+  u16 Block_X[4];
+  u16 Misc_X[9];
+  u16 Bubble_X[3];
+
+  u16 Player_Y;
+  u16 Enemy_Y[6];
+  u16 Fireball_Y[2];
+  u16 Block_Y[4];
+  u16 Misc_Y[9];
+  u16 Bubble_Y[3];
+
+  u8 Player_Y_frac;
+  u8 Enemy_Y_frac[6];
+  u8 Fireball_Y_frac[2];
+  u8 Block_Y_frac[4];
+  u8 Misc_Y_frac[9];
   u8 Bubble_Y_frac[3];
 
   union {

@@ -279,9 +279,25 @@ static void clear_zero_one_pages(void) {
 
   Player_X = 0;
   Player_Y = 0;
-  for (int i = 0; i < 21+3; i++) {
+  for (int i = 0; i < 6; i++) {
     Enemy_X[i] = 0;
     Enemy_Y[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_X[i] = 0;
+    Fireball_Y[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    Block_X[i] = 0;
+    Block_Y[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_X[i] = 0;
+    Misc_Y[i] = 0;
+  }
+  for (int i = 0; i < 3; i++) {
+    Bubble_X[i] = 0;
+    Bubble_Y[i] = 0;
   }
 
   Player_Y_Speed = 0;
@@ -436,9 +452,21 @@ static void clear_objects_page(void) {
   }
 
   Player_Y_frac = 0;
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as BowserFlamePRandomOfs, PiranhaPlantUpYPos
     Enemy_Y_frac[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_Y_frac[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    Block_Y_frac[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_Y_frac[i] = 0;
+  }
+  for (int i = 0; i < 3; i++) {
+    Bubble_Y_frac[i] = 0;
   }
 
   for (int i = 0; i < 3; i++) {

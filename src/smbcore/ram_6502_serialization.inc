@@ -22,11 +22,28 @@ V_u8_array  (0x0046, 6, Enemy_MovingDir)
 
 V_i8_array  (0x0057, 22, SprObject_X_Speed)
 
-V_u16_array (0x006D, 0x0086, 25, SprObject_X)
+V_u16       (0x006D, 0x0086, Player_X)
+V_u16_array (0x006E, 0x0087, 6, Enemy_X)
+V_u16_array (0x0074, 0x008D, 2, Fireball_X)
+V_u16_array (0x0076, 0x008F, 4, Block_X)
+V_u16_array (0x007A, 0x0093, 9, Misc_X)
+V_u16_array (0x0083, 0x009C, 3, Bubble_X)
+
+V_u16       (0x00B5, 0x00CE, Player_Y)
+V_u16_array (0x00B6, 0x00CF, 6, Enemy_Y)
+V_u16_array (0x00BC, 0x00D5, 2, Fireball_Y)
+V_u16_array (0x00BE, 0x00D7, 4, Block_Y)
+V_u16_array (0x00C2, 0x00DB, 9, Misc_Y)
+V_u16_array (0x00CB, 0x00E4, 3, Bubble_Y)
+
+V_u8        (0x0416, Player_Y_frac)
+V_u8_array  (0x0417, 6, Enemy_Y_frac)
+V_u8_array  (0x041D, 2, Fireball_Y_frac)
+V_u8_array  (0x041F, 4, Block_Y_frac)
+V_u8_array  (0x0423, 9, Misc_Y_frac)
+V_u8_array  (0x042C, 3, Bubble_Y_frac)
 
 V_i8_array  (0x009F, 22, SprObject_Y_Speed)
-
-V_u16_array (0x00B5, 0x00CE, 25, SprObject_Y)
 
 // Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
 
@@ -126,7 +143,6 @@ V_u8_array  (0x0407, 2, Fireball_X_frac)
 V_u8_array  (0x0409, 4, Block_X_frac)
 V_u8_array  (0x040d, 9, Misc_X_frac)
 
-V_u8_array  (0x0416, 22, SprObject_Y_frac)
 
 V_u8_array  (0x042C, 3, Bubble_Y_frac)
 V_i8_array  (0x0433, 22, SprObject_Y_Speed_frac)

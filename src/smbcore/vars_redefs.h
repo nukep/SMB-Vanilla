@@ -35,10 +35,30 @@
 #define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
 #define SprObject_X_Speed                VAR_array(SprObject_X_Speed)
 #define Unsigned_0x57                    VAR_array(Unsigned_0x57)
-#define SprObject_X                      VAR_array(SprObject_X)
+
+#define Player_X                         VAR(Player_X)
+#define Enemy_X                          VAR_array(Enemy_X)
+#define Fireball_X                       VAR_array(Fireball_X)
+#define Block_X                          VAR_array(Block_X)
+#define Misc_X                           VAR_array(Misc_X)
+#define Bubble_X                         VAR_array(Bubble_X)
+
+#define Player_Y                         VAR(Player_Y)
+#define Enemy_Y                          VAR_array(Enemy_Y)
+#define Fireball_Y                       VAR_array(Fireball_Y)
+#define Block_Y                          VAR_array(Block_Y)
+#define Misc_Y                           VAR_array(Misc_Y)
+#define Bubble_Y                         VAR_array(Bubble_Y)
+
+#define Player_Y_frac                    VAR(Player_Y_frac)
+#define Enemy_Y_frac                     VAR_array(Enemy_Y_frac)
+#define Fireball_Y_frac                  VAR_array(Fireball_Y_frac)
+#define Block_Y_frac                     VAR_array(Block_Y_frac)
+#define Misc_Y_frac                      VAR_array(Misc_Y_frac)
+#define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
+
 #define SprObject_Y_Speed                VAR_array(SprObject_Y_Speed)
 #define Unsigned_0x9F                    VAR_array(Unsigned_0x9F)
-#define SprObject_Y                      VAR_array(SprObject_Y)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -123,8 +143,6 @@
 #define Block_X_frac                     VAR_array(Block_X_frac)
 #define Misc_X_frac                      VAR_array(Misc_X_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define SprObject_Y_frac                 VAR_array(SprObject_Y_frac)
-#define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
 #define SprObject_Y_Speed_frac           VAR_array(SprObject_Y_Speed_frac)
 #define Unsigned_0x433                   VAR_array(Unsigned_0x433)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
@@ -376,13 +394,6 @@
 #define XMoveSecondaryCounter            Unsigned_0x58
 #define YPlatformCenterYPos              Unsigned_0x58
 
-#define Player_X                         SprObject_X[0]
-#define Enemy_X                          (SprObject_X + 1)
-#define Fireball_X                       (SprObject_X + 7)
-#define Block_X                          (SprObject_X + 9)
-#define Misc_X                           (SprObject_X + 13)
-#define Bubble_X                         (SprObject_X + 22)
-
 #define Player_Y_Speed                   SprObject_Y_Speed[0]
 #define Enemy_Y_Speed                    (SprObject_Y_Speed + 1)
 #define Fireball_Y_Speed                 (SprObject_Y_Speed + 7)
@@ -396,13 +407,6 @@
 #define LakituMoveDirection              Unsigned_0xA0
 #define PiranhaPlant_MoveFlag            Unsigned_0xA0
 #define XMovePrimaryCounter              Unsigned_0xA0
-
-#define Player_Y                         SprObject_Y[0]
-#define Enemy_Y                          (SprObject_Y + 1)
-#define Fireball_Y                       (SprObject_Y + 7)
-#define Block_Y                          (SprObject_Y + 9)
-#define Misc_Y                           (SprObject_Y + 13)
-#define Bubble_Y                         (SprObject_Y + 22)
 
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
@@ -420,12 +424,6 @@
 
 #define RedPTroopaOrigXPos               Enemy_X_frac
 #define YPlatformTopYPos                 Enemy_X_frac
-
-#define Player_Y_frac                    SprObject_Y_frac[0]
-#define Enemy_Y_frac                     (SprObject_Y_frac + 1)
-#define Fireball_Y_frac                  (SprObject_Y_frac + 7)
-#define Block_Y_frac                     (SprObject_Y_frac + 9)
-#define Misc_Y_frac                      (SprObject_Y_frac + 13)
 
 #define BowserFlamePRandomOfs            Enemy_Y_frac
 #define PiranhaPlantUpYPos               Enemy_Y_frac
