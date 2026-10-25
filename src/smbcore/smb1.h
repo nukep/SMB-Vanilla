@@ -861,7 +861,7 @@ void smb1_MoveBoundBoxOffscreen(u8 param_1);
 bool smb1_PlayerCollisionCore(u8 param_1);
 #define PlayerCollisionCore smb1_PlayerCollisionCore
 
-struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_2,u8 param_3);
+struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
 #define BlockBufferCollision_coords smb1_BlockBufferCollision_coords
 
 void smb1_DrawVine(u8 param_1);

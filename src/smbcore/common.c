@@ -4107,7 +4107,7 @@ void VineObjectHandler(const u8 objoff) {
     }
 
     if (VineHeight >= 0x20) {
-      const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(6, 27);
+      const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(27, Enemy_X[5], Enemy_Y[5]);
       const u16 mt_x = sVar6.mt_x;
       const u16 mt_y = sVar6.mt_y;
 
@@ -9551,7 +9551,7 @@ void PlayerBGCollision(void) {
   if (upperextent <= (Player_Y & 0xff)) {
     // Inlined: BlockBufferColli_Head
     // head collision
-    const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(0, tmp1);
+    const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1, Player_X, Player_Y);
     const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
     const u8 bVar1 = (Player_Y & 0xff) & 0xf;
 
@@ -9589,7 +9589,7 @@ void PlayerBGCollision(void) {
   if ((Player_Y & 0xff) < 0xcf) {
     // Inlined: BlockBufferColli_Feet
     // foot check 1
-    sVar11 = BlockBufferCollision_coords(0, tmp1 + 1);
+    sVar11 = BlockBufferCollision_coords(tmp1 + 1, Player_X, Player_Y);
 
     const u8 bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
 
@@ -9599,7 +9599,7 @@ void PlayerBGCollision(void) {
     }
     // Inlined: BlockBufferColli_Feet
     // foot check 2
-    sVar11 = BlockBufferCollision_coords(0, tmp1 + 2);
+    sVar11 = BlockBufferCollision_coords(tmp1 + 2, Player_X, Player_Y);
     const u8 bVar2 = get_metatile(sVar11.mt_x, sVar11.mt_y);
     const u8 bVar5 = (Player_Y & 0xff) & 0xf;
 
@@ -9644,7 +9644,7 @@ void PlayerBGCollision(void) {
     if ((Player_Y & 0xff) >= 0x20) {
       // Inlined: BlockBufferColli_Side
       // side check 1
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(0, tmp1 + 3);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 3, Player_X, Player_Y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player_X & 0xf;
 
@@ -9658,7 +9658,7 @@ void PlayerBGCollision(void) {
     if ((Player_Y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 2
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(0, tmp1 + 4);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 4, Player_X, Player_Y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player_X & 0xf;
 
@@ -9672,7 +9672,7 @@ void PlayerBGCollision(void) {
     if ((Player_Y & 0xff) >= 0x20 && (Player_Y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 1
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(0, tmp1 + 5);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 5, Player_X, Player_Y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player_X & 0xf;
 
@@ -9686,7 +9686,7 @@ void PlayerBGCollision(void) {
     if ((Player_Y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 2
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(0, tmp1 + 6);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 6, Player_X, Player_Y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player_X & 0xf;
 
@@ -10051,7 +10051,7 @@ void EnemyToBGCollisionDet(const u8 objoff) {
   }
 
   // Inlined: ChkUnderEnemy
-  const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(objoff + 1, 21);
+  const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(21, Enemy_X[objoff], Enemy_Y[objoff]);
   const u8 sVar6_a = get_metatile(sVar6.mt_x, sVar6.mt_y);
   const u8 y_lower = (Enemy_Y[objoff] & 0xff) & 0xf;
 
@@ -10219,7 +10219,7 @@ void DoEnemySideCheck(const u8 objoff) {
   }
 
   // Inlined: BlockBufferChk_Enemy
-  const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(objoff + 1, dir == 1 ? 23 : 22);
+  const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(dir == 1 ? 23 : 22, Enemy_X[objoff], Enemy_Y[objoff]);
   const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a != MT_0) {
@@ -10289,7 +10289,7 @@ void EnemyJump(const u8 objoff) {
 
   if ((bVar2) && ((u8)(Enemy_Y_Speed[objoff] + 2) > 2)) {
     // Inlined: ChkUnderEnemy
-    const struct blockbuffer_colli_result sVar3 = BlockBufferCollision_coords(objoff + 1, 21);
+    const struct blockbuffer_colli_result sVar3 = BlockBufferCollision_coords(21, Enemy_X[objoff], Enemy_Y[objoff]);
     const u8 sVar3_a = get_metatile(sVar3.mt_x, sVar3.mt_y);
 
     if (sVar3_a != MT_0) {
@@ -10311,7 +10311,7 @@ void HammerBroBGColl(const u8 objoff) {
   expect(actor_is(objoff, A_HAMMER_BRO));
 
   // Inlined: ChkUnderEnemy
-  const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(objoff + 1, 21);
+  const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(21, Enemy_X[objoff], Enemy_Y[objoff]);
   const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a == MT_SPECIAL_BLOCKHIT) {
@@ -10353,7 +10353,7 @@ void FireballBGCollision(const u8 objoff) {
 
   if ((Fireball_Y[objoff] & 0xff) >= 24) {
     // Inlined: BlockBufferChk_FBall
-    const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(objoff + 7, 26);
+    const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(26, Fireball_X[objoff], Fireball_Y[objoff]);
     const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
     // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
@@ -10526,7 +10526,7 @@ bool PlayerCollisionCore(const u8 param_1) {
 }
 
 
-struct blockbuffer_colli_result BlockBufferCollision_coords(const u8 param_2, const u8 param_3) {
+struct blockbuffer_colli_result BlockBufferCollision_coords(const u8 param_3, const u16 xpos, const u16 ypos) {
   // Adapted from BlockBufferCollision:
   // SMB:e3f0
   // SM2MAIN:b08e
@@ -10546,14 +10546,11 @@ struct blockbuffer_colli_result BlockBufferCollision_coords(const u8 param_2, co
     0x18, 0x14, 0x14, 0x06, 0x06, 0x08, 0x10,
   };
 
-  const u16 xpos = SprObject_X[param_2];
   const u8 xadder = xadder_lookup[param_3];
-
-  const u8 ypos = SprObject_Y[param_2] & 0xff;
   const u8 yadder = yadder_lookup[param_3];
 
   const u16 mt_x = (xpos + xadder) / 16;
-  const u16 mt_y = (ypos + yadder) / 16 - MT_Y_TOP_MARGIN;
+  const u16 mt_y = ((ypos & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
 
   struct blockbuffer_colli_result res;
 

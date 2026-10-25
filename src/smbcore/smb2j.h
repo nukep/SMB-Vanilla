@@ -860,7 +860,7 @@ void smb2j_MoveBoundBoxOffscreen(u8 param_1);
 bool smb2j_PlayerCollisionCore(u8 param_1);
 #define PlayerCollisionCore smb2j_PlayerCollisionCore
 
-struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_2,u8 param_3);
+struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
 #define BlockBufferCollision_coords smb2j_BlockBufferCollision_coords
 
 void smb2j_DrawVine(u8 param_1);
