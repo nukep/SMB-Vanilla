@@ -852,9 +852,6 @@ void smb1_SetupEOffsetFBBox(u8 param_1);
 void smb1_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb1_MoveBoundBoxOffscreen
 
-bool smb1_PlayerCollisionCore(u8 param_1);
-#define PlayerCollisionCore smb1_PlayerCollisionCore
-
 struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
 #define BlockBufferCollision_coords smb1_BlockBufferCollision_coords
 

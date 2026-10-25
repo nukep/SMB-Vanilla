@@ -219,7 +219,10 @@ struct SMB_vars {
 
   u8 Enemy_CollisionBits[6];
 
-  struct SMB_boundingbox BoundingBoxCoords[18];
+  struct SMB_boundingbox Player_BoundingBox;
+  struct SMB_boundingbox Enemy_BoundingBox[6];
+  struct SMB_boundingbox Fireball_BoundingBox[2];
+  struct SMB_boundingbox Misc_BoundingBox[9];
 
   u8 Block_Buffers[0x1A0];
 

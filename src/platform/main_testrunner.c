@@ -158,11 +158,30 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         CMPVAR_ARRAY(Misc_Y_Speed_frac, 9);
       }
 
-      for (int i = 0; i < 18; i++) {
-        CMPVAR_FIELD(BoundingBoxCoords, i, tl_x);
-        CMPVAR_FIELD(BoundingBoxCoords, i, tl_y);
-        CMPVAR_FIELD(BoundingBoxCoords, i, br_x);
-        CMPVAR_FIELD(BoundingBoxCoords, i, br_y);
+      CMPVAR(Player_BoundingBox.tl_x);
+      CMPVAR(Player_BoundingBox.tl_y);
+      CMPVAR(Player_BoundingBox.br_x);
+      CMPVAR(Player_BoundingBox.br_y);
+
+      for (int i = 0; i < 6; i++) {
+        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_x);
+        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_y);
+        CMPVAR_FIELD(Enemy_BoundingBox, i, br_x);
+        CMPVAR_FIELD(Enemy_BoundingBox, i, br_y);
+      }
+
+      for (int i = 0; i < 2; i++) {
+        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_x);
+        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_y);
+        CMPVAR_FIELD(Fireball_BoundingBox, i, br_x);
+        CMPVAR_FIELD(Fireball_BoundingBox, i, br_y);
+      }
+
+      for (int i = 0; i < 9; i++) {
+        CMPVAR_FIELD(Misc_BoundingBox, i, tl_x);
+        CMPVAR_FIELD(Misc_BoundingBox, i, tl_y);
+        CMPVAR_FIELD(Misc_BoundingBox, i, br_x);
+        CMPVAR_FIELD(Misc_BoundingBox, i, br_y);
       }
     }
 

@@ -178,7 +178,11 @@
 #define Fireball_BoundBoxCtrl            VAR_array(Fireball_BoundBoxCtrl)
 #define Misc_BoundBoxCtrl                VAR_array(Misc_BoundBoxCtrl)
 
-#define BoundingBoxCoords                VAR_array(BoundingBoxCoords)
+#define Player_BoundingBox               VAR(Player_BoundingBox)
+#define Enemy_BoundingBox                VAR_array(Enemy_BoundingBox)
+#define Fireball_BoundingBox             VAR_array(Fireball_BoundingBox)
+#define Misc_BoundingBox                 VAR_array(Misc_BoundingBox)
+
 #define Block_Buffers                    VAR_array(Block_Buffers)
 #define BlockBufferColumnPos             VAR(BlockBufferColumnPos)
 #define MetatileBuffer                   VAR_array(MetatileBuffer)
@@ -455,10 +459,5 @@
 #define GameTimerDisplay                 (TimerDigits + 3)
 
 #define CoinDisplay                      (CoinDigits_Player1 + 4)
-
-#define Player_BoundingBox               (BoundingBoxCoords[0])
-#define Enemy_BoundingBox                (BoundingBoxCoords + 1)
-#define Fireball_BoundingBox             (BoundingBoxCoords + 7)
-#define Misc_BoundingBox                 (BoundingBoxCoords + 9)
 
 #endif
