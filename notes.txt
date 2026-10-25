@@ -1,0 +1,68 @@
+I'll look into converting the existing struct of arrays (SoA)
+approach into array of structs (AoS).
+
+e.g.
+
+put the enemy (i.e. actor) fields into a struct, so that we have:
+
+Actors[i].id
+Actors[i].x
+etc
+
+
+We need an intermediate plan to get this compiling asap.
+
+Make coccinelle patches to convert field accesses
+
+e.g.
+
+Enemy_X[i] -> Actors[i].Enemy_X
+
+
+The deserialization and the tests also have to be changed.
+
+notably:
+- the 16 bit numbers that are now in a struct
+- boundingbox that's now in a struct
+
+
+After that, we can rename individual fields so that they're not redundant.
+
+
+Other notes:
+- FirebarSpin* vars likely belong in SMB_actor
+- the 6th item is powerup (not a firebar), which is why they're all length of 5
+- how should we properly deserialize?
+
+I want to use C macros to declare the structure layout
+for deserialization.
+But it's difficult.
+
+Moving all the deserialization by hand is tedious.
+Neovim macros? Yeah.
+
+Steps:
+1) select field in the struct on the right-hand window
+2) invoke macro
+3) done
+
+I have to redo this for the testrunner compare values, too.
+Some fields are deliberately commented out, and I want to preserve
+those comments.
+
+
+
+Now off to doing the Coccinelle patches.
+
+e.g.
+
+Enemy_ID[i]
+
+becomes
+
+Actors[i].Enemy_ID
+
+
+I have to update the spatch-smb script I have to include header files.
+
+

@@ -7,52 +7,98 @@
 // V_u8        (Left_Right_Buttons)
 // V_u8        (PreviousA_B_Buttons)
 // V_u8        (GameEngineSubroutine)
-// V_u8_array  (6, Enemy_Flag)
 
-V_u8_array  (6, Enemy_ID)
+V_struct_begin(6, Actors, struct SMB_actor)
+  // Note: partially in $00-$0F range, which overlaps with FDS bios.
+  // V_soa_u8        (Enemy_Flag)
+
+  V_soa_u8    (Enemy_ID)
+  V_soa_u8    (Enemy_State)
+  V_soa_u8    (Enemy_MovingDir)
+  V_soa_u16   (Enemy_X)
+  V_soa_u16   (Enemy_Y)
+  V_soa_i8    (Enemy_X_Speed)
+  V_soa_i8    (Enemy_Y_Speed)
+
+  // Note: $3C5-$3CA is Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+  // V_soa_u8    (Enemy_SprAttrib)
+
+  V_soa_u8    (FloateyNum_Control)
+  V_soa_u8    (FloateyNum_X_Pos)
+  V_soa_u8    (FloateyNum_Y_Pos)
+  V_soa_u8    (ShellChainCounter)
+  V_soa_u8    (FloateyNum_Timer)
+
+  // Note: in $0300 page, hence commented out
+  // V_soa_u8    (EnemyOffscrBitsMasked)
+
+  V_soa_u8    (Enemy_CollisionBits)
+  V_soa_u8    (Enemy_BoundBoxCtrl)
+  V_soa_u8    (EnemyFrameTimer)
+  V_soa_u8    (HammerBroJumpTimer)
+V_struct_end
+
+V_struct_begin(2, Fireballs, struct SMB_fireball)
+  V_soa_u8    (Fireball_State)
+  V_soa_u16   (Fireball_X)
+  V_soa_u16   (Fireball_Y)
+  V_soa_i8    (Fireball_X_Speed)
+  V_soa_i8    (Fireball_Y_Speed)
+  V_soa_u8    (Fireball_BoundBoxCtrl)
+  V_soa_u8    (FBall_SprDataOffset)
+  V_soa_bool  (FireballBouncingFlag)
+V_struct_end
+
+V_struct_begin(4, Blocks, struct SMB_block)
+  V_soa_u8    (Block_State)
+  V_soa_u16   (Block_X)
+  V_soa_u16   (Block_Y)
+  V_soa_i8    (Block_X_Speed)
+  V_soa_i8    (Block_Y_Speed)
+V_struct_end
+
+V_struct_begin(9, Miscs, struct SMB_misc)
+  V_soa_u8    (Misc_State)
+  V_soa_u16   (Misc_X)
+  V_soa_u16   (Misc_Y)
+  V_soa_i8    (Misc_X_Speed)
+  V_soa_i8    (Misc_Y_Speed)
+  V_soa_u8    (Misc_BoundBoxCtrl)
+  V_soa_u8    (HammerEnemyOffset)
+  V_soa_bool  (Misc_Collision_Flag)
+  V_soa_u8    (Misc_SprDataOffset)
+V_struct_end
+
+V_struct_begin(3, Bubbles, struct SMB_bubble)
+  V_soa_u16   (Bubble_X)
+  V_soa_u16   (Bubble_Y)
+  V_soa_u8    (Bubble_SprDataOffset)
+V_struct_end
+
+V_struct_begin(6, Cannons, struct SMB_cannon)
+  V_soa_u16   (Cannon_X)
+  V_soa_u8    (Cannon_Y)
+  V_soa_u8    (Cannon_Timer)
+V_struct_end
+
+
 V_u8        (Player_State)
-V_u8_array  (6, Enemy_State)
-V_u8_array  (2, Fireball_State)
-V_u8_array  (4, Block_State)
-V_u8_array  (9, Misc_State)
 V_u8        (PlayerFacingDir)
 V_u8_array  (5, FirebarSpinDirection)
 
 V_u8        (PowerUpType)
-V_bool_array(2, FireballBouncingFlag)
-V_u8_array  (6, HammerBroJumpTimer)
 V_u8        (Player_MovingDir)
-V_u8_array  (6, Enemy_MovingDir)
 
 V_u16       (Player_X)
-V_u16_array (6, Enemy_X)
-V_u16_array (2, Fireball_X)
-V_u16_array (4, Block_X)
-V_u16_array (9, Misc_X)
-V_u16_array (3, Bubble_X)
 
 V_u16       (Player_Y)
-V_u16_array (6, Enemy_Y)
-V_u16_array (2, Fireball_Y)
-V_u16_array (4, Block_Y)
-V_u16_array (9, Misc_Y)
-V_u16_array (3, Bubble_Y)
 
 V_i8       (Player_X_Speed)
-V_i8_array (6, Enemy_X_Speed)
-V_i8_array (2, Fireball_X_Speed)
-V_i8_array (4, Block_X_Speed)
-V_i8_array (9, Misc_X_Speed)
 
 V_i8       (Player_Y_Speed)
-V_i8_array (6, Enemy_Y_Speed)
-V_i8_array (2, Fireball_Y_Speed)
-V_i8_array (4, Block_Y_Speed)
-V_i8_array (9, Misc_Y_Speed)
 
-// $3C5-$3CA is Player_SprAttrib and Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+// $3C5 is Player_SprAttrib. It's commented out for similar reasons to Enemy_SprAttrib.
 // V_u8        (Player_SprAttrib)
-// V_u8_array  (6, Enemy_SprAttrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -82,11 +128,6 @@ V_u8        (AreaMusicBuffer)
 V_u16       (FlagpoleFNum_Y_f)
 V_u8        (FlagpoleScore)
 
-V_u8_array  (6, FloateyNum_Control)
-V_u8_array  (6, FloateyNum_X_Pos)
-V_u8_array  (6, FloateyNum_Y_Pos)
-V_u8_array  (6, ShellChainCounter)
-V_u8_array  (6, FloateyNum_Timer)
 
 V_u8_array  (0x100, Sprite_Data)
 
@@ -139,7 +180,6 @@ V_u8_array  (0x100, Sprite_Data)
 // //
 // V_u8        (Misc_OffscreenBits)
 //
-// V_u8_array  (6, EnemyOffscrBitsMasked)
 // V_u8_array  (2, Block_Orig_YPos)
 // V_u8_array  (2, Block_BBuf_Low)
 // V_u8_array  (2, Block_Metatile)
@@ -154,29 +194,20 @@ V_i8        (MaximumLeftSpeed)
 V_i8        (MaximumRightSpeed)
 
 V_u8        (Cannon_Or_Whirlpool_Offset)
-V_u16_array (6, Cannon_X)
-V_u8_array  (6, Cannon_Y)
-V_u8_array  (6, Cannon_Timer)
 
 V_u8        (BowserHitPoints)
 V_u8        (StompChainCounter)
 V_u8        (Player_CollisionBits)
 
-V_u8_array  (6, Enemy_CollisionBits)
 
 V_u8        (Player_BoundBoxCtrl)
-V_u8_array  (6, Enemy_BoundBoxCtrl)
-V_u8_array  (2, Fireball_BoundBoxCtrl)
-V_u8_array  (9, Misc_BoundBoxCtrl)
 
 V_u8_array  (0x1A0, Block_Buffers)
 
 V_u8        (BlockBufferColumnPos)
 V_u8_array  (13, MetatileBuffer)
-V_u8_array  (9, HammerEnemyOffset)
 V_u8        (JumpCoinMiscOffset)
 V_bool      (BrickCoinTimerFlag)
-V_bool_array(9, Misc_Collision_Flag)
 V_u8_array  (4, Unused_0x6C7)
 V_u8        (EnemyFrenzyBuffer)
 V_bool      (SecondaryHardMode)
@@ -200,9 +231,6 @@ V_u8_array  (3, SprShuffleAmt)
 V_u8        (Player_SprDataOffset)
 V_u8_array  (7, Enemy_SprDataOffset)
 V_u8_array  (2, Block_SprDataOffset)
-V_u8_array  (3, Bubble_SprDataOffset)
-V_u8_array  (2, FBall_SprDataOffset)
-V_u8_array  (9, Misc_SprDataOffset)
 
 // V_u8        (SavedJoypadBits1)
 // V_u8        (SavedJoypadBits2)
@@ -310,7 +338,6 @@ V_u8        (SideCollisionTimer)
 V_u8        (JumpspringTimer)
 V_u8        (GameTimerCtrlTimer)
 V_u8        (ClimbSideTimer)
-V_u8_array  (6, EnemyFrameTimer)
 V_u8        (BowserFireBreathTimer)
 V_u8        (StompTimer)
 V_u8        (AirBubbleTimer)

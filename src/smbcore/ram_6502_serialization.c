@@ -23,6 +23,28 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 #define   V_i16_array(addr_hi, addr_lo, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (i16)((buf[addr_hi + i] << 8) | (buf[addr_lo + i])); }
 #define V_bool_array(addr, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (buf[addr + i] != 0); }
 
+  // struct of arrays (SoA) fields
+
+#define   V_soa_u8(addr, name) item->name = buf[(addr) + s_i];
+#define   V_soa_i8(addr, name) item->name = (i8)buf[(addr) + s_i];
+#define V_soa_bool(addr, name) item->name = (buf[(addr) + s_i] != 0);
+#define  V_soa_u16(addr_hi, addr_lo, name) item->name = (buf[(addr_hi) + s_i] << 8) | (buf[(addr_lo) + s_i]);
+#define  V_soa_i16(addr_hi, addr_lo, name) item->name = (i16)((buf[(addr_hi) + s_i] << 8) | (buf[(addr_lo) + s_i]));
+
+#define V_struct_begin(len, name, typ) \
+  for (int s_i = 0; s_i < (len); s_i++) { \
+    typ *item = &vars->name[s_i]; \
+
+#define V_struct_end }
+
+
+  for (int i = 0; i < 6; i++) {
+    struct SMB_actor *item = &vars->Actors[i];
+    item->Enemy_Flag = buf[0x000F + i];
+    item->Enemy_ID   = buf[0x0016 + i];
+    item->Enemy_X    = (buf[(0x006E) + i] << 8) | (buf[(0x0087) + i]);
+  }
+
   if (which_game == GAME_SMB1) {
 #define SMB1_LAYOUT
 #include "ram_6502_serialization.inc"

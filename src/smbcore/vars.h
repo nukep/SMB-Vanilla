@@ -10,6 +10,110 @@ struct SMB_boundingbox {
   u8 br_y;
 };
 
+struct SMB_actor {
+  u8 Enemy_Flag;
+  u8 Enemy_ID;
+  u8 Enemy_State;
+  u8 Enemy_MovingDir;
+
+  u16 Enemy_X;
+  u8 Enemy_X_frac;
+
+  u16 Enemy_Y;
+  u8 Enemy_Y_frac;
+
+  union {
+    i8 Enemy_X_Speed;
+    // temporary, just so it doesn't inherit the signedness
+    u8 Unsigned_0x58;
+  };
+
+  union {
+    i8 Enemy_Y_Speed;
+    // temporary, just so it doesn't inherit the signedness
+    u8 Unsigned_0xA0;
+  };
+
+  union {
+    i8 Enemy_Y_Speed_frac;
+    // temporary, just so it doesn't inherit the signedness
+    u8 Unsigned_0x434;
+  };
+
+  u8 Enemy_SprAttrib;
+
+  u8 FloateyNum_Control;
+  u8 FloateyNum_X_Pos;
+  u8 FloateyNum_Y_Pos;
+  u8 ShellChainCounter;
+  u8 FloateyNum_Timer;
+
+  u8 EnemyOffscrBitsMasked;
+
+  u8 Enemy_CollisionBits;
+
+  u8 Enemy_BoundBoxCtrl;
+  struct SMB_boundingbox Enemy_BoundingBox;
+
+  u8 EnemyFrameTimer;
+  u8 HammerBroJumpTimer;
+};
+
+struct SMB_fireball {
+  u8 Fireball_State;
+  u16 Fireball_X;
+  u16 Fireball_Y;
+  u8 Fireball_Y_frac;
+  i8 Fireball_X_Speed;
+  i8 Fireball_Y_Speed;
+  i8 Fireball_Y_Speed_frac;
+  u8 Fireball_BoundBoxCtrl;
+  u8 Fireball_X_frac;
+  struct SMB_boundingbox Fireball_BoundingBox;
+  u8 FBall_SprDataOffset;
+  bool FireballBouncingFlag;
+};
+
+struct SMB_block {
+  u8 Block_State;
+  u16 Block_X;
+  u16 Block_Y;
+  u8 Block_Y_frac;
+  i8 Block_X_Speed;
+  i8 Block_Y_Speed;
+  i8 Block_Y_Speed_frac;
+  u8 Block_X_frac;
+};
+
+struct SMB_misc {
+  u8 Misc_State;
+  u16 Misc_X;
+  u16 Misc_Y;
+  u8 Misc_Y_frac;
+  i8 Misc_X_Speed;
+  i8 Misc_Y_Speed;
+  i8 Misc_Y_Speed_frac;
+  u8 Misc_BoundBoxCtrl;
+  u8 Misc_X_frac;
+  struct SMB_boundingbox Misc_BoundingBox;
+  u8 HammerEnemyOffset;
+  bool Misc_Collision_Flag;
+  u8 Misc_SprDataOffset;
+};
+
+struct SMB_bubble {
+  u16 Bubble_X;
+  u16 Bubble_Y;
+  u8 Bubble_Y_frac;
+  u8 Bubble_SprDataOffset;
+};
+
+struct SMB_cannon {
+  u16 Cannon_X;
+  u8 Cannon_Y;
+  u8 Cannon_Timer;
+};
+
 struct SMB_vars {
   // Pointers. Points to ROM data
   const u8 *AreaData;
@@ -29,86 +133,45 @@ struct SMB_vars {
 
 
   /* common ----------------------- */
+  struct SMB_actor Actors[6];
+  struct SMB_fireball Fireballs[2];
+  struct SMB_block Blocks[4];
+  struct SMB_misc Miscs[9];
+  struct SMB_bubble Bubbles[3];
+
+  struct SMB_cannon Cannons[6];
+
   u8 FrameCounter;
   u8 A_B_Buttons;
   u8 Up_Down_Buttons;
   u8 Left_Right_Buttons;
   u8 PreviousA_B_Buttons;
   u8 GameEngineSubroutine;
-  u8 Enemy_Flag[6];
-  u8 Enemy_ID[6];
   u8 Player_State;
-  u8 Enemy_State[6];
-  u8 Fireball_State[2];
-  u8 Block_State[4];
-  u8 Misc_State[9];
   u8 PlayerFacingDir;
+
   u8 FirebarSpinDirection[5];
+  i8 FirebarSpinSpeed[5];
+  u8 PlatformCollisionFlag[5];
 
   u8 PowerUpType;
-  bool FireballBouncingFlag[2];
-  u8 HammerBroJumpTimer[6];      // as many as Enemy_ID
   u8 Player_MovingDir;
-  u8 Enemy_MovingDir[6];         // as many as Enemy_ID
 
   u16 Player_X;
-  u16 Enemy_X[6];
-  u16 Fireball_X[2];
-  u16 Block_X[4];
-  u16 Misc_X[9];
-  u16 Bubble_X[3];
 
   u16 Player_Y;
-  u16 Enemy_Y[6];
-  u16 Fireball_Y[2];
-  u16 Block_Y[4];
-  u16 Misc_Y[9];
-  u16 Bubble_Y[3];
 
   u8 Player_Y_frac;
-  u8 Enemy_Y_frac[6];
-  u8 Fireball_Y_frac[2];
-  u8 Block_Y_frac[4];
-  u8 Misc_Y_frac[9];
-  u8 Bubble_Y_frac[3];
 
   i8 Player_X_Speed;
-  union {
-    i8 Enemy_X_Speed[6];
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x58[6];
-  };
-  i8 Fireball_X_Speed[2];
-  i8 Block_X_Speed[4];
-  i8 Misc_X_Speed[9];
 
   i8 Player_Y_Speed;
-  union {
-    i8 Enemy_Y_Speed[6];
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0xA0[6];
-  };
-  i8 Fireball_Y_Speed[2];
-  i8 Block_Y_Speed[4];
-  i8 Misc_Y_Speed[9];
 
   i8 Player_Y_Speed_frac;
-  union {
-    i8 Enemy_Y_Speed_frac[6];
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x434[6];
-  };
-  i8 Fireball_Y_Speed_frac[2];
-  i8 Block_Y_Speed_frac[4];
-  i8 Misc_Y_Speed_frac[9];
 
   u8 Player_SprAttrib;
-  u8 Enemy_SprAttrib[6];
 
   u8 Player_BoundBoxCtrl;
-  u8 Enemy_BoundBoxCtrl[6];
-  u8 Fireball_BoundBoxCtrl[2];
-  u8 Misc_BoundBoxCtrl[9];
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;
@@ -147,11 +210,6 @@ struct SMB_vars {
   u16 FlagpoleFNum_Y_f;
   u8 FlagpoleScore;
 
-  u8 FloateyNum_Control[6];
-  u8 FloateyNum_X_Pos[6];
-  u8 FloateyNum_Y_Pos[6];
-  u8 ShellChainCounter[6];
-  u8 FloateyNum_Timer[6];
 
   u8 Sprite_Data[0x100];
 
@@ -169,16 +227,12 @@ struct SMB_vars {
   u8 BowserFront_Offset;
   u8 BridgeCollapseOffset;
   u8 BowserGfxFlag;
-  i8 FirebarSpinSpeed[5];
   u8 VineFlagOffset;
   u8 VineHeight;
   u8 VineObjOffset[2];
   u8 VineStart_Y_Position;
   i8 BalPlatformAlignment;
   i8 Platform_X_Scroll;
-
-  u8 PlatformCollisionFlag[5];
-
 
   u8 Player_OffscreenBits;
   u8 Enemy_OffscreenBits;
@@ -188,50 +242,37 @@ struct SMB_vars {
   //
   u8 Misc_OffscreenBits;
 
-  u8 EnemyOffscrBitsMasked[6];
+  u8 Block_Orig_XPos[2];
   u8 Block_Orig_YPos[2];
   u8 Block_BBuf_Low[2];
   u8 Block_Metatile[2];
   u8 Block_PageLoc2[2];
   u8 Block_RepFlag[2];
+
   bool BlockOffsetToggle;        // Called SprDataOffset_Ctrl in doppelganger disasm
   u8 Block_ResidualCounter;
-  u8 Block_Orig_XPos[2];
+
   u8 AttributeBuffer[7];
 
   u8 Player_X_frac;
-  u8 Enemy_X_frac[6];
-  u8 Fireball_X_frac[2];
-  u8 Block_X_frac[4];
-  u8 Misc_X_frac[9];
 
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;
 
   u8 Cannon_Or_Whirlpool_Offset;
-  u16 Cannon_X[6];
-  u8 Cannon_Y[6];
-  u8 Cannon_Timer[6];
 
   u8 BowserHitPoints;
   u8 StompChainCounter;
   u8 Player_CollisionBits;
 
-  u8 Enemy_CollisionBits[6];
-
   struct SMB_boundingbox Player_BoundingBox;
-  struct SMB_boundingbox Enemy_BoundingBox[6];
-  struct SMB_boundingbox Fireball_BoundingBox[2];
-  struct SMB_boundingbox Misc_BoundingBox[9];
 
   u8 Block_Buffers[0x1A0];
 
   u8 BlockBufferColumnPos;
   u8 MetatileBuffer[13];         // note: this overflows rarely. but MetatileBuffer[13] is accessed in World 4-3 in this TAS: https://tasvideos.org/6913S
-  u8 HammerEnemyOffset[9];
   u8 JumpCoinMiscOffset;
   bool BrickCoinTimerFlag;
-  bool Misc_Collision_Flag[9];
   u8 Unused_0x6C7[4];            // exists as an array to handle the get_metatile() overflow case
   u8 EnemyFrenzyBuffer;
   bool SecondaryHardMode;
@@ -255,9 +296,6 @@ struct SMB_vars {
   u8 Player_SprDataOffset;
   u8 Enemy_SprDataOffset[7];    // +1, because SpriteShuffler() reads Enemy_SprDataOffset[6]
   u8 Block_SprDataOffset[2];
-  u8 Bubble_SprDataOffset[3];
-  u8 FBall_SprDataOffset[2];
-  u8 Misc_SprDataOffset[9];
 
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;
@@ -369,7 +407,6 @@ struct SMB_vars {
   u8 JumpspringTimer;
   u8 GameTimerCtrlTimer;
   u8 ClimbSideTimer;
-  u8 EnemyFrameTimer[6];
   u8 BowserFireBreathTimer;
   u8 StompTimer;
   u8 AirBubbleTimer;

@@ -103,6 +103,17 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         } \
       }
 
+#define CMPVAR_SOAFIELD(name) \
+      if (expected_item->name != actual_item->name) { \
+        if (userdata->mode_failframe) { \
+          userdata->failframe_result = framecounter - 1; \
+          return false; \
+        } \
+        char namebuf[256]; \
+        snprintf(namebuf, sizeof(namebuf), "%s[%02X].%s", varname, s_i, #name); \
+        report_var(namebuf, expected_item->name, actual_item->name); \
+      }
+
 #define V_u8(name) CMPVAR(name);
 #define V_i8(name) CMPVAR(name);
 #define V_bool(name) CMPVAR(name);
@@ -113,6 +124,20 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 #define V_u16_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_i16_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_bool_array(len, name) CMPVAR_ARRAY(name, len);
+
+#define V_soa_u8(name) CMPVAR_SOAFIELD(name);
+#define V_soa_i8(name) CMPVAR_SOAFIELD(name);
+#define V_soa_bool(name) CMPVAR_SOAFIELD(name);
+#define V_soa_u16(name) CMPVAR_SOAFIELD(name);
+#define V_soa_i16(name) CMPVAR_SOAFIELD(name);
+
+#define V_struct_begin(len, name, typ) \
+  for (int s_i = 0; s_i < (len); s_i++) { \
+    const char *varname = #name; \
+    typ *expected_item = &movie_vars.name[s_i]; \
+    typ *actual_item = &compareto->name[s_i]; \
+
+#define V_struct_end }
 
 #include "testrunner_cmpvals.inc"
 
