@@ -9426,7 +9426,7 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
   // Inlined: PlayerCollisionCore
   const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox, &Enemy_BoundingBox[param_1]);
   if (bVar3) {
-    ProcLPlatCollisions(param_1, (param_1 + 1) * 4, bVar1, objoff);
+    ProcLPlatCollisions(param_1, bVar1, objoff);
   }
 }
 
@@ -9458,7 +9458,7 @@ void SmallPlatformCollision(const u8 objoff) {
       // Inlined: PlayerCollisionCore
       const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox, &Enemy_BoundingBox[objoff]);
       if (bVar3) {
-        ProcLPlatCollisions(objoff, (objoff + 1) * 4, i, objoff);
+        ProcLPlatCollisions(objoff, i, objoff);
         return;
       }
     }
@@ -9471,15 +9471,8 @@ void SmallPlatformCollision(const u8 objoff) {
 
 // SMB:dbbc
 // SM2MAIN:a831
-// Signature: [X, Y, r00, r08] -> []
-void ProcLPlatCollisions(const u8 param_1, const u8 param_2, const u8 param_3, const u8 objoff) {
-  // This is always the case in the original
-  // TODO: check if any other values would make sense and if param_2 should be eliminated
-  expect(param_2 == (param_1+1)*4);
-  const u8 param_2_div4 = param_2 / 4;
-  expect(param_2_div4 != 0);
-  const u8 i = param_2_div4 - 1;
-
+// Signature: [X, r00, r08] -> []
+void ProcLPlatCollisions(const u8 i, const u8 param_3, const u8 objoff) {
   expect_is_enemyoff(i);
 
   if (((u8)(Enemy_BoundingBox[i].br_y - Player_BoundingBox.tl_y) < 4) && (Player_Y_Speed < 0)) {
@@ -9488,8 +9481,8 @@ void ProcLPlatCollisions(const u8 param_1, const u8 param_2, const u8 param_3, c
 
   if (((u8)(Player_BoundingBox.br_y - Enemy_BoundingBox[i].tl_y) < 6) && (Player_Y_Speed >= 0)) {
     u8 tmp3 = param_3;
-    if (!actor_is(param_1, A_SMALLPLATFORM_1) && (!actor_is(param_1, A_SMALLPLATFORM_2))) {
-      tmp3 = param_1;
+    if (!actor_is(i, A_SMALLPLATFORM_1) && (!actor_is(i, A_SMALLPLATFORM_2))) {
+      tmp3 = i;
     }
     PlatformCollisionFlag[objoff] = tmp3;
     Player_State = PLAYERSTATE_UNK_0;

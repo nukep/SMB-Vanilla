@@ -750,7 +750,7 @@ void smb1_LargePlatformCollision(u8 param_1);
 void smb1_SmallPlatformCollision(u8 param_1);
 #define SmallPlatformCollision smb1_SmallPlatformCollision
 
-void smb1_ProcLPlatCollisions(u8 param_1,u8 param_2,u8 param_3, u8 objoff);
+void smb1_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
 #define ProcLPlatCollisions smb1_ProcLPlatCollisions
 
 void smb1_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);

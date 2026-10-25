@@ -749,7 +749,7 @@ void smb2j_LargePlatformCollision(u8 param_1);
 void smb2j_SmallPlatformCollision(u8 param_1);
 #define SmallPlatformCollision smb2j_SmallPlatformCollision
 
-void smb2j_ProcLPlatCollisions(u8 param_1,u8 param_2,u8 param_3, u8 objoff);
+void smb2j_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
 #define ProcLPlatCollisions smb2j_ProcLPlatCollisions
 
 void smb2j_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);
