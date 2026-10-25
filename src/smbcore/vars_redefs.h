@@ -420,13 +420,18 @@
 
 #define Player_Y_frac                    SprObject_Y_frac[0]
 #define Enemy_Y_frac                     (SprObject_Y_frac + 1)
+#define Fireball_Y_frac                  (SprObject_Y_frac + 7)
+#define Block_Y_frac                     (SprObject_Y_frac + 9)
+#define Misc_Y_frac                      (SprObject_Y_frac + 13)
 
 #define BowserFlamePRandomOfs            Enemy_Y_frac
 #define PiranhaPlantUpYPos               Enemy_Y_frac
 
 #define Player_Y_Speed_frac              SprObject_Y_Speed_frac[0]
 #define Enemy_Y_Speed_frac               (SprObject_Y_Speed_frac + 1)
+#define Fireball_Y_Speed_frac            (SprObject_Y_Speed_frac + 7)
 #define Block_Y_Speed_frac               (SprObject_Y_Speed_frac + 9)
+#define Misc_Y_Speed_frac                (SprObject_Y_Speed_frac + 13)
 
 #define Unsigned_0x434                   (Unsigned_0x433+1)
 #define CheepCheepOrigYPos               Unsigned_0x434

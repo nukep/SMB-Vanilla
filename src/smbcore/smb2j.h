@@ -392,9 +392,6 @@ void smb2j_MovePlatformDown(u8 param_1);
 void smb2j_MovePlatformUp(u8 param_1);
 #define MovePlatformUp smb2j_MovePlatformUp
 
-void smb2j_ImposeGravity(bool param_1,u8 param_2,u8 param_3,u8 param_4,i8 param_5);
-#define ImposeGravity smb2j_ImposeGravity
-
 void smb2j_EnemiesAndLoopsCore(u8 param_1);
 #define EnemiesAndLoopsCore smb2j_EnemiesAndLoopsCore
 

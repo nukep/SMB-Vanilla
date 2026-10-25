@@ -128,6 +128,83 @@ static bool boundingbox_overlaps(const struct SMB_boundingbox *a, const struct S
 }
 
 
+static void add_gravity_helper(
+    u16 *y, u8 *y_frac, i8 *speed, i8 *speed_frac,
+    const bool do_subtract,
+    const u8 add_by, const u8 sub_by, const i8 q
+) {
+  expect(q >= 0);
+
+  add_16_8_frac(y, y_frac,
+                *speed, *speed_frac);
+
+  i16 v = LOAD_i16(*speed, *speed_frac);
+
+  v += add_by;
+
+  if ((i8)((v >> 8) - q) >= 0) {
+    if ((v & 0xff) >= 128) {
+      // Clamp the speed to a maximum value
+      v = q << 8;
+    }
+  }
+
+  if (do_subtract) {
+    v -= sub_by;
+
+    if ((i8)((v >> 8) + q) < 0) {
+      if ((v & 0xff) < 128) {
+        // Clamp the speed to a minimum value
+        v = -(q << 8) + 255;
+      }
+    }
+  }
+
+  *speed = v >> 8;
+  *speed_frac = v & 0xff;
+}
+
+
+static void imposegravity_player(const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+  add_gravity_helper(
+    &Player_Y, &Player_Y_frac,
+    &Player_Y_Speed, &Player_Y_Speed_frac,
+    do_subtract, add_by, sub_by, q
+  );
+}
+
+static void imposegravity_enemy(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+  add_gravity_helper(
+    &Enemy_Y[idx], &Enemy_Y_frac[idx],
+    &Enemy_Y_Speed[idx], &Enemy_Y_Speed_frac[idx],
+    do_subtract, add_by, sub_by, q
+  );
+}
+
+static void imposegravity_fireball(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+  add_gravity_helper(
+    &Fireball_Y[idx], &Fireball_Y_frac[idx],
+    &Fireball_Y_Speed[idx], &Fireball_Y_Speed_frac[idx],
+    do_subtract, add_by, sub_by, q
+  );
+}
+
+static void imposegravity_block(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+  add_gravity_helper(
+    &Block_Y[idx], &Block_Y_frac[idx],
+    &Block_Y_Speed[idx], &Block_Y_Speed_frac[idx],
+    do_subtract, add_by, sub_by, q
+  );
+}
+
+static void imposegravity_misc(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+  add_gravity_helper(
+    &Misc_Y[idx], &Misc_Y_frac[idx],
+    &Misc_Y_Speed[idx], &Misc_Y_Speed_frac[idx],
+    do_subtract, add_by, sub_by, q
+  );
+}
+
 // Custom feature for this port :)
 void set_world_and_level(u8 world, u8 level) {
   // This hack only works in SMB1 right now
@@ -3705,12 +3782,10 @@ void FireballObjCore(const u8 objoff) {
     Fireball_State[objoff] -= 1;
   }
 
-  const u8 bVar4 = objoff + 7;
-
   const u8 in_r01 = 0;
-  ImposeGravity(0, bVar4, 0x50, in_r01, 3);
+  imposegravity_fireball(objoff, 0, 0x50, in_r01, 3);
 
-  MoveObjectHorizontally(bVar4);
+  MoveObjectHorizontally(objoff + 7);
 
   RelativeFireballPosition(objoff);
   GetFireballOffscreenBits(objoff);
@@ -3927,7 +4002,7 @@ void ProcessWhirlpools(void) {
       Whirlpool_Flag = 1;
 
       const u8 in_r01 = 0;
-      ImposeGravity(0, 0, 0x10, in_r01, 1);
+      imposegravity_player(0, 0x10, in_r01, 1);
 
       return;
     }
@@ -4305,12 +4380,10 @@ void CoinBlock(const u8 param_1) {
 static inline void ProcHammerObj(const u8 objoff) {
   if (TimerControl == 0) {
     if ((Misc_State[objoff] & 0x7f) < 2) {
-      const u8 bVar2 = objoff + 0xd;
-
       const u8 in_r01 = 0xf;
-      ImposeGravity(0, bVar2, 0x10, in_r01, 4);
+      imposegravity_misc(objoff, 0, 0x10, in_r01, 4);
 
-      MoveObjectHorizontally(bVar2);
+      MoveObjectHorizontally(objoff + 0xd);
       PlayerHammerCollision(objoff);
     } else {
       const u8 owner = HammerEnemyOffset[objoff];
@@ -4351,7 +4424,7 @@ static inline void ProcJumpCoin(const u8 objoff) {
   if (Misc_State[objoff] == 1) {
     // JCoinRun
     const u8 in_r01 = 3;
-    ImposeGravity(0, objoff + 0xd, 0x50, in_r01, 6);
+    imposegravity_misc(objoff, 0, 0x50, in_r01, 6);
 
     if (Misc_Y_Speed[objoff] == 5) {
       Misc_State[objoff] += 1;
@@ -4865,7 +4938,7 @@ void BlockObjectsCore(const u8 objoff) {
 
   if (bStack0000 == 1) {
     // Inlined: ImposeGravityBlock
-    ImposeGravity(0, objoff + 9, 0x50, 0, 8);
+    imposegravity_block(objoff, 0, 0x50, 0, 8);
 
     RelativeBlockPosition(objoff);
     GetBlockOffscreenBits(objoff);
@@ -4880,12 +4953,12 @@ void BlockObjectsCore(const u8 objoff) {
     return;
   } else {
     // Inlined: ImposeGravityBlock
-    ImposeGravity(0, objoff + 9, 0x50, 0, 8);
+    imposegravity_block(objoff, 0, 0x50, 0, 8);
 
     MoveObjectHorizontally(objoff + 9);
 
     // Inlined: ImposeGravityBlock
-    ImposeGravity(0, objoff + 9 + 2, 0x50, 0, 8);
+    imposegravity_block(objoff + 2, 0, 0x50, 0, 8);
 
     MoveObjectHorizontally(objoff + 9 + 2);
 
@@ -5021,7 +5094,7 @@ void MoveObjectHorizontally(const u8 param_1) {
 void MovePlayerVertically(void) {
   if ((TimerControl != 0) || (JumpspringAnimCtrl == 0)) {
     // Inlined: ImposeGravitySprObj
-    ImposeGravity(0, 0, VerticalForce, 0, 4);
+    imposegravity_player(0, VerticalForce, 0, 4);
   }
 }
 
@@ -5035,13 +5108,13 @@ void MoveD_EnemyVertically(const u8 objoff) {
 
     // Inlined: SetXMoveAmt
     // Inlined: ImposeGravitySprObj
-    ImposeGravity(0, objoff + 1, 0x20, 0, 3);
+    imposegravity_enemy(objoff, 0, 0x20, 0, 3);
     return;
   }
 
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0x3d, 0, 3);
+  imposegravity_enemy(objoff, 0, 0x3d, 0, 3);
 }
 
 
@@ -5049,7 +5122,7 @@ void MoveD_EnemyVertically(const u8 objoff) {
 // SM2MAIN:8b41
 // Signature: [X] -> []
 void MoveRedPTroopaDown(const u8 objoff) {
-  ImposeGravity(0, objoff + 1, 3, 6, 2);
+  imposegravity_enemy(objoff, 0, 3, 6, 2);
 }
 
 
@@ -5057,7 +5130,7 @@ void MoveRedPTroopaDown(const u8 objoff) {
 // SM2MAIN:8b46
 // Signature: [X] -> []
 void MoveRedPTroopaUp(const u8 objoff) {
-  ImposeGravity(1, objoff + 1, 3, 6, 2);
+  imposegravity_enemy(objoff, 1, 3, 6, 2);
 }
 
 
@@ -5067,7 +5140,7 @@ void MoveRedPTroopaUp(const u8 objoff) {
 void MoveEnemySlowVert(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0xf, 0, 2);
+  imposegravity_enemy(objoff, 0, 0xf, 0, 2);
 }
 
 
@@ -5077,7 +5150,7 @@ void MoveEnemySlowVert(const u8 objoff) {
 void MoveJ_EnemyVertically(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0x1c, 0, 3);
+  imposegravity_enemy(objoff, 0, 0x1c, 0, 3);
 }
 
 
@@ -5086,7 +5159,7 @@ void MoveJ_EnemyVertically(const u8 objoff) {
 // Signature: [X] -> []
 void MovePlatformDown(const u8 objoff) {
   const u8 bVar1 = actor_is(objoff, A_LARGEPLATFORM_DROP) ? 9 : 5;
-  ImposeGravity(0, objoff + 1, bVar1, 10, 3);
+  imposegravity_enemy(objoff, 0, bVar1, 10, 3);
 }
 
 
@@ -5095,44 +5168,7 @@ void MovePlatformDown(const u8 objoff) {
 // Signature: [X] -> []
 void MovePlatformUp(const u8 objoff) {
   const u8 bVar1 = actor_is(objoff, A_LARGEPLATFORM_DROP) ? 9 : 5;
-  ImposeGravity(1, objoff + 1, bVar1, 10, 3);
-}
-
-
-// SMB:bfd7
-// SM2MAIN:8ba8
-// Signature: [A, X, r00, r01, r02] -> []
-void ImposeGravity(const bool do_subtract, const u8 idx, const u8 add_by, const u8 sub_by, const i8 q) {
-  // expect(add_by >= q);
-  expect(q >= 0);
-
-  add_16_8_frac(&SprObject_Y[idx], &SprObject_Y_frac[idx],
-                SprObject_Y_Speed[idx], SprObject_Y_Speed_frac[idx]);
-
-  i16 y_speed_frac = LOAD_i16(SprObject_Y_Speed[idx], SprObject_Y_Speed_frac[idx]);
-
-  y_speed_frac += add_by;
-
-  if ((i8)((y_speed_frac >> 8) - q) >= 0) {
-    if ((y_speed_frac & 0xff) >= 128) {
-      // Clamp the speed to a maximum value
-      y_speed_frac = q << 8;
-    }
-  }
-
-  if (do_subtract) {
-    y_speed_frac -= sub_by;
-
-    if ((i8)((y_speed_frac >> 8) + q) < 0) {
-      if ((y_speed_frac & 0xff) < 128) {
-        // Clamp the speed to a minimum value
-        y_speed_frac = -(q << 8) + 255;
-      }
-    }
-  }
-
-  STORE_16(SprObject_Y_Speed[idx], SprObject_Y_Speed_frac[idx],
-           y_speed_frac);
+  imposegravity_enemy(objoff, 1, bVar1, 10, 3);
 }
 
 
@@ -7102,10 +7138,10 @@ void ProcMoveRedPTroopa(const u8 objoff) {
 
   if (RedPTroopaCenterYPos[objoff] <= (Enemy_Y[objoff] & 0xff)) {
     // Move up
-    ImposeGravity(1, objoff + 1, 3, 6, 2);
+    imposegravity_enemy(objoff, 1, 3, 6, 2);
   } else {
     // Move down
-    ImposeGravity(0, objoff + 1, 3, 6, 2);
+    imposegravity_enemy(objoff, 0, 3, 6, 2);
   }
 }
 
@@ -7487,7 +7523,7 @@ void MoveFlyingCheepCheep(const u8 objoff) {
   MoveEnemyHorizontally(objoff);
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0xd, 0, 5);
+  imposegravity_enemy(objoff, 0, 0xd, 0, 5);
   u8 bVar3 = ((u8)Enemy_Y_Speed_frac[objoff] >> 4) & 0xf;
 
   i8 bVar1 = (Enemy_Y[objoff] & 0xff) - ypos_sub_lookup[bVar3];
@@ -8372,10 +8408,10 @@ void PlatformFall(const u8 objoff, const u8 param_2) {
   // Inlined: MoveFallingPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0x20, 0, 3);
+  imposegravity_enemy(objoff, 0, 0x20, 0, 3);
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, param_2 + 1, 0x20, 0, 3);
+  imposegravity_enemy(param_2, 0, 0x20, 0, 3);
 
   if (PlatformCollisionFlag[objoff] < 0x80) {
     PositionPlayerOnVPlat(PlatformCollisionFlag[objoff]);
@@ -8451,7 +8487,7 @@ void DropPlatform(const u8 objoff) {
   // Inlined: MoveDropPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  ImposeGravity(0, objoff + 1, 0x7f, 0, 2);
+  imposegravity_enemy(objoff, 0, 0x7f, 0, 2);
   PositionPlayerOnVPlat(objoff);
 }
 

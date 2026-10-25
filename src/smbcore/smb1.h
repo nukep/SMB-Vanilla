@@ -396,9 +396,6 @@ void smb1_MovePlatformDown(u8 param_1);
 void smb1_MovePlatformUp(u8 param_1);
 #define MovePlatformUp smb1_MovePlatformUp
 
-void smb1_ImposeGravity(bool param_1,u8 param_2,u8 param_3,u8 param_4,i8 param_5);
-#define ImposeGravity smb1_ImposeGravity
-
 void smb1_EnemiesAndLoopsCore(u8 param_1);
 #define EnemiesAndLoopsCore smb1_EnemiesAndLoopsCore
 
