@@ -40,7 +40,7 @@ struct SMB_vars {
   u8 Player_State;
   u8 Enemy_State[6];
   u8 Fireball_State[2];
-  u8 Block_State[2];
+  u8 Block_State[4];
   u8 Misc_State[9];
   u8 PlayerFacingDir;
   u8 FirebarSpinDirection[5];

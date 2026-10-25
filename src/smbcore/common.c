@@ -247,7 +247,7 @@ static void clear_zero_one_pages(void) {
   for (int i = 0; i < 2; i++) {
     Fireball_State[i] = 0;
   }
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 4; i++) {
     Block_State[i] = 0;
   }
   for (int i = 0; i < 9; i++) {
