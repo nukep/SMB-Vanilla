@@ -105,7 +105,10 @@ struct SMB_vars {
   u8 Player_SprAttrib;
   u8 Enemy_SprAttrib[6];
 
-  u8 SprObj_BoundBoxCtrl[18];
+  u8 Player_BoundBoxCtrl;
+  u8 Enemy_BoundBoxCtrl[6];
+  u8 Fireball_BoundBoxCtrl[2];
+  u8 Misc_BoundBoxCtrl[9];
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;

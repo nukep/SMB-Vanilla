@@ -486,8 +486,15 @@ static void clear_objects_page(void) {
     Enemy_CollisionBits[i] = 0;
   }
 
-  for (int i = 0; i < 18; i++) {
-    SprObj_BoundBoxCtrl[i] = 0;
+  Player_BoundBoxCtrl = 0;
+  for (int i = 0; i < 6; i++) {
+    Enemy_BoundBoxCtrl[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_BoundBoxCtrl[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_BoundBoxCtrl[i] = 0;
   }
 
   for (int i = 0; i < 21; i++) {

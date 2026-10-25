@@ -172,7 +172,12 @@
 #define StompChainCounter                VAR(StompChainCounter)
 #define Player_CollisionBits             VAR(Player_CollisionBits)
 #define Enemy_CollisionBits              VAR_array(Enemy_CollisionBits)
-#define SprObj_BoundBoxCtrl              VAR_array(SprObj_BoundBoxCtrl)
+
+#define Player_BoundBoxCtrl              VAR(Player_BoundBoxCtrl)
+#define Enemy_BoundBoxCtrl               VAR_array(Enemy_BoundBoxCtrl)
+#define Fireball_BoundBoxCtrl            VAR_array(Fireball_BoundBoxCtrl)
+#define Misc_BoundBoxCtrl                VAR_array(Misc_BoundBoxCtrl)
+
 #define BoundingBoxCoords                VAR_array(BoundingBoxCoords)
 #define Block_Buffers                    VAR_array(Block_Buffers)
 #define BlockBufferColumnPos             VAR(BlockBufferColumnPos)
@@ -435,11 +440,6 @@
 #define Whirlpool_X                      Cannon_X
 #define Whirlpool_Length                 Cannon_Y
 #define Whirlpool_Flag                   Cannon_Timer[0]
-
-#define Player_BoundBoxCtrl              SprObj_BoundBoxCtrl[0]
-#define Enemy_BoundBoxCtrl               (SprObj_BoundBoxCtrl + 1)
-#define Fireball_BoundBoxCtrl            (SprObj_BoundBoxCtrl + 7)
-#define Misc_BoundBoxCtrl                (SprObj_BoundBoxCtrl + 9)
 
 #define Player_SprDataOffset             SprDataOffset[0]
 #define Enemy_SprDataOffset              (SprDataOffset + 1)

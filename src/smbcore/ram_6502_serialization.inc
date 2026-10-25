@@ -178,7 +178,10 @@ V_u8        (0x0490, Player_CollisionBits)
 
 V_u8_array  (0x0491, 6, Enemy_CollisionBits)
 
-V_u8_array  (0x0499, 18, SprObj_BoundBoxCtrl)
+V_u8        (0x0499, Player_BoundBoxCtrl)
+V_u8_array  (0x049A, 6, Enemy_BoundBoxCtrl)
+V_u8_array  (0x04A0, 2, Fireball_BoundBoxCtrl)
+V_u8_array  (0x04A2, 9, Misc_BoundBoxCtrl)
 
 V_u8_array  (0x0500, 0x1A0, Block_Buffers)
 
