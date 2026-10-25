@@ -50,8 +50,9 @@ V_i8_array (2, Fireball_Y_Speed)
 V_i8_array (4, Block_Y_Speed)
 V_i8_array (9, Misc_Y_Speed)
 
-// $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-// V_u8_array  (7, SprObject_Attrib)
+// $3C5-$3CA is Player_SprAttrib and Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+// V_u8        (Player_SprAttrib)
+// V_u8_array  (6, Enemy_SprAttrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -92,7 +93,7 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8_array  (0x63, VRAM_Data1)
 // V_u8_array  (0xC0, VRAM_Data2)
 
-// TODO: enable most of the page $0300 vars, except for SprObject_Attrib
+// TODO: enable most of the page $0300 vars
 // They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Data2 overflows
 
 // V_u8        (BowserBodyControls)

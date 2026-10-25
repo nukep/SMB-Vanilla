@@ -40,7 +40,8 @@ V_i8_array  (0X0440, 9, Misc_Y_Speed_frac)
 
 V_i8        (0x0705, Player_X_Speed_frac)
 
-V_u8_array  (0x03C4, 7, SprObject_Attrib)
+V_u8        (0x03C4, Player_SprAttrib)
+V_u8_array  (0x03C5, 6, Enemy_SprAttrib)
 
 V_u16       (0x006D, 0x0086, Player_X)
 V_u16_array (0x006E, 0x0087, 6, Enemy_X)

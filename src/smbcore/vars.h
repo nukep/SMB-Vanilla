@@ -102,7 +102,8 @@ struct SMB_vars {
   i8 Block_Y_Speed_frac[4];
   i8 Misc_Y_Speed_frac[9];
 
-  u8 SprObject_Attrib[7];
+  u8 Player_SprAttrib;
+  u8 Enemy_SprAttrib[6];
 
   u8 SprObj_BoundBoxCtrl[18];
 

@@ -137,7 +137,8 @@
 #define Block_Rel_YPos_2                 VAR(Block_Rel_YPos_2)
 #define Misc_Rel_YPos                    VAR(Misc_Rel_YPos)
 
-#define SprObject_Attrib                 VAR_array(SprObject_Attrib)
+#define Player_SprAttrib                 VAR(Player_SprAttrib)
+#define Enemy_SprAttrib                  VAR_array(Enemy_SprAttrib)
 #define Player_OffscreenBits             VAR(Player_OffscreenBits)
 #define Enemy_OffscreenBits              VAR(Enemy_OffscreenBits)
 #define FBall_OffscreenBits              VAR(FBall_OffscreenBits)
@@ -420,9 +421,6 @@
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)
 
 #define HammerThrowingTimer PlatformCollisionFlag
-
-#define Player_SprAttrib                 SprObject_Attrib[0]
-#define Enemy_SprAttrib                  (SprObject_Attrib + 1)
 
 #define RedPTroopaOrigXPos               Enemy_X_frac
 #define YPlatformTopYPos                 Enemy_X_frac
