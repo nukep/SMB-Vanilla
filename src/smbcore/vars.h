@@ -166,7 +166,10 @@ struct SMB_vars {
   u8 AttributeBuffer[7];
 
   u8 Player_X_frac;
-  u8 Enemy_X_frac[21];
+  u8 Enemy_X_frac[6];
+  u8 Fireball_X_frac[2];
+  u8 Block_X_frac[4];
+  u8 Misc_X_frac[9];
 
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;

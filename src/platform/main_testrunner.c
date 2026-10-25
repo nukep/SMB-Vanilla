@@ -139,7 +139,10 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         // This port doesn't touch them.
         // The original clears these by the next frame anyway.
         CMPVAR(Player_X_frac);
-        CMPVAR_ARRAY(Enemy_X_frac, 21);
+        CMPVAR_ARRAY(Enemy_X_frac, 6);
+        CMPVAR_ARRAY(Fireball_X_frac, 2);
+        CMPVAR_ARRAY(Block_X_frac, 4);
+        CMPVAR_ARRAY(Misc_X_frac, 9);
         CMPVAR_ARRAY(SprObject_Y_frac, 22);
         CMPVAR_ARRAY(Bubble_Y_frac, 3);
         CMPVAR_ARRAY(SprObject_Y_Speed_frac, 22);

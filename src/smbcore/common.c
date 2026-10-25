@@ -421,9 +421,18 @@ static void clear_vram_page(void) {
 // Sets all variables that would be in page $0400 to 0.
 static void clear_objects_page(void) {
   Player_X_frac = 0;
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as RedPTroopaOrigXPos, YPlatformTopYPos
     Enemy_X_frac[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Fireball_X_frac[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    Block_X_frac[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_X_frac[i] = 0;
   }
 
   Player_Y_frac = 0;

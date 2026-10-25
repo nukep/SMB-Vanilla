@@ -119,6 +119,9 @@
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
 #define Player_X_frac                    VAR_array(Player_X_frac)
 #define Enemy_X_frac                     VAR_array(Enemy_X_frac)
+#define Fireball_X_frac                  VAR_array(Fireball_X_frac)
+#define Block_X_frac                     VAR_array(Block_X_frac)
+#define Misc_X_frac                      VAR_array(Misc_X_frac)
 #define Unsigned_0x400                   VAR_array(Unsigned_0x400)
 #define SprObject_Y_frac                 VAR_array(SprObject_Y_frac)
 #define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
@@ -417,10 +420,6 @@
 
 #define RedPTroopaOrigXPos               Enemy_X_frac
 #define YPlatformTopYPos                 Enemy_X_frac
-
-#define Fireball_X_frac                  (Enemy_X_frac - 1 + 7)
-#define Block_X_frac                     (Enemy_X_frac - 1 + 9)
-#define Misc_X_frac                      (Enemy_X_frac - 1 + 13)
 
 #define Player_Y_frac                    SprObject_Y_frac[0]
 #define Enemy_Y_frac                     (SprObject_Y_frac + 1)

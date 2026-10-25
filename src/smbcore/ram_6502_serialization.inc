@@ -121,7 +121,10 @@ V_u8_array  (0x03F1, 2, Block_Orig_XPos)
 V_u8_array  (0x03F9, 7, AttributeBuffer)
 
 V_u8        (0x0400, Player_X_frac)
-V_u8_array  (0x0401, 21, Enemy_X_frac)
+V_u8_array  (0x0401, 6, Enemy_X_frac)
+V_u8_array  (0x0407, 2, Fireball_X_frac)
+V_u8_array  (0x0409, 4, Block_X_frac)
+V_u8_array  (0x040d, 9, Misc_X_frac)
 
 V_u8_array  (0x0416, 22, SprObject_Y_frac)
 
