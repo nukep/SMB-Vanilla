@@ -948,10 +948,10 @@ void smb1_GetEnemyOffscreenBits(u8 param_1);
 void smb1_GetBlockOffscreenBits(u8 param_1);
 #define GetBlockOffscreenBits smb1_GetBlockOffscreenBits
 
-u8 smb1_GetXOffscreenBits(u8 param_1);
+u8 smb1_GetXOffscreenBits(u16 param_1);
 #define GetXOffscreenBits smb1_GetXOffscreenBits
 
-u8 smb1_GetYOffscreenBits(u8 param_1);
+u8 smb1_GetYOffscreenBits(u16 param_1);
 #define GetYOffscreenBits smb1_GetYOffscreenBits
 
 

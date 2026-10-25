@@ -947,10 +947,10 @@ void smb2j_GetEnemyOffscreenBits(u8 param_1);
 void smb2j_GetBlockOffscreenBits(u8 param_1);
 #define GetBlockOffscreenBits smb2j_GetBlockOffscreenBits
 
-u8 smb2j_GetXOffscreenBits(u8 param_1);
+u8 smb2j_GetXOffscreenBits(u16 param_1);
 #define GetXOffscreenBits smb2j_GetXOffscreenBits
 
-u8 smb2j_GetYOffscreenBits(u8 param_1);
+u8 smb2j_GetYOffscreenBits(u16 param_1);
 #define GetYOffscreenBits smb2j_GetYOffscreenBits
 
 void smb2j_TitleScreenMode(void);

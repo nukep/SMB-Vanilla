@@ -2838,7 +2838,7 @@ void ScrollScreen(const u8 amount) {
 // SM2MAIN:7b58
 // Signature: [] -> []
 void ChkPOffscr(void) {
-  const u8 bits = GetXOffscreenBits(0);
+  const u8 bits = GetXOffscreenBits(Player_X);
 
   const bool b1 = (bits & 0x80) != 0;
   const bool b2 = (bits & 0x20) != 0;
@@ -10512,7 +10512,7 @@ void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
 // SM2MAIN:af11
 // Signature: [X] -> []
 void LargePlatformBoundBox(const u8 objoff) {
-  const u8 bVar1 = GetXOffscreenBits(objoff + 1);
+  const u8 bVar1 = GetXOffscreenBits(Enemy_X[objoff]);
   if (bVar1 >= 0xfe) {
     MoveBoundBoxOffscreen(objoff);
   } else {
@@ -10829,7 +10829,7 @@ void DrawLargePlatform(const u8 objoff) {
     SPRITE_ATTR(bVar3, i) = 2;
   }
 
-  const u8 xoffscrbits = GetXOffscreenBits(objoff+1);
+  const u8 xoffscrbits = GetXOffscreenBits(Enemy_X[objoff]);
   const u8 bVar1 = Enemy_SprDataOffset[objoff];
 
   // NES version is unrolled. We rolled up the loop in this port
@@ -12416,8 +12416,8 @@ void RelativeBlockPosition(const u8 objoff) {
 // Signature: [] -> []
 void GetPlayerOffscreenBits(void) {
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(0);
-  const u8 ybits = GetYOffscreenBits(0);
+  const u8 xbits = GetXOffscreenBits(Player_X);
+  const u8 ybits = GetYOffscreenBits(Player_Y);
   Player_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
@@ -12428,8 +12428,8 @@ void GetPlayerOffscreenBits(void) {
 void GetFireballOffscreenBits(const u8 param_1) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(param_1 + 7);
-  const u8 ybits = GetYOffscreenBits(param_1 + 7);
+  const u8 xbits = GetXOffscreenBits(Fireball_X[param_1]);
+  const u8 ybits = GetYOffscreenBits(Fireball_Y[param_1]);
   FBall_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
@@ -12440,8 +12440,8 @@ void GetFireballOffscreenBits(const u8 param_1) {
 void GetBubbleOffscreenBits(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(objoff + 22);
-  const u8 ybits = GetYOffscreenBits(objoff + 22);
+  const u8 xbits = GetXOffscreenBits(Bubble_X[objoff]);
+  const u8 ybits = GetYOffscreenBits(Bubble_Y[objoff]);
   Bubble_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
@@ -12452,8 +12452,8 @@ void GetBubbleOffscreenBits(const u8 objoff) {
 void GetMiscOffscreenBits(const u8 param_1) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(param_1 + 13);
-  const u8 ybits = GetYOffscreenBits(param_1 + 13);
+  const u8 xbits = GetXOffscreenBits(Misc_X[param_1]);
+  const u8 ybits = GetYOffscreenBits(Misc_Y[param_1]);
   Misc_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
@@ -12464,8 +12464,8 @@ void GetMiscOffscreenBits(const u8 param_1) {
 void GetEnemyOffscreenBits(const u8 param_1) {
   // NES note: GetEnemyOffscreenBits sets Y=1. Used by InitPlatformFall.
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(param_1 + 1);
-  const u8 ybits = GetYOffscreenBits(param_1 + 1);
+  const u8 xbits = GetXOffscreenBits(Enemy_X[param_1]);
+  const u8 ybits = GetYOffscreenBits(Enemy_Y[param_1]);
   Enemy_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
@@ -12475,21 +12475,21 @@ void GetEnemyOffscreenBits(const u8 param_1) {
 // Signature: [X] -> []
 void GetBlockOffscreenBits(const u8 param_1) {
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(param_1 + 9);
-  const u8 ybits = GetYOffscreenBits(param_1 + 9);
+  const u8 xbits = GetXOffscreenBits(Block_X[param_1]);
+  const u8 ybits = GetYOffscreenBits(Block_Y[param_1]);
   Block_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
 
 // SMB:f1f6
 // SM2MAIN:bedb
-// Signature: [X] -> [A]
-u8 GetXOffscreenBits(const u8 idx) {
+u8 GetXOffscreenBits(const u16 xpos) {
+  // Original signature: [X] -> [A]
   // This is very very simplified!
 
   const i16 sl = (i16)ScreenLeft;
   const i16 sr = (i16)ScreenRight;
-  const i16 x  = (i16)SprObject_X[idx];
+  const i16 x = (i16)xpos;
 
   const i16 diff_r = sr - x;
   const i16 diff_l = sl - x;
@@ -12542,11 +12542,11 @@ u8 GetXOffscreenBits(const u8 idx) {
 
 // SMB:f239
 // SM2MAIN:bf1e
-// Signature: [X] -> [A]
-u8 GetYOffscreenBits(const u8 idx) {
+u8 GetYOffscreenBits(const u16 ypos) {
+  // Original signature: [X] -> [A]
   // This is very very simplified!
 
-  const i16 y = (i16)SprObject_Y[idx];
+  const i16 y = (i16)ypos;
 
   // Note: The original SMB2J would check the top of the screen first, then the bottom.
   // The outcome is exactly the same.
