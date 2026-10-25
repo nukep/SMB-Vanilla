@@ -44,6 +44,26 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 #undef V_i16_array
 #undef V_bool_array
 
+  // Specialized deserialization
+
+#define BBOX_D(dst, addr) \
+  dst.tl_x = buf[(addr)]; \
+  dst.tl_y = buf[(addr) + 1]; \
+  dst.br_x = buf[(addr) + 2]; \
+  dst.br_y = buf[(addr) + 3]; \
+
+  BBOX_D(vars->Player_BoundingBox, 0x04ac);
+
+  for (int i = 0; i < 6; i++) {
+    BBOX_D(vars->Enemy_BoundingBox[i], 0x4b0 + i*4);
+  }
+  for (int i = 0; i < 2; i++) {
+    BBOX_D(vars->Fireball_BoundingBox[i], 0x4b0 + 6*4 + i*4);
+  }
+  for (int i = 0; i < 9; i++) {
+    BBOX_D(vars->Misc_BoundingBox[i], 0x4b0 + 6*4 + 2*4 + i*4);
+  }
+
   return true;
 }
 

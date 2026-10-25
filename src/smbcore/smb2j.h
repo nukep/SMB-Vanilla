@@ -365,9 +365,6 @@ i8 smb2j_MoveEnemyHorizontally(u8 param_1);
 i8 smb2j_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb2j_MovePlayerHorizontally
 
-void smb2j_MoveObjectHorizontally(u8 param_1);
-#define MoveObjectHorizontally smb2j_MoveObjectHorizontally
-
 void smb2j_MovePlayerVertically(void);
 #define MovePlayerVertically smb2j_MovePlayerVertically
 
@@ -391,9 +388,6 @@ void smb2j_MovePlatformDown(u8 param_1);
 
 void smb2j_MovePlatformUp(u8 param_1);
 #define MovePlatformUp smb2j_MovePlatformUp
-
-void smb2j_ImposeGravity(bool param_1,u8 param_2,u8 param_3,u8 param_4,i8 param_5);
-#define ImposeGravity smb2j_ImposeGravity
 
 void smb2j_EnemiesAndLoopsCore(u8 param_1);
 #define EnemiesAndLoopsCore smb2j_EnemiesAndLoopsCore
@@ -755,7 +749,7 @@ void smb2j_LargePlatformCollision(u8 param_1);
 void smb2j_SmallPlatformCollision(u8 param_1);
 #define SmallPlatformCollision smb2j_SmallPlatformCollision
 
-void smb2j_ProcLPlatCollisions(u8 param_1,u8 param_2,u8 param_3, u8 objoff);
+void smb2j_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
 #define ProcLPlatCollisions smb2j_ProcLPlatCollisions
 
 void smb2j_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);
@@ -857,19 +851,7 @@ void smb2j_SetupEOffsetFBBox(u8 param_1);
 void smb2j_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb2j_MoveBoundBoxOffscreen
 
-void smb2j_BoundingBoxCore(u8 param_1,u8 param_2);
-#define BoundingBoxCore smb2j_BoundingBoxCore
-
-void smb2j_CheckRightScreenBBox(u8 param_1);
-#define CheckRightScreenBBox smb2j_CheckRightScreenBBox
-
-bool smb2j_PlayerCollisionCore(u8 param_1);
-#define PlayerCollisionCore smb2j_PlayerCollisionCore
-
-bool smb2j_SprObjectCollisionCore(u8 param_1,u8 param_2);
-#define SprObjectCollisionCore smb2j_SprObjectCollisionCore
-
-struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_2,u8 param_3);
+struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
 #define BlockBufferCollision_coords smb2j_BlockBufferCollision_coords
 
 void smb2j_DrawVine(u8 param_1);
@@ -962,10 +944,10 @@ void smb2j_GetEnemyOffscreenBits(u8 param_1);
 void smb2j_GetBlockOffscreenBits(u8 param_1);
 #define GetBlockOffscreenBits smb2j_GetBlockOffscreenBits
 
-u8 smb2j_GetXOffscreenBits(u8 param_1);
+u8 smb2j_GetXOffscreenBits(u16 param_1);
 #define GetXOffscreenBits smb2j_GetXOffscreenBits
 
-u8 smb2j_GetYOffscreenBits(u8 param_1);
+u8 smb2j_GetYOffscreenBits(u16 param_1);
 #define GetYOffscreenBits smb2j_GetYOffscreenBits
 
 void smb2j_TitleScreenMode(void);

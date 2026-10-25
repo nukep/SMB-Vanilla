@@ -369,9 +369,6 @@ i8 smb1_MoveEnemyHorizontally(u8 param_1);
 i8 smb1_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb1_MovePlayerHorizontally
 
-void smb1_MoveObjectHorizontally(u8 param_1);
-#define MoveObjectHorizontally smb1_MoveObjectHorizontally
-
 void smb1_MovePlayerVertically(void);
 #define MovePlayerVertically smb1_MovePlayerVertically
 
@@ -395,9 +392,6 @@ void smb1_MovePlatformDown(u8 param_1);
 
 void smb1_MovePlatformUp(u8 param_1);
 #define MovePlatformUp smb1_MovePlatformUp
-
-void smb1_ImposeGravity(bool param_1,u8 param_2,u8 param_3,u8 param_4,i8 param_5);
-#define ImposeGravity smb1_ImposeGravity
 
 void smb1_EnemiesAndLoopsCore(u8 param_1);
 #define EnemiesAndLoopsCore smb1_EnemiesAndLoopsCore
@@ -756,7 +750,7 @@ void smb1_LargePlatformCollision(u8 param_1);
 void smb1_SmallPlatformCollision(u8 param_1);
 #define SmallPlatformCollision smb1_SmallPlatformCollision
 
-void smb1_ProcLPlatCollisions(u8 param_1,u8 param_2,u8 param_3, u8 objoff);
+void smb1_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
 #define ProcLPlatCollisions smb1_ProcLPlatCollisions
 
 void smb1_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);
@@ -858,19 +852,7 @@ void smb1_SetupEOffsetFBBox(u8 param_1);
 void smb1_MoveBoundBoxOffscreen(u8 param_1);
 #define MoveBoundBoxOffscreen smb1_MoveBoundBoxOffscreen
 
-void smb1_BoundingBoxCore(u8 param_1,u8 param_2);
-#define BoundingBoxCore smb1_BoundingBoxCore
-
-void smb1_CheckRightScreenBBox(u8 param_1);
-#define CheckRightScreenBBox smb1_CheckRightScreenBBox
-
-bool smb1_PlayerCollisionCore(u8 param_1);
-#define PlayerCollisionCore smb1_PlayerCollisionCore
-
-bool smb1_SprObjectCollisionCore(u8 param_1,u8 param_2);
-#define SprObjectCollisionCore smb1_SprObjectCollisionCore
-
-struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_2,u8 param_3);
+struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
 #define BlockBufferCollision_coords smb1_BlockBufferCollision_coords
 
 void smb1_DrawVine(u8 param_1);
@@ -963,10 +945,10 @@ void smb1_GetEnemyOffscreenBits(u8 param_1);
 void smb1_GetBlockOffscreenBits(u8 param_1);
 #define GetBlockOffscreenBits smb1_GetBlockOffscreenBits
 
-u8 smb1_GetXOffscreenBits(u8 param_1);
+u8 smb1_GetXOffscreenBits(u16 param_1);
 #define GetXOffscreenBits smb1_GetXOffscreenBits
 
-u8 smb1_GetYOffscreenBits(u8 param_1);
+u8 smb1_GetYOffscreenBits(u16 param_1);
 #define GetYOffscreenBits smb1_GetYOffscreenBits
 
 

@@ -3,6 +3,13 @@
 
 #include "base_public.h"
 
+struct SMB_boundingbox {
+  u8 tl_x;
+  u8 tl_y;
+  u8 br_x;
+  u8 br_y;
+};
+
 struct SMB_vars {
   // Pointers. Points to ROM data
   const u8 *AreaData;
@@ -33,7 +40,7 @@ struct SMB_vars {
   u8 Player_State;
   u8 Enemy_State[6];
   u8 Fireball_State[2];
-  u8 Block_State[2];
+  u8 Block_State[4];
   u8 Misc_State[9];
   u8 PlayerFacingDir;
   u8 FirebarSpinDirection[5];
@@ -44,33 +51,80 @@ struct SMB_vars {
   u8 Player_MovingDir;
   u8 Enemy_MovingDir[6];         // as many as Enemy_ID
 
-  u16 SprObject_X[25];           // 3 more, because of bubbles
-  u16 SprObject_Y[25];           // 3 more, because of bubbles
-  u8 SprObject_Y_frac[22];
+  u16 Player_X;
+  u16 Enemy_X[6];
+  u16 Fireball_X[2];
+  u16 Block_X[4];
+  u16 Misc_X[9];
+  u16 Bubble_X[3];
+
+  u16 Player_Y;
+  u16 Enemy_Y[6];
+  u16 Fireball_Y[2];
+  u16 Block_Y[4];
+  u16 Misc_Y[9];
+  u16 Bubble_Y[3];
+
+  u8 Player_Y_frac;
+  u8 Enemy_Y_frac[6];
+  u8 Fireball_Y_frac[2];
+  u8 Block_Y_frac[4];
+  u8 Misc_Y_frac[9];
   u8 Bubble_Y_frac[3];
 
+  i8 Player_X_Speed;
   union {
-    i8 SprObject_X_Speed[22];
+    i8 Enemy_X_Speed[6];
     // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x57[22];
+    u8 Unsigned_0x58[6];
   };
+  i8 Fireball_X_Speed[2];
+  i8 Block_X_Speed[4];
+  i8 Misc_X_Speed[9];
 
+  i8 Player_Y_Speed;
   union {
-    i8 SprObject_Y_Speed[22];
+    i8 Enemy_Y_Speed[6];
     // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x9F[22];
+    u8 Unsigned_0xA0[6];
   };
+  i8 Fireball_Y_Speed[2];
+  i8 Block_Y_Speed[4];
+  i8 Misc_Y_Speed[9];
+
+  i8 Player_Y_Speed_frac;
   union {
-    i8 SprObject_Y_Speed_frac[22];
-    u8 Unsigned_0x433[22];
+    i8 Enemy_Y_Speed_frac[6];
+    // temporary, just so it doesn't inherit the signedness
+    u8 Unsigned_0x434[6];
   };
+  i8 Fireball_Y_Speed_frac[2];
+  i8 Block_Y_Speed_frac[4];
+  i8 Misc_Y_Speed_frac[9];
 
-  u8 SprObject_Rel_XPos[7];
-  u8 SprObject_Rel_YPos[7];
+  u8 Player_SprAttrib;
+  u8 Enemy_SprAttrib[6];
 
-  u8 SprObject_Attrib[7];
+  u8 Player_BoundBoxCtrl;
+  u8 Enemy_BoundBoxCtrl[6];
+  u8 Fireball_BoundBoxCtrl[2];
+  u8 Misc_BoundBoxCtrl[9];
 
-  u8 SprObj_BoundBoxCtrl[18];
+  u8 Player_Rel_XPos;
+  u8 Enemy_Rel_XPos;
+  u8 Fireball_Rel_XPos;
+  u8 Bubble_Rel_XPos;
+  u8 Block_Rel_XPos;
+  u8 Block_Rel_XPos_2;
+  u8 Misc_Rel_XPos;
+
+  u8 Player_Rel_YPos;
+  u8 Enemy_Rel_YPos;
+  u8 Fireball_Rel_YPos;
+  u8 Bubble_Rel_YPos;
+  u8 Block_Rel_YPos;
+  u8 Block_Rel_YPos_2;
+  u8 Misc_Rel_YPos;
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;
@@ -146,7 +200,10 @@ struct SMB_vars {
   u8 AttributeBuffer[7];
 
   u8 Player_X_frac;
-  u8 Enemy_X_frac[21];
+  u8 Enemy_X_frac[6];
+  u8 Fireball_X_frac[2];
+  u8 Block_X_frac[4];
+  u8 Misc_X_frac[9];
 
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;
@@ -162,7 +219,10 @@ struct SMB_vars {
 
   u8 Enemy_CollisionBits[6];
 
-  u8 BoundingBoxCoords[21*4];
+  struct SMB_boundingbox Player_BoundingBox;
+  struct SMB_boundingbox Enemy_BoundingBox[6];
+  struct SMB_boundingbox Fireball_BoundingBox[2];
+  struct SMB_boundingbox Misc_BoundingBox[9];
 
   u8 Block_Buffers[0x1A0];
 
@@ -191,7 +251,14 @@ struct SMB_vars {
   u8 ChangeAreaTimer;
   u8 SprShuffleAmtOffset;
   u8 SprShuffleAmt[3];
-  u8 SprDataOffset[24];
+
+  u8 Player_SprDataOffset;
+  u8 Enemy_SprDataOffset[7];    // +1, because SpriteShuffler() reads Enemy_SprDataOffset[6]
+  u8 Block_SprDataOffset[2];
+  u8 Bubble_SprDataOffset[3];
+  u8 FBall_SprDataOffset[2];
+  u8 Misc_SprDataOffset[9];
+
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;
   i8 Player_X_Scroll;

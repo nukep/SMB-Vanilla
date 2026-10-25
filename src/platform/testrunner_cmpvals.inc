@@ -13,7 +13,7 @@ V_u8_array  (6, Enemy_ID)
 V_u8        (Player_State)
 V_u8_array  (6, Enemy_State)
 V_u8_array  (2, Fireball_State)
-V_u8_array  (2, Block_State)
+V_u8_array  (4, Block_State)
 V_u8_array  (9, Misc_State)
 V_u8        (PlayerFacingDir)
 V_u8_array  (5, FirebarSpinDirection)
@@ -24,13 +24,35 @@ V_u8_array  (6, HammerBroJumpTimer)
 V_u8        (Player_MovingDir)
 V_u8_array  (6, Enemy_MovingDir)
 
-V_i8_array  (22, SprObject_X_Speed)
+V_u16       (Player_X)
+V_u16_array (6, Enemy_X)
+V_u16_array (2, Fireball_X)
+V_u16_array (4, Block_X)
+V_u16_array (9, Misc_X)
+V_u16_array (3, Bubble_X)
 
-V_u16_array (25, SprObject_X)
+V_u16       (Player_Y)
+V_u16_array (6, Enemy_Y)
+V_u16_array (2, Fireball_Y)
+V_u16_array (4, Block_Y)
+V_u16_array (9, Misc_Y)
+V_u16_array (3, Bubble_Y)
 
-V_i8_array  (22, SprObject_Y_Speed)
+V_i8       (Player_X_Speed)
+V_i8_array (6, Enemy_X_Speed)
+V_i8_array (2, Fireball_X_Speed)
+V_i8_array (4, Block_X_Speed)
+V_i8_array (9, Misc_X_Speed)
 
-V_u16_array (25, SprObject_Y)
+V_i8       (Player_Y_Speed)
+V_i8_array (6, Enemy_Y_Speed)
+V_i8_array (2, Fireball_Y_Speed)
+V_i8_array (4, Block_Y_Speed)
+V_i8_array (9, Misc_Y_Speed)
+
+// $3C5-$3CA is Player_SprAttrib and Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+// V_u8        (Player_SprAttrib)
+// V_u8_array  (6, Enemy_SprAttrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -71,7 +93,7 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8_array  (0x63, VRAM_Data1)
 // V_u8_array  (0xC0, VRAM_Data2)
 
-// TODO: enable most of the page $0300 vars, except for SprObject_Attrib
+// TODO: enable most of the page $0300 vars
 // They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Data2 overflows
 
 // V_u8        (BowserBodyControls)
@@ -93,13 +115,22 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8_array  (5, PlatformCollisionFlag)
 //
 //
-// V_u8_array  (7, SprObject_Rel_XPos)
-//
-// V_u8_array  (7, SprObject_Rel_YPos)
-//
-// $3C4-$3CA is SprObject_Attrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-// V_u8_array  (7, SprObject_Attrib)
-//
+// V_u8        (Player_Rel_XPos)
+// V_u8        (Enemy_Rel_XPos)
+// V_u8        (Fireball_Rel_XPos)
+// V_u8        (Bubble_Rel_XPos)
+// V_u8        (Block_Rel_XPos)
+// V_u8        (Block_Rel_XPos_2)
+// V_u8        (Misc_Rel_XPos)
+
+// V_u8        (Player_Rel_YPos)
+// V_u8        (Enemy_Rel_YPos)
+// V_u8        (Fireball_Rel_YPos)
+// V_u8        (Bubble_Rel_YPos)
+// V_u8        (Block_Rel_YPos)
+// V_u8        (Block_Rel_YPos_2)
+// V_u8        (Misc_Rel_YPos)
+
 // V_u8        (Player_OffscreenBits)
 // V_u8        (Enemy_OffscreenBits)
 // V_u8        (FBall_OffscreenBits)
@@ -133,8 +164,10 @@ V_u8        (Player_CollisionBits)
 
 V_u8_array  (6, Enemy_CollisionBits)
 
-V_u8_array  (18, SprObj_BoundBoxCtrl)
-V_u8_array  (21*4, BoundingBoxCoords)
+V_u8        (Player_BoundBoxCtrl)
+V_u8_array  (6, Enemy_BoundBoxCtrl)
+V_u8_array  (2, Fireball_BoundBoxCtrl)
+V_u8_array  (9, Misc_BoundBoxCtrl)
 
 V_u8_array  (0x1A0, Block_Buffers)
 
@@ -163,7 +196,14 @@ V_u8        (BitMFilter)
 V_u8        (ChangeAreaTimer)
 V_u8        (SprShuffleAmtOffset)
 V_u8_array  (3, SprShuffleAmt)
-V_u8_array  (24, SprDataOffset)
+
+V_u8        (Player_SprDataOffset)
+V_u8_array  (7, Enemy_SprDataOffset)
+V_u8_array  (2, Block_SprDataOffset)
+V_u8_array  (3, Bubble_SprDataOffset)
+V_u8_array  (2, FBall_SprDataOffset)
+V_u8_array  (9, Misc_SprDataOffset)
+
 // V_u8        (SavedJoypadBits1)
 // V_u8        (SavedJoypadBits2)
 V_i8        (Player_X_Scroll)
