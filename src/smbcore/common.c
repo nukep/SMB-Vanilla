@@ -234,95 +234,79 @@ static void clear_zero_one_pages(void) {
   Left_Right_Buttons = BUTTON_NONE;
   PreviousA_B_Buttons = BUTTON_NONE;
   GameEngineSubroutine = GR_UNK_0;
+
+  Player_MovingDir = 0;
+  Player_X_Speed = 0;
+
+  Player_X = 0;
+  Player_Y = 0;
+
+  Player_State = PLAYERSTATE_UNK_0;
+
+  Player_Y_Speed = 0;
+
+  PlayerFacingDir = 0;
+
   for (int i = 0; i < 6; i++) {
     Enemy_Flag[i] = 0;
-  }
-  for (int i = 0; i < 6; i++) {
     Enemy_ID[i] = A_GREEN_KOOPA;
-  }
-  Player_State = PLAYERSTATE_UNK_0;
-  for (int i = 0; i < 6; i++) {
     Enemy_State[i] = 0;
+    Enemy_MovingDir[i] = 0;
+
+    // Note: reuses same memory as BlooperMoveSpeed, CheepCheepMoveMFlag, ExplosionGfxCounter, FirebarSpinState_Low, Jumpspring_FixedYPos, LakituMoveSpeed, PiranhaPlant_Y_Speed, RedPTroopaCenterYPos, XMoveSecondaryCounter, YPlatformCenterYPos
+    Enemy_X_Speed[i] = 0;
+
+    // Note: reuses same memory as BlooperMoveCounter, ExplosionTimerCounter, FirebarSpinState_High, LakituMoveDirection, PiranhaPlant_MoveFlag, XMovePrimaryCounter
+    Enemy_Y_Speed[i] = 0;
+
+    Enemy_X[i] = 0;
+    Enemy_Y[i] = 0;
+
+    FloateyNum_Control[i] = 0;
+    FloateyNum_X_Pos[i] = 0;
+    FloateyNum_Y_Pos[i] = 0;
+    ShellChainCounter[i] = 0;
+    FloateyNum_Timer[i] = 0;
+
+    HammerBroJumpTimer[i] = 0;
   }
+
   for (int i = 0; i < 2; i++) {
     Fireball_State[i] = 0;
+    FireballBouncingFlag[i] = 0;
+    Fireball_X_Speed[i] = 0;
+    Fireball_Y_Speed[i] = 0;
+    Fireball_X[i] = 0;
+    Fireball_Y[i] = 0;
   }
+
   for (int i = 0; i < 4; i++) {
     Block_State[i] = 0;
+    Block_X_Speed[i] = 0;
+    Block_Y_Speed[i] = 0;
+    Block_X[i] = 0;
+    Block_Y[i] = 0;
   }
+
   for (int i = 0; i < 9; i++) {
     Misc_State[i] = 0;
+    Misc_X_Speed[i] = 0;
+    Misc_Y_Speed[i] = 0;
+    Misc_X[i] = 0;
+    Misc_Y[i] = 0;
   }
-  PlayerFacingDir = 0;
+
+  for (int i = 0; i < 3; i++) {
+    Bubble_X[i] = 0;
+    Bubble_Y[i] = 0;
+  }
+
   for (int i = 0; i < 5; i++) {
     // Note: reuses same memory as VictoryDestPageLoc, VictoryWalkControl
     FirebarSpinDirection[i] = 0;
   }
 
   PowerUpType = POWERUP_MUSHROOM;
-  for (int i = 0; i < 2; i++) {
-    FireballBouncingFlag[i] = 0;
-  }
-  for (int i = 0; i < 6; i++) {
-    HammerBroJumpTimer[i] = 0;
-  }
-  Player_MovingDir = 0;
-  for (int i = 0; i < 6; i++) {
-    Enemy_MovingDir[i] = 0;
-  }
-
-  Player_X_Speed = 0;
-  for (int i = 0; i < 6; i++) {
-    // Note: reuses same memory as BlooperMoveSpeed, CheepCheepMoveMFlag, ExplosionGfxCounter, FirebarSpinState_Low, Jumpspring_FixedYPos, LakituMoveSpeed, PiranhaPlant_Y_Speed, RedPTroopaCenterYPos, XMoveSecondaryCounter, YPlatformCenterYPos
-    Enemy_X_Speed[i] = 0;
-  }
-  for (int i = 0; i < 2; i++) {
-    Fireball_X_Speed[i] = 0;
-  }
-  for (int i = 0; i < 4; i++) {
-    Block_X_Speed[i] = 0;
-  }
-  for (int i = 0; i < 9; i++) {
-    Misc_X_Speed[i] = 0;
-  }
-
-  Player_X = 0;
-  Player_Y = 0;
-  for (int i = 0; i < 6; i++) {
-    Enemy_X[i] = 0;
-    Enemy_Y[i] = 0;
-  }
-  for (int i = 0; i < 2; i++) {
-    Fireball_X[i] = 0;
-    Fireball_Y[i] = 0;
-  }
-  for (int i = 0; i < 4; i++) {
-    Block_X[i] = 0;
-    Block_Y[i] = 0;
-  }
-  for (int i = 0; i < 9; i++) {
-    Misc_X[i] = 0;
-    Misc_Y[i] = 0;
-  }
-  for (int i = 0; i < 3; i++) {
-    Bubble_X[i] = 0;
-    Bubble_Y[i] = 0;
-  }
-
-  Player_Y_Speed = 0;
-  for (int i = 0; i < 6; i++) {
-    // Note: reuses same memory as BlooperMoveCounter, ExplosionTimerCounter, FirebarSpinState_High, LakituMoveDirection, PiranhaPlant_MoveFlag, XMovePrimaryCounter
-    Enemy_Y_Speed[i] = 0;
-  }
-  for (int i = 0; i < 2; i++) {
-    Fireball_Y_Speed[i] = 0;
-  }
-  for (int i = 0; i < 4; i++) {
-    Block_Y_Speed[i] = 0;
-  }
-  for (int i = 0; i < 9; i++) {
-    Misc_Y_Speed[i] = 0;
-  }
 
   AreaData = 0;
   EnemyData = 0;
@@ -347,14 +331,6 @@ static void clear_zero_one_pages(void) {
   VerticalFlipFlag = 0;
   FlagpoleFNum_Y_f = 0;
   FlagpoleScore = 0;
-
-  for (int i = 0; i < 6; i++) {
-    FloateyNum_Control[i] = 0;
-    FloateyNum_X_Pos[i] = 0;
-    FloateyNum_Y_Pos[i] = 0;
-    ShellChainCounter[i] = 0;
-    FloateyNum_Timer[i] = 0;
-  }
 }
 
 // Sets all variables that would be in page $0300 to 0.
