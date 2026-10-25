@@ -3785,7 +3785,8 @@ void FireballObjCore(const u8 objoff) {
   const u8 in_r01 = 0;
   imposegravity_fireball(objoff, 0, 0x50, in_r01, 3);
 
-  MoveObjectHorizontally(objoff + 7);
+  // Inlined: MoveObjectHorizontally
+  add_16_8_frac_2(&Fireball_X[objoff], &Fireball_X_frac[objoff], Fireball_X_Speed[objoff] * 16);
 
   RelativeFireballPosition(objoff);
   GetFireballOffscreenBits(objoff);
@@ -4383,7 +4384,10 @@ static inline void ProcHammerObj(const u8 objoff) {
       const u8 in_r01 = 0xf;
       imposegravity_misc(objoff, 0, 0x10, in_r01, 4);
 
-      MoveObjectHorizontally(objoff + 0xd);
+      // Inlined: MoveObjectHorizontally
+      add_16_8_frac_2(&Misc_X[objoff], &Misc_X_frac[objoff],
+                      Misc_X_Speed[objoff] * 16);
+
       PlayerHammerCollision(objoff);
     } else {
       const u8 owner = HammerEnemyOffset[objoff];
@@ -4955,12 +4959,16 @@ void BlockObjectsCore(const u8 objoff) {
     // Inlined: ImposeGravityBlock
     imposegravity_block(objoff, 0, 0x50, 0, 8);
 
-    MoveObjectHorizontally(objoff + 9);
+    // Inlined: MoveObjectHorizontally
+    add_16_8_frac_2(&Block_X[objoff], &Block_X_frac[objoff],
+                    Block_X_Speed[objoff] * 16);
 
     // Inlined: ImposeGravityBlock
     imposegravity_block(objoff + 2, 0, 0x50, 0, 8);
 
-    MoveObjectHorizontally(objoff + 9 + 2);
+    // Inlined: MoveObjectHorizontally
+    add_16_8_frac_2(&Block_X[objoff + 2], &Block_X_frac[objoff + 2],
+                    Block_X_Speed[objoff + 2] * 16);
 
     RelativeBlockPosition(objoff);
     GetBlockOffscreenBits(objoff);
@@ -5071,20 +5079,6 @@ i8 MovePlayerHorizontally(void) {
                   speed_16);
 
   return (Player_X & 0xff) - old_x;
-}
-
-
-// SMB:bf0f
-// SM2MAIN:8ae0
-// Signature: [X] -> []
-void MoveObjectHorizontally(const u8 param_1) {
-  expect(param_1 != 0);
-  const u8 idx = param_1 - 1;
-
-  const i32 speed_16 = Enemy_X_Speed[idx] * 16;
-
-  add_16_8_frac_2(&Enemy_X[idx], &Enemy_X_frac[idx],
-                  speed_16);
 }
 
 

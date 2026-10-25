@@ -418,6 +418,10 @@
 #define RedPTroopaOrigXPos               Enemy_X_frac
 #define YPlatformTopYPos                 Enemy_X_frac
 
+#define Fireball_X_frac                  (Enemy_X_frac - 1 + 7)
+#define Block_X_frac                     (Enemy_X_frac - 1 + 9)
+#define Misc_X_frac                      (Enemy_X_frac - 1 + 13)
+
 #define Player_Y_frac                    SprObject_Y_frac[0]
 #define Enemy_Y_frac                     (SprObject_Y_frac + 1)
 #define Fireball_Y_frac                  (SprObject_Y_frac + 7)

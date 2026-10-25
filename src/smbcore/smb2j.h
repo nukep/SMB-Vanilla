@@ -365,9 +365,6 @@ i8 smb2j_MoveEnemyHorizontally(u8 param_1);
 i8 smb2j_MovePlayerHorizontally(void);
 #define MovePlayerHorizontally smb2j_MovePlayerHorizontally
 
-void smb2j_MoveObjectHorizontally(u8 param_1);
-#define MoveObjectHorizontally smb2j_MoveObjectHorizontally
-
 void smb2j_MovePlayerVertically(void);
 #define MovePlayerVertically smb2j_MovePlayerVertically
 
