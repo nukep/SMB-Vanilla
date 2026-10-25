@@ -47,7 +47,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
   // Specialized deserialization
 
   // BoundingBoxCoords: 0x04ac
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 18; i++) {
     vars->BoundingBoxCoords[i].tl_x = buf[0x04ac + i*4 + 0];
     vars->BoundingBoxCoords[i].tl_y = buf[0x04ac + i*4 + 1];
     vars->BoundingBoxCoords[i].br_x = buf[0x04ac + i*4 + 2];

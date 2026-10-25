@@ -497,7 +497,7 @@ static void clear_objects_page(void) {
     Misc_BoundBoxCtrl[i] = 0;
   }
 
-  for (int i = 0; i < 21; i++) {
+  for (int i = 0; i < 18; i++) {
     BoundingBoxCoords[i].tl_x = 0;
     BoundingBoxCoords[i].tl_y = 0;
     BoundingBoxCoords[i].br_x = 0;
