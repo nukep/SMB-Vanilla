@@ -248,7 +248,14 @@ struct SMB_vars {
   u8 ChangeAreaTimer;
   u8 SprShuffleAmtOffset;
   u8 SprShuffleAmt[3];
-  u8 SprDataOffset[24];
+
+  u8 Player_SprDataOffset;
+  u8 Enemy_SprDataOffset[7];    // +1, because SpriteShuffler() reads Enemy_SprDataOffset[6]
+  u8 Block_SprDataOffset[2];
+  u8 Bubble_SprDataOffset[3];
+  u8 FBall_SprDataOffset[2];
+  u8 Misc_SprDataOffset[9];
+
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;
   i8 Player_X_Scroll;

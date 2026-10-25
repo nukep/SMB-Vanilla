@@ -205,7 +205,14 @@
 #define ChangeAreaTimer                  VAR(ChangeAreaTimer)
 #define SprShuffleAmtOffset              VAR(SprShuffleAmtOffset)
 #define SprShuffleAmt                    VAR_array(SprShuffleAmt)
-#define SprDataOffset                    VAR_array(SprDataOffset)
+
+#define Player_SprDataOffset             VAR(Player_SprDataOffset)
+#define Enemy_SprDataOffset              VAR_array(Enemy_SprDataOffset)
+#define Block_SprDataOffset              VAR_array(Block_SprDataOffset)
+#define Bubble_SprDataOffset             VAR_array(Bubble_SprDataOffset)
+#define FBall_SprDataOffset              VAR_array(FBall_SprDataOffset)
+#define Misc_SprDataOffset               VAR_array(Misc_SprDataOffset)
+
 #define SavedJoypadBits1                 VAR(SavedJoypadBits1)
 #define SavedJoypadBits2                 VAR(SavedJoypadBits2)
 #define Player_X_Scroll                  VAR(Player_X_Scroll)
@@ -441,13 +448,7 @@
 #define Whirlpool_Length                 Cannon_Y
 #define Whirlpool_Flag                   Cannon_Timer[0]
 
-#define Player_SprDataOffset             SprDataOffset[0]
-#define Enemy_SprDataOffset              (SprDataOffset + 1)
-#define Block_SprDataOffset              (SprDataOffset + 8)
 #define Alt_SprDataOffset                Block_SprDataOffset
-#define Bubble_SprDataOffset             (SprDataOffset + 10)
-#define FBall_SprDataOffset              (SprDataOffset + 13)
-#define Misc_SprDataOffset               (SprDataOffset + 15)
 
 #define FrenzyEnemyTimer                 EnemyFrameTimer[5]
 

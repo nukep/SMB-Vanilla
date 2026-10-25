@@ -557,8 +557,20 @@ static void clear_extra1(void) {
   }
 
   Player_SprDataOffset = 0;
-  for (int i = 0; i < 23; i++) {
+  for (int i = 0; i < 7; i++) {
     Enemy_SprDataOffset[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    Block_SprDataOffset[i] = 0;
+  }
+  for (int i = 0; i < 3; i++) {
+    Bubble_SprDataOffset[i] = 0;
+  }
+  for (int i = 0; i < 2; i++) {
+    FBall_SprDataOffset[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) {
+    Misc_SprDataOffset[i] = 0;
   }
 
   SavedJoypadBits1 = 0;
@@ -1260,31 +1272,47 @@ void PauseRoutine(void) {
   }
 }
 
+static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
+  if (*offset >= 0x28) {
+    int new_offset = (int)*offset + (int)amount;
+    if (new_offset >= 256) {
+      new_offset = (new_offset % 256) + 40;
+    }
+    *offset = (u8)new_offset;
+  }
+}
 
 // SMB:81c6
 // SM2MAIN:622d
 // Signature: [] -> []
 void SpriteShuffler(void) {
-  for (int j = 0; j < 15; j++) {
-    const int i = 14 - j;
-
-    if (SprDataOffset[i] >= 0x28) {
-      int amount = (int)SprDataOffset[i] + (int)SprShuffleAmt[SprShuffleAmtOffset];
-      if (amount >= 256) {
-        amount = (amount % 256) + 40;
-      }
-      SprDataOffset[i] = (u8)amount;
-    }
+  const u8 amount = SprShuffleAmt[SprShuffleAmtOffset];
+  sprite_shuffler_helper(&Player_SprDataOffset, amount);
+  for (int i = 0; i < 7; i++) {
+    sprite_shuffler_helper(&Enemy_SprDataOffset[i], amount);
+  }
+  for (int i = 0; i < 2; i++) {
+    sprite_shuffler_helper(&Block_SprDataOffset[i], amount);
+  }
+  for (int i = 0; i < 3; i++) {
+    sprite_shuffler_helper(&Bubble_SprDataOffset[i], amount);
+  }
+  for (int i = 0; i < 2; i++) {
+    sprite_shuffler_helper(&FBall_SprDataOffset[i], amount);
+  }
+  for (int i = 0; i < 9; i++) {
+    sprite_shuffler_helper(&Misc_SprDataOffset[i], amount);
   }
 
   SprShuffleAmtOffset += 1;
   if (SprShuffleAmtOffset == 3) {
     SprShuffleAmtOffset = 0;
   }
+
   for (int i = 0; i < 3; i++) {
-    FBall_SprDataOffset[i*3 + 2]     = Enemy_SprDataOffset[i + 4];
-    FBall_SprDataOffset[i*3 + 2 + 1] = Enemy_SprDataOffset[i + 4] + 8;
-    Misc_SprDataOffset[i*3 + 2]      = Enemy_SprDataOffset[i + 4] + 16;
+    Misc_SprDataOffset[i*3 + 0] = Enemy_SprDataOffset[i + 4];
+    Misc_SprDataOffset[i*3 + 1] = Enemy_SprDataOffset[i + 4] + 8;
+    Misc_SprDataOffset[i*3 + 2] = Enemy_SprDataOffset[i + 4] + 16;
   }
 }
 
@@ -2343,13 +2371,20 @@ void SecondaryGameSetup(void) {
   SprShuffleAmt[1] = 0x48;
   SprShuffleAmt[0] = 0x58;
 
-  static const u8 default_spr_indices[15] = {
-    1, 12, 18, 24, 30, 36, 42, 48, 54, 58, 9, 62, 63, 10, 11
-  };
-
-  for (int i = 0; i < 15; i++) {
-    SprDataOffset[i] = default_spr_indices[i]*4;
+  Player_SprDataOffset = 1*4;
+  for (int i = 0; i < 7; i++) {
+    // 12 18 24 30 36 42 48
+    Enemy_SprDataOffset[i] = (2*6 + i*6)*4;
   }
+  for (int i = 0; i < 2; i++) {
+    // 54 58
+    Block_SprDataOffset[i] = (9*6 + i*4)*4;
+  }
+  Bubble_SprDataOffset[0] = 9*4;
+  Bubble_SprDataOffset[1] = 62*4;
+  Bubble_SprDataOffset[2] = 63*4;
+  FBall_SprDataOffset[0] = 10*4;
+  FBall_SprDataOffset[1] = 11*4;
 
 #ifdef SMB1_MODE
   SPRITE_Y(0, 0)    = 24;
