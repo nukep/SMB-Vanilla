@@ -20,6 +20,13 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_i8    (Enemy_X_Speed)
   V_soa_i8    (Enemy_Y_Speed)
 
+  // Checked conditionally
+  if (!drawing_titlescreen) {
+    V_soa_u8    (Enemy_X_frac)
+    V_soa_u8    (Enemy_Y_frac)
+    V_soa_i8    (Enemy_Y_Speed_frac)
+  }
+
   // Note: $3C5-$3CA is Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
   // V_soa_u8    (Enemy_SprAttrib)
 
@@ -47,6 +54,13 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
   V_soa_u8    (Fireball_BoundBoxCtrl)
   V_soa_u8    (FBall_SprDataOffset)
   V_soa_bool  (FireballBouncingFlag)
+
+  // Checked conditionally
+  if (!drawing_titlescreen) {
+    V_soa_u8    (Fireball_X_frac)
+    V_soa_u8    (Fireball_Y_frac)
+    V_soa_i8    (Fireball_Y_Speed_frac)
+  }
 V_struct_end
 
 V_struct_begin(4, Blocks, struct SMB_block)
@@ -55,6 +69,13 @@ V_struct_begin(4, Blocks, struct SMB_block)
   V_soa_u16   (Block_Y)
   V_soa_i8    (Block_X_Speed)
   V_soa_i8    (Block_Y_Speed)
+
+  // Checked conditionally
+  if (!drawing_titlescreen) {
+    V_soa_u8    (Block_X_frac)
+    V_soa_u8    (Block_Y_frac)
+    V_soa_i8    (Block_Y_Speed_frac)
+  }
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
@@ -67,12 +88,24 @@ V_struct_begin(9, Miscs, struct SMB_misc)
   V_soa_u8    (HammerEnemyOffset)
   V_soa_bool  (Misc_Collision_Flag)
   V_soa_u8    (Misc_SprDataOffset)
+
+  // Checked conditionally
+  if (!drawing_titlescreen) {
+    V_soa_u8    (Misc_X_frac)
+    V_soa_u8    (Misc_Y_frac)
+    V_soa_i8    (Misc_Y_Speed_frac)
+  }
 V_struct_end
 
 V_struct_begin(3, Bubbles, struct SMB_bubble)
   V_soa_u16   (Bubble_X)
   V_soa_u16   (Bubble_Y)
   V_soa_u8    (Bubble_SprDataOffset)
+
+  // Checked conditionally
+  if (!drawing_titlescreen) {
+    V_soa_u8    (Bubble_Y_frac)
+  }
 V_struct_end
 
 V_struct_begin(6, Cannons, struct SMB_cannon)

@@ -139,6 +139,14 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 
 #define V_struct_end }
 
+      // If it's 5, it's drawing the title screen.
+      // The original would use this area of memory, but this port does not.
+      // The SMB1 title screen overwrites these in the original,
+      // because the memory overlaps them.
+      // This port doesn't touch them.
+      // The original clears these by the next frame anyway.
+      const bool drawing_titlescreen = movie_vars.VRAM_Buffer_AddrCtrl == 5;
+
 #include "testrunner_cmpvals.inc"
 
 #undef V_u8
@@ -154,33 +162,11 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 
       // Specialized comparisons
 
-      if (movie_vars.VRAM_Buffer_AddrCtrl != 5) {
-        // If it's 5, it's drawing the title screen.
-        // The original would use this area of memory, but this port does not.
+      if (!drawing_titlescreen) {
         CMPVAR_ARRAY(VRAM_Data1, 0x40);
-
-        // The SMB1 title screen overwrites these in the original,
-        // because the memory overlaps them.
-        // This port doesn't touch them.
-        // The original clears these by the next frame anyway.
         CMPVAR(Player_X_frac);
-        CMPVAR_ARRAY(Enemy_X_frac, 6);
-        CMPVAR_ARRAY(Fireball_X_frac, 2);
-        CMPVAR_ARRAY(Block_X_frac, 4);
-        CMPVAR_ARRAY(Misc_X_frac, 9);
-
         CMPVAR(Player_Y_frac);
-        CMPVAR_ARRAY(Enemy_Y_frac, 6);
-        CMPVAR_ARRAY(Fireball_Y_frac, 2);
-        CMPVAR_ARRAY(Block_Y_frac, 4);
-        CMPVAR_ARRAY(Misc_Y_frac, 9);
-        CMPVAR_ARRAY(Bubble_Y_frac, 3);
-
         CMPVAR(Player_Y_Speed_frac)
-        CMPVAR_ARRAY(Enemy_Y_Speed_frac, 6);
-        CMPVAR_ARRAY(Fireball_Y_Speed_frac, 2);
-        CMPVAR_ARRAY(Block_Y_Speed_frac, 4);
-        CMPVAR_ARRAY(Misc_Y_Speed_frac, 9);
       }
 
       CMPVAR(Player_BoundingBox.tl_x);
