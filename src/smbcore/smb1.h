@@ -268,7 +268,7 @@ void smb1_ImposeFriction(u8 param_1);
 void smb1_ProcFireball_Bubble(void);
 #define ProcFireball_Bubble smb1_ProcFireball_Bubble
 
-void smb1_FireballObjCore(u8 param_1);
+void smb1_FireballObjCore(struct SMB_fireball *fireball);
 #define FireballObjCore smb1_FireballObjCore
 
 void smb1_BubbleCheck(struct SMB_bubble *bubble, const bool random);
@@ -703,7 +703,7 @@ void smb1_ChkSmallPlatCollision(u8 param_1);
 void smb1_OffscreenBoundsCheck(u8 param_1);
 #define OffscreenBoundsCheck smb1_OffscreenBoundsCheck
 
-void smb1_FireballEnemyCollision(u8 param_1);
+void smb1_FireballEnemyCollision(struct SMB_fireball *fireball);
 #define FireballEnemyCollision smb1_FireballEnemyCollision
 
 void smb1_HandleEnemyFBallCol(u8 param_1);
@@ -826,10 +826,10 @@ void smb1_HammerBroBGColl(u8 param_1);
 bool smb1_ChkForNonSolids(u8 param_1);
 #define ChkForNonSolids smb1_ChkForNonSolids
 
-void smb1_FireballBGCollision(u8 param_1);
+void smb1_FireballBGCollision(struct SMB_fireball *fireball);
 #define FireballBGCollision smb1_FireballBGCollision
 
-void smb1_GetFireballBoundBox(u8 param_1);
+void smb1_GetFireballBoundBox(struct SMB_fireball *fireball);
 #define GetFireballBoundBox smb1_GetFireballBoundBox
 
 void smb1_GetMiscBoundBox(u8 param_1);
@@ -886,13 +886,13 @@ void smb1_DrawBlock(const struct SMB_block *block);
 void smb1_DrawBrickChunks(const struct SMB_block *block);
 #define DrawBrickChunks smb1_DrawBrickChunks
 
-void smb1_DrawFireball(u8 param_1);
+void smb1_DrawFireball(const struct SMB_fireball *fireball);
 #define DrawFireball smb1_DrawFireball
 
 void smb1_DrawFirebar(u8 param_1);
 #define DrawFirebar smb1_DrawFirebar
 
-void smb1_DrawExplosion_Fireball(u8 param_1);
+void smb1_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb1_DrawExplosion_Fireball
 
 void smb1_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
@@ -916,7 +916,7 @@ void smb1_RelativePlayerPosition(void);
 void smb1_RelativeBubblePosition(const struct SMB_bubble *bubble);
 #define RelativeBubblePosition smb1_RelativeBubblePosition
 
-void smb1_RelativeFireballPosition(u8 param_1);
+void smb1_RelativeFireballPosition(const struct SMB_fireball *fireball);
 #define RelativeFireballPosition smb1_RelativeFireballPosition
 
 void smb1_RelativeMiscPosition(u8 param_1);
@@ -931,7 +931,7 @@ void smb1_RelativeBlockPosition(const struct SMB_block *block);
 void smb1_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb1_GetPlayerOffscreenBits
 
-void smb1_GetFireballOffscreenBits(u8 param_1);
+void smb1_GetFireballOffscreenBits(const struct SMB_fireball *fireball);
 #define GetFireballOffscreenBits smb1_GetFireballOffscreenBits
 
 void smb1_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
