@@ -31,6 +31,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_u8        (0x0034, firebar_spin_direction)
   V_soa_i8        (0x0388, firebar_spin_speed)
   V_soa_u8        (0x03A2, platform_collision_flag)
+  V_soa_u8        (0x06E5, sprdata_offset)
 V_struct_end
 
 V_struct_begin(2, Fireballs, struct SMB_fireball)
@@ -232,7 +233,7 @@ V_u8        (0x06E0, SprShuffleAmtOffset)
 V_u8_array  (0x06E1, 3, SprShuffleAmt)
 
 V_u8        (0x06E4, Player.sprdata_offset)
-V_u8_array  (0x06E5, 7, Enemy_SprDataOffset)
+V_u8        (0x06EB, Actor_sprdata_offset_extra)
 V_u8_array  (0x06EC, 2, Block_SprDataOffset)
 
 V_u8        (0x06FC, SavedJoypadBits1)

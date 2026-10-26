@@ -131,3 +131,12 @@ I'll one-off these.
 
 Adding expect(objoff == 5) to HandlePowerUpCollision.
 
+
+Next is Enemy_SprDataOffset
+
+There's one place that writes to Enemy_SprDataOffset[6]
+And another that reads Enemy_SprDataOffset[6]
+
+I'll try to isolate [6] into its own case, and treat it as a special var later on.
+It's now Actor_sprdata_offset_extra. Nothing else seems to access [6] dynamically.
+

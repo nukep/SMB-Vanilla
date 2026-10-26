@@ -567,9 +567,10 @@ static void clear_extra1(void) {
   }
 
   Player.sprdata_offset = 0;
-  for (int i = 0; i < 7; i++) {
-    Enemy_SprDataOffset[i] = 0;
+  for (int i = 0; i < 6; i++) {
+    Actors[i].sprdata_offset = 0;
   }
+  Actor_sprdata_offset_extra = 0;
   for (int i = 0; i < 2; i++) {
     Block_SprDataOffset[i] = 0;
   }
@@ -1298,9 +1299,12 @@ static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
 void SpriteShuffler(void) {
   const u8 amount = SprShuffleAmt[SprShuffleAmtOffset];
   sprite_shuffler_helper(&Player.sprdata_offset, amount);
-  for (int i = 0; i < 7; i++) {
-    sprite_shuffler_helper(&Enemy_SprDataOffset[i], amount);
+  for (int i = 0; i < 6; i++) {
+    sprite_shuffler_helper(&Actors[i].sprdata_offset, amount);
   }
+
+  sprite_shuffler_helper(&Actor_sprdata_offset_extra, amount);
+
   for (int i = 0; i < 2; i++) {
     sprite_shuffler_helper(&Block_SprDataOffset[i], amount);
   }
@@ -1319,11 +1323,17 @@ void SpriteShuffler(void) {
     SprShuffleAmtOffset = 0;
   }
 
-  for (int i = 0; i < 3; i++) {
-    Miscs[i * 3 + 0].sprdata_offset = Enemy_SprDataOffset[i + 4];
-    Miscs[i * 3 + 1].sprdata_offset = Enemy_SprDataOffset[i + 4] + 8;
-    Miscs[i * 3 + 2].sprdata_offset = Enemy_SprDataOffset[i + 4] + 16;
-  }
+  Miscs[0].sprdata_offset = Actors[4].sprdata_offset;
+  Miscs[1].sprdata_offset = Actors[4].sprdata_offset + 8;
+  Miscs[2].sprdata_offset = Actors[4].sprdata_offset + 16;
+
+  Miscs[3].sprdata_offset = Actors[5].sprdata_offset;
+  Miscs[4].sprdata_offset = Actors[5].sprdata_offset + 8;
+  Miscs[5].sprdata_offset = Actors[5].sprdata_offset + 16;
+
+  Miscs[6].sprdata_offset = Actor_sprdata_offset_extra;
+  Miscs[7].sprdata_offset = Actor_sprdata_offset_extra + 8;
+  Miscs[8].sprdata_offset = Actor_sprdata_offset_extra + 16;
 }
 
 
@@ -1653,7 +1663,7 @@ void FloateyNumbersRoutine(const u8 objoff) {
     break;
   }
 
-  const u8 offset = cond ? Alt_SprDataOffset[BlockOffsetToggle] : Enemy_SprDataOffset[objoff];
+  const u8 offset = cond ? Alt_SprDataOffset[BlockOffsetToggle] : Actors[objoff].sprdata_offset;
 
   const u8 ypos = Actors[objoff].floateynum_y;
   if (ypos >= 0x18) {
@@ -2382,10 +2392,14 @@ void SecondaryGameSetup(void) {
   SprShuffleAmt[0] = 0x58;
 
   Player.sprdata_offset = 1*4;
-  for (int i = 0; i < 7; i++) {
-    // 12 18 24 30 36 42 48
-    Enemy_SprDataOffset[i] = (2*6 + i*6)*4;
+  for (int i = 0; i < 6; i++) {
+    // 12 18 24 30 36 42
+    Actors[i].sprdata_offset = (2*6 + i*6)*4;
   }
+
+  // 48
+  Actor_sprdata_offset_extra = (2*6 + 6*6)*4;
+
   for (int i = 0; i < 2; i++) {
     // 54 58
     Block_SprDataOffset[i] = (9*6 + i*4)*4;
@@ -7452,7 +7466,7 @@ void ProcFirebar(const u8 objoff) {
   // but it does nothing. The results are unused.
   // This port omits it.
 
-  const u8 sproff = Enemy_SprDataOffset[objoff];
+  const u8 sproff = Actors[objoff].sprdata_offset;
   SPRITE_Y(sproff, 0) = Enemy_Rel_YPos;
   SPRITE_X(sproff, 0) = Enemy_Rel_XPos;
 
@@ -7468,7 +7482,7 @@ void ProcFirebar(const u8 objoff) {
     bVar2 = DrawFirebar_Collision(sVar6.r01, sVar6.r02, sVar6.r03, bVar2);
 
     if (i == 4) {
-      bVar2 = Enemy_SprDataOffset[DuplicateObj_Offset];
+      bVar2 = Actors[DuplicateObj_Offset].sprdata_offset;
     }
   }
 
@@ -7992,7 +8006,7 @@ void ProcBowserFlame(const u8 objoff) {
   }
 
   const u8 bVar55 = ((FrameCounter & 2) != 0) ? 0x82 : 2;
-  const u8 offset = Enemy_SprDataOffset[objoff];
+  const u8 offset = Actors[objoff].sprdata_offset;
 
   static const u8 tiles[3] = { STILE_BOWSER_FLAME_0, STILE_BOWSER_FLAME_1, STILE_BOWSER_FLAME_2 };
 
@@ -8005,7 +8019,7 @@ void ProcBowserFlame(const u8 objoff) {
   }
 
   GetEnemyOffscreenBits(objoff);
-  const u8 bVar3 = Enemy_SprDataOffset[objoff];
+  const u8 bVar3 = Actors[objoff].sprdata_offset;
 
   const u8 bits = Enemy_OffscreenBits;
 
@@ -8044,7 +8058,7 @@ void RunFireworks(const u8 objoff) {
   Fireball_Rel_YPos = Enemy_Rel_YPos;
   Fireball_Rel_XPos = Enemy_Rel_XPos;
   DrawExplosion_Fireworks(Actors[objoff].explosion_gfx_counter,
-                          Enemy_SprDataOffset[objoff]);
+                          Actors[objoff].sprdata_offset);
 }
 
 
@@ -8220,7 +8234,7 @@ void DrawStarFlag(const u8 objoff) {
   static const u8 tile_lookup[4] = { STILE_FLAG_TL, STILE_FLAG_TR, STILE_FLAG_BL, STILE_FLAG_BR };
 
   RelativeEnemyPosition(objoff);
-  const u8 bVar2 = Enemy_SprDataOffset[objoff];
+  const u8 bVar2 = Actors[objoff].sprdata_offset;
 
   for (int i = 0; i < 4; i++) {
     SPRITE_X_semistrict(bVar2, 3-i)    = Enemy_Rel_XPos + xpos_lookup[i];
@@ -10740,7 +10754,7 @@ static void draw_sprite_row(const u8 row,
 void DrawVine(const u8 vineoff) {
   // vineoff is either 0 or 1
 
-  const u8 sproff = Enemy_SprDataOffset[VineObjOffset[vineoff]];
+  const u8 sproff = Actors[VineObjOffset[vineoff]].sprdata_offset;
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = Enemy_Rel_YPos + (vineoff == 0 ? 0 : 0x30);
@@ -10822,7 +10836,7 @@ void DrawHammer(const u8 objoff) {
 // SM2MAIN:b1f1
 // Signature: [X] -> []
 void FlagpoleGfxHandler(const u8 objoff) {
-  const u8 off = Enemy_SprDataOffset[objoff];
+  const u8 off = Actors[objoff].sprdata_offset;
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = (Actors[objoff].y & 0xff);
@@ -10876,7 +10890,7 @@ void FlagpoleGfxHandler(const u8 objoff) {
 
   if ((Enemy_OffscreenBits & 0xe) != 0) {
     // Inlined: MoveSixSpritesOffscreen
-    const u8 sprite_offset = Enemy_SprDataOffset[objoff];
+    const u8 sprite_offset = Actors[objoff].sprdata_offset;
     for (int i = 0; i < 6; i++) {
       SPRITE_Y(sprite_offset, i) = SPRITE_Y_OFFSCREEN;
     }
@@ -10888,7 +10902,7 @@ void FlagpoleGfxHandler(const u8 objoff) {
 // SM2MAIN:b26e
 // Signature: [X] -> []
 void DrawLargePlatform(const u8 objoff) {
-  const u8 sproff1 = Enemy_SprDataOffset[objoff];
+  const u8 sproff1 = Actors[objoff].sprdata_offset;
 
   // Inlined: SixSpriteStacker
   for (int i = 0; i < 6; i++) {
@@ -10908,7 +10922,7 @@ void DrawLargePlatform(const u8 objoff) {
     bVar11 = SPRITE_Y_OFFSCREEN;
   }
 
-  const u8 bVar3 = Enemy_SprDataOffset[objoff];
+  const u8 bVar3 = Actors[objoff].sprdata_offset;
 
   // NES note: If the offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpSixSpr.
@@ -10927,7 +10941,7 @@ void DrawLargePlatform(const u8 objoff) {
   }
 
   const u8 xoffscrbits = GetXOffscreenBits(Actors[objoff].x);
-  const u8 bVar1 = Enemy_SprDataOffset[objoff];
+  const u8 bVar1 = Actors[objoff].sprdata_offset;
 
   // NES version is unrolled. We rolled up the loop in this port
   for (int i = 0; i < 6; i++) {
@@ -11014,7 +11028,7 @@ void DrawPowerUp(const u8 objoff) {
 
   static const u8 palettes[] = { 2, 1, 2, 1, 3 };
 
-  const u8 sproff = Enemy_SprDataOffset[objoff];
+  const u8 sproff = Actors[objoff].sprdata_offset;
 
   {
     // Inlined: DrawOneSpriteRow
@@ -11174,7 +11188,7 @@ void EnemyGfxHandler(const u8 objoff) {
   const u8 xpos = Enemy_Rel_XPos;
   u8 ypos = (Actors[objoff].y & 0xff);
 
-  const u8 sproff = Enemy_SprDataOffset[objoff];
+  const u8 sproff = Actors[objoff].sprdata_offset;
   const u8 interval_timer = EnemyIntervalTimer[objoff];
   const u8 enemy_state = actor_state_get_raw(objoff);
   const u8 st = enemy_state & 0x1f;
@@ -11722,7 +11736,7 @@ static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
   u8 ypos = (Actors[objoff].y & 0xff);
 
   // sproff @ $eb
-  const u8 sproff = Enemy_SprDataOffset[objoff];
+  const u8 sproff = Actors[objoff].sprdata_offset;
 
   const bool is_defeated = actor_state_is_defeated(objoff);
 
@@ -11768,7 +11782,7 @@ void SprObjectOffscrChk(const u8 objoff) {
 
   if ((original_bits & 4) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Enemy_SprDataOffset[objoff], 1);
+    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 1);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
@@ -11776,7 +11790,7 @@ void SprObjectOffscrChk(const u8 objoff) {
 
   if ((original_bits & 8) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = Enemy_SprDataOffset[objoff];
+    const u8 offset = Actors[objoff].sprdata_offset;
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
@@ -11784,21 +11798,21 @@ void SprObjectOffscrChk(const u8 objoff) {
 
   if ((original_bits & 0x20) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Enemy_SprDataOffset[objoff], 4);
+    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 4);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x40) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Enemy_SprDataOffset[objoff], 2);
+    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 2);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x80) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = Enemy_SprDataOffset[objoff];
+    const u8 offset = Actors[objoff].sprdata_offset;
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
 
@@ -12030,7 +12044,7 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 param_2) {
 // SM2MAIN:ba41
 // Signature: [X] -> []
 void DrawSmallPlatform(const u8 objoff) {
-  const u8 bVar2 = Enemy_SprDataOffset[objoff];
+  const u8 bVar2 = Actors[objoff].sprdata_offset;
 
   // NES note: If the offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpSixSpr.

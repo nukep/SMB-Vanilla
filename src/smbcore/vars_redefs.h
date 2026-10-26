@@ -129,7 +129,7 @@
 #define SprShuffleAmtOffset              VAR(SprShuffleAmtOffset)
 #define SprShuffleAmt                    VAR_array(SprShuffleAmt)
 
-#define Enemy_SprDataOffset              VAR_array(Enemy_SprDataOffset)
+#define Actor_sprdata_offset_extra       VAR(Actor_sprdata_offset_extra)
 #define Block_SprDataOffset              VAR_array(Block_SprDataOffset)
 
 #define SavedJoypadBits1                 VAR(SavedJoypadBits1)

@@ -123,6 +123,8 @@ struct SMB_actor {
     u8 platform_collision_flag;
     u8 hammer_throwing_timer;
   };
+
+  u8 sprdata_offset;
 };
 
 struct SMB_fireball {
@@ -332,7 +334,10 @@ struct SMB_vars {
   u8 SprShuffleAmtOffset;
   u8 SprShuffleAmt[3];
 
-  u8 Enemy_SprDataOffset[7];    // +1, because SpriteShuffler() reads Enemy_SprDataOffset[6]
+  // Would be Actors[6].sprdata_offset, but it's not that long
+  // This is a workaround to correctly implement behavior in SpriteShuffler()
+  u8 Actor_sprdata_offset_extra;
+
   u8 Block_SprDataOffset[2];
 
   u8 SavedJoypadBits1;

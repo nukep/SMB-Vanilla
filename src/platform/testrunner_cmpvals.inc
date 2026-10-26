@@ -43,6 +43,8 @@ V_struct_begin(6, Actors, struct SMB_actor)
 
   V_soa_u8    (firebar_spin_direction)
 
+  V_soa_u8    (sprdata_offset)
+
   // Note: in $0300 page, hence commented out
   // V_soa_u8    (offscr_bits_masked)
   // V_soa_i8    (firebar_spin_speed)
@@ -262,7 +264,7 @@ V_u8        (SprShuffleAmtOffset)
 V_u8_array  (3, SprShuffleAmt)
 
 V_u8        (Player.sprdata_offset)
-V_u8_array  (7, Enemy_SprDataOffset)
+V_u8        (Actor_sprdata_offset_extra)
 V_u8_array  (2, Block_SprDataOffset)
 
 // V_u8        (SavedJoypadBits1)

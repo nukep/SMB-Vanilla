@@ -973,7 +973,7 @@ void SimulateWind(void) {
     LeavesYPos[i] += adder;
   }
 
-  u8 sproff = Enemy_SprDataOffset[6];
+  u8 sproff = Actor_sprdata_offset_extra;
 
   for (int i = 0; i < 12; i++) {
     SPRITE_Y(sproff, 0) = LeavesYPos[i];
@@ -1292,7 +1292,7 @@ void MushroomRetainersForW8(void) {
     expect(BlueDelayFlag < 10);
 
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
-      Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
+      Actors[0].sprdata_offset = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
       set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
@@ -1302,7 +1302,7 @@ void MushroomRetainersForW8(void) {
   } while (BlueColorOfs -= 1, BlueColorOfs != 0);
   BlueColorOfs = bVar1;
   WorldNumber = bStack0000;
-  Enemy_SprDataOffset[0] = 0x30;
+  Actors[0].sprdata_offset = 0x30;
   Actors[0].y &= 0xff00;
   Actors[0].y |= 0xb8;
 }
