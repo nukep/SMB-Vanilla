@@ -45,6 +45,8 @@ V_struct_begin(6, Actors, struct SMB_actor)
 
   V_soa_u8    (sprdata_offset)
 
+  V_soa_u8    (interval_timer)
+
   // Note: in $0300 page, hence commented out
   // V_soa_u8    (offscr_bits_masked)
   // V_soa_i8    (firebar_spin_speed)
@@ -379,7 +381,6 @@ V_u8        (AirBubbleTimer)
 V_u8        (UnusedTimer1)
 V_u8        (UnusedTimer2)
 V_u8        (ScrollIntervalTimer)
-V_u8_array  (7, EnemyIntervalTimer)
 V_u8        (BrickCoinTimer)
 V_u8        (InjuryTimer)
 V_u8        (StarInvincibleTimer)

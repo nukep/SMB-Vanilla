@@ -140,3 +140,9 @@ And another that reads Enemy_SprDataOffset[6]
 I'll try to isolate [6] into its own case, and treat it as a special var later on.
 It's now Actor_sprdata_offset_extra. Nothing else seems to access [6] dynamically.
 
+EnemyIntervalTimer is likely actually 6 long.
+The 7th item appears to be unused.
+The decrement timer subroutine just decrements all numbers in that memory range, so it gets swept up.
+But if it's always 0 (or just not read), it doesn't matter.
+
+

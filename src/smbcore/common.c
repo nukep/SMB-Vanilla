@@ -768,8 +768,8 @@ static inline void initialize_timers(void) {
   UnusedTimer1                     = 0;
   UnusedTimer2                     = 0;
   ScrollIntervalTimer              = 0;
-  for (int i = 0; i < 7; i++) {
-    EnemyIntervalTimer[i] = 0;
+  for (int i = 0; i < 6; i++) {
+    Actors[i].interval_timer = 0;
   }
   BrickCoinTimer                   = 0;
   InjuryTimer                      = 0;
@@ -882,8 +882,8 @@ void dectimers(void) {
     if (IntervalTimerControl >= 0x80) {
       IntervalTimerControl = 20;
       DECTIMER(ScrollIntervalTimer);
-      for (int i = 0; i < 7; i++) {
-        DECTIMER(EnemyIntervalTimer[i]);
+      for (int i = 0; i < 6; i++) {
+        DECTIMER(Actors[i].interval_timer);
       }
       DECTIMER(BrickCoinTimer);
       DECTIMER(InjuryTimer);
@@ -5735,7 +5735,7 @@ void InitGoomba(const u8 param_1) {
 // Signature: [X] -> []
 void InitPodoboo(const u8 objoff) {
   Actors[objoff].y = 0x0202;
-  EnemyIntervalTimer[objoff] = 1;
+  Actors[objoff].interval_timer = 1;
   actor_state_set_raw(objoff, ACTOR_STATE_NORMAL);
   SmallBBox(objoff);
 }
@@ -5785,7 +5785,7 @@ void InitHammerBro(const u8 objoff) {
 #endif
 
   if (set_timer) {
-    EnemyIntervalTimer[objoff] = !SecondaryHardMode ? 0x80 : 0x50;
+    Actors[objoff].interval_timer = !SecondaryHardMode ? 0x80 : 0x50;
   }
 
   Actors[objoff].bbox_ctrl = 0xb;
@@ -6995,7 +6995,7 @@ void EraseEnemyObject(const u8 param_1) {
   actor_deactivate(param_1);
   actor_state_set_raw(param_1, 0);
   Actors[param_1].floateynum_control = 0;
-  EnemyIntervalTimer[param_1] = 0;
+  Actors[param_1].interval_timer = 0;
   Actors[param_1].shell_chain_counter = 0;
   Actors[param_1].sprattrib = 0;
   Actors[param_1].frame_timer = 0;
@@ -7009,7 +7009,7 @@ void EraseEnemyObject(const u8 param_1) {
 // SM2MAIN:95e5
 // Signature: [X] -> []
 void MovePodoboo(const u8 objoff) {
-  if (EnemyIntervalTimer[objoff] == 0) {
+  if (Actors[objoff].interval_timer == 0) {
     InitPodoboo(objoff);
 
     const u8 rng = PseudoRandomBitReg[objoff + 1];
@@ -7017,7 +7017,7 @@ void MovePodoboo(const u8 objoff) {
     // Always a negative value
     Actors[objoff].y_speed_frac = (i8)(rng | 0x80);
 
-    EnemyIntervalTimer[objoff] = (rng & 0xf) | 6;
+    Actors[objoff].interval_timer = (rng & 0xf) | 6;
 
     Actors[objoff].y_speed = -7;
   }
@@ -7107,7 +7107,7 @@ void MoveHammerBroXDir(const u8 objoff) {
   Actors[objoff].x_speed = ((FrameCounter & 0x40) == 0) ? 4 : -4;
   const struct_ncr00 sVar2 = PlayerEnemyDiff(objoff);
   if (!sVar2.n) {
-    if (EnemyIntervalTimer[objoff] == 0) {
+    if (Actors[objoff].interval_timer == 0) {
       Actors[objoff].x_speed = -8;
     }
   }
@@ -7140,7 +7140,7 @@ void MoveNormalEnemy(const u8 objoff) {
     } else if (bVar1 == ACTOR_STATE_FALLING || bVar1 == ACTOR_STATE_STUN || bVar1 == ACTOR_STATE_SPINY_EGG) {
       fall_e = true;
     } else {
-      if (EnemyIntervalTimer[objoff] == 0) {
+      if (Actors[objoff].interval_timer == 0) {
         // Koopa or buzzy beetle comes out of its shell
         // May also be spiny, but I'm unsure why. Possibly a glitch.
 
@@ -7158,7 +7158,7 @@ void MoveNormalEnemy(const u8 objoff) {
 
         return;
       }
-      if ((EnemyIntervalTimer[objoff] == 0xe) && actor_is(objoff, A_GOOMBA)) {
+      if ((Actors[objoff].interval_timer == 0xe) && actor_is(objoff, A_GOOMBA)) {
         EraseEnemyObject(objoff);
       }
       return;
@@ -7357,11 +7357,11 @@ void ProcSwimmingB(const u8 param_1, const bool param_2) {
       Actors[param_1].bloober_move_speed = bVar1;
       if (bVar1 == 0) {
         Actors[param_1].bloober_move_counter += 1;
-        EnemyIntervalTimer[param_1] = 2;
+        Actors[param_1].interval_timer = 2;
       }
     }
-  } else if ((EnemyIntervalTimer[param_1] == 0)
-      && ((Player.y & 0xff) <= (u8)((Actors[param_1].y & 0xff) + 0x10 + param_2))) {
+  } else if ((Actors[param_1].interval_timer == 0)
+             && ((Player.y & 0xff) <= (u8)((Actors[param_1].y & 0xff) + 0x10 + param_2))) {
     Actors[param_1].bloober_move_counter = 0;
   } else if ((FrameCounter & 1) == 0) {
     add_low_wraparound(&Actors[param_1].y, 1);
@@ -8098,7 +8098,7 @@ void RunStarFlagObj(const u8 objoff) {
       DrawStarFlag(objoff);
     } else {
       DrawStarFlag(objoff);
-      EnemyIntervalTimer[objoff] = 6;
+      Actors[objoff].interval_timer = 6;
       StarFlagTaskControl = STARFLAGTASK_UNK_4;
     }
     return;
@@ -8107,7 +8107,7 @@ void RunStarFlagObj(const u8 objoff) {
     // DelayToAreaEnd(objoff);
 
     DrawStarFlag(objoff);
-    if ((EnemyIntervalTimer[objoff] == 0) && (EventMusicBuffer == 0)) {
+    if ((Actors[objoff].interval_timer == 0) && (EventMusicBuffer == 0)) {
       StarFlagTaskControl = STARFLAGTASK_UNK_5;
     }
     return;
@@ -9059,7 +9059,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       actor_state_set_kicked(objoff);
       Actors[objoff].x_speed = EnemyFacePlayer(objoff) ? -0x30 : 0x30;
 
-      const u8 interval_timer = EnemyIntervalTimer[objoff];
+      const u8 interval_timer = Actors[objoff].interval_timer;
 
       u8 points;
 
@@ -9185,7 +9185,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       SetupFloateyNumber(StompChainCounter + StompTimer, objoff);
       StompTimer += 1;
 
-      EnemyIntervalTimer[objoff] = !PrimaryHardMode ? 16 : 11;
+      Actors[objoff].interval_timer = !PrimaryHardMode ? 16 : 11;
 
 #ifdef SMB1_MODE
       Player.y_speed = -4;
@@ -10260,7 +10260,7 @@ void EnemyToBGCollisionDet(const u8 objoff) {
       return;
     }
     if (tmp1 == ACTOR_STATE_STUN) {
-      EnemyIntervalTimer[objoff] = actor_is(objoff, A_SPINY) ? 0 : 0x10;
+      Actors[objoff].interval_timer = actor_is(objoff, A_SPINY) ? 0 : 0x10;
       actor_state_set_raw(objoff, ACTOR_STATE_UPSIDEDOWN);
       EnemyLanding(objoff);
       return;
@@ -11189,7 +11189,7 @@ void EnemyGfxHandler(const u8 objoff) {
   u8 ypos = (Actors[objoff].y & 0xff);
 
   const u8 sproff = Actors[objoff].sprdata_offset;
-  const u8 interval_timer = EnemyIntervalTimer[objoff];
+  const u8 interval_timer = Actors[objoff].interval_timer;
   const u8 enemy_state = actor_state_get_raw(objoff);
   const u8 st = enemy_state & 0x1f;
 

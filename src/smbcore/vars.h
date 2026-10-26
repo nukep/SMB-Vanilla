@@ -125,6 +125,8 @@ struct SMB_actor {
   };
 
   u8 sprdata_offset;
+
+  u8 interval_timer;
 };
 
 struct SMB_fireball {
@@ -447,7 +449,6 @@ struct SMB_vars {
   u8 UnusedTimer1;
   u8 UnusedTimer2;
   u8 ScrollIntervalTimer;
-  u8 EnemyIntervalTimer[7];
   u8 BrickCoinTimer;
   u8 InjuryTimer;
   u8 StarInvincibleTimer;

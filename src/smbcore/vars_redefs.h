@@ -234,7 +234,6 @@
 #define UnusedTimer1                     VAR(UnusedTimer1)
 #define UnusedTimer2                     VAR(UnusedTimer2)
 #define ScrollIntervalTimer              VAR(ScrollIntervalTimer)
-#define EnemyIntervalTimer               VAR_array(EnemyIntervalTimer)
 #define BrickCoinTimer                   VAR(BrickCoinTimer)
 #define InjuryTimer                      VAR(InjuryTimer)
 #define StarInvincibleTimer              VAR(StarInvincibleTimer)
