@@ -36,13 +36,17 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_u8    (shell_chain_counter)
   V_soa_u8    (floateynum_timer)
 
-  // Note: in $0300 page, hence commented out
-  // V_soa_u8    (offscr_bits_masked)
-
   V_soa_u8    (collision_bits)
   V_soa_u8    (bbox_ctrl)
   V_soa_u8    (frame_timer)
   V_soa_u8    (hammerbro_jump_timer)
+
+  V_soa_u8    (firebar_spin_direction)
+
+  // Note: in $0300 page, hence commented out
+  // V_soa_u8    (offscr_bits_masked)
+  // V_soa_i8    (firebar_spin_speed)
+  // V_soa_u8    (platform_collision_flag)
 V_struct_end
 
 V_struct_begin(2, Fireballs, struct SMB_fireball)
@@ -117,9 +121,7 @@ V_struct_end
 
 V_u8        (Player.state)
 V_u8        (Player.facing_dir)
-V_u8_array  (5, FirebarSpinDirection)
 
-V_u8        (PowerUpType)
 V_u8        (Player.moving_dir)
 
 V_u16       (Player.x)
@@ -178,7 +180,6 @@ V_u8_array  (0x100, Sprite_Data)
 // V_u8        (BowserFront_Offset)
 // V_u8        (BridgeCollapseOffset)
 // V_u8        (BowserGfxFlag)
-// V_i8_array  (5, FirebarSpinSpeed)
 // V_u8        (VineFlagOffset)
 // V_u8        (VineHeight)
 // V_u8_array  (2, VineObjOffset)
@@ -186,7 +187,6 @@ V_u8_array  (0x100, Sprite_Data)
 // V_i8        (BalPlatformAlignment)
 // V_i8        (Platform_X_Scroll)
 
-// V_u8_array  (5, PlatformCollisionFlag)
 //
 //
 // V_u8        (Player_Rel_XPos)

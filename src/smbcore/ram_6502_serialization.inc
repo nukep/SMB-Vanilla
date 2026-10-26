@@ -28,6 +28,9 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_u8        (0x049A, bbox_ctrl)
   V_soa_u8        (0x078A, frame_timer)
   V_soa_u8        (0x003C, hammerbro_jump_timer)
+  V_soa_u8        (0x0034, firebar_spin_direction)
+  V_soa_i8        (0x0388, firebar_spin_speed)
+  V_soa_u8        (0x03A2, platform_collision_flag)
 V_struct_end
 
 V_struct_begin(2, Fireballs, struct SMB_fireball)
@@ -85,9 +88,7 @@ V_struct_end
 
 V_u8        (0x001D, Player.state)
 V_u8        (0x0033, Player.facing_dir)
-V_u8_array  (0x0034, 5, FirebarSpinDirection)
 
-V_u8        (0x0039, PowerUpType)
 V_u8        (0x0045, Player.moving_dir)
 
 V_i8        (0x0057, Player.x_speed)
@@ -147,15 +148,12 @@ V_u8        (0x0367, BowserFlameTimerCtrl)
 V_u8        (0x0368, BowserFront_Offset)
 V_u8        (0x0369, BridgeCollapseOffset)
 V_u8        (0x036A, BowserGfxFlag)
-V_i8_array  (0x0388, 5, FirebarSpinSpeed)
 V_u8        (0x0398, VineFlagOffset)
 V_u8        (0x0399, VineHeight)
 V_u8_array  (0x039A, 2, VineObjOffset)
 V_u8        (0x039D, VineStart_Y_Position)
 V_i8        (0x03A0, BalPlatformAlignment)
 V_i8        (0x03A1, Platform_X_Scroll)
-
-V_u8_array  (0x03A2, 5, PlatformCollisionFlag)
 
 V_u8        (0x03AD, Player_Rel_XPos)
 V_u8        (0x03AE, Enemy_Rel_XPos)

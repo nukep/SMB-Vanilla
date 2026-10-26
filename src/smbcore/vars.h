@@ -111,6 +111,18 @@ struct SMB_actor {
 
   u8 frame_timer;
   u8 hammerbro_jump_timer;
+
+  union {
+    u8 firebar_spin_direction;
+    u8 powerup_type;
+  };
+
+  i8 firebar_spin_speed;
+
+  union {
+    u8 platform_collision_flag;
+    u8 hammer_throwing_timer;
+  };
 };
 
 struct SMB_fireball {
@@ -202,20 +214,6 @@ struct SMB_vars {
   u8 Left_Right_Buttons;
   u8 PreviousA_B_Buttons;
   u8 GameEngineSubroutine;
-
-  u8 FirebarSpinDirection[5];
-  i8 FirebarSpinSpeed[5];
-  u8 PlatformCollisionFlag[5];
-
-  u8 PowerUpType;
-
-
-
-
-
-
-
-
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;

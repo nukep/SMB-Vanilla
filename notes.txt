@@ -120,4 +120,14 @@ Bring in ones that feel certain, then bring in new ones in the future once
 the relationships of these variables is more clear.
 
 
+FirebarSpinDirection:
+PowerUpType occupies what would be FirebarSpinDirection[5].
+Should treat this as a union.
+
+FirebarSpinSpeed could be extended to 6, because 0x38D is unoccupied.
+Same with PlatformCollisionFlag.
+
+I'll one-off these.
+
+Adding expect(objoff == 5) to HandlePowerUpCollision.
 

@@ -303,10 +303,10 @@ static void clear_zero_one_pages(void) {
 
   for (int i = 0; i < 5; i++) {
     // Note: reuses same memory as VictoryDestPageLoc, VictoryWalkControl
-    FirebarSpinDirection[i] = 0;
+    Actors[i].firebar_spin_direction = 0;
   }
 
-  PowerUpType = POWERUP_MUSHROOM;
+  Actors[5].powerup_type = POWERUP_MUSHROOM;
 
   AreaData = 0;
   EnemyData = 0;
@@ -367,8 +367,8 @@ static void clear_vram_page(void) {
   BowserFront_Offset = 0;
   BridgeCollapseOffset = 0;
   BowserGfxFlag = 0;
-  for (int i = 0; i < 5; i++) {
-    FirebarSpinSpeed[i] = 0;
+  for (int i = 0; i < 6; i++) {
+    Actors[i].firebar_spin_speed = 0;
   }
   VineFlagOffset = 0;
   VineHeight = 0;
@@ -378,9 +378,9 @@ static void clear_vram_page(void) {
   VineStart_Y_Position = 0;
   BalPlatformAlignment = 0;
   Platform_X_Scroll = 0;
-  for (int i = 0; i < 5; i++) {
-    // Note: reuses same memory as HammerThrowingTimer
-    PlatformCollisionFlag[i] = 0;
+  for (int i = 0; i < 6; i++) {
+    // Note: reuses same memory as hammer_throwing_timer
+    Actors[i].platform_collision_flag = 0;
   }
   Player_Rel_XPos = 0;
   Enemy_Rel_XPos = 0;
@@ -4649,13 +4649,13 @@ void PwrUpJmp(void) {
   actor_activate(5, A_POWERUP);
   actor_state_set_raw(5, ACTOR_STATE_POWERUP_ACTIVE);
   Actors[5].bbox_ctrl = 3;
-  if (PowerUpType == POWERUP_MUSHROOM || PowerUpType == POWERUP_FIREFLOWER) {
+  if (Actors[5].powerup_type == POWERUP_MUSHROOM || Actors[5].powerup_type == POWERUP_FIREFLOWER) {
     expect(is_playerstatus_valid(Player.player_status));
 
     switch (Player.player_status) {
-    case PLAYERSTATUS_SMALL:      PowerUpType = POWERUP_MUSHROOM; break;
-    case PLAYERSTATUS_BIG:        PowerUpType = POWERUP_FIREFLOWER; break;
-    case PLAYERSTATUS_FIREFLOWER: PowerUpType = POWERUP_FIREFLOWER; break;
+    case PLAYERSTATUS_SMALL:      Actors[5].powerup_type = POWERUP_MUSHROOM; break;
+    case PLAYERSTATUS_BIG:        Actors[5].powerup_type = POWERUP_FIREFLOWER; break;
+    case PLAYERSTATUS_FIREFLOWER: Actors[5].powerup_type = POWERUP_FIREFLOWER; break;
     }
   }
   Actors[5].sprattrib = 0x20;
@@ -4676,13 +4676,13 @@ void PowerUpObjHandler(const u8 objoff) {
   if (actor_state_powerup_is_emerged(objoff)) {
     if (TimerControl == 0) {
 
-      // NES note: The original SMB2J checks for PowerUpType == 5,
+      // NES note: The original SMB2J checks for powerup_type == 5,
       // but it doesn't exist.
       // This port ignores it.
 
-      expect(is_powerup_valid(PowerUpType));
+      expect(is_powerup_valid(Actors[objoff].powerup_type));
 
-      switch (PowerUpType) {
+      switch (Actors[objoff].powerup_type) {
         case POWERUP_MUSHROOM:
         case POWERUP_1UP:
 #ifdef SMB2J_MODE
@@ -4890,7 +4890,7 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
 // SM2MAIN:899b
 // Signature: [X] -> []
 void MushFlowerBlock(const u8 param_1) {
-  PowerUpType = POWERUP_MUSHROOM;
+  Actors[5].powerup_type = POWERUP_MUSHROOM;
   SetupPowerUp(param_1);
 }
 
@@ -4899,7 +4899,7 @@ void MushFlowerBlock(const u8 param_1) {
 // SM2MAIN:899e
 // Signature: [X] -> []
 void StarBlock(const u8 param_1) {
-  PowerUpType = POWERUP_STAR;
+  Actors[5].powerup_type = POWERUP_STAR;
   SetupPowerUp(param_1);
 }
 
@@ -4908,7 +4908,7 @@ void StarBlock(const u8 param_1) {
 // SM2MAIN:89a4
 // Signature: [X] -> []
 void ExtraLifeMushBlock(const u8 param_1) {
-  PowerUpType = POWERUP_1UP;
+  Actors[5].powerup_type = POWERUP_1UP;
   SetupPowerUp(param_1);
 }
 
@@ -5761,7 +5761,7 @@ void InitRedKoopa(const u8 objoff) {
 // SM2MAIN:8f0c
 // Signature: [X] -> []
 void InitHammerBro(const u8 objoff) {
-  HammerThrowingTimer[objoff] = 0;
+  Actors[objoff].hammer_throwing_timer = 0;
   Actors[objoff].x_speed = 0;
 
   bool set_timer = true;
@@ -6002,8 +6002,8 @@ void InitShortFirebar(const u8 objoff) {
   }
 
   Actors[objoff].firebar_spin_state_low = 0;
-  FirebarSpinSpeed[objoff] = speed;
-  FirebarSpinDirection[objoff] = dir;
+  Actors[objoff].firebar_spin_speed = speed;
+  Actors[objoff].firebar_spin_direction = dir;
   add_low_wraparound(&Actors[objoff].y, 4);
 
   Actors[objoff].x += 4;
@@ -6499,7 +6499,7 @@ void InitBalPlatform(const u8 objoff) {
 // SM2MAIN:9438
 // Signature: [X] -> []
 void InitDropPlatform(const u8 objoff) {
-  PlatformCollisionFlag[objoff] = 0xff;
+  Actors[objoff].platform_collision_flag = 0xff;
   // Inlined: InitVStf
   Actors[objoff].y_speed = 0;
   Actors[objoff].y_speed_frac = 0;
@@ -7028,19 +7028,19 @@ void ProcHammerBro(const u8 objoff) {
       MoveHammerBroXDir(objoff);
       return;
     }
-    if (HammerThrowingTimer[objoff] == 0) {
-      HammerThrowingTimer[objoff] = !SecondaryHardMode ? 0x30 : 0x1c;
+    if (Actors[objoff].hammer_throwing_timer == 0) {
+      Actors[objoff].hammer_throwing_timer = !SecondaryHardMode ? 0x30 : 0x1c;
       const bool sVar2 = SpawnHammerObj(objoff);
       if (sVar2) {
         actor_state_set_hammerbro_throw(objoff);
         MoveHammerBroXDir(objoff);
         return;
       }
-      HammerThrowingTimer[objoff] -= 1;
+      Actors[objoff].hammer_throwing_timer -= 1;
       MoveHammerBroXDir(objoff);
       return;
     }
-    HammerThrowingTimer[objoff] -= 1;
+    Actors[objoff].hammer_throwing_timer -= 1;
     MoveHammerBroXDir(objoff);
     return;
   }
@@ -7422,10 +7422,10 @@ void ProcFirebar(const u8 objoff) {
     u16 val = LOAD_16(Actors[objoff].firebar_spin_state_high,
                       Actors[objoff].firebar_spin_state_low);
 
-    if (FirebarSpinDirection[objoff] == 0) {
-      val += (u8)FirebarSpinSpeed[objoff];
+    if (Actors[objoff].firebar_spin_direction == 0) {
+      val += (u8) Actors[objoff].firebar_spin_speed;
     } else {
-      val -= (u8)FirebarSpinSpeed[objoff];
+      val -= (u8) Actors[objoff].firebar_spin_speed;
     }
 
     val &= 0x1fff;
@@ -8358,7 +8358,7 @@ void BalancePlatform(const u8 objoff) {
   }
 
   if ((Actors[objoff].y & 0xff) < 0x2e) {
-    if (idx != PlatformCollisionFlag[objoff]) {
+    if (idx != Actors[objoff].platform_collision_flag) {
       set_16_lo(&Actors[objoff].y, 0x2f);
       StopPlatforms(objoff, idx);
       return;
@@ -8368,7 +8368,7 @@ void BalancePlatform(const u8 objoff) {
   }
 
   if ((Actors[idx].y & 0xff) < 0x2e) {
-    if (objoff != PlatformCollisionFlag[objoff]) {
+    if (objoff != Actors[objoff].platform_collision_flag) {
       set_16_lo(&Actors[idx].y, 0x2f);
       StopPlatforms(objoff, idx);
       return;
@@ -8382,7 +8382,7 @@ void BalancePlatform(const u8 objoff) {
   // 2 = down
   int platform_mode = 1;
 
-  const u8 bVar2 = PlatformCollisionFlag[objoff];
+  const u8 bVar2 = Actors[objoff].platform_collision_flag;
 
   if ((bVar2 & 0x80) == 0) {
     if (bVar2 == objoff) {
@@ -8422,8 +8422,8 @@ void BalancePlatform(const u8 objoff) {
   add_low_wraparound(&Actors[idx].y,
                      (bStack0000 - (Actors[objoff].y & 0xff)));
 
-  if ((PlatformCollisionFlag[objoff] & 0x80) == 0) {
-    PositionPlayerOnVPlat(PlatformCollisionFlag[objoff]);
+  if ((Actors[objoff].platform_collision_flag & 0x80) == 0) {
+    PositionPlayerOnVPlat(Actors[objoff].platform_collision_flag);
   }
 
   const i16 yvel = LOAD_i16(Actors[objoff].y_speed,
@@ -8499,8 +8499,8 @@ void PlatformFall(const u8 objoff, const u8 param_2) {
   // Inlined: ImposeGravitySprObj
   imposegravity_enemy(param_2, 0, 0x20, 0, 3);
 
-  if (PlatformCollisionFlag[objoff] < 0x80) {
-    PositionPlayerOnVPlat(PlatformCollisionFlag[objoff]);
+  if (Actors[objoff].platform_collision_flag < 0x80) {
+    PositionPlayerOnVPlat(Actors[objoff].platform_collision_flag);
   }
 }
 
@@ -8533,7 +8533,7 @@ void YMovingPlatform(const u8 objoff) {
 // SM2MAIN:a238
 // Signature: [X] -> []
 void ChkYPCollision(const u8 param_1) {
-  if (PlatformCollisionFlag[param_1] < 0x80) {
+  if (Actors[param_1].platform_collision_flag < 0x80) {
     PositionPlayerOnVPlat(param_1);
   }
 }
@@ -8545,7 +8545,7 @@ void ChkYPCollision(const u8 param_1) {
 void XMovingPlatform(const u8 objoff) {
   XMoveCntr_Platform(0xe, objoff);
   const i8 sVar2 = MoveWithXMCntrs(objoff);
-  if (PlatformCollisionFlag[objoff] < 0x80) {
+  if (Actors[objoff].platform_collision_flag < 0x80) {
     PositionPlayerOnHPlat(objoff, sVar2);
   }
 }
@@ -8566,7 +8566,7 @@ void PositionPlayerOnHPlat(const u8 param_1, const i8 param_2) {
 // SM2MAIN:a26b
 // Signature: [X] -> []
 void DropPlatform(const u8 objoff) {
-  if (PlatformCollisionFlag[objoff] >= 0x80) {
+  if (Actors[objoff].platform_collision_flag >= 0x80) {
     return;
   }
 
@@ -8583,7 +8583,7 @@ void DropPlatform(const u8 objoff) {
 // Signature: [X] -> []
 void RightPlatform(const u8 objoff) {
   const i8 sVar2 = MoveEnemyHorizontally(objoff);
-  if (PlatformCollisionFlag[objoff] < 0x80) {
+  if (Actors[objoff].platform_collision_flag < 0x80) {
     Actors[objoff].x_speed = 0x10;
     PositionPlayerOnHPlat(objoff, sVar2);
   }
@@ -8631,8 +8631,8 @@ void MoveLiftPlatforms(const u8 param_1) {
 // SM2MAIN:a2ab
 // Signature: [X] -> []
 void ChkSmallPlatCollision(const u8 param_1) {
-  if (PlatformCollisionFlag[param_1] != 0) {
-    PositionPlayerOnS_Plat(PlatformCollisionFlag[param_1], param_1);
+  if (Actors[param_1].platform_collision_flag != 0) {
+    PositionPlayerOnS_Plat(Actors[param_1].platform_collision_flag, param_1);
   }
 }
 
@@ -8920,14 +8920,16 @@ void PlayerHammerCollision(const u8 objoff) {
 // SM2MAIN:a44f
 // Signature: [X] -> []
 void HandlePowerUpCollision(const u8 objoff) {
+  expect_is_powerupoff(objoff);
+
   // note: the caller always set X to r08
 
   EraseEnemyObject(objoff);
 
-  expect(is_powerup_valid(PowerUpType));
+  expect(is_powerup_valid(Actors[objoff].powerup_type));
 
 #ifdef SMB2J_MODE
-  if (PowerUpType == POWERUP_POISONSHROOM) {
+  if (Actors[objoff].powerup_type == POWERUP_POISONSHROOM) {
     InjurePlayer();
     return;
   }
@@ -8937,9 +8939,9 @@ void HandlePowerUpCollision(const u8 objoff) {
 
   Square2SoundQueue = SOUND_SQ2_POWERUP_GRAB;
 
-  if (PowerUpType == POWERUP_1UP) {
+  if (Actors[objoff].powerup_type == POWERUP_1UP) {
     Actors[objoff].floateynum_control = 0xb;
-  } else if (PowerUpType == POWERUP_STAR) {
+  } else if (Actors[objoff].powerup_type == POWERUP_STAR) {
     StarInvincibleTimer = 0x23;
     AreaMusicQueue = MUSIC_AREA_STAR;
   } else if (Player.player_status == PLAYERSTATUS_SMALL) {
@@ -9420,7 +9422,7 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff);
 // SM2MAIN:a7ba
 // Signature: [X] -> []
 void LargePlatformCollision(const u8 objoff) {
-  PlatformCollisionFlag[objoff] = 0xff;
+  Actors[objoff].platform_collision_flag = 0xff;
   if ((TimerControl == 0) && (actor_state_get_raw(objoff) < 0x80)) {
     if (actor_is(objoff, A_LARGEPLATFORM_BALANCE)) {
       ChkForPlayerC_LargeP(actor_state_get_raw(objoff), objoff);
@@ -9460,7 +9462,7 @@ void SmallPlatformCollision(const u8 objoff) {
     return;
   }
 
-  PlatformCollisionFlag[objoff] = 0;
+  Actors[objoff].platform_collision_flag = 0;
 
   if (CheckPlayerVertical()) {
     return;
@@ -9504,7 +9506,7 @@ void ProcLPlatCollisions(const u8 i, const u8 param_3, const u8 objoff) {
     if (!actor_is(i, A_SMALLPLATFORM_1) && (!actor_is(i, A_SMALLPLATFORM_2))) {
       tmp3 = i;
     }
-    PlatformCollisionFlag[objoff] = tmp3;
+    Actors[objoff].platform_collision_flag = tmp3;
     Player.state = PLAYERSTATE_UNK_0;
   } else if ((u8)(Player.bbox.br_x - Actors[i].bbox.tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
@@ -10997,6 +10999,8 @@ void DrawPowerUp(const u8 objoff) {
   // Original signature: [] -> []
   // Note: This port accepts an objoff argument. The original hard-coded "5".
 
+  expect_is_powerupoff(objoff);
+
   static const u8 tiles[_POWERUP_NUM][4] = {
     { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // regular mushroom
     { STILE_FIREFLOWER_T, STILE_FIREFLOWER_T, STILE_FIREFLOWER_B, STILE_FIREFLOWER_B }, // fire flower
@@ -11015,14 +11019,14 @@ void DrawPowerUp(const u8 objoff) {
   {
     // Inlined: DrawOneSpriteRow
 
-    const u8 left_tileidx_1  = tiles[PowerUpType][0];
-    const u8 right_tileidx_1 = tiles[PowerUpType][1];
-    const u8 left_tileidx_2  = tiles[PowerUpType][2];
-    const u8 right_tileidx_2 = tiles[PowerUpType][3];
+    const u8 left_tileidx_1  = tiles[Actors[objoff].powerup_type][0];
+    const u8 right_tileidx_1 = tiles[Actors[objoff].powerup_type][1];
+    const u8 left_tileidx_2  = tiles[Actors[objoff].powerup_type][2];
+    const u8 right_tileidx_2 = tiles[Actors[objoff].powerup_type][3];
 
     const u8 xpos = Enemy_Rel_XPos;
     const u8 ypos = Enemy_Rel_YPos + 8;
-    const u8 attrs = palettes[PowerUpType] | Actors[objoff].sprattrib;
+    const u8 attrs = palettes[Actors[objoff].powerup_type] | Actors[objoff].sprattrib;
 
     const bool flip_horz = false;
 
@@ -11030,9 +11034,9 @@ void DrawPowerUp(const u8 objoff) {
     draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
   }
 
-  expect(is_powerup_valid(PowerUpType));
+  expect(is_powerup_valid(Actors[objoff].powerup_type));
 
-  if (PowerUpType == POWERUP_FIREFLOWER) {
+  if (Actors[objoff].powerup_type == POWERUP_FIREFLOWER) {
     // Flicker the powerup by cycling its palette
 
     const u8 attrs = ((FrameCounter >> 1) & 3) | Actors[objoff].sprattrib;
@@ -11046,7 +11050,7 @@ void DrawPowerUp(const u8 objoff) {
     SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
   }
 
-  if (PowerUpType == POWERUP_STAR) {
+  if (Actors[objoff].powerup_type == POWERUP_STAR) {
     // Flicker the powerup by cycling its palette
 
     const u8 attrs = ((FrameCounter >> 1) & 3) | Actors[objoff].sprattrib;

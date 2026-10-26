@@ -27,8 +27,6 @@
 #define Left_Right_Buttons               VAR(Left_Right_Buttons)
 #define PreviousA_B_Buttons              VAR(PreviousA_B_Buttons)
 #define GameEngineSubroutine             VAR(GameEngineSubroutine)
-#define FirebarSpinDirection             VAR_array(FirebarSpinDirection)
-#define PowerUpType                      VAR(PowerUpType)
 
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
@@ -59,14 +57,12 @@
 #define BowserFront_Offset               VAR(BowserFront_Offset)
 #define BridgeCollapseOffset             VAR(BridgeCollapseOffset)
 #define BowserGfxFlag                    VAR(BowserGfxFlag)
-#define FirebarSpinSpeed                 VAR_array(FirebarSpinSpeed)
 #define VineFlagOffset                   VAR(VineFlagOffset)
 #define VineHeight                       VAR(VineHeight)
 #define VineObjOffset                    VAR_array(VineObjOffset)
 #define VineStart_Y_Position             VAR(VineStart_Y_Position)
 #define BalPlatformAlignment             VAR(BalPlatformAlignment)
 #define Platform_X_Scroll                VAR(Platform_X_Scroll)
-#define PlatformCollisionFlag            VAR_array(PlatformCollisionFlag)
 #define SprObject_Rel_XPos               VAR_array(SprObject_Rel_XPos)
 #define SprObject_Rel_YPos               VAR_array(SprObject_Rel_YPos)
 
@@ -315,8 +311,8 @@
 
 // reuses memory
 
-#define VictoryDestPageLoc               FirebarSpinDirection[0]
-#define VictoryWalkControl               FirebarSpinDirection[1]
+#define VictoryDestPageLoc               Actors[0].firebar_spin_direction
+#define VictoryWalkControl               Actors[1].firebar_spin_direction
 
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
@@ -326,9 +322,6 @@
 // Writes might overwrite the other variables below on level start,
 // but a page clear ($0300-$03FF) happens afterwards on SecondaryGameSetup
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)
-
-#define HammerThrowingTimer PlatformCollisionFlag
-
 
 // the whirlpools reuse memory from the cannons (or vice-versa)
 #define Whirlpool_X(i)                   Cannons[i].x
