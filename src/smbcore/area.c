@@ -1645,8 +1645,8 @@ void BulletBillCannon(const u8 param_1) {
   }
 
   const u8 y = GetAreaObjYPosition(bVar1);
-  Cannon_Y[Cannon_Or_Whirlpool_Offset] = y;
-  Cannon_X[Cannon_Or_Whirlpool_Offset] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  Cannons[Cannon_Or_Whirlpool_Offset].Cannon_Y = y;
+  Cannons[Cannon_Or_Whirlpool_Offset].Cannon_X = (CurrentPageLoc << 8) + GetAreaObjXPosition();
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {

@@ -473,9 +473,9 @@ static void clear_objects_page(void) {
   Cannon_Or_Whirlpool_Offset = 0;
   for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as Whirlpool_X, Whirlpool_Length, Whirlpool_Flag
-    Cannon_X[i] = 0;
-    Cannon_Y[i] = 0;
-    Cannon_Timer[i] = 0;
+    Cannons[i].Cannon_X = 0;
+    Cannons[i].Cannon_Y = 0;
+    Cannons[i].Cannon_Timer = 0;
   }
 
   BowserHitPoints = 0;
@@ -4314,18 +4314,18 @@ void ProcessCannons(void) {
       const u8 rng = PseudoRandomBitReg[i + 1] & (!SecondaryHardMode ? 15 : 7);
 
       if (rng < 6) {
-        if (Cannon_X[rng] >= 0x100) {
-          if (Cannon_Timer[rng] != 0) {
-            Cannon_Timer[rng] -= 1;
+        if (Cannons[rng].Cannon_X >= 0x100) {
+          if (Cannons[rng].Cannon_Timer != 0) {
+            Cannons[rng].Cannon_Timer -= 1;
           } else if (TimerControl == 0) {
             // Fire cannon
 
             // Note: cannon timer is decremented after this
-            Cannon_Timer[rng] = 14;
+            Cannons[rng].Cannon_Timer = 14;
 
-            Actors[i].Enemy_X = Cannon_X[rng];
+            Actors[i].Enemy_X = Cannons[rng].Cannon_X;
 
-            Actors[i].Enemy_Y = 0x0100 + ((Cannon_Y[rng] - 8) & 0xff);
+            Actors[i].Enemy_Y = 0x0100 + ((Cannons[rng].Cannon_Y - 8) & 0xff);
             actor_activate(i, A_BULLET_BILL_CANNON);
             actor_state_set_raw(i, ACTOR_STATE_NORMAL);
             Actors[i].Enemy_BoundBoxCtrl = 9;

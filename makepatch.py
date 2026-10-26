@@ -1,10 +1,9 @@
-struct_name = 'Bubbles'
+struct_name = 'Cannons'
 
 fields = '''
-  Bubble_X
-  Bubble_Y
-  Bubble_Y_frac
-  Bubble_SprDataOffset
+  Cannon_X
+  Cannon_Y
+  Cannon_Timer
 '''
 
 # struct SMB_boundingbox Enemy_BoundingBox;

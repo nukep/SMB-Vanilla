@@ -458,7 +458,7 @@
 // the whirlpools reuse memory from the cannons (or vice-versa)
 #define Whirlpool_X                      Cannon_X
 #define Whirlpool_Length                 Cannon_Y
-#define Whirlpool_Flag                   Cannon_Timer[0]
+#define Whirlpool_Flag                   Cannons[0].Cannon_Timer
 
 #define Alt_SprDataOffset                Block_SprDataOffset
 
