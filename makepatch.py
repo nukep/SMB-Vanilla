@@ -1,17 +1,14 @@
-struct_name = 'Fireballs'
+struct_name = 'Blocks'
 
 fields = '''
-  Fireball_State
-  Fireball_X
-  Fireball_Y
-  Fireball_Y_frac
-  Fireball_X_Speed
-  Fireball_Y_Speed
-  Fireball_Y_Speed_frac
-  Fireball_BoundBoxCtrl
-  Fireball_X_frac
-  FBall_SprDataOffset
-  FireballBouncingFlag
+  Block_State
+  Block_X
+  Block_Y
+  Block_Y_frac
+  Block_X_Speed
+  Block_Y_Speed
+  Block_Y_Speed_frac
+  Block_X_frac
 '''
 
 # struct SMB_boundingbox Enemy_BoundingBox;

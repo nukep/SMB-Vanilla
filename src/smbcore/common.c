@@ -191,8 +191,8 @@ static void imposegravity_fireball(const u8 idx, const bool do_subtract, const u
 
 static void imposegravity_block(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Block_Y[idx], &Block_Y_frac[idx],
-    &Block_Y_Speed[idx], &Block_Y_Speed_frac[idx],
+    &Blocks[idx].Block_Y, &Blocks[idx].Block_Y_frac,
+    &Blocks[idx].Block_Y_Speed, &Blocks[idx].Block_Y_Speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -281,11 +281,11 @@ static void clear_zero_one_pages(void) {
   }
 
   for (int i = 0; i < 4; i++) {
-    Block_State[i] = 0;
-    Block_X_Speed[i] = 0;
-    Block_Y_Speed[i] = 0;
-    Block_X[i] = 0;
-    Block_Y[i] = 0;
+    Blocks[i].Block_State = 0;
+    Blocks[i].Block_X_Speed = 0;
+    Blocks[i].Block_Y_Speed = 0;
+    Blocks[i].Block_X = 0;
+    Blocks[i].Block_Y = 0;
   }
 
   for (int i = 0; i < 9; i++) {
@@ -452,9 +452,9 @@ static void clear_objects_page(void) {
   }
 
   for (int i = 0; i < 4; i++) {
-    Block_X_frac[i] = 0;
-    Block_Y_frac[i] = 0;
-    Block_Y_Speed_frac[i] = 0;
+    Blocks[i].Block_X_frac = 0;
+    Blocks[i].Block_Y_frac = 0;
+    Blocks[i].Block_Y_Speed_frac = 0;
   }
 
   for (int i = 0; i < 9; i++) {
@@ -2529,10 +2529,10 @@ void Entrance_GameTimerSetup(void) {
     Player_State = PLAYERSTATE_UNK_3;
 
     // Inlined: InitBlock_XY_Pos
-    Block_X[0] = Player_X + 8;
-    Block_X[0] &= 0xfff0;
-    Block_PageLoc2[0] = (Block_X[0] >> 8);
-    Block_Y[0] = (Player_Y & 0xff00) + 0xf0;
+    Blocks[0].Block_X = Player_X + 8;
+    Blocks[0].Block_X &= 0xfff0;
+    Block_PageLoc2[0] = (Blocks[0].Block_X >> 8);
+    Blocks[0].Block_Y = (Player_Y & 0xff00) + 0xf0;
 
     Setup_Vine(5, 0);
 
@@ -4201,9 +4201,9 @@ void Setup_Vine(const u8 param_1, const u8 param_2) {
   if (!bug) {
     // Normal behavaior
     expect_is_blockoff(param_2);
-    Actors[param_1].Enemy_X = Block_X[param_2];
+    Actors[param_1].Enemy_X = Blocks[param_2].Block_X;
     Actors[param_1].Enemy_Y &= 0xff00;
-    Actors[param_1].Enemy_Y |= Block_Y[param_2] & 0xff;
+    Actors[param_1].Enemy_Y |= Blocks[param_2].Block_Y & 0xff;
   } else {
     // The workaround is to resolve as the variables that would be accessed in the original game.
     // If Y == 0x60, then Block_X_Position[param_2] accesses address $EF,
@@ -4440,8 +4440,8 @@ void CoinBlock(const u8 param_1) {
     }
   }
 
-  Misc_X[JumpCoinMiscOffset] = Block_X[param_1] | 5;
-  Misc_Y[JumpCoinMiscOffset] = 0x0100 + ((Block_Y[param_1] - 0x10) & 0xff);
+  Misc_X[JumpCoinMiscOffset] = Blocks[param_1].Block_X | 5;
+  Misc_Y[JumpCoinMiscOffset] = 0x0100 + ((Blocks[param_1].Block_Y - 0x10) & 0xff);
 
   // NES Note: There's a bug where the carry flag is unmodified by FindEmptyMiscSlot.
   // It's usually set by this point, but in the below case, it's not.
@@ -4635,8 +4635,8 @@ void WriteScoreAndCoinTally(void) {
 // Signature: [X] -> []
 void SetupPowerUp(const u8 param_1) {
   actor_set_id(5, A_POWERUP);
-  Actors[5].Enemy_X = Block_X[param_1];
-  Actors[5].Enemy_Y = 0x0100 + ((Block_Y[param_1] - 8) & 0xff);
+  Actors[5].Enemy_X = Blocks[param_1].Block_X;
+  Actors[5].Enemy_Y = 0x0100 + ((Blocks[param_1].Block_Y - 8) & 0xff);
   PwrUpJmp();
 }
 
@@ -4740,7 +4740,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [A, r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  Block_State[BlockOffsetToggle] = (PlayerSize == 0) ? 0x12 : 0x11;
+  Blocks[BlockOffsetToggle].Block_State = (PlayerSize == 0) ? 0x12 : 0x11;
   // Inlined: DestroyBlockMetatile
   draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
@@ -4755,7 +4755,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   // Inlined: BlockBumpedChk
 
   if (metatile_is_itemblock(mt)) {
-    Block_State[sprdataoff] = 0x11;
+    Blocks[sprdataoff].Block_State = 0x11;
     if ((mt == MT_BRICK_2_COINS) || (mt == MT_BRICK_COINS)) {
       if (!BrickCoinTimerFlag) {
         BrickCoinTimer = 0xb;
@@ -4770,20 +4770,20 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   }
 
   // Inlined: InitBlock_XY_Pos
-  Block_X[sprdataoff] = Player_X + 8;
-  Block_X[sprdataoff] &= 0xfff0;
-  Block_PageLoc2[sprdataoff] = (Block_X[sprdataoff] >> 8);
+  Blocks[sprdataoff].Block_X = Player_X + 8;
+  Blocks[sprdataoff].Block_X &= 0xfff0;
+  Block_PageLoc2[sprdataoff] = (Blocks[sprdataoff].Block_X >> 8);
 
   const i8 yadderdata = (!CrouchingFlag && PlayerSize == 0) ? 0x4 : 0x12;
-  Block_Y[sprdataoff] = Player_Y;
-  add_low_wraparound(&Block_Y[sprdataoff], yadderdata);
-  Block_Y[sprdataoff] &= 0xfff0;
+  Blocks[sprdataoff].Block_Y = Player_Y;
+  add_low_wraparound(&Blocks[sprdataoff].Block_Y, yadderdata);
+  Blocks[sprdataoff].Block_Y &= 0xfff0;
 
   set_metatile(mt_x, mt_y, MT_SPECIAL_BLOCKHIT);
 
   BlockBounceTimer = 0x10;
 
-  if (Block_State[sprdataoff] == 0x11) {
+  if (Blocks[sprdataoff].Block_State == 0x11) {
     BumpBlock(mt_x, mt_y, param_1);
   } else {
     BrickShatter(mt_x, mt_y);
@@ -4827,10 +4827,10 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
 
   const u8 bVar2 = CheckTopOfBlock(mt_x, mt_y);
   Square1SoundQueue = SOUND_SQ1_BUMP;
-  Block_X_Speed[bVar2] = 0;
-  Block_Y_Speed_frac[bVar2] = 0;
+  Blocks[bVar2].Block_X_Speed = 0;
+  Blocks[bVar2].Block_Y_Speed_frac = 0;
   Player_Y_Speed = 0;
-  Block_Y_Speed[bVar2] = -2;
+  Blocks[bVar2].Block_Y_Speed = -2;
 
   if (bug) {
     return;
@@ -4996,20 +4996,20 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
 // SM2MAIN:8a12
 // Signature: [X] -> []
 void SpawnBrickChunks(const u8 param_1) {
-  Block_Orig_XPos[param_1] = Block_X[param_1] & 0xff;
+  Block_Orig_XPos[param_1] = Blocks[param_1].Block_X & 0xff;
 
-  Block_X_Speed[param_1] = -16;
+  Blocks[param_1].Block_X_Speed = -16;
 
-  Block_Y_Speed[param_1] = -6;
-  Block_Y_Speed_frac[param_1] = 0;
+  Blocks[param_1].Block_Y_Speed = -6;
+  Blocks[param_1].Block_Y_Speed_frac = 0;
 
-  Block_X_Speed[param_1 + 2] = -16;
+  Blocks[param_1 + 2].Block_X_Speed = -16;
 
-  Block_Y_Speed[param_1 + 2] = -4;
-  Block_Y_Speed_frac[param_1 + 2] = 0;
+  Blocks[param_1 + 2].Block_Y_Speed = -4;
+  Blocks[param_1 + 2].Block_Y_Speed_frac = 0;
 
-  Block_X[param_1 + 2] = Block_X[param_1];
-  set_16_lo(&Block_Y[param_1 + 2], Block_Y[param_1] + 8);
+  Blocks[param_1 + 2].Block_X = Blocks[param_1].Block_X;
+  set_16_lo(&Blocks[param_1 + 2].Block_Y, Blocks[param_1].Block_Y + 8);
 }
 
 
@@ -5017,11 +5017,11 @@ void SpawnBrickChunks(const u8 param_1) {
 // SM2MAIN:8a41
 // Signature: [X] -> []
 void BlockObjectsCore(const u8 objoff) {
-  if (Block_State[objoff] == 0) {
+  if (Blocks[objoff].Block_State == 0) {
     return;
   }
 
-  const u8 bStack0000 = Block_State[objoff] & 0xf;
+  const u8 bStack0000 = Blocks[objoff].Block_State & 0xf;
 
   if (bStack0000 == 1) {
     // Inlined: ImposeGravityBlock
@@ -5031,11 +5031,11 @@ void BlockObjectsCore(const u8 objoff) {
     GetBlockOffscreenBits(objoff);
     DrawBlock(objoff);
 
-    if (((Block_Y[objoff] & 0xff) & 0xf) > 4) {
-      Block_State[objoff] = 1;
+    if (((Blocks[objoff].Block_Y & 0xff) & 0xf) > 4) {
+      Blocks[objoff].Block_State = 1;
     } else {
       Block_RepFlag[objoff] = 1;
-      Block_State[objoff] = 0;
+      Blocks[objoff].Block_State = 0;
     }
     return;
   } else {
@@ -5043,31 +5043,32 @@ void BlockObjectsCore(const u8 objoff) {
     imposegravity_block(objoff, 0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
-    add_16_8_frac_2(&Block_X[objoff], &Block_X_frac[objoff],
-                    Block_X_Speed[objoff] * 16);
+    add_16_8_frac_2(&Blocks[objoff].Block_X, &Blocks[objoff].Block_X_frac,
+                    Blocks[objoff].Block_X_Speed * 16);
 
     // Inlined: ImposeGravityBlock
     imposegravity_block(objoff + 2, 0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
-    add_16_8_frac_2(&Block_X[objoff + 2], &Block_X_frac[objoff + 2],
-                    Block_X_Speed[objoff + 2] * 16);
+    add_16_8_frac_2(&Blocks[objoff + 2].Block_X,
+                    &Blocks[objoff + 2].Block_X_frac,
+                    Blocks[objoff + 2].Block_X_Speed * 16);
 
     RelativeBlockPosition(objoff);
     GetBlockOffscreenBits(objoff);
     DrawBrickChunks(objoff);
 
-    if ((Block_Y[objoff] >> 8) == 0) {
-      Block_State[objoff] = bStack0000;
+    if ((Blocks[objoff].Block_Y >> 8) == 0) {
+      Blocks[objoff].Block_State = bStack0000;
       return;
     }
-    if ((Block_Y[objoff + 2] & 0xff) > 0xf0) {
-      set_16_lo(&Block_Y[objoff + 2], 0xf0);
+    if ((Blocks[objoff + 2].Block_Y & 0xff) > 0xf0) {
+      set_16_lo(&Blocks[objoff + 2].Block_Y, 0xf0);
     }
-    if ((Block_Y[objoff] & 0xff) < 0xf0) {
-      Block_State[objoff] = bStack0000;
+    if ((Blocks[objoff].Block_Y & 0xff) < 0xf0) {
+      Blocks[objoff].Block_State = bStack0000;
     } else {
-      Block_State[objoff] = 0;
+      Blocks[objoff].Block_State = 0;
     }
   }
 }
@@ -10549,7 +10550,7 @@ void GetMiscBoundBox(const u8 objoff) {
 
   // NES note: This is a likely oversight in the original
   if (objoff < 4) {
-    x_quirk = Block_X[objoff];
+    x_quirk = Blocks[objoff].Block_X;
   } else {
     x_quirk = Misc_X[objoff - 4];
   }
@@ -12484,10 +12485,10 @@ void RelativeEnemyPosition(const u8 param_1) {
 // Signature: [X] -> []
 void RelativeBlockPosition(const u8 objoff) {
   // Inlined: GetObjRelativePosition
-  Block_Rel_YPos   = (Block_Y[objoff] & 0xff);
-  Block_Rel_XPos   = (Block_X[objoff] & 0xff) - (ScreenLeft & 0xff);
-  Block_Rel_YPos_2 = (Block_Y[objoff + 2] & 0xff);
-  Block_Rel_XPos_2 = (Block_X[objoff + 2] & 0xff) - (ScreenLeft & 0xff);
+  Block_Rel_YPos   = (Blocks[objoff].Block_Y & 0xff);
+  Block_Rel_XPos   = (Blocks[objoff].Block_X & 0xff) - (ScreenLeft & 0xff);
+  Block_Rel_YPos_2 = (Blocks[objoff + 2].Block_Y & 0xff);
+  Block_Rel_XPos_2 = (Blocks[objoff + 2].Block_X & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12555,8 +12556,8 @@ void GetEnemyOffscreenBits(const u8 param_1) {
 // Signature: [X] -> []
 void GetBlockOffscreenBits(const u8 param_1) {
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Block_X[param_1]);
-  const u8 ybits = GetYOffscreenBits(Block_Y[param_1]);
+  const u8 xbits = GetXOffscreenBits(Blocks[param_1].Block_X);
+  const u8 ybits = GetYOffscreenBits(Blocks[param_1].Block_Y);
   Block_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
