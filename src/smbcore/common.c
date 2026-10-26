@@ -183,8 +183,8 @@ static void imposegravity_enemy(const u8 idx, const bool do_subtract, const u8 a
 
 static void imposegravity_fireball(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Fireball_Y[idx], &Fireball_Y_frac[idx],
-    &Fireball_Y_Speed[idx], &Fireball_Y_Speed_frac[idx],
+    &Fireballs[idx].Fireball_Y, &Fireballs[idx].Fireball_Y_frac,
+    &Fireballs[idx].Fireball_Y_Speed, &Fireballs[idx].Fireball_Y_Speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -272,12 +272,12 @@ static void clear_zero_one_pages(void) {
   }
 
   for (int i = 0; i < 2; i++) {
-    Fireball_State[i] = 0;
-    FireballBouncingFlag[i] = 0;
-    Fireball_X_Speed[i] = 0;
-    Fireball_Y_Speed[i] = 0;
-    Fireball_X[i] = 0;
-    Fireball_Y[i] = 0;
+    Fireballs[i].Fireball_State = 0;
+    Fireballs[i].FireballBouncingFlag = 0;
+    Fireballs[i].Fireball_X_Speed = 0;
+    Fireballs[i].Fireball_Y_Speed = 0;
+    Fireballs[i].Fireball_X = 0;
+    Fireballs[i].Fireball_Y = 0;
   }
 
   for (int i = 0; i < 4; i++) {
@@ -446,9 +446,9 @@ static void clear_objects_page(void) {
   }
 
   for (int i = 0; i < 2; i++) {
-    Fireball_X_frac[i] = 0;
-    Fireball_Y_frac[i] = 0;
-    Fireball_Y_Speed_frac[i] = 0;
+    Fireballs[i].Fireball_X_frac = 0;
+    Fireballs[i].Fireball_Y_frac = 0;
+    Fireballs[i].Fireball_Y_Speed_frac = 0;
   }
 
   for (int i = 0; i < 4; i++) {
@@ -500,7 +500,7 @@ static void clear_objects_page(void) {
     Enemy_BoundingBox[i].br_y = 0;
   }
   for (int i = 0; i < 2; i++) {
-    Fireball_BoundBoxCtrl[i] = 0;
+    Fireballs[i].Fireball_BoundBoxCtrl = 0;
     Fireball_BoundingBox[i].tl_x = 0;
     Fireball_BoundingBox[i].tl_y = 0;
     Fireball_BoundingBox[i].br_x = 0;
@@ -577,7 +577,7 @@ static void clear_extra1(void) {
     Bubble_SprDataOffset[i] = 0;
   }
   for (int i = 0; i < 2; i++) {
-    FBall_SprDataOffset[i] = 0;
+    Fireballs[i].FBall_SprDataOffset = 0;
   }
   for (int i = 0; i < 9; i++) {
     Misc_SprDataOffset[i] = 0;
@@ -1308,7 +1308,7 @@ void SpriteShuffler(void) {
     sprite_shuffler_helper(&Bubble_SprDataOffset[i], amount);
   }
   for (int i = 0; i < 2; i++) {
-    sprite_shuffler_helper(&FBall_SprDataOffset[i], amount);
+    sprite_shuffler_helper(&Fireballs[i].FBall_SprDataOffset, amount);
   }
   for (int i = 0; i < 9; i++) {
     sprite_shuffler_helper(&Misc_SprDataOffset[i], amount);
@@ -2393,8 +2393,8 @@ void SecondaryGameSetup(void) {
   Bubble_SprDataOffset[0] = 9*4;
   Bubble_SprDataOffset[1] = 62*4;
   Bubble_SprDataOffset[2] = 63*4;
-  FBall_SprDataOffset[0] = 10*4;
-  FBall_SprDataOffset[1] = 11*4;
+  Fireballs[0].FBall_SprDataOffset = 10*4;
+  Fireballs[1].FBall_SprDataOffset = 11*4;
 
 #ifdef SMB1_MODE
   SPRITE_Y(0, 0)    = 24;
@@ -3798,14 +3798,14 @@ void ProcFireball_Bubble(void) {
     bool cond = true;
     cond &= (A_B_Buttons & BUTTON_B) != 0;
     cond &= (A_B_Buttons & BUTTON_B & PreviousA_B_Buttons) == 0;
-    cond &= Fireball_State[FireballCounter & 1] == 0;
+    cond &= Fireballs[FireballCounter & 1].Fireball_State == 0;
     cond &= Player_Y >= 0x100 && Player_Y < 0x200;
     cond &= !CrouchingFlag;
     cond &= Player_State != PLAYERSTATE_UNK_3;
 
     if (cond) {
       Square1SoundQueue = SOUND_SQ1_FIREBALL;
-      Fireball_State[FireballCounter & 1] = 2;
+      Fireballs[FireballCounter & 1].Fireball_State = 2;
       FireballThrowingTimer = PlayerAnimTimerSet;
       PlayerAnimTimer = PlayerAnimTimerSet - 1;
       FireballCounter += 1;
@@ -3832,20 +3832,20 @@ void ProcFireball_Bubble(void) {
 void FireballObjCore(const u8 objoff) {
   // objoff is always 0 or 1
 
-  if ((Fireball_State[objoff] & 0x80) != 0) {
+  if ((Fireballs[objoff].Fireball_State & 0x80) != 0) {
     RelativeFireballPosition(objoff);
     DrawExplosion_Fireball(objoff);
     return;
   }
 
-  if (Fireball_State[objoff] == 0) {
+  if (Fireballs[objoff].Fireball_State == 0) {
     return;
   }
 
-  if (Fireball_State[objoff] != 1) {
-    Fireball_X[objoff] = Player_X + 4;
+  if (Fireballs[objoff].Fireball_State != 1) {
+    Fireballs[objoff].Fireball_X = Player_X + 4;
 
-    Fireball_Y[objoff] = 0x0100 + (Player_Y & 0xff);
+    Fireballs[objoff].Fireball_Y = 0x0100 + (Player_Y & 0xff);
 
     // NES note: xspd_lookup[0] and [3] are bugs.
     // PlayerFacingDir may = 0 or 3 sometimes, so this goes out of bounds in the original.
@@ -3853,18 +3853,20 @@ void FireballObjCore(const u8 objoff) {
     const i8 xspd_lookup[4] = { -87, 64, -64, -122 };
     expect(PlayerFacingDir < 4);
 
-    Fireball_X_Speed[objoff] = xspd_lookup[PlayerFacingDir];
-    Fireball_Y_Speed[objoff] = 4;
+    Fireballs[objoff].Fireball_X_Speed = xspd_lookup[PlayerFacingDir];
+    Fireballs[objoff].Fireball_Y_Speed = 4;
 
-    Fireball_BoundBoxCtrl[objoff] = 7;
-    Fireball_State[objoff] -= 1;
+    Fireballs[objoff].Fireball_BoundBoxCtrl = 7;
+    Fireballs[objoff].Fireball_State -= 1;
   }
 
   const u8 in_r01 = 0;
   imposegravity_fireball(objoff, 0, 0x50, in_r01, 3);
 
   // Inlined: MoveObjectHorizontally
-  add_16_8_frac_2(&Fireball_X[objoff], &Fireball_X_frac[objoff], Fireball_X_Speed[objoff] * 16);
+  add_16_8_frac_2(&Fireballs[objoff].Fireball_X,
+                  &Fireballs[objoff].Fireball_X_frac,
+                  Fireballs[objoff].Fireball_X_Speed * 16);
 
   RelativeFireballPosition(objoff);
   GetFireballOffscreenBits(objoff);
@@ -3875,7 +3877,7 @@ void FireballObjCore(const u8 objoff) {
     DrawFireball(objoff);
     return;
   }
-  Fireball_State[objoff] = 0;
+  Fireballs[objoff].Fireball_State = 0;
 }
 
 static inline void check_and_setup_bubble(const u8 param_1, const bool random, const bool docheck, const bool bug) {
@@ -4206,7 +4208,7 @@ void Setup_Vine(const u8 param_1, const u8 param_2) {
     // The workaround is to resolve as the variables that would be accessed in the original game.
     // If Y == 0x60, then Block_X_Position[param_2] accesses address $EF,
     // which we've designated as a temporary register used the Gfx subroutines.
-    Actors[param_1].Enemy_X = ((Fireball_Y[1] & 0xff) << 8) + rEF;
+    Actors[param_1].Enemy_X = ((Fireballs[1].Fireball_Y & 0xff) << 8) + rEF;
     Actors[param_1].Enemy_Y &= 0xff00;   // The low byte of Enemy_Y is set to DigitModifier[3] in the original, which is always 0 unless preparing it for DigitsMathRoutine
   }
 
@@ -8738,8 +8740,8 @@ void OffscreenBoundsCheck(const u8 param_1) {
 // SM2MAIN:a319
 // Signature: [X] -> []
 void FireballEnemyCollision(const u8 objoff) {
-  if (Fireball_State[objoff] == 0) { return; }
-  if ((Fireball_State[objoff] & 0x80) != 0) { return; }
+  if (Fireballs[objoff].Fireball_State == 0) { return; }
+  if ((Fireballs[objoff].Fireball_State & 0x80) != 0) { return; }
   if ((FrameCounter & 1) != 0) { return; }
 
   for (int i = 4; i >= 0; i--) {
@@ -8755,7 +8757,7 @@ void FireballEnemyCollision(const u8 objoff) {
                                             &Fireball_BoundingBox[objoff]);
 
     if (bVar3) {
-      Fireball_State[objoff] = 0x80;
+      Fireballs[objoff].Fireball_State = 0x80;
       HandleEnemyFBallCol(i);
     }
   }
@@ -10477,9 +10479,11 @@ bool ChkForNonSolids(const u8 v) {
 void FireballBGCollision(const u8 objoff) {
   // objoff is always 0 or 1
 
-  if ((Fireball_Y[objoff] & 0xff) >= 24) {
+  if ((Fireballs[objoff].Fireball_Y & 0xff) >= 24) {
     // Inlined: BlockBufferChk_FBall
-    const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(26, Fireball_X[objoff], Fireball_Y[objoff]);
+    const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(26,
+                                                                              Fireballs[objoff].Fireball_X,
+                                                                              Fireballs[objoff].Fireball_Y);
     const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
     // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
@@ -10487,20 +10491,20 @@ void FireballBGCollision(const u8 objoff) {
     if (sVar2_a != MT_0) {
       const bool bVar1 = ChkForNonSolids(sVar2_a);
       if (!bVar1) {
-        if (Fireball_Y_Speed[objoff] >= 0 && !FireballBouncingFlag[objoff]) {
-          Fireball_Y_Speed[objoff] = -3;
-          FireballBouncingFlag[objoff] = true;
-          Fireball_Y[objoff] &= 0xfff8;
+        if (Fireballs[objoff].Fireball_Y_Speed >= 0 && !Fireballs[objoff].FireballBouncingFlag) {
+          Fireballs[objoff].Fireball_Y_Speed = -3;
+          Fireballs[objoff].FireballBouncingFlag = true;
+          Fireballs[objoff].Fireball_Y &= 0xfff8;
           return;
         }
-        Fireball_State[objoff] = 0x80;
+        Fireballs[objoff].Fireball_State = 0x80;
         Square1SoundQueue = SOUND_SQ1_BUMP;
         return;
       }
     }
-    FireballBouncingFlag[objoff] = false;
+    Fireballs[objoff].FireballBouncingFlag = false;
   } else {
-    FireballBouncingFlag[objoff] = false;
+    Fireballs[objoff].FireballBouncingFlag = false;
   }
 }
 
@@ -10512,10 +10516,10 @@ void GetFireballBoundBox(const u8 objoff) {
   expect_is_fireballoff(objoff);
 
   // Inlined: BoundingBoxCore
-  const u8 ctrl = Fireball_BoundBoxCtrl[objoff];
+  const u8 ctrl = Fireballs[objoff].Fireball_BoundBoxCtrl;
   struct SMB_boundingbox *bbox = &Fireball_BoundingBox[objoff];
-  const u16 x = Fireball_X[objoff];
-  const u16 y = Fireball_Y[objoff];
+  const u16 x = Fireballs[objoff].Fireball_X;
+  const u16 y = Fireballs[objoff].Fireball_Y;
 
   // Every caller sets these values
   expect(Fireball_Rel_XPos == ((x - ScreenLeft) & 0xff));
@@ -11932,7 +11936,7 @@ void DrawBrickChunks(const u8 objoff) {
 // SM2MAIN:b9b9
 // Signature: [X] -> []
 void DrawFireball(const u8 objoff) {
-  const u8 bVar1 = FBall_SprDataOffset[objoff];
+  const u8 bVar1 = Fireballs[objoff].FBall_SprDataOffset;
   SPRITE_Y(bVar1, 0) = Fireball_Rel_YPos;
   SPRITE_X(bVar1, 0) = Fireball_Rel_XPos;
   DrawFirebar(bVar1);
@@ -11956,13 +11960,13 @@ void DrawFirebar(const u8 param_1) {
 // SM2MAIN:b9e4
 // Signature: [X] -> []
 void DrawExplosion_Fireball(const u8 objoff) {
-  u8 bVar1 = Fireball_State[objoff];
-  Fireball_State[objoff] += 1;
+  u8 bVar1 = Fireballs[objoff].Fireball_State;
+  Fireballs[objoff].Fireball_State += 1;
   bVar1 = (bVar1 >> 1) & 7;
   if (bVar1 < 3) {
     DrawExplosion_Fireworks(bVar1, Alt_SprDataOffset[objoff]);
   } else {
-    Fireball_State[objoff] = 0;
+    Fireballs[objoff].Fireball_State = 0;
   }
 }
 
@@ -12449,8 +12453,8 @@ void RelativeBubblePosition(const u8 objoff) {
 void RelativeFireballPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  Fireball_Rel_YPos = (Fireball_Y[objoff] & 0xff);
-  Fireball_Rel_XPos = (Fireball_X[objoff] & 0xff) - (ScreenLeft & 0xff);
+  Fireball_Rel_YPos = (Fireballs[objoff].Fireball_Y & 0xff);
+  Fireball_Rel_XPos = (Fireballs[objoff].Fireball_X & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12504,8 +12508,8 @@ void GetPlayerOffscreenBits(void) {
 void GetFireballOffscreenBits(const u8 param_1) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Fireball_X[param_1]);
-  const u8 ybits = GetYOffscreenBits(Fireball_Y[param_1]);
+  const u8 xbits = GetXOffscreenBits(Fireballs[param_1].Fireball_X);
+  const u8 ybits = GetYOffscreenBits(Fireballs[param_1].Fireball_Y);
   FBall_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 

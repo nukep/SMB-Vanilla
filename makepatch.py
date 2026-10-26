@@ -1,72 +1,21 @@
-struct_name = 'Actors'
+struct_name = 'Fireballs'
 
 fields = '''
-  Enemy_Flag
-  Enemy_ID
-  Enemy_State
-  Enemy_MovingDir
-
-  Enemy_X
-
-    Enemy_X_frac
-
-    RedPTroopaOrigXPos
-    YPlatformTopYPos
-
-  Enemy_Y
-
-    Enemy_Y_frac
-
-    BowserFlamePRandomOfs
-    PiranhaPlantUpYPos
-
-    Enemy_X_Speed
-
-    BlooperMoveSpeed
-    CheepCheepMoveMFlag
-    ExplosionGfxCounter
-    FirebarSpinState_Low
-    Jumpspring_FixedYPos
-    LakituMoveSpeed
-    PiranhaPlant_Y_Speed
-    RedPTroopaCenterYPos
-    XMoveSecondaryCounter
-    YPlatformCenterYPos
-
-    Enemy_Y_Speed
-
-    BlooperMoveCounter
-    ExplosionTimerCounter
-    FirebarSpinState_High
-    LakituMoveDirection
-    PiranhaPlant_MoveFlag
-    XMovePrimaryCounter
-
-    Enemy_Y_Speed_frac
-
-    CheepCheepOrigYPos
-    PiranhaPlantDownYPos
-
-  Enemy_SprAttrib
-
-  FloateyNum_Control
-  FloateyNum_X_Pos
-  FloateyNum_Y_Pos
-  ShellChainCounter
-  FloateyNum_Timer
-
-  EnemyOffscrBitsMasked
-
-  Enemy_CollisionBits
-
-  Enemy_BoundBoxCtrl
-
-  EnemyFrameTimer
-  HammerBroJumpTimer
-
+  Fireball_State
+  Fireball_X
+  Fireball_Y
+  Fireball_Y_frac
+  Fireball_X_Speed
+  Fireball_Y_Speed
+  Fireball_Y_Speed_frac
+  Fireball_BoundBoxCtrl
+  Fireball_X_frac
+  FBall_SprDataOffset
+  FireballBouncingFlag
 '''
 
 # struct SMB_boundingbox Enemy_BoundingBox;
+# struct SMB_boundingbox Fireball_BoundingBox;
 
 fields = fields.split('\n')
 fields = [x for x in fields if x]
