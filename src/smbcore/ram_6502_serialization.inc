@@ -71,10 +71,10 @@ V_struct_begin(9, Miscs, struct SMB_misc)
 V_struct_end
 
 V_struct_begin(3, Bubbles, struct SMB_bubble)
-  V_soa_u16       (0x0083, 0x009C, Bubble_X)
-  V_soa_u16       (0x00CB, 0x00E4, Bubble_Y)
-  V_soa_u8        (0x042C, Bubble_Y_frac)
-  V_soa_u8        (0x06EE, Bubble_SprDataOffset)
+  V_soa_u16       (0x0083, 0x009C, x)
+  V_soa_u16       (0x00CB, 0x00E4, y)
+  V_soa_u8        (0x042C, y_frac)
+  V_soa_u8        (0x06EE, sprdata_offset)
 V_struct_end
 
 V_struct_begin(6, Cannons, struct SMB_cannon)

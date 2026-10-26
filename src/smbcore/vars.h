@@ -129,10 +129,10 @@ struct SMB_misc {
 };
 
 struct SMB_bubble {
-  u16 Bubble_X;
-  u16 Bubble_Y;
-  u8 Bubble_Y_frac;
-  u8 Bubble_SprDataOffset;
+  u16 x;
+  u16 y;
+  u8 y_frac;
+  u8 sprdata_offset;
 };
 
 struct SMB_cannon {

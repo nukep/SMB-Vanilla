@@ -98,13 +98,13 @@ V_struct_begin(9, Miscs, struct SMB_misc)
 V_struct_end
 
 V_struct_begin(3, Bubbles, struct SMB_bubble)
-  V_soa_u16   (Bubble_X)
-  V_soa_u16   (Bubble_Y)
-  V_soa_u8    (Bubble_SprDataOffset)
+  V_soa_u16   (x)
+  V_soa_u16   (y)
+  V_soa_u8    (sprdata_offset)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
-    V_soa_u8    (Bubble_Y_frac)
+    V_soa_u8    (y_frac)
   }
 V_struct_end
 
