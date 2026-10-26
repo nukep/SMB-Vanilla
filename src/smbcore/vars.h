@@ -161,6 +161,15 @@ struct SMB_block {
   i8 y_speed_2;
   i8 y_speed_frac_2;
   u8 x_frac_2;
+
+  u8 orig_x;
+  u8 orig_y;
+  u8 bbuf_low;
+  u8 metatile;
+  u8 pageloc2;
+  u8 rep_flag;
+
+  u8 sprdata_offset;
 };
 
 struct SMB_misc {
@@ -296,13 +305,6 @@ struct SMB_vars {
   //
   u8 Misc_OffscreenBits;
 
-  u8 Block_Orig_XPos[2];
-  u8 Block_Orig_YPos[2];
-  u8 Block_BBuf_Low[2];
-  u8 Block_Metatile[2];
-  u8 Block_PageLoc2[2];
-  u8 Block_RepFlag[2];
-
   bool BlockOffsetToggle;        // Called SprDataOffset_Ctrl in doppelganger disasm
   u8 Block_ResidualCounter;
 
@@ -347,8 +349,6 @@ struct SMB_vars {
   // Would be Actors[6].sprdata_offset, but it's not that long
   // This is a workaround to correctly implement behavior in SpriteShuffler()
   u8 Actor_sprdata_offset_extra;
-
-  u8 Block_SprDataOffset[2];
 
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;

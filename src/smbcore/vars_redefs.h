@@ -88,14 +88,8 @@
 #define Bubble_OffscreenBits             VAR(Bubble_OffscreenBits)
 #define Block_OffscreenBits              VAR(Block_OffscreenBits)
 #define Misc_OffscreenBits               VAR(Misc_OffscreenBits)
-#define Block_Orig_YPos                  VAR_array(Block_Orig_YPos)
-#define Block_BBuf_Low                   VAR_array(Block_BBuf_Low)
-#define Block_Metatile                   VAR_array(Block_Metatile)
-#define Block_PageLoc2                   VAR_array(Block_PageLoc2)
-#define Block_RepFlag                    VAR_array(Block_RepFlag)
 #define BlockOffsetToggle                VAR(BlockOffsetToggle)
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
-#define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
 
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
@@ -130,7 +124,6 @@
 #define SprShuffleAmt                    VAR_array(SprShuffleAmt)
 
 #define Actor_sprdata_offset_extra       VAR(Actor_sprdata_offset_extra)
-#define Block_SprDataOffset              VAR_array(Block_SprDataOffset)
 
 #define SavedJoypadBits1                 VAR(SavedJoypadBits1)
 #define SavedJoypadBits2                 VAR(SavedJoypadBits2)
@@ -327,7 +320,7 @@
 #define Whirlpool_Length(i)              Cannons[i].y
 #define Whirlpool_Flag                   Cannons[0].timer
 
-#define Alt_SprDataOffset                Block_SprDataOffset
+#define Alt_SprDataOffset(i)             Blocks[i].sprdata_offset
 
 #define FrenzyEnemyTimer                 Actors[5].frame_timer
 

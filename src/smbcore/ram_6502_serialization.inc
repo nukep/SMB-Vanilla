@@ -66,6 +66,15 @@ V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_i8        (0x00AA, y_speed_2)
   V_soa_i8        (0x043E, y_speed_frac_2)
   V_soa_u8        (0x040B, x_frac_2)
+
+  V_soa_u8        (0x03E4, orig_y)
+  V_soa_u8        (0x03E6, bbuf_low)
+  V_soa_u8        (0x03E8, metatile)
+  V_soa_u8        (0x03EA, pageloc2)
+  V_soa_u8        (0x03EC, rep_flag)
+  V_soa_u8        (0x03F1, orig_x)
+
+  V_soa_u8        (0x06EC, sprdata_offset)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
@@ -190,14 +199,8 @@ V_u8        (0x03D4, Block_OffscreenBits)
 //
 V_u8        (0x03D6, Misc_OffscreenBits)
 
-V_u8_array  (0x03E4, 2, Block_Orig_YPos)
-V_u8_array  (0x03E6, 2, Block_BBuf_Low)
-V_u8_array  (0x03E8, 2, Block_Metatile)
-V_u8_array  (0x03EA, 2, Block_PageLoc2)
-V_u8_array  (0x03EC, 2, Block_RepFlag)
 V_bool      (0x03EE, BlockOffsetToggle)
 V_u8        (0x03F0, Block_ResidualCounter)
-V_u8_array  (0x03F1, 2, Block_Orig_XPos)
 V_u8_array  (0x03F9, 7, AttributeBuffer)
 
 V_u8        (0x0400, Player.x_frac)
@@ -243,7 +246,6 @@ V_u8_array  (0x06E1, 3, SprShuffleAmt)
 
 V_u8        (0x06E4, Player.sprdata_offset)
 V_u8        (0x06EB, Actor_sprdata_offset_extra)
-V_u8_array  (0x06EC, 2, Block_SprDataOffset)
 
 V_u8        (0x06FC, SavedJoypadBits1)
 V_u8        (0x06FD, SavedJoypadBits2)

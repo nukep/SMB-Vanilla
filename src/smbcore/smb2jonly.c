@@ -982,7 +982,7 @@ void SimulateWind(void) {
     SPRITE_X(sproff, 0) = LeavesXPos[i];
     sproff += 4;
     if (i+1 == 6) {
-      sproff = Alt_SprDataOffset[0];
+      sproff = Alt_SprDataOffset(0);
     }
   }
 }

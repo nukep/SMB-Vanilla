@@ -213,3 +213,9 @@ that are eventually used for drawing.
 
 There are two extra "state" fields that are used, from 0x0028 to 0x0029.
 
+Good. NOW I can bring those other fields in.
+
+Also add Block_SprDataOffset.
+Some functions repurpose it, so that'll be through the Alt_SprDataOffset macro.
+
+

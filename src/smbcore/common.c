@@ -411,12 +411,12 @@ static void clear_vram_page(void) {
     Actors[i].offscr_bits_masked = 0;
   }
   for (int i = 0; i < 2; i++) {
-    Block_Orig_YPos[i] = 0;
-    Block_BBuf_Low[i]  = 0;
-    Block_Metatile[i]  = 0;
-    Block_PageLoc2[i]  = 0;
-    Block_RepFlag[i]   = 0;
-    Block_Orig_XPos[i] = 0;
+    Blocks[i].orig_y = 0;
+    Blocks[i].bbuf_low  = 0;
+    Blocks[i].metatile  = 0;
+    Blocks[i].pageloc2  = 0;
+    Blocks[i].rep_flag   = 0;
+    Blocks[i].orig_x = 0;
   }
   BlockOffsetToggle = false;
   Block_ResidualCounter = 0;
@@ -573,7 +573,7 @@ static void clear_extra1(void) {
   }
   Actor_sprdata_offset_extra = 0;
   for (int i = 0; i < 2; i++) {
-    Block_SprDataOffset[i] = 0;
+    Blocks[i].sprdata_offset = 0;
   }
   for (int i = 0; i < 3; i++) {
     Bubbles[i].sprdata_offset = 0;
@@ -1307,7 +1307,7 @@ void SpriteShuffler(void) {
   sprite_shuffler_helper(&Actor_sprdata_offset_extra, amount);
 
   for (int i = 0; i < 2; i++) {
-    sprite_shuffler_helper(&Block_SprDataOffset[i], amount);
+    sprite_shuffler_helper(&Blocks[i].sprdata_offset, amount);
   }
   for (int i = 0; i < 3; i++) {
     sprite_shuffler_helper(&Bubbles[i].sprdata_offset, amount);
@@ -1664,7 +1664,7 @@ void FloateyNumbersRoutine(const u8 objoff) {
     break;
   }
 
-  const u8 offset = cond ? Alt_SprDataOffset[BlockOffsetToggle] : Actors[objoff].sprdata_offset;
+  const u8 offset = cond ? Blocks[BlockOffsetToggle].sprdata_offset : Actors[objoff].sprdata_offset;
 
   const u8 ypos = Actors[objoff].floateynum_y;
   if (ypos >= 0x18) {
@@ -2403,7 +2403,7 @@ void SecondaryGameSetup(void) {
 
   for (int i = 0; i < 2; i++) {
     // 54 58
-    Block_SprDataOffset[i] = (9*6 + i*4)*4;
+    Blocks[i].sprdata_offset = (9*6 + i*4)*4;
   }
   Bubbles[0].sprdata_offset = 9*4;
   Bubbles[1].sprdata_offset = 62*4;
@@ -2546,7 +2546,7 @@ void Entrance_GameTimerSetup(void) {
     // Inlined: InitBlock_XY_Pos
     Blocks[0].x = Player.x + 8;
     Blocks[0].x &= 0xfff0;
-    Block_PageLoc2[0] = (Blocks[0].x >> 8);
+    Blocks[0].pageloc2 = (Blocks[0].x >> 8);
     Blocks[0].y = (Player.y & 0xff00) + 0xf0;
 
     Setup_Vine(5, 0);
@@ -4762,8 +4762,8 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   const u8 sprdataoff = BlockOffsetToggle;
 
   // These are only read from BlockObjMT_Updater.
-  Block_Orig_YPos[sprdataoff] = mt_y * 16;
-  Block_BBuf_Low[sprdataoff] = MTX_TO_R06(mt_x);
+  Blocks[sprdataoff].orig_y = mt_y * 16;
+  Blocks[sprdataoff].bbuf_low = MTX_TO_R06(mt_x);
 
   const u8 mt = get_metatile(mt_x, mt_y);
 
@@ -4776,18 +4776,18 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
         BrickCoinTimer = 0xb;
         BrickCoinTimerFlag = true;
       }
-      Block_Metatile[sprdataoff] = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
+      Blocks[sprdataoff].metatile = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
     } else {
-      Block_Metatile[sprdataoff] = MT_BLOCK_EMPTY;
+      Blocks[sprdataoff].metatile = MT_BLOCK_EMPTY;
     }
   } else {
-    Block_Metatile[sprdataoff] = (Player.size == 0) ? MT_0 : mt;
+    Blocks[sprdataoff].metatile = (Player.size == 0) ? MT_0 : mt;
   }
 
   // Inlined: InitBlock_XY_Pos
   Blocks[sprdataoff].x = Player.x + 8;
   Blocks[sprdataoff].x &= 0xfff0;
-  Block_PageLoc2[sprdataoff] = (Blocks[sprdataoff].x >> 8);
+  Blocks[sprdataoff].pageloc2 = (Blocks[sprdataoff].x >> 8);
 
   const i8 yadderdata = (!Player.crouching_flag && Player.size == 0) ? 0x4 : 0x12;
   Blocks[sprdataoff].y = Player.y;
@@ -4943,7 +4943,7 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   // Reworked to use metatile coordinates instead of pointer
 
   const u8 sVar1 = CheckTopOfBlock(mt_x, mt_y);
-  Block_RepFlag[sVar1] = 1;
+  Blocks[sVar1].rep_flag = 1;
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(sVar1);
   Player.y_speed = -2;
@@ -4986,7 +4986,7 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
     }
   }
 
-  Miscs[JumpCoinMiscOffset].x = Block_PageLoc2[sprdataoffset_ctrl] << 8;
+  Miscs[JumpCoinMiscOffset].x = Blocks[sprdataoffset_ctrl].pageloc2 << 8;
   Miscs[JumpCoinMiscOffset].x |= (mt_x * 16 + 5) & 0xff;
 
   Miscs[JumpCoinMiscOffset].y = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
@@ -5011,7 +5011,7 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
 // SM2MAIN:8a12
 // Signature: [X] -> []
 void SpawnBrickChunks(const u8 param_1) {
-  Block_Orig_XPos[param_1] = Blocks[param_1].x & 0xff;
+  Blocks[param_1].orig_x = Blocks[param_1].x & 0xff;
 
   Blocks[param_1].x_speed = -16;
 
@@ -5051,7 +5051,7 @@ void BlockObjectsCore(const u8 objoff) {
     if (((Blocks[objoff].y & 0xff) & 0xf) > 4) {
       Blocks[objoff].state = 1;
     } else {
-      Block_RepFlag[objoff] = 1;
+      Blocks[objoff].rep_flag = 1;
       Blocks[objoff].state = 0;
     }
     return;
@@ -5104,14 +5104,14 @@ void BlockObjMT_Updater(void) {
       continue;
     }
 
-    if (Block_RepFlag[i] == 0) {
+    if (Blocks[i].rep_flag == 0) {
       continue;
     }
 
     // These are only written from PlayerHeadCollision.
-    const u8 bbuf_lo = Block_BBuf_Low[i];
-    const u8 ypos = Block_Orig_YPos[i];
-    const u8 mt = Block_Metatile[i];
+    const u8 bbuf_lo = Blocks[i].bbuf_low;
+    const u8 ypos = Blocks[i].orig_y;
+    const u8 mt = Blocks[i].metatile;
 
     const u16 mt_x = R06_TO_MTX_lossy(bbuf_lo);
     const u16 mt_y = ypos / 16;
@@ -5144,7 +5144,7 @@ void BlockObjMT_Updater(void) {
 
     Block_ResidualCounter += 1;
 
-    Block_RepFlag[i] = 0;
+    Blocks[i].rep_flag = 0;
   }
 }
 
@@ -11836,7 +11836,7 @@ void SprObjectOffscrChk(const u8 objoff) {
 // SM2MAIN:b8ac
 // Signature: [X] -> []
 void DrawBlock(const u8 objoff) {
-  const u8 sproff = Block_SprDataOffset[objoff];
+  const u8 sproff = Blocks[objoff].sprdata_offset;
 
   {
     // Inlined: DrawOneSpriteRow
@@ -11859,7 +11859,7 @@ void DrawBlock(const u8 objoff) {
     SPRITE_TILE(sproff, 0) = STILE_BRICK;
     SPRITE_TILE(sproff, 1) = STILE_BRICK;
   }
-  if (Block_Metatile[objoff] == MT_BLOCK_EMPTY) {
+  if (Blocks[objoff].metatile == MT_BLOCK_EMPTY) {
     // Inlined: DumpFourSpr
     // NES note: If the offset is 255, this wraparounds the sprite page
     // because it's incremented before passing to DumpFourSpr.
@@ -11903,7 +11903,7 @@ void DrawBrickChunks(const u8 objoff) {
   const u8 tilepalette = draw_brick_chunk ? 3 : 2;
   const u8 tileidx     = draw_brick_chunk ? STILE_BRICK_CHUNK : STILE_BALL;
 
-  const u8 off = Block_SprDataOffset[objoff];
+  const u8 off = Blocks[objoff].sprdata_offset;
 
   // NES note: If the sprite offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpFourSpr.
@@ -11937,7 +11937,7 @@ void DrawBrickChunks(const u8 objoff) {
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
 
-  const u8 b = Block_Orig_XPos[objoff] - (ScreenLeft & 0xff);
+  const u8 b = Blocks[objoff].orig_x - (ScreenLeft & 0xff);
 
   // Set X for all 4 sprites
   SPRITE_X(off, 0) = x1;
@@ -12006,7 +12006,7 @@ void DrawExplosion_Fireball(const u8 objoff) {
   Fireballs[objoff].state += 1;
   bVar1 = (bVar1 >> 1) & 7;
   if (bVar1 < 3) {
-    DrawExplosion_Fireworks(bVar1, Alt_SprDataOffset[objoff]);
+    DrawExplosion_Fireworks(bVar1, Alt_SprDataOffset(objoff));
   } else {
     Fireballs[objoff].state = 0;
   }

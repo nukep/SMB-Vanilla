@@ -93,6 +93,16 @@ V_struct_begin(2, Blocks, struct SMB_block)
     V_soa_u8    (y_frac_2)
     V_soa_i8    (y_speed_frac_2)
   }
+
+  V_soa_u8    (sprdata_offset)
+
+  // Note: in $0300 page, hence commented out
+  // V_soa_u8  (orig_y)
+  // V_soa_u8  (bbuf_low)
+  // V_soa_u8  (metatile)
+  // V_soa_u8  (pageloc2)
+  // V_soa_u8  (rep_flag)
+  // V_soa_u8  (orig_x)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
@@ -226,14 +236,8 @@ V_u8_array  (0x100, Sprite_Data)
 // //
 // V_u8        (Misc_OffscreenBits)
 //
-// V_u8_array  (2, Block_Orig_YPos)
-// V_u8_array  (2, Block_BBuf_Low)
-// V_u8_array  (2, Block_Metatile)
-// V_u8_array  (2, Block_PageLoc2)
-// V_u8_array  (2, Block_RepFlag)
 // V_bool      (BlockOffsetToggle)
 // V_u8        (Block_ResidualCounter)
-// V_u8_array  (2, Block_Orig_XPos)
 // V_u8_array  (7, AttributeBuffer)
 
 V_i8        (MaximumLeftSpeed)
@@ -276,7 +280,6 @@ V_u8_array  (3, SprShuffleAmt)
 
 V_u8        (Player.sprdata_offset)
 V_u8        (Actor_sprdata_offset_extra)
-V_u8_array  (2, Block_SprDataOffset)
 
 // V_u8        (SavedJoypadBits1)
 // V_u8        (SavedJoypadBits2)
