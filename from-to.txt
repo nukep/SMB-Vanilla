@@ -1,4 +1,3 @@
-Bubble_X              | x
-Bubble_Y              | y
-Bubble_Y_frac         | y_frac
-Bubble_SprDataOffset  | spr_data_offset
+Cannon_X              | x
+Cannon_Y              | y
+Cannon_Timer          | timer

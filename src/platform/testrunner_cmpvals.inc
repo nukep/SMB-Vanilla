@@ -109,9 +109,9 @@ V_struct_begin(3, Bubbles, struct SMB_bubble)
 V_struct_end
 
 V_struct_begin(6, Cannons, struct SMB_cannon)
-  V_soa_u16   (Cannon_X)
-  V_soa_u8    (Cannon_Y)
-  V_soa_u8    (Cannon_Timer)
+  V_soa_u16   (x)
+  V_soa_u8    (y)
+  V_soa_u8    (timer)
 V_struct_end
 
 

@@ -78,9 +78,9 @@ V_struct_begin(3, Bubbles, struct SMB_bubble)
 V_struct_end
 
 V_struct_begin(6, Cannons, struct SMB_cannon)
-  V_soa_u16       (0x046B, 0x0471, Cannon_X)
-  V_soa_u8        (0x0477, Cannon_Y)
-  V_soa_u8        (0x047D, Cannon_Timer)
+  V_soa_u16       (0x046B, 0x0471, x)
+  V_soa_u8        (0x0477, y)
+  V_soa_u8        (0x047D, timer)
 V_struct_end
 
 V_u8        (0x001D, Player_State)

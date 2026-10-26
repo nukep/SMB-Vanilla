@@ -136,9 +136,9 @@ struct SMB_bubble {
 };
 
 struct SMB_cannon {
-  u16 Cannon_X;
-  u8 Cannon_Y;
-  u8 Cannon_Timer;
+  u16 x;
+  u8 y;
+  u8 timer;
 };
 
 struct SMB_vars {
