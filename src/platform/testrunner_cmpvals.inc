@@ -46,20 +46,20 @@ V_struct_begin(6, Actors, struct SMB_actor)
 V_struct_end
 
 V_struct_begin(2, Fireballs, struct SMB_fireball)
-  V_soa_u8    (Fireball_State)
-  V_soa_u16   (Fireball_X)
-  V_soa_u16   (Fireball_Y)
-  V_soa_i8    (Fireball_X_Speed)
-  V_soa_i8    (Fireball_Y_Speed)
-  V_soa_u8    (Fireball_BoundBoxCtrl)
-  V_soa_u8    (FBall_SprDataOffset)
-  V_soa_bool  (FireballBouncingFlag)
+  V_soa_u8    (state)
+  V_soa_u16   (x)
+  V_soa_u16   (y)
+  V_soa_i8    (x_speed)
+  V_soa_i8    (y_speed)
+  V_soa_u8    (bbox_ctrl)
+  V_soa_u8    (sprdata_offset)
+  V_soa_bool  (bouncing_flag)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
-    V_soa_u8    (Fireball_X_frac)
-    V_soa_u8    (Fireball_Y_frac)
-    V_soa_i8    (Fireball_Y_Speed_frac)
+    V_soa_u8    (x_frac)
+    V_soa_u8    (y_frac)
+    V_soa_i8    (y_speed_frac)
   }
 V_struct_end
 

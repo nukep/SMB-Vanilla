@@ -87,18 +87,18 @@ struct SMB_actor {
 };
 
 struct SMB_fireball {
-  u8 Fireball_State;
-  u16 Fireball_X;
-  u16 Fireball_Y;
-  u8 Fireball_Y_frac;
-  i8 Fireball_X_Speed;
-  i8 Fireball_Y_Speed;
-  i8 Fireball_Y_Speed_frac;
-  u8 Fireball_BoundBoxCtrl;
-  u8 Fireball_X_frac;
-  struct SMB_boundingbox Fireball_BoundingBox;
-  u8 FBall_SprDataOffset;
-  bool FireballBouncingFlag;
+  u8 state;
+  u16 x;
+  u16 y;
+  u8 y_frac;
+  i8 x_speed;
+  i8 y_speed;
+  i8 y_speed_frac;
+  u8 bbox_ctrl;
+  u8 x_frac;
+  struct SMB_boundingbox bbox;
+  u8 sprdata_offset;
+  bool bouncing_flag;
 };
 
 struct SMB_block {

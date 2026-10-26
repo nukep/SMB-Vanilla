@@ -182,10 +182,10 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       }
 
       for (int i = 0; i < 2; i++) {
-        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, tl_x);
-        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, tl_y);
-        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, br_x);
-        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, br_y);
+        CMPVAR_BBOX(Fireballs, i, bbox, tl_x);
+        CMPVAR_BBOX(Fireballs, i, bbox, tl_y);
+        CMPVAR_BBOX(Fireballs, i, bbox, br_x);
+        CMPVAR_BBOX(Fireballs, i, bbox, br_y);
       }
 
       for (int i = 0; i < 9; i++) {
