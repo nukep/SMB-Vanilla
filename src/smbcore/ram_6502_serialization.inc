@@ -83,28 +83,28 @@ V_struct_begin(6, Cannons, struct SMB_cannon)
   V_soa_u8        (0x047D, timer)
 V_struct_end
 
-V_u8        (0x001D, Player_State)
-V_u8        (0x0033, PlayerFacingDir)
+V_u8        (0x001D, Player.state)
+V_u8        (0x0033, Player.facing_dir)
 V_u8_array  (0x0034, 5, FirebarSpinDirection)
 
 V_u8        (0x0039, PowerUpType)
-V_u8        (0x0045, Player_MovingDir)
+V_u8        (0x0045, Player.moving_dir)
 
-V_i8        (0x0057, Player_X_Speed)
+V_i8        (0x0057, Player.x_speed)
 
-V_i8        (0x009F, Player_Y_Speed)
+V_i8        (0x009F, Player.y_speed)
 
-V_i8        (0x0433, Player_Y_Speed_frac)
+V_i8        (0x0433, Player.y_speed_frac)
 
-V_i8        (0x0705, Player_X_Speed_frac)
+V_i8        (0x0705, Player.x_speed_frac)
 
-V_u8        (0x03C4, Player_SprAttrib)
+V_u8        (0x03C4, Player.sprattrib)
 
-V_u16       (0x006D, 0x0086, Player_X)
+V_u16       (0x006D, 0x0086, Player.x)
 
-V_u16       (0x00B5, 0x00CE, Player_Y)
+V_u16       (0x00B5, 0x00CE, Player.y)
 
-V_u8        (0x0416, Player_Y_frac)
+V_u8        (0x0416, Player.y_frac)
 
 
 // Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
@@ -192,7 +192,7 @@ V_u8        (0x03F0, Block_ResidualCounter)
 V_u8_array  (0x03F1, 2, Block_Orig_XPos)
 V_u8_array  (0x03F9, 7, AttributeBuffer)
 
-V_u8        (0x0400, Player_X_frac)
+V_u8        (0x0400, Player.x_frac)
 
 
 V_i8        (0x0450, MaximumLeftSpeed)
@@ -202,10 +202,10 @@ V_u8        (0x046A, Cannon_Or_Whirlpool_Offset)
 
 V_u8        (0x0483, BowserHitPoints)
 V_u8        (0x0484, StompChainCounter)
-V_u8        (0x0490, Player_CollisionBits)
+V_u8        (0x0490, Player.collision_bits)
 
 
-V_u8        (0x0499, Player_BoundBoxCtrl)
+V_u8        (0x0499, Player.bbox_ctrl)
 
 V_u8_array  (0x0500, 0x1A0, Block_Buffers)
 
@@ -233,14 +233,14 @@ V_u8        (0x06DE, ChangeAreaTimer)
 V_u8        (0x06E0, SprShuffleAmtOffset)
 V_u8_array  (0x06E1, 3, SprShuffleAmt)
 
-V_u8        (0x06E4, Player_SprDataOffset)
+V_u8        (0x06E4, Player.sprdata_offset)
 V_u8_array  (0x06E5, 7, Enemy_SprDataOffset)
 V_u8_array  (0x06EC, 2, Block_SprDataOffset)
 
 V_u8        (0x06FC, SavedJoypadBits1)
 V_u8        (0x06FD, SavedJoypadBits2)
 V_i8        (0x06FF, Player_X_Scroll)
-V_u8        (0x0700, Player_XSpeedAbsolute)
+V_u8        (0x0700, Player.x_speed_absolute)
 V_u8        (0x0701, FrictionAdderHigh)
 V_u8        (0x0702, FrictionAdderLow)
 V_i8        (0x0703, RunningSpeed)
@@ -249,16 +249,16 @@ V_u8        (0x0706, DiffToHaltJump)
 V_u16       (0x0707, 0x708, JumpOrigin_Y)
 V_u8        (0x0709, VerticalForce)
 V_u8        (0x070A, VerticalForceDown)
-V_bool      (0x070B, PlayerChangeSizeFlag)
-V_u8        (0x070C, PlayerAnimTimerSet)
-V_u8        (0x070D, PlayerAnimCtrl)
+V_bool      (0x070B, Player.change_size_flag)
+V_u8        (0x070C, Player.anim_timer_set)
+V_u8        (0x070D, Player.anim_ctrl)
 V_u8        (0x070E, JumpspringAnimCtrl)
 V_u8        (0x070F, FlagpoleCollisionYPos)
 V_u8        (0x0710, PlayerEntranceCtrl)
 V_u8        (0x0711, FireballThrowingTimer)
 V_bool      (0x0712, DeathMusicLoaded)
 V_u8        (0x0713, FlagpoleSoundQueue)
-V_bool      (0x0714, CrouchingFlag)
+V_bool      (0x0714, Player.crouching_flag)
 V_u8        (0x0715, GameTimerSetting)
 V_bool      (0x0716, DisableCollisionDet)
 V_u8        (0x0717, DemoAction)
@@ -307,9 +307,9 @@ V_u8        (0x0750, AreaPointer)
 V_u8        (0x0751, EntrancePage)
 V_u8        (0x0752, AltEntranceControl)
 V_u8        (0x0753, CurrentPlayer)
-V_u8        (0x0754, PlayerSize)
+V_u8        (0x0754, Player.size)
 V_u8        (0x0755, Player_Pos_ForScroll)
-V_u8        (0x0756, PlayerStatus)
+V_u8        (0x0756, Player.player_status)
 V_bool      (0x0757, FetchNewGameTimerFlag)
 V_u8        (0x0758, JoypadOverride)
 V_bool      (0x0759, GameTimerExpiredFlag)
@@ -334,7 +334,7 @@ V_u8        (0x0777, GamePauseTimer)
 V_u8        (0x077F, IntervalTimerControl)
 
 V_u8        (0x0780, SelectTimer)
-V_u8        (0x0781, PlayerAnimTimer)
+V_u8        (0x0781, Player.anim_timer)
 V_u8        (0x0782, JumpSwimTimer)
 V_u8        (0x0783, RunningTimer)
 V_u8        (0x0784, BlockBounceTimer)

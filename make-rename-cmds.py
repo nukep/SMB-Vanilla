@@ -14,6 +14,6 @@ for line in lines:
     from_s = from_s.strip()
     to_s = to_s.strip()
 
-    print(f'sd -F -f w {from_s} {to_s} src/smbcore/*')
-    print(f'sd -F -f w {from_s} {to_s} src/platform/*')
+    print(f'sd -F -f w {from_s} Player.{to_s} src/smbcore/*')
+    print(f'sd -F -f w {from_s} Player.{to_s} src/platform/*')
 

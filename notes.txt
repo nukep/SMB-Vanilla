@@ -93,3 +93,31 @@ in order to identify where documentation refers to them.
 Other things like the deserializer and testrunner refer to them.
 It'd be annoying for Coccinelle to replace those too.
 
+
+There are some other fields left:
+Player... - should probably be put in a singleton struct, for consistency.
+Firebar... - are 5 items long instead of 6, which probably belong to SMB_actor.
+Block_... - these are 2 items long instead of 4. are likely fields that don't relate to breaking bricks.
+Enemy_SprDataOffset - belongs in SMB_actor, but is 7 items long instead of 6 to get around a quirk
+EnemyIntervalTimer - likely belongs in SMB_actor, but is 7 items long instead of 6
+
+
+Dealing with Player fields first.
+Neovim macros again!
+
+Not moving some fields over. These ones are singletons regardless:
+- Rel_X/YPos
+- OffscreenBits
+
+Not sure if X/Y_Scroll belong in it either.
+It relates to the screen.
+
+There _are_ a lot of things that relate to the player, becuase the whole game is centered around the player.
+I suppose the distinction should be whether it'd make sense to instantiate fields _with_ a player.
+I feel like this'll be uncertain.
+
+Bring in ones that feel certain, then bring in new ones in the future once
+the relationships of these variables is more clear.
+
+
+

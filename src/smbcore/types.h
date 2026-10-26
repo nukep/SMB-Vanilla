@@ -305,19 +305,19 @@ static inline u8 up_down_buttons_as_vertdir(void) {
 static inline bool player_collides_dir(u8 dir) {
   // Any direction in dir
   // (if dir == DIR_LEFT | DIR_RIGHT, this'll return true if it's either)
-  return (Player_CollisionBits & dir) != 0;
+  return (Player.collision_bits & dir) != 0;
 }
 
 static inline bool player_collides_vertdir(u8 side) {
   // Any side
-  return (Player_CollisionBits & side) != 0;
+  return (Player.collision_bits & side) != 0;
 }
 
 static inline void player_collides_right_clear(void) {
-  Player_CollisionBits &= INVBITS_u8(PLAYER_COLLISIONBIT_RIGHT);
+  Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_RIGHT);
 }
 static inline void player_collides_left_clear(void) {
-  Player_CollisionBits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
+  Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
 

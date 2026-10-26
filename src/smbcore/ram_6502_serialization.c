@@ -74,7 +74,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
   dst.br_x = buf[(addr) + 2]; \
   dst.br_y = buf[(addr) + 3]; \
 
-  BBOX_D(vars->Player_BoundingBox, 0x04ac);
+  BBOX_D(vars->Player.bbox, 0x04ac);
 
   for (int i = 0; i < 6; i++) {
     BBOX_D(vars->Actors[i].bbox, 0x4b0 + i*4);

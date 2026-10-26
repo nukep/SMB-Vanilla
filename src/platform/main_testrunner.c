@@ -164,15 +164,15 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 
       if (!drawing_titlescreen) {
         CMPVAR_ARRAY(VRAM_Data1, 0x40);
-        CMPVAR(Player_X_frac);
-        CMPVAR(Player_Y_frac);
-        CMPVAR(Player_Y_Speed_frac)
+        CMPVAR(Player.x_frac);
+        CMPVAR(Player.y_frac);
+        CMPVAR(Player.y_speed_frac)
       }
 
-      CMPVAR(Player_BoundingBox.tl_x);
-      CMPVAR(Player_BoundingBox.tl_y);
-      CMPVAR(Player_BoundingBox.br_x);
-      CMPVAR(Player_BoundingBox.br_y);
+      CMPVAR(Player.bbox.tl_x);
+      CMPVAR(Player.bbox.tl_y);
+      CMPVAR(Player.bbox.br_x);
+      CMPVAR(Player.bbox.br_y);
 
       for (int i = 0; i < 6; i++) {
         CMPVAR_BBOX(Actors, i, bbox, tl_x);

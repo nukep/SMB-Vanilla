@@ -63,17 +63,17 @@ static void set_entity_boundingbox_helper(
 }
 
 static void set_player_boundingbox() {
-  const u16 x = Player_X;
-  const u16 y = Player_Y;
+  const u16 x = Player.x;
+  const u16 y = Player.y;
 
   expect(Player_Rel_XPos == ((x - ScreenLeft) & 0xff));
   expect(Player_Rel_YPos == (y & 0xff));
 
   // Inlined: BoundingBoxCore
-  const u8 ctrl = Player_BoundBoxCtrl;
+  const u8 ctrl = Player.bbox_ctrl;
 
   const struct SMB_boundingbox *bbox_offset = &BBOX_LOOKUP[ctrl];
-  struct SMB_boundingbox *bbox = &Player_BoundingBox;
+  struct SMB_boundingbox *bbox = &Player.bbox;
   bbox->tl_x = bbox_offset->tl_x + x - ScreenLeft;
   bbox->tl_y = bbox_offset->tl_y + y;
   bbox->br_x = bbox_offset->br_x + x - ScreenLeft;
@@ -167,8 +167,8 @@ static void add_gravity_helper(
 
 static void imposegravity_player(const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Player_Y, &Player_Y_frac,
-    &Player_Y_Speed, &Player_Y_Speed_frac,
+    &Player.y, &Player.y_frac,
+    &Player.y_speed, &Player.y_speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -235,17 +235,17 @@ static void clear_zero_one_pages(void) {
   PreviousA_B_Buttons = BUTTON_NONE;
   GameEngineSubroutine = GR_UNK_0;
 
-  Player_MovingDir = 0;
-  Player_X_Speed = 0;
+  Player.moving_dir = 0;
+  Player.x_speed = 0;
 
-  Player_X = 0;
-  Player_Y = 0;
+  Player.x = 0;
+  Player.y = 0;
 
-  Player_State = PLAYERSTATE_UNK_0;
+  Player.state = PLAYERSTATE_UNK_0;
 
-  Player_Y_Speed = 0;
+  Player.y_speed = 0;
 
-  PlayerFacingDir = 0;
+  Player.facing_dir = 0;
 
   for (int i = 0; i < 6; i++) {
     Actors[i].flag = 0;
@@ -398,7 +398,7 @@ static void clear_vram_page(void) {
   Block_Rel_YPos_2 = 0;
   Misc_Rel_YPos = 0;
 
-  Player_SprAttrib = 0;
+  Player.sprattrib = 0;
   for (int i = 0; i < 6; i++) {
     Actors[i].sprattrib = 0;
   }
@@ -430,9 +430,9 @@ static void clear_vram_page(void) {
 
 // Sets all variables that would be in page $0400 to 0.
 static void clear_objects_page(void) {
-  Player_X_frac = 0;
-  Player_Y_frac = 0;
-  Player_Y_Speed_frac = 0;
+  Player.x_frac = 0;
+  Player.y_frac = 0;
+  Player.y_speed_frac = 0;
 
   for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as redptroopa_orig_x, yplatform_top_y
@@ -480,17 +480,17 @@ static void clear_objects_page(void) {
 
   BowserHitPoints = 0;
   StompChainCounter = 0;
-  Player_CollisionBits = 0;
+  Player.collision_bits = 0;
 
   for (int i = 0; i < 6; i++) {
     Actors[i].collision_bits = 0;
   }
 
-  Player_BoundBoxCtrl = 0;
-  Player_BoundingBox.tl_x = 0;
-  Player_BoundingBox.tl_y = 0;
-  Player_BoundingBox.br_x = 0;
-  Player_BoundingBox.br_y = 0;
+  Player.bbox_ctrl = 0;
+  Player.bbox.tl_x = 0;
+  Player.bbox.tl_y = 0;
+  Player.bbox.br_x = 0;
+  Player.bbox.br_y = 0;
 
   for (int i = 0; i < 6; i++) {
     Actors[i].bbox_ctrl = 0;
@@ -566,7 +566,7 @@ static void clear_extra1(void) {
     SprShuffleAmt[i] = 0;
   }
 
-  Player_SprDataOffset = 0;
+  Player.sprdata_offset = 0;
   for (int i = 0; i < 7; i++) {
     Enemy_SprDataOffset[i] = 0;
   }
@@ -586,26 +586,26 @@ static void clear_extra1(void) {
   SavedJoypadBits1 = 0;
   SavedJoypadBits2 = 0;
   Player_X_Scroll = 0;
-  Player_XSpeedAbsolute = 0;
+  Player.x_speed_absolute = 0;
   FrictionAdderHigh = 0;
   FrictionAdderLow = 0;
   RunningSpeed = 0;
   SwimmingFlag = false;
-  Player_X_Speed_frac = 0;
+  Player.x_speed_frac = 0;
   DiffToHaltJump = 0;
   JumpOrigin_Y = 0;
   VerticalForce = 0;
   VerticalForceDown = 0;
-  PlayerChangeSizeFlag = false;
-  PlayerAnimTimerSet = 0;
-  PlayerAnimCtrl = 0;
+  Player.change_size_flag = false;
+  Player.anim_timer_set = 0;
+  Player.anim_ctrl = 0;
   JumpspringAnimCtrl = 0;
   FlagpoleCollisionYPos = 0;
   PlayerEntranceCtrl = 0;
   FireballThrowingTimer = 0;
   DeathMusicLoaded = false;
   FlagpoleSoundQueue = 0;
-  CrouchingFlag = false;
+  Player.crouching_flag = false;
   GameTimerSetting = 0;
   DisableCollisionDet = false;
   DemoAction = 0;
@@ -669,9 +669,9 @@ static void clear_extra2(void) {
   EntrancePage = 0;
   AltEntranceControl = 0;
   CurrentPlayer = 0;
-  PlayerSize = 0;
+  Player.size = 0;
   Player_Pos_ForScroll = 0;
-  PlayerStatus = PLAYERSTATUS_SMALL;
+  Player.player_status = PLAYERSTATUS_SMALL;
   FetchNewGameTimerFlag = false;
   JoypadOverride = 0;
   GameTimerExpiredFlag = false;
@@ -749,7 +749,7 @@ static inline void initialize_timers(void) {
   // This doesn't assign zero to the gaps, but those gap addresses are unused anyway
 
   SelectTimer                      = 0;
-  PlayerAnimTimer                  = 0;
+  Player.anim_timer                  = 0;
   JumpSwimTimer                    = 0;
   RunningTimer                     = 0;
   BlockBounceTimer                 = 0;
@@ -858,7 +858,7 @@ void dectimers(void) {
 
 
     DECTIMER(SelectTimer);
-    DECTIMER(PlayerAnimTimer);
+    DECTIMER(Player.anim_timer);
     DECTIMER(JumpSwimTimer);
     DECTIMER(RunningTimer);
     DECTIMER(BlockBounceTimer);
@@ -1297,7 +1297,7 @@ static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
 // Signature: [] -> []
 void SpriteShuffler(void) {
   const u8 amount = SprShuffleAmt[SprShuffleAmtOffset];
-  sprite_shuffler_helper(&Player_SprDataOffset, amount);
+  sprite_shuffler_helper(&Player.sprdata_offset, amount);
   for (int i = 0; i < 7; i++) {
     sprite_shuffler_helper(&Enemy_SprDataOffset[i], amount);
   }
@@ -1522,7 +1522,7 @@ void SetupVictoryMode(void) {
 // Signature: [] -> []
 void PlayerVictoryWalk(void) {
   // TODO - simplify
-  if (((Player_X >> 8) == VictoryDestPageLoc) && ((Player_X & 0xff) >= 0x60)) {
+  if (((Player.x >> 8) == VictoryDestPageLoc) && ((Player.x & 0xff) >= 0x60)) {
     // Stop walking
     VictoryWalkControl = 0;
     AutoControlPlayer(0);
@@ -1868,12 +1868,12 @@ void InitScreen(void) {
 // SM2MAIN:64fb
 // Signature: [] -> []
 void SetupIntermediate(void) {
-  const u8 bVar1 = PlayerStatus;
+  const u8 bVar1 = Player.player_status;
   const u8 bStack0000 = BackgroundColorCtrl;
-  PlayerStatus = PLAYERSTATUS_SMALL;
+  Player.player_status = PLAYERSTATUS_SMALL;
   BackgroundColorCtrl = 2;
   GetPlayerColors();
-  PlayerStatus = bVar1;
+  Player.player_status = bVar1;
   BackgroundColorCtrl = bStack0000;
   // Note: Moved ScreenRoutineTask increment to caller
 }
@@ -1965,7 +1965,7 @@ void GetPlayerColors(void) {
     pal1 = 0x30; pal2 = 0x27; pal3 = 0x19;
   }
 
-  if (PlayerStatus == PLAYERSTATUS_FIREFLOWER) {
+  if (Player.player_status == PLAYERSTATUS_FIREFLOWER) {
     // Fire flower (both Mario and Luigi)
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
@@ -2350,7 +2350,7 @@ void InitializeArea(void) {
 // Signature: [] -> []
 void PrimaryGameSetup(void) {
   FetchNewGameTimerFlag = true;
-  PlayerSize = 1;
+  Player.size = 1;
   NumberofLives = 2;
 #ifdef SMB1_MODE
   OffScr_NumberofLives = 2;
@@ -2381,7 +2381,7 @@ void SecondaryGameSetup(void) {
   SprShuffleAmt[1] = 0x48;
   SprShuffleAmt[0] = 0x58;
 
-  Player_SprDataOffset = 1*4;
+  Player.sprdata_offset = 1*4;
   for (int i = 0; i < 7; i++) {
     // 12 18 24 30 36 42 48
     Enemy_SprDataOffset[i] = (2*6 + i*6)*4;
@@ -2456,12 +2456,12 @@ void Entrance_GameTimerSetup(void) {
   // It's eventually passed to SetupBubble.
 
   VerticalForceDown = 0x28;
-  PlayerFacingDir = DIR_RIGHT;
-  Player_State = PLAYERSTATE_UNK_0;
+  Player.facing_dir = DIR_RIGHT;
+  Player.state = PLAYERSTATE_UNK_0;
 
   // the memory was cleared from earlier in the original
-  expect(Player_CollisionBits == 0);
-  Player_CollisionBits = PLAYER_COLLISIONBIT_ALL;
+  expect(Player.collision_bits == 0);
+  Player.collision_bits = PLAYER_COLLISIONBIT_ALL;
 
   HalfwayPage = 0;
   SwimmingFlag = AreaType == AREA_WATER;
@@ -2477,25 +2477,25 @@ void Entrance_GameTimerSetup(void) {
     static const u16 starting_ypos[8] = {0x0100,0x0120,0x01b0,0x0150,0x0100,0x0100,0x01b0,0x01b0};
     static const bool bg_priority[8]   = {0,1,0,0,0,0,0,0};
 
-    Player_X = ScreenLeft & 0xff00;
-    Player_X += starting_xpos[AltEntranceControl];
-    Player_Y = starting_ypos[PlayerEntranceCtrl];
-    Player_SprAttrib = bg_priority[PlayerEntranceCtrl] ? 0x20 : 0;
+    Player.x = ScreenLeft & 0xff00;
+    Player.x += starting_xpos[AltEntranceControl];
+    Player.y = starting_ypos[PlayerEntranceCtrl];
+    Player.sprattrib = bg_priority[PlayerEntranceCtrl] ? 0x20 : 0;
     break;
   }
 
   case 2:
-    Player_X = ScreenLeft & 0xff00;
-    Player_X += 0x38;
-    Player_Y = 0x01f0;
-    Player_SprAttrib = 0x20;
+    Player.x = ScreenLeft & 0xff00;
+    Player.x += 0x38;
+    Player.y = 0x01f0;
+    Player.sprattrib = 0x20;
     break;
 
   case 3:
-    Player_X = ScreenLeft & 0xff00;
-    Player_X += 0x28;
-    Player_Y = 0x0100;
-    Player_SprAttrib = 0;
+    Player.x = ScreenLeft & 0xff00;
+    Player.x += 0x28;
+    Player.y = 0x0100;
+    Player.sprattrib = 0;
     break;
   }
 
@@ -2526,13 +2526,13 @@ void Entrance_GameTimerSetup(void) {
   }
 
   if (JoypadOverride != 0) {
-    Player_State = PLAYERSTATE_UNK_3;
+    Player.state = PLAYERSTATE_UNK_3;
 
     // Inlined: InitBlock_XY_Pos
-    Blocks[0].x = Player_X + 8;
+    Blocks[0].x = Player.x + 8;
     Blocks[0].x &= 0xfff0;
     Block_PageLoc2[0] = (Blocks[0].x >> 8);
-    Blocks[0].y = (Player_Y & 0xff00) + 0xf0;
+    Blocks[0].y = (Player.y & 0xff00) + 0xf0;
 
     Setup_Vine(5, 0);
 
@@ -2678,10 +2678,10 @@ void TerminateGame(void) {
 // Signature: [] -> []
 void ContinueGame(void) {
   LoadAreaPointer();
-  PlayerSize = 1;
+  Player.size = 1;
   FetchNewGameTimerFlag = true;
   TimerControl = 0;
-  PlayerStatus = PLAYERSTATUS_SMALL;
+  Player.player_status = PLAYERSTATUS_SMALL;
   GameEngineSubroutine = GR_UNK_0;
   OperMode = OM_UNK_1;
   OperMode_Task = OMT_1_START;
@@ -2809,10 +2809,10 @@ void GameCoreRoutine(void) {
   // NES Note: The game intends to compare if the page is less than 2, with CMP #$02 and BPL.
   // The comparison to 0x8200 implements the likely unintended signed comparsion.
 
-  if (Player_Y < 0x200 || Player_Y >= 0x8200) {
+  if (Player.y < 0x200 || Player.y >= 0x8200) {
     if (StarInvincibleTimer == 0) {
       // Inlined: ResetPalStar
-      Player_SprAttrib &= 0xfc;
+      Player.sprattrib &= 0xfc;
       do_cycle = false;
     } else if ((StarInvincibleTimer == 4) && (IntervalTimerControl == 0)) {
       GetAreaMusic();
@@ -2907,22 +2907,22 @@ void ScrollScreen(const u8 amount) {
 // SM2MAIN:7b58
 // Signature: [] -> []
 void ChkPOffscr(void) {
-  const u8 bits = GetXOffscreenBits(Player_X);
+  const u8 bits = GetXOffscreenBits(Player.x);
 
   const bool b1 = (bits & 0x80) != 0;
   const bool b2 = (bits & 0x20) != 0;
 
   if (b1) {
-    Player_X = ScreenLeft;
+    Player.x = ScreenLeft;
 
     if (Left_Right_Buttons != BUTTON_R) {
-      Player_X_Speed = 0;
+      Player.x_speed = 0;
     }
   } else if (b2) {
-    Player_X = ScreenRight - 0x10;
+    Player.x = ScreenRight - 0x10;
 
     if (Left_Right_Buttons != BUTTON_L) {
-      Player_X_Speed = 0;
+      Player.x_speed = 0;
     }
   }
 
@@ -3013,34 +3013,34 @@ void PlayerEntrance(void) {
   if (AltEntranceControl == 2) {
     if (JoypadOverride == 0) {
       // Inlined: MovePlayerYAxis
-      add_low_wraparound(&Player_Y, 0xff);
+      add_low_wraparound(&Player.y, 0xff);
 
-      if ((Player_Y & 0xff) > 0x90) {
+      if ((Player.y & 0xff) > 0x90) {
         return;
       }
     } else {
       if (VineHeight != 0x60) {
         return;
       }
-      DisableCollisionDet = (Player_Y & 0xff) > 0x98;
+      DisableCollisionDet = (Player.y & 0xff) > 0x98;
       bVar1 = 1;
       if (DisableCollisionDet) {
-        Player_State = PLAYERSTATE_UNK_3;
+        Player.state = PLAYERSTATE_UNK_3;
         bVar1 = 8;
         set_metatile(4, 11, MT_MOUNTAIN_R);
       }
       AutoControlPlayer(bVar1);
-      if ((Player_X & 0xff) < 0x48) {
+      if ((Player.x & 0xff) < 0x48) {
         return;
       }
     }
   } else {
-    if ((Player_Y & 0xff) < 0x30) {
+    if ((Player.y & 0xff) < 0x30) {
       AutoControlPlayer(0);
       return;
     }
     if ((PlayerEntranceCtrl == 6) || (PlayerEntranceCtrl == 7)) {
-      if (Player_SprAttrib == 0) {
+      if (Player.sprattrib == 0) {
         AutoControlPlayer(1);
         return;
       }
@@ -3057,7 +3057,7 @@ void PlayerEntrance(void) {
   JoypadOverride = 0;
   AltEntranceControl = 0;
   DisableCollisionDet = false;
-  PlayerFacingDir = DIR_RIGHT;
+  Player.facing_dir = DIR_RIGHT;
   GameEngineSubroutine = GR_UNK_8;
 }
 
@@ -3076,28 +3076,28 @@ void AutoControlPlayer(const u8 param_1) {
 // Signature: [] -> []
 void PlayerCtrlRoutine(void) {
   if (GameEngineSubroutine != GR_UNK_11) {
-    if ((AreaType == AREA_WATER) && ((Player_Y < 0x100 || Player_Y >= 0x1d0))) {
+    if ((AreaType == AREA_WATER) && ((Player.y < 0x100 || Player.y >= 0x1d0))) {
       SavedJoypadBits1 = BUTTON_NONE;
     }
     A_B_Buttons        = SavedJoypadBits1 & (BUTTON_A | BUTTON_B);
     Up_Down_Buttons    = SavedJoypadBits1 & (BUTTON_U | BUTTON_D);
     Left_Right_Buttons = SavedJoypadBits1 & (BUTTON_L | BUTTON_R);
-    if ((((SavedJoypadBits1 & BUTTON_D) != 0) && (Player_State == PLAYERSTATE_UNK_0)) && (Left_Right_Buttons != 0)) {
+    if ((((SavedJoypadBits1 & BUTTON_D) != 0) && (Player.state == PLAYERSTATE_UNK_0)) && (Left_Right_Buttons != 0)) {
       Left_Right_Buttons = BUTTON_NONE;
       Up_Down_Buttons = BUTTON_NONE;
     }
   }
   PlayerMovementSubs();
-  Player_BoundBoxCtrl = 1;
-  if (PlayerSize == 0) {
-    Player_BoundBoxCtrl = 0;
-    if (CrouchingFlag) {
-      Player_BoundBoxCtrl = 2;
+  Player.bbox_ctrl = 1;
+  if (Player.size == 0) {
+    Player.bbox_ctrl = 0;
+    if (Player.crouching_flag) {
+      Player.bbox_ctrl = 2;
     }
   }
 
-  if (Player_X_Speed != 0) {
-    Player_MovingDir = (Player_X_Speed >= 0) ? DIR_RIGHT : DIR_LEFT;
+  if (Player.x_speed != 0) {
+    Player.moving_dir = (Player.x_speed >= 0) ? DIR_RIGHT : DIR_LEFT;
   }
 
   // This shouldn't be used for the rest of the frame
@@ -3111,7 +3111,7 @@ void PlayerCtrlRoutine(void) {
 
   PlayerBGCollision();
 
-  if ((Player_Y & 0xff) >= 0x40) {
+  if ((Player.y & 0xff) >= 0x40) {
     expect(is_gameroutine_valid(GameEngineSubroutine));
 
     switch (GameEngineSubroutine) {
@@ -3122,18 +3122,18 @@ void PlayerCtrlRoutine(void) {
     case GR_UNK_10:
     case GR_UNK_11:
     case GR_UNK_12:
-      Player_SprAttrib &= INVBITS_u8(SPRATTR_DRAWBEHIND);
+      Player.sprattrib &= INVBITS_u8(SPRATTR_DRAWBEHIND);
       break;
     }
   }
 
-  if ((i16)(Player_Y - 0x200) >= 0) {
+  if ((i16)(Player.y - 0x200) >= 0) {
     ScrollLock = 1;
     u16 cVar1 = 0x400;
     const bool cVar2 = CloudTypeOverride && !GameTimerExpiredFlag;
 
     if (cVar2) {
-      if ((i16)(Player_Y - cVar1) >= 0) {
+      if ((i16)(Player.y - cVar1) >= 0) {
         JoypadOverride = 0;
 
         // Inlined: SetEntr
@@ -3148,7 +3148,7 @@ void PlayerCtrlRoutine(void) {
         }
         cVar1 = 0x600;
       }
-      if ((i16)(Player_Y - cVar1) >= 0) {
+      if ((i16)(Player.y - cVar1) >= 0) {
         if (EventMusicBuffer == 0) {
           GameEngineSubroutine = GR_UNK_6;
         }
@@ -3162,13 +3162,13 @@ void PlayerCtrlRoutine(void) {
 // SM2MAIN:7d1f
 // Signature: [] -> []
 void Vine_AutoClimb(void) {
-  if (Player_Y < 0xe4) {
+  if (Player.y < 0xe4) {
     // Inlined: SetEntr
     AltEntranceControl = 2;
     ChgAreaMode();
   } else {
     JoypadOverride = 8;
-    Player_State = PLAYERSTATE_UNK_3;
+    Player.state = PLAYERSTATE_UNK_3;
     AutoControlPlayer(8);
   }
 }
@@ -3179,7 +3179,7 @@ void Vine_AutoClimb(void) {
 // Signature: [] -> []
 void VerticalPipeEntry(void) {
   // Inlined: MovePlayerYAxis
-  add_low_wraparound(&Player_Y, 1);
+  add_low_wraparound(&Player.y, 1);
 
   ScrollHandler();
   ChangeAreaTimer -= 1;
@@ -3230,10 +3230,10 @@ u8 ChgAreaMode(void) {
 // SM2MAIN:7d77
 // Signature: [] -> []
 void EnterSidePipe(void) {
-  Player_X_Speed = 8;
-  const bool bVar1 = (Player_X & 0xf) == 0;
+  Player.x_speed = 8;
+  const bool bVar1 = (Player.x & 0xf) == 0;
   if (bVar1) {
-    Player_X_Speed = 0;
+    Player.x_speed = 0;
   }
   AutoControlPlayer(!bVar1);
 }
@@ -3271,10 +3271,10 @@ void PlayerInjuryBlink(void) {
 // SM2MAIN:7dad
 // Signature: [] -> []
 void InitChangeSize(void) {
-  if (!PlayerChangeSizeFlag) {
-    PlayerAnimCtrl = PlayerChangeSizeFlag;
-    PlayerChangeSizeFlag = true;
-    PlayerSize ^= 1;
+  if (!Player.change_size_flag) {
+    Player.anim_ctrl = Player.change_size_flag;
+    Player.change_size_flag = true;
+    Player.size ^= 1;
   }
 }
 
@@ -3307,7 +3307,7 @@ void PlayerFireFlower(void) {
   } else {
     DonePlayerTask();
     // Inlined: ResetPalStar
-    Player_SprAttrib &= 0xfc;
+    Player.sprattrib &= 0xfc;
   }
 }
 
@@ -3316,7 +3316,7 @@ void PlayerFireFlower(void) {
 // SM2MAIN:7de0
 // Signature: [A] -> []
 void CyclePlayerPalette(const u8 param_1) {
-  Player_SprAttrib = (Player_SprAttrib & 0xfc) | (param_1 & 3);
+  Player.sprattrib = (Player.sprattrib & 0xfc) | (param_1 & 3);
 }
 
 
@@ -3330,7 +3330,7 @@ void FlagpoleSlide(void) {
     Square1SoundQueue = FlagpoleSoundQueue;
     bVar1 = 0;
     FlagpoleSoundQueue = SOUND_SQ1_NONE;
-    if ((Player_Y & 0xff) < 0x9e) {
+    if ((Player.y & 0xff) < 0x9e) {
       bVar1 = 4;
     }
     AutoControlPlayer(bVar1);
@@ -3347,13 +3347,13 @@ void FlagpoleSlide(void) {
 void PlayerEndLevel(void) {
   AutoControlPlayer(1);
 #ifdef SMB1_MODE
-  if (((Player_Y & 0xff) >= 0xae) && (ScrollLock != 0)) {
+  if (((Player.y & 0xff) >= 0xae) && (ScrollLock != 0)) {
     EventMusicQueue = MUSIC_EVENT_LEVELEND;
     ScrollLock = 0;
   }
 #endif
 #ifdef SMB2J_MODE
-  if (((Player_Y & 0xff) >= 0xae)) {
+  if (((Player.y & 0xff) >= 0xae)) {
     ScrollLock = 0;
     if (FlagpoleMusicFlag == 0) {
       EventMusicQueue = MUSIC_EVENT_LEVELEND;
@@ -3365,7 +3365,7 @@ void PlayerEndLevel(void) {
     if (StarFlagTaskControl == STARFLAGTASK_UNK_0) {
       StarFlagTaskControl = STARFLAGTASK_UNK_1;
     }
-    Player_SprAttrib = 0x20;
+    Player.sprattrib = 0x20;
   }
   if (StarFlagTaskControl != STARFLAGTASK_UNK_5) {
     return;
@@ -3409,22 +3409,22 @@ void NextArea(void) {
 // SM2MAIN:7e90
 // Signature: [] -> []
 void PlayerMovementSubs(void) {
-  if (PlayerSize == 0) {
-    if (Player_State == PLAYERSTATE_UNK_0) {
-      CrouchingFlag = (Up_Down_Buttons & BUTTON_D) != 0;
+  if (Player.size == 0) {
+    if (Player.state == PLAYERSTATE_UNK_0) {
+      Player.crouching_flag = (Up_Down_Buttons & BUTTON_D) != 0;
     }
   } else {
-    CrouchingFlag = false;
+    Player.crouching_flag = false;
   }
   PlayerPhysicsSub();
-  if (PlayerChangeSizeFlag) {
+  if (Player.change_size_flag) {
     return;
   }
-  if (Player_State != PLAYERSTATE_UNK_3) {
+  if (Player.state != PLAYERSTATE_UNK_3) {
     ClimbSideTimer = 0x18;
   }
 
-  const u8 param_1 = Player_State;
+  const u8 param_1 = Player.state;
 
   if (param_1 == PLAYERSTATE_UNK_0) {
     OnGroundStateSub();
@@ -3454,7 +3454,7 @@ void PlayerMovementSubs(void) {
 void OnGroundStateSub(void) {
   GetPlayerAnimSpeed();
   if (Left_Right_Buttons != 0) {
-    PlayerFacingDir = left_right_buttons_as_dir();
+    Player.facing_dir = left_right_buttons_as_dir();
   }
   ImposeFriction(Left_Right_Buttons);
   Player_X_Scroll = MovePlayerHorizontally();
@@ -3480,18 +3480,18 @@ void FallingSub(void) {
 // SM2MAIN:7ee5
 // Signature: [] -> []
 void JumpSwimSub(void) {
-  if ((Player_Y_Speed >= 0)
+  if ((Player.y_speed >= 0)
       || (((A_B_Buttons & BUTTON_A & PreviousA_B_Buttons) == 0
-           && (DiffToHaltJump <= (u8)(JumpOrigin_Y - Player_Y))))) {
+           && (DiffToHaltJump <= (u8)(JumpOrigin_Y - Player.y))))) {
     VerticalForce = VerticalForceDown;
   }
   if (SwimmingFlag) {
     GetPlayerAnimSpeed();
-    if ((Player_Y & 0xff) < 0x14) {
+    if ((Player.y & 0xff) < 0x14) {
       VerticalForce = 0x18;
     }
     if (Left_Right_Buttons != BUTTON_NONE) {
-      PlayerFacingDir = left_right_buttons_as_dir();
+      Player.facing_dir = left_right_buttons_as_dir();
     }
   }
   LRAir();
@@ -3524,8 +3524,8 @@ void LRAir(void) {
 // SM2MAIN:7f3b
 // Signature: [] -> []
 void ClimbingSub(void) {
-  add_16_8_frac(&Player_Y, &Player_Y_frac,
-                Player_Y_Speed, Player_Y_Speed_frac);
+  add_16_8_frac(&Player.y, &Player.y_frac,
+                Player.y_speed, Player.y_speed_frac);
 
   const u8 moving_dir = left_right_buttons_as_dir();
 
@@ -3536,25 +3536,25 @@ void ClimbingSub(void) {
       i8 add_by;
 
       if (player_collides_dir(moving_dir & DIR_RIGHT)) {
-        add_by = PlayerFacingDir == DIR_RIGHT ? 14 : 4;
+        add_by = Player.facing_dir == DIR_RIGHT ? 14 : 4;
       } else {
-        add_by = PlayerFacingDir != DIR_RIGHT ? -14 : -4;
+        add_by = Player.facing_dir != DIR_RIGHT ? -14 : -4;
       }
 
-      Player_X += add_by;
+      Player.x += add_by;
 
       const bool left  = moving_dir & DIR_LEFT;
       const bool right = moving_dir & DIR_RIGHT;
 
       if (left) {
-        PlayerFacingDir = DIR_RIGHT;
+        Player.facing_dir = DIR_RIGHT;
       } else if (right) {
-        PlayerFacingDir = DIR_LEFT;
+        Player.facing_dir = DIR_LEFT;
       }
 
       // Both left and right are pressed (a bug)
       if (left && right) {
-        PlayerFacingDir = DIR_INVALID;
+        Player.facing_dir = DIR_INVALID;
       }
     }
   } else {
@@ -3567,23 +3567,23 @@ void ClimbingSub(void) {
 // SM2MAIN:7fbc
 // Signature: [] -> []
 void PlayerPhysicsSub(void) {
-  if (Player_State == PLAYERSTATE_UNK_3) {
+  if (Player.state == PLAYERSTATE_UNK_3) {
     const u8 vertdir = up_down_buttons_as_vertdir();
 
     if (player_collides_vertdir(vertdir)) {
       if (player_collides_vertdir(vertdir & VERTDIR_TOP)) {
-        Player_Y_Speed_frac = 32;
-        Player_Y_Speed = -1;
-        PlayerAnimTimerSet = 8;
+        Player.y_speed_frac = 32;
+        Player.y_speed = -1;
+        Player.anim_timer_set = 8;
       } else {
-        Player_Y_Speed_frac = -1;
-        Player_Y_Speed = 1;
-        PlayerAnimTimerSet = 4;
+        Player.y_speed_frac = -1;
+        Player.y_speed = 1;
+        Player.anim_timer_set = 4;
       }
     } else {
-      Player_Y_Speed_frac = 0;
-      Player_Y_Speed = 0;
-      PlayerAnimTimerSet = 4;
+      Player.y_speed_frac = 0;
+      Player.y_speed = 0;
+      Player.anim_timer_set = 4;
     }
 
     return;
@@ -3591,15 +3591,15 @@ void PlayerPhysicsSub(void) {
 
   const bool button_a_newly_pressed = ((A_B_Buttons & BUTTON_A) != 0) && ((A_B_Buttons & BUTTON_A & PreviousA_B_Buttons) == 0);
   if ((JumpspringAnimCtrl == 0) && button_a_newly_pressed) {
-    if (Player_State == PLAYERSTATE_UNK_0 || (SwimmingFlag && (JumpSwimTimer != 0 || (Player_Y_Speed >= 0)))) {
+    if (Player.state == PLAYERSTATE_UNK_0 || (SwimmingFlag && (JumpSwimTimer != 0 || (Player.y_speed >= 0)))) {
       JumpSwimTimer = 0x20;
-      Player_Y_frac = 0;
-      JumpOrigin_Y = Player_Y;
-      Player_State = PLAYERSTATE_UNK_1;
+      Player.y_frac = 0;
+      JumpOrigin_Y = Player.y;
+      Player.state = PLAYERSTATE_UNK_1;
 
       u8 bVar1;
       if (!SwimmingFlag) {
-        const u8 xs = Player_XSpeedAbsolute;
+        const u8 xs = Player.x_speed_absolute;
         if (xs <= 8) {
           bVar1 = 0;
         } else if (xs < 16) {
@@ -3638,15 +3638,15 @@ void PlayerPhysicsSub(void) {
         VerticalForceDown = fall_mforce_lookup[bVar1];
       }
 
-      Player_Y_Speed_frac = init_mforce_lookup[bVar1];
-      Player_Y_Speed = player_yspd_lookup[bVar1];
+      Player.y_speed_frac = init_mforce_lookup[bVar1];
+      Player.y_speed = player_yspd_lookup[bVar1];
 
       if (!SwimmingFlag) {
-        Square1SoundQueue = (PlayerSize != 0) ? SOUND_SQ1_JUMP_SMALL : SOUND_SQ1_JUMP_BIG;
+        Square1SoundQueue = (Player.size != 0) ? SOUND_SQ1_JUMP_SMALL : SOUND_SQ1_JUMP_BIG;
       } else {
         Square1SoundQueue = SOUND_SQ1_SWIM_OR_SQUISH;
-        if ((Player_Y & 0xff) < 0x14) {
-          Player_Y_Speed = 0;
+        if ((Player.y & 0xff) < 0x14) {
+          Player.y_speed = 0;
         }
       }
     }
@@ -3655,11 +3655,11 @@ void PlayerPhysicsSub(void) {
   u8 bVar2 = 0;
   u8 bVar1 = 1;
 
-  const bool same_direction = Left_Right_Buttons == Player_MovingDir;
+  const bool same_direction = Left_Right_Buttons == Player.moving_dir;
   const bool holding_b = (A_B_Buttons & BUTTON_B) != 0;
   const bool running = same_direction && holding_b;
 
-  if (Player_State == PLAYERSTATE_UNK_0) {
+  if (Player.state == PLAYERSTATE_UNK_0) {
     // ProcPRun
     if ((AreaType != AREA_WATER)) {
       if (running) {
@@ -3671,15 +3671,15 @@ void PlayerPhysicsSub(void) {
         }
       }
     }
-  } else if (Player_XSpeedAbsolute > 0x18) {
+  } else if (Player.x_speed_absolute > 0x18) {
     bVar1 = 0;
   }
 
-  bVar2 = (Player_State == PLAYERSTATE_UNK_0 && AreaType == AREA_WATER) ? 1 : 0;
+  bVar2 = (Player.state == PLAYERSTATE_UNK_0 && AreaType == AREA_WATER) ? 1 : 0;
 
   if (bVar1) {
     bVar2 += 1;
-    if ((RunningSpeed != 0) || (Player_XSpeedAbsolute > 0x20)) {
+    if ((RunningSpeed != 0) || (Player.x_speed_absolute > 0x20)) {
       bVar1 = 2;
     }
   }
@@ -3705,7 +3705,7 @@ void PlayerPhysicsSub(void) {
 
     static const u16 friction_adder_lookup[3] = { 0xe4, 0x98, 0xd0 };
 
-    if (PlayerFacingDir == Player_MovingDir) {
+    if (Player.facing_dir == Player.moving_dir) {
       STORE_16(FrictionAdderHigh, FrictionAdderLow, friction_adder_lookup[bVar1]);
     } else {
       STORE_16(FrictionAdderHigh, FrictionAdderLow, friction_adder_lookup[bVar1]*2);
@@ -3724,21 +3724,21 @@ void PlayerPhysicsSub(void) {
 // SM2MAIN:80fb
 // Signature: [] -> []
 void GetPlayerAnimSpeed(void) {
-  if (Player_XSpeedAbsolute < 28) {
-    PlayerAnimTimerSet = Player_XSpeedAbsolute < 14 ? 7 : 4;
+  if (Player.x_speed_absolute < 28) {
+    Player.anim_timer_set = Player.x_speed_absolute < 14 ? 7 : 4;
 
     if ((SavedJoypadBits1 & INVBITS_u8(BUTTON_A)) != 0) {
-      if ((SavedJoypadBits1 & (BUTTON_L | BUTTON_R)) == Player_MovingDir) {
+      if ((SavedJoypadBits1 & (BUTTON_L | BUTTON_R)) == Player.moving_dir) {
         RunningSpeed = 0;
-      } else if (Player_XSpeedAbsolute < 0xb) {
-        Player_MovingDir = PlayerFacingDir;
-        Player_X_Speed = 0;
-        Player_X_Speed_frac = 0;
+      } else if (Player.x_speed_absolute < 0xb) {
+        Player.moving_dir = Player.facing_dir;
+        Player.x_speed = 0;
+        Player.x_speed_frac = 0;
       }
     }
   } else {
-    PlayerAnimTimerSet = 2;
-    RunningSpeed = (i8)Player_XSpeedAbsolute;
+    Player.anim_timer_set = 2;
+    RunningSpeed = (i8) Player.x_speed_absolute;
   }
 }
 
@@ -3752,38 +3752,38 @@ void ImposeFriction(const u8 dir) {
   if (player_collides_dir(dir)) {
     go_left = player_collides_dir(dir & DIR_RIGHT);
   } else {
-    if (Player_X_Speed == 0) {
-      Player_XSpeedAbsolute = 0;
+    if (Player.x_speed == 0) {
+      Player.x_speed_absolute = 0;
       return;
     }
 
-    go_left = Player_X_Speed < 0;
+    go_left = Player.x_speed < 0;
   }
 
   if (go_left) {
     // LeftFrict
-    ADD_16_16(Player_X_Speed, Player_X_Speed_frac,
+    ADD_16_16(Player.x_speed, Player.x_speed_frac,
               FrictionAdderHigh, FrictionAdderLow);
 
-    if (Player_X_Speed - MaximumRightSpeed >= 0) {
-      Player_X_Speed = MaximumRightSpeed;
-      Player_XSpeedAbsolute = (u8)MaximumRightSpeed;
+    if (Player.x_speed - MaximumRightSpeed >= 0) {
+      Player.x_speed = MaximumRightSpeed;
+      Player.x_speed_absolute = (u8)MaximumRightSpeed;
       return;
     }
   } else {
     // RghtFrict
-    SUB_16_16(Player_X_Speed, Player_X_Speed_frac,
+    SUB_16_16(Player.x_speed, Player.x_speed_frac,
               FrictionAdderHigh, FrictionAdderLow);
 
-    if ((i8)(Player_X_Speed - MaximumLeftSpeed) < 0) {
-      Player_X_Speed = MaximumLeftSpeed;
+    if ((i8)(Player.x_speed - MaximumLeftSpeed) < 0) {
+      Player.x_speed = MaximumLeftSpeed;
     }
   }
 
-  if (Player_X_Speed < 0) {
-    Player_XSpeedAbsolute = (u8)-Player_X_Speed;
+  if (Player.x_speed < 0) {
+    Player.x_speed_absolute = (u8)-Player.x_speed;
   } else {
-    Player_XSpeedAbsolute = (u8)Player_X_Speed;
+    Player.x_speed_absolute = (u8) Player.x_speed;
   }
 }
 
@@ -3792,22 +3792,22 @@ void ImposeFriction(const u8 dir) {
 // SM2MAIN:8190
 // Signature: [] -> []
 void ProcFireball_Bubble(void) {
-  expect(is_playerstatus_valid(PlayerStatus));
+  expect(is_playerstatus_valid(Player.player_status));
 
-  if (PlayerStatus == PLAYERSTATUS_FIREFLOWER) {
+  if (Player.player_status == PLAYERSTATUS_FIREFLOWER) {
     bool cond = true;
     cond &= (A_B_Buttons & BUTTON_B) != 0;
     cond &= (A_B_Buttons & BUTTON_B & PreviousA_B_Buttons) == 0;
     cond &= Fireballs[FireballCounter & 1].state == 0;
-    cond &= Player_Y >= 0x100 && Player_Y < 0x200;
-    cond &= !CrouchingFlag;
-    cond &= Player_State != PLAYERSTATE_UNK_3;
+    cond &= Player.y >= 0x100 && Player.y < 0x200;
+    cond &= !Player.crouching_flag;
+    cond &= Player.state != PLAYERSTATE_UNK_3;
 
     if (cond) {
       Square1SoundQueue = SOUND_SQ1_FIREBALL;
       Fireballs[FireballCounter & 1].state = 2;
-      FireballThrowingTimer = PlayerAnimTimerSet;
-      PlayerAnimTimer = PlayerAnimTimerSet - 1;
+      FireballThrowingTimer = Player.anim_timer_set;
+      Player.anim_timer = Player.anim_timer_set - 1;
       FireballCounter += 1;
     }
 
@@ -3843,17 +3843,17 @@ void FireballObjCore(const u8 objoff) {
   }
 
   if (Fireballs[objoff].state != 1) {
-    Fireballs[objoff].x = Player_X + 4;
+    Fireballs[objoff].x = Player.x + 4;
 
-    Fireballs[objoff].y = 0x0100 + (Player_Y & 0xff);
+    Fireballs[objoff].y = 0x0100 + (Player.y & 0xff);
 
     // NES note: xspd_lookup[0] and [3] are bugs.
-    // PlayerFacingDir may = 0 or 3 sometimes, so this goes out of bounds in the original.
-    // The original lookup is FireballXSpdData[(u8)(PlayerFacingDir - 1)].
+    // Player.facing_dir may = 0 or 3 sometimes, so this goes out of bounds in the original.
+    // The original lookup is FireballXSpdData[(u8)(Player.facing_dir - 1)].
     const i8 xspd_lookup[4] = { -87, 64, -64, -122 };
-    expect(PlayerFacingDir < 4);
+    expect(Player.facing_dir < 4);
 
-    Fireballs[objoff].x_speed = xspd_lookup[PlayerFacingDir];
+    Fireballs[objoff].x_speed = xspd_lookup[Player.facing_dir];
     Fireballs[objoff].y_speed = 4;
 
     Fireballs[objoff].bbox_ctrl = 7;
@@ -3900,15 +3900,15 @@ static inline void check_and_setup_bubble(const u8 param_1, const bool random, c
   const u8 bubble_mforce_data = !bug ? bubble_mforce_data_lookup[idx] : ssw(0xf9, 0x8d);
 
   if (setup_bubble) {
-    const bool c = (PlayerFacingDir & DIR_RIGHT) != 0;
+    const bool c = (Player.facing_dir & DIR_RIGHT) != 0;
     // NES note: The carry flag causes the constant to be incremented by 1
     const u8 a = c ? (8 + 1) : 0;
 
-    Bubbles[param_1].x = Player_X;
+    Bubbles[param_1].x = Player.x;
 
     Bubbles[param_1].x += a;
 
-    Bubbles[param_1].y = 0x0100 + ((Player_Y + 8) & 0xff);
+    Bubbles[param_1].y = 0x0100 + ((Player.y + 8) & 0xff);
 
     AirBubbleTimer = air_bubble_timer;
   }
@@ -3969,13 +3969,13 @@ void RunGameTimer(void) {
 
 
 #ifdef SMB1_MODE
-  if (Player_Y >= 0x200) {
+  if (Player.y >= 0x200) {
     return;
   }
 #endif
 #ifdef SMB2J_MODE
   // NES note: For whatever reason, SMB2J decides to use BPL instead of BCS to branch.
-  if (Player_Y >= 0x200 && Player_Y < 0x8200) {
+  if (Player.y >= 0x200 && Player.y < 0x8200) {
     return;
   }
 #endif
@@ -3991,7 +3991,7 @@ void RunGameTimer(void) {
   {
     const bool is_time_up = GameTimerDisplay[0] == 0 && GameTimerDisplay[1] == 0 && GameTimerDisplay[2] == 0;
     if (is_time_up) {
-      PlayerStatus = PLAYERSTATUS_SMALL;
+      Player.player_status = PLAYERSTATUS_SMALL;
       ForceInjury();
       GameTimerExpiredFlag = true;
     } else {
@@ -4022,7 +4022,7 @@ void WarpZoneObject(const u8 objoff) {
 
   // This is strange, but it's how the original game does it.
 
-  const u8 lock = (Player_Y >> 8) & Player_Y & 0xff;
+  const u8 lock = (Player.y >> 8) & Player.y & 0xff;
 
   if (lock != 0) {
     return;
@@ -4054,7 +4054,7 @@ void ProcessWhirlpools(void) {
   for (int i = 4; i >= 0; i--) {
     const u8 length = Whirlpool_Length(i);
 
-    const u16 player_x    = Player_X;
+    const u16 player_x    = Player.x;
     const u16 whirlpool_x = Whirlpool_X(i);
 
     if (whirlpool_x < 256) {
@@ -4072,11 +4072,11 @@ void ProcessWhirlpools(void) {
         if (diff > (length / 2)) {
           // On the right side of the whirlpool
           // Pull the player to the left
-          Player_X -= 1;
+          Player.x -= 1;
         } else if (player_collides_dir(DIR_RIGHT)) {
           // On the left side of the whirlpool, with collision bit
           // Pull the player to the right
-          Player_X += 1;
+          Player.x += 1;
         }
       }
 
@@ -4101,8 +4101,8 @@ void FlagpoleRoutine(void) {
 
   static const i32 amounts[5] = { 500, 200, 80, 40, 10 };
 
-  if ((GameEngineSubroutine == GR_UNK_4) && (Player_State == PLAYERSTATE_UNK_3)) {
-    if (((Actors[5].y & 0xff) >= 0xaa) || ((Player_Y & 0xff) >= 0xa2)) {
+  if ((GameEngineSubroutine == GR_UNK_4) && (Player.state == PLAYERSTATE_UNK_3)) {
+    if (((Actors[5].y & 0xff) >= 0xaa) || ((Player.y & 0xff) >= 0xa2)) {
       bool cond = false;
 
 #ifdef SMB2J_MODE
@@ -4119,7 +4119,7 @@ void FlagpoleRoutine(void) {
       }
       GameEngineSubroutine = GR_UNK_5;
     } else {
-      const bool bVar3 = (Player_Y & 0xff) >= 0xa2;
+      const bool bVar3 = (Player.y & 0xff) >= 0xa2;
       const u8 bVar1 = (Actors[5].y_frac - 1) + bVar3;
       add_low_wraparound(&Actors[5].y, 1);
       add_low_wraparound(&Actors[5].y,
@@ -4148,9 +4148,9 @@ void JumpspringHandler(const u8 objoff) {
     expect(animctrl < 5);
 
     if (animctrl <= 2) {
-      add_low_wraparound(&Player_Y, 2);
+      add_low_wraparound(&Player.y, 2);
     } else {
-      sub_low_wraparound(&Player_Y, 2);
+      sub_low_wraparound(&Player.y, 2);
     }
 
     static const u8 ypos_lookup[4] = { 8, 16, 8, 0 };
@@ -4169,7 +4169,7 @@ void JumpspringHandler(const u8 objoff) {
     }
 
     if (animctrl == 4) {
-      Player_Y_Speed = JumpspringForce;
+      Player.y_speed = JumpspringForce;
       JumpspringAnimCtrl = 0;
     }
   }
@@ -4650,9 +4650,9 @@ void PwrUpJmp(void) {
   actor_state_set_raw(5, ACTOR_STATE_POWERUP_ACTIVE);
   Actors[5].bbox_ctrl = 3;
   if (PowerUpType == POWERUP_MUSHROOM || PowerUpType == POWERUP_FIREFLOWER) {
-    expect(is_playerstatus_valid(PlayerStatus));
+    expect(is_playerstatus_valid(Player.player_status));
 
-    switch (PlayerStatus) {
+    switch (Player.player_status) {
     case PLAYERSTATUS_SMALL:      PowerUpType = POWERUP_MUSHROOM; break;
     case PLAYERSTATUS_BIG:        PowerUpType = POWERUP_FIREFLOWER; break;
     case PLAYERSTATUS_FIREFLOWER: PowerUpType = POWERUP_FIREFLOWER; break;
@@ -4740,7 +4740,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [A, r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  Blocks[BlockOffsetToggle].state = (PlayerSize == 0) ? 0x12 : 0x11;
+  Blocks[BlockOffsetToggle].state = (Player.size == 0) ? 0x12 : 0x11;
   // Inlined: DestroyBlockMetatile
   draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
@@ -4766,16 +4766,16 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
       Block_Metatile[sprdataoff] = MT_BLOCK_EMPTY;
     }
   } else {
-    Block_Metatile[sprdataoff] = (PlayerSize == 0) ? MT_0 : mt;
+    Block_Metatile[sprdataoff] = (Player.size == 0) ? MT_0 : mt;
   }
 
   // Inlined: InitBlock_XY_Pos
-  Blocks[sprdataoff].x = Player_X + 8;
+  Blocks[sprdataoff].x = Player.x + 8;
   Blocks[sprdataoff].x &= 0xfff0;
   Block_PageLoc2[sprdataoff] = (Blocks[sprdataoff].x >> 8);
 
-  const i8 yadderdata = (!CrouchingFlag && PlayerSize == 0) ? 0x4 : 0x12;
-  Blocks[sprdataoff].y = Player_Y;
+  const i8 yadderdata = (!Player.crouching_flag && Player.size == 0) ? 0x4 : 0x12;
+  Blocks[sprdataoff].y = Player.y;
   add_low_wraparound(&Blocks[sprdataoff].y, yadderdata);
   Blocks[sprdataoff].y &= 0xfff0;
 
@@ -4829,7 +4829,7 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
   Square1SoundQueue = SOUND_SQ1_BUMP;
   Blocks[bVar2].x_speed = 0;
   Blocks[bVar2].y_speed_frac = 0;
-  Player_Y_Speed = 0;
+  Player.y_speed = 0;
   Blocks[bVar2].y_speed = -2;
 
   if (bug) {
@@ -4931,7 +4931,7 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   Block_RepFlag[sVar1] = 1;
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(sVar1);
-  Player_Y_Speed = -2;
+  Player.y_speed = -2;
 
   AddToScore(5);
 }
@@ -5155,14 +5155,14 @@ i8 MovePlayerHorizontally(void) {
 
   // Inlined: MoveObjectHorizontally
 
-  const u8 old_x = (Player_X & 0xff);
+  const u8 old_x = (Player.x & 0xff);
 
-  const i32 speed_16 = Player_X_Speed * 16;
+  const i32 speed_16 = Player.x_speed * 16;
 
-  add_16_8_frac_2(&Player_X, &Player_X_frac,
+  add_16_8_frac_2(&Player.x, &Player.x_frac,
                   speed_16);
 
-  return (Player_X & 0xff) - old_x;
+  return (Player.x & 0xff) - old_x;
 }
 
 
@@ -5278,7 +5278,7 @@ void EnemiesAndLoopsCore(const u8 objoff) {
 // SM2MAIN:8c77
 // Signature: [Y] -> []
 void ExecGameLoopback(const u8 param_1) {
-  Player_X -= 0x400;
+  Player.x -= 0x400;
   CurrentPageLoc -= 4;
 
   ScreenLeft -= 0x400;
@@ -5304,13 +5304,13 @@ void ProcLoopCommand(const u8 objoff) {
           continue;
         }
 
-        if ((Player_Y & 0xff) == LoopCmdYPosition[idx] && Player_State == PLAYERSTATE_UNK_0) {
+        if ((Player.y & 0xff) == LoopCmdYPosition[idx] && Player.state == PLAYERSTATE_UNK_0) {
           MultiLoopCorrectCntr += 1;
         }
 
 #ifdef SMB1_MODE
         if (WorldNumber != 6) {
-          if ((Player_Y & 0xff) != LoopCmdYPosition[idx] || Player_State != PLAYERSTATE_UNK_0) {
+          if ((Player.y & 0xff) != LoopCmdYPosition[idx] || Player.state != PLAYERSTATE_UNK_0) {
             ExecGameLoopback(idx);
             KillAllEnemies();
           }
@@ -5904,7 +5904,7 @@ void LakituAndSpinyHandler(const u8 objoff) {
 
   for (int i = 4; i >= 0; i--) {
     if (actor_is(i, A_LAKITU)) {
-      if ((Player_Y & 0xff) < 0x2c) {
+      if ((Player.y & 0xff) < 0x2c) {
         return;
       }
       if (!actor_state_is_lakitu_normal(i)) {
@@ -6058,9 +6058,9 @@ void InitFlyingCheepCheep(const u8 objoff) {
   u8 currng = rng0 & 3;
   u8 idx = 0;
 
-  if (Player_X_Speed == 0) {
+  if (Player.x_speed == 0) {
     idx = 0;
-  } else if (Player_X_Speed > 0 && Player_X_Speed <= 0x18) {
+  } else if (Player.x_speed > 0 && Player.x_speed <= 0x18) {
     idx = 1;
   } else {
     idx = 2;
@@ -6069,7 +6069,7 @@ void InitFlyingCheepCheep(const u8 objoff) {
   Actors[objoff].x_speed = speed_lookup[idx][currng];
   Actors[objoff].moving_dir = DIR_RIGHT;
 
-  if (Player_X_Speed == 0) {
+  if (Player.x_speed == 0) {
     if ((rng1 & 3) != 0) {
       currng = rng2 & 3;
       idx = (rng2 >> 2) & 3;
@@ -6081,7 +6081,7 @@ void InitFlyingCheepCheep(const u8 objoff) {
     }
   }
 
-  Actors[objoff].x = Player_X;
+  Actors[objoff].x = Player.x;
 
   if (currng < 2) {
     Actors[objoff].x -= position_lookup[idx][currng];
@@ -7296,7 +7296,7 @@ void MoveBloober(const u8 objoff, const bool param_2) {
     bool tmp2;
 
     if ((objoff & 1) != 0) {
-      dir = Player_MovingDir;
+      dir = Player.moving_dir;
       tmp2 = true;
     } else {
       const struct_ncr00 sVar3 = PlayerEnemyDiff(objoff);
@@ -7347,7 +7347,7 @@ void ProcSwimmingB(const u8 param_1, const bool param_2) {
       }
     }
   } else if ((EnemyIntervalTimer[param_1] == 0)
-      && ((Player_Y & 0xff) <= (u8)((Actors[param_1].y & 0xff) + 0x10 + param_2))) {
+      && ((Player.y & 0xff) <= (u8)((Actors[param_1].y & 0xff) + 0x10 + param_2))) {
     Actors[param_1].bloober_move_counter = 0;
   } else if ((FrameCounter & 1) == 0) {
     add_low_wraparound(&Actors[param_1].y, 1);
@@ -7506,7 +7506,7 @@ u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, c
 u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
   DrawFirebar(param_1);
 
-  if ((StarInvincibleTimer != 0 && TimerControl != 0) || (Player_Y < 0x100 || Player_Y >= 0x200)) {
+  if ((StarInvincibleTimer != 0 && TimerControl != 0) || (Player.y < 0x100 || Player.y >= 0x200)) {
     return param_1 + 4;
   }
 
@@ -7514,7 +7514,7 @@ u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
 
   for (int i = 0; i < 3; i++) {
     if (i < 2) {
-      if (PlayerSize != 0 || CrouchingFlag) {
+      if (Player.size != 0 || Player.crouching_flag) {
         continue;
       }
     }
@@ -7524,7 +7524,7 @@ u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
     }
 
     const u8 x = SPRITE_X(0, 1) + 4;
-    const u8 y = (Player_Y & 0xff) + firebar_y_pos[i];
+    const u8 y = (Player.y & 0xff) + firebar_y_pos[i];
 
     const u8 diff_x = ABS_DIFF_SIGNED(x, param_3);
     const u8 diff_y = ABS_DIFF_SIGNED(y, param_4);
@@ -7698,11 +7698,11 @@ i8 PlayerLakituDiff(const u8 objoff, const u8 param_2, const u8 param_3, const u
   bVar1 &= 0xf;
   bVar1 += 1;
 
-  if ((Player_X_Speed == 0) || (ScrollAmount == 0)) {
+  if ((Player.x_speed == 0) || (ScrollAmount == 0)) {
     return param_2 - bVar1;
   } else if (!actor_is(objoff, A_SPINY) && (Actors[objoff].lakitu_move_direction == 0)) {
     return param_2 - bVar1;
-  } else if ((Player_X_Speed > 0 && Player_X_Speed <= 0x18) || (ScrollAmount <= 1)) {
+  } else if ((Player.x_speed > 0 && Player.x_speed <= 0x18) || (ScrollAmount <= 1)) {
     return param_3 - bVar1;
   } else {
     return param_4 - bVar1;
@@ -8466,7 +8466,7 @@ void InitPlatformFall(const u8 param_1, const u8 objoff) {
 
   SetupFloateyNumber(6, objoff);
   Actors[objoff].floateynum_x = Player_Rel_XPos;
-  Actors[objoff].floateynum_y = (Player_Y & 0xff);
+  Actors[objoff].floateynum_y = (Player.y & 0xff);
   Actors[objoff].moving_dir = DIR_RIGHT;
 
   // NES note: GetEnemyOffscreenBits sets Y=1. This is later used by StopPlatforms.
@@ -8555,7 +8555,7 @@ void XMovingPlatform(const u8 objoff) {
 // SM2MAIN:a24e
 // Signature: [X, r00] -> []
 void PositionPlayerOnHPlat(const u8 param_1, const i8 param_2) {
-  Player_X += param_2;
+  Player.x += param_2;
 
   Platform_X_Scroll = param_2;
   PositionPlayerOnVPlat(param_1);
@@ -8899,7 +8899,7 @@ void PlayerHammerCollision(const u8 objoff) {
   }
 
   // Inlined: PlayerCollisionCore
-  const bool bVar2 = boundingbox_overlaps(&Player_BoundingBox,
+  const bool bVar2 = boundingbox_overlaps(&Player.bbox,
                                           &Miscs[objoff].bbox);
 
   if (bVar2) {
@@ -8942,17 +8942,17 @@ void HandlePowerUpCollision(const u8 objoff) {
   } else if (PowerUpType == POWERUP_STAR) {
     StarInvincibleTimer = 0x23;
     AreaMusicQueue = MUSIC_AREA_STAR;
-  } else if (PlayerStatus == PLAYERSTATUS_SMALL) {
-    PlayerStatus = PLAYERSTATUS_BIG;
+  } else if (Player.player_status == PLAYERSTATUS_SMALL) {
+    Player.player_status = PLAYERSTATUS_BIG;
     GameEngineSubroutine = GR_UNK_9;
-    Player_State = PLAYERSTATE_UNK_0;
+    Player.state = PLAYERSTATE_UNK_0;
     TimerControl = 0xff;
     ScrollAmount = 0;
-  } else if (PlayerStatus == PLAYERSTATUS_BIG) {
-    PlayerStatus = PLAYERSTATUS_FIREFLOWER;
+  } else if (Player.player_status == PLAYERSTATUS_BIG) {
+    Player.player_status = PLAYERSTATUS_FIREFLOWER;
     GetPlayerColors();
     GameEngineSubroutine = GR_UNK_12;
-    Player_State = PLAYERSTATE_UNK_0;
+    Player.state = PLAYERSTATE_UNK_0;
     TimerControl = 0xff;
     ScrollAmount = 0;
   }
@@ -8983,7 +8983,7 @@ void PlayerEnemyCollision(const u8 objoff) {
 
   // Inlined: GetEnemyBoundBoxOfs
   // Inlined: PlayerCollisionCore
-  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+  const bool bVar3 = boundingbox_overlaps(&Player.bbox,
                                           &Actors[objoff].bbox);
   if (!bVar3) {
     actor_collideswith_player_clear(objoff);
@@ -9076,15 +9076,15 @@ void PlayerEnemyCollision(const u8 objoff) {
       break;
 
     default:
-      cond1 = (Actors[objoff].y & 0xff) <= (u8)((Player_Y & 0xff) + 0xC);
+      cond1 = (Actors[objoff].y & 0xff) <= (u8)((Player.y & 0xff) + 0xC);
       break;
     }
 
 #ifdef SMB1_MODE
-      const bool cond2 = Player_Y_Speed <= 0;
+      const bool cond2 = Player.y_speed <= 0;
 #endif
 #ifdef SMB2J_MODE
-      const bool cond2 = Player_Y_Speed <= 0 && Player_Y_Speed != -128;
+      const bool cond2 = Player.y_speed <= 0 && Player.y_speed != -128;
 #endif
 
     if (cond1 && cond2) {
@@ -9172,7 +9172,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       EnemyIntervalTimer[objoff] = !PrimaryHardMode ? 16 : 11;
 
 #ifdef SMB1_MODE
-      Player_Y_Speed = -4;
+      Player.y_speed = -4;
 #endif
 #ifdef SMB2J_MODE
       SetBounce(objoff);
@@ -9195,7 +9195,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       Actors[objoff].y_speed_frac = 0;
       Actors[objoff].x_speed = EnemyFacePlayer(objoff) ? -8 : 8;
 #ifdef SMB1_MODE
-      Player_Y_Speed = -4;
+      Player.y_speed = -4;
 #endif
     }
   } else {
@@ -9215,7 +9215,7 @@ void PlayerEnemyCollision(const u8 objoff) {
     Actors[objoff].x_speed = 0;
 
 #ifdef SMB1_MODE
-    Player_Y_Speed = -3;
+    Player.y_speed = -3;
 #endif
 #ifdef SMB2J_MODE
     SetBounce(objoff);
@@ -9249,19 +9249,19 @@ void InjurePlayer(void) {
 void ForceInjury(void) {
   // NES note: The caller always sets register "A" to 0, so we're omitting a parameter.
 
-  if (PlayerStatus == PLAYERSTATUS_SMALL) {
+  if (Player.player_status == PLAYERSTATUS_SMALL) {
     EventMusicQueue = MUSIC_EVENT_DEATH;
-    Player_Y_Speed = -4;
-    Player_X_Speed = 0;
+    Player.y_speed = -4;
+    Player.x_speed = 0;
     GameEngineSubroutine = GR_UNK_11;
   } else {
     InjuryTimer = 8;
     Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    PlayerStatus = PLAYERSTATUS_SMALL;
+    Player.player_status = PLAYERSTATUS_SMALL;
     GetPlayerColors();
     GameEngineSubroutine = GR_UNK_10;
   }
-  Player_State = PLAYERSTATE_UNK_1;
+  Player.state = PLAYERSTATE_UNK_1;
   TimerControl = 0xff;
   ScrollAmount = 0;
 }
@@ -9442,7 +9442,7 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
 
   const u8 bVar1 = (Actors[param_1].y & 0xff);
   // Inlined: PlayerCollisionCore
-  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+  const bool bVar3 = boundingbox_overlaps(&Player.bbox,
                                           &Actors[param_1].bbox);
   if (bVar3) {
     ProcLPlatCollisions(param_1, bVar1, objoff);
@@ -9475,7 +9475,7 @@ void SmallPlatformCollision(const u8 objoff) {
 
     if ((Actors[objoff].bbox.tl_y >= 0x20)) {
       // Inlined: PlayerCollisionCore
-      const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+      const bool bVar3 = boundingbox_overlaps(&Player.bbox,
                                               &Actors[objoff].bbox);
       if (bVar3) {
         ProcLPlatCollisions(objoff, i, objoff);
@@ -9495,20 +9495,20 @@ void SmallPlatformCollision(const u8 objoff) {
 void ProcLPlatCollisions(const u8 i, const u8 param_3, const u8 objoff) {
   expect_is_enemyoff(i);
 
-  if (((u8)(Actors[i].bbox.br_y - Player_BoundingBox.tl_y) < 4) && (Player_Y_Speed < 0)) {
-    Player_Y_Speed = 1;
+  if (((u8)(Actors[i].bbox.br_y - Player.bbox.tl_y) < 4) && (Player.y_speed < 0)) {
+    Player.y_speed = 1;
   }
 
-  if (((u8)(Player_BoundingBox.br_y - Actors[i].bbox.tl_y) < 6) && (Player_Y_Speed >= 0)) {
+  if (((u8)(Player.bbox.br_y - Actors[i].bbox.tl_y) < 6) && (Player.y_speed >= 0)) {
     u8 tmp3 = param_3;
     if (!actor_is(i, A_SMALLPLATFORM_1) && (!actor_is(i, A_SMALLPLATFORM_2))) {
       tmp3 = i;
     }
     PlatformCollisionFlag[objoff] = tmp3;
-    Player_State = PLAYERSTATE_UNK_0;
-  } else if ((u8)(Player_BoundingBox.br_x - Actors[i].bbox.tl_x) <= 7) {
+    Player.state = PLAYERSTATE_UNK_0;
+  } else if ((u8)(Player.bbox.br_x - Actors[i].bbox.tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
-  } else if ((u8)(Actors[i].bbox.br_x - Player_BoundingBox.tl_x - 1) <= 8) {
+  } else if ((u8)(Actors[i].bbox.br_x - Player.bbox.tl_x - 1) <= 8) {
     ImpedePlayerMove(DIR_LEFT);
   }
 }
@@ -9527,10 +9527,10 @@ void PositionPlayerOnS_Plat(const u8 param_1, const u8 param_2) {
     }
     ypos -= 32;
 
-    Player_Y = ypos;
+    Player.y = ypos;
 
-    Player_Y_Speed = 0;
-    Player_Y_Speed_frac = 0;
+    Player.y_speed = 0;
+    Player.y_speed_frac = 0;
   }
 }
 
@@ -9546,10 +9546,10 @@ void PositionPlayerOnVPlat(const u8 param_1) {
   const i16 e = (i16) Actors[param_1].y;
 
   if (e >= 0x100 && e < 0x200) {
-    Player_Y = e - 0x20;
+    Player.y = e - 0x20;
 
-    Player_Y_Speed = 0;
-    Player_Y_Speed_frac = 0;
+    Player.y_speed = 0;
+    Player.y_speed_frac = 0;
   }
 }
 
@@ -9565,7 +9565,7 @@ bool CheckPlayerVertical(void) {
     // Player is completely above or below the screen
     return true;
   }
-  if (Player_Y >= 0x1d0 && Player_Y < 0x200) {
+  if (Player.y >= 0x1d0 && Player.y < 0x200) {
     return true;
   }
 #endif
@@ -9607,7 +9607,7 @@ static void HandleAxeMetatile(const u16 mt_x, const u16 mt_y) {
 #ifdef SMB2J_MODE
   LoadMarioPhysics();
 #endif
-  Player_X_Speed = 0x18;
+  Player.x_speed = 0x18;
 
   set_metatile(mt_x, mt_y, MT_0);
 
@@ -9638,26 +9638,26 @@ void PlayerBGCollision(void) {
   }
 
   if (!SwimmingFlag) {
-    if ((Player_State == PLAYERSTATE_UNK_0) || (Player_State == PLAYERSTATE_UNK_3)) {
-      Player_State = PLAYERSTATE_UNK_2;
+    if ((Player.state == PLAYERSTATE_UNK_0) || (Player.state == PLAYERSTATE_UNK_3)) {
+      Player.state = PLAYERSTATE_UNK_2;
     }
   } else {
-    Player_State = PLAYERSTATE_UNK_1;
+    Player.state = PLAYERSTATE_UNK_1;
   }
 
-  if (Player_Y < 0x100 || Player_Y >= 0x200) {
+  if (Player.y < 0x100 || Player.y >= 0x200) {
     return;
   }
 
-  Player_CollisionBits = PLAYER_COLLISIONBIT_ALL;
+  Player.collision_bits = PLAYER_COLLISIONBIT_ALL;
 
-  if ((Player_Y & 0xff) > 0xce) {
+  if ((Player.y & 0xff) > 0xce) {
     return;
   }
 
   u8 tmp1;
 
-  if (!CrouchingFlag && PlayerSize == 0) {
+  if (!Player.crouching_flag && Player.size == 0) {
     if (!SwimmingFlag) {
       tmp1 = 0;
     } else {
@@ -9668,24 +9668,26 @@ void PlayerBGCollision(void) {
   }
 
   // Note: assuming these both cannot be non-zero. it simplifies a lookup.
-  expect(PlayerSize == 0 || !CrouchingFlag);
-  expect(PlayerSize <= 1);
+  expect(Player.size == 0 || !Player.crouching_flag);
+  expect(Player.size <= 1);
 
-  const u8 upperextent = (PlayerSize != 0 || CrouchingFlag) ? 0x10 : 0x20;
+  const u8 upperextent = (Player.size != 0 || Player.crouching_flag) ? 0x10 : 0x20;
 
-  if (upperextent <= (Player_Y & 0xff)) {
+  if (upperextent <= (Player.y & 0xff)) {
     // Inlined: BlockBufferColli_Head
     // head collision
-    const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1, Player_X, Player_Y);
+    const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1,
+                                                                              Player.x,
+                                                                              Player.y);
     const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-    const u8 bVar1 = (Player_Y & 0xff) & 0xf;
+    const u8 bVar1 = (Player.y & 0xff) & 0xf;
 
     if (sVar9_a != 0) {
       if (CheckForCoinMTiles(sVar9_a)) {
         HandleCoinMetatile(sVar9.mt_x, sVar9.mt_y);
         return;
       }
-      if ((Player_Y_Speed < 0) && (bVar1 >= 4)) {
+      if ((Player.y_speed < 0) && (bVar1 >= 4)) {
         bVar8 = CheckForSolidMTiles(sVar9_a);
 
         bool myspd = true;
@@ -9703,7 +9705,7 @@ void PlayerBGCollision(void) {
 
         if (myspd) {
           // MYSpd
-          Player_Y_Speed = 1;
+          Player.y_speed = 1;
         }
       }
     }
@@ -9711,10 +9713,10 @@ void PlayerBGCollision(void) {
 
   // DoFootCheck
 
-  if ((Player_Y & 0xff) < 0xcf) {
+  if ((Player.y & 0xff) < 0xcf) {
     // Inlined: BlockBufferColli_Feet
     // foot check 1
-    sVar11 = BlockBufferCollision_coords(tmp1 + 1, Player_X, Player_Y);
+    sVar11 = BlockBufferCollision_coords(tmp1 + 1, Player.x, Player.y);
 
     const u8 bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
 
@@ -9724,9 +9726,9 @@ void PlayerBGCollision(void) {
     }
     // Inlined: BlockBufferColli_Feet
     // foot check 2
-    sVar11 = BlockBufferCollision_coords(tmp1 + 2, Player_X, Player_Y);
+    sVar11 = BlockBufferCollision_coords(tmp1 + 2, Player.x, Player.y);
     const u8 bVar2 = get_metatile(sVar11.mt_x, sVar11.mt_y);
-    const u8 bVar5 = (Player_Y & 0xff) & 0xf;
+    const u8 bVar5 = (Player.y & 0xff) & 0xf;
 
     u8 bVar7 = bVar1;
     if ((bVar1 != MT_0) || (bVar2 != MT_0)) {
@@ -9738,7 +9740,7 @@ void PlayerBGCollision(void) {
         bVar7 = bVar2;
       }
       bVar8 = CheckForClimbMTiles(bVar7);
-      if ((!bVar8) && (Player_Y_Speed >= 0)) {
+      if ((!bVar8) && (Player.y_speed >= 0)) {
         if (bVar7 == MT_AXE) {
           HandleAxeMetatile(sVar11.mt_x, sVar11.mt_y);
           return;
@@ -9747,17 +9749,17 @@ void PlayerBGCollision(void) {
         if (!bVar8) {
           if (JumpspringAnimCtrl == 0) {
             if (bVar5 >= 5) {
-              ImpedePlayerMove(Player_MovingDir);
+              ImpedePlayerMove(Player.moving_dir);
               return;
             }
             ChkForLandJumpSpring(bVar7);
-            Player_Y &= 0xfff0;
+            Player.y &= 0xfff0;
             HandlePipeEntry(bVar2, bVar1);
-            Player_Y_Speed = 0;
-            Player_Y_Speed_frac = 0;
+            Player.y_speed = 0;
+            Player.y_speed_frac = 0;
             StompChainCounter = 0;
           }
-          Player_State = PLAYERSTATE_UNK_0;
+          Player.state = PLAYERSTATE_UNK_0;
         }
       }
     }
@@ -9765,13 +9767,15 @@ void PlayerBGCollision(void) {
 
   // DoPlayerSideCheck
 
-  if ((Player_Y & 0xff) >= 8 && (Player_Y & 0xff) < 0xe4) {
-    if ((Player_Y & 0xff) >= 0x20) {
+  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xe4) {
+    if ((Player.y & 0xff) >= 0x20) {
       // Inlined: BlockBufferColli_Side
       // side check 1
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 3, Player_X, Player_Y);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 3,
+                                                                                Player.x,
+                                                                                Player.y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player_X & 0xf;
+      const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
       if (!cond) {
@@ -9780,12 +9784,14 @@ void PlayerBGCollision(void) {
       }
     }
 
-    if ((Player_Y & 0xff) < 0xd0) {
+    if ((Player.y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 2
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 4, Player_X, Player_Y);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 4,
+                                                                                Player.x,
+                                                                                Player.y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player_X & 0xf;
+      const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = sVar9_a == MT_0;
       if (!cond) {
@@ -9794,12 +9800,14 @@ void PlayerBGCollision(void) {
       }
     }
 
-    if ((Player_Y & 0xff) >= 0x20 && (Player_Y & 0xff) < 0xd0) {
+    if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 1
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 5, Player_X, Player_Y);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 5,
+                                                                                Player.x,
+                                                                                Player.y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player_X & 0xf;
+      const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
       if (!cond) {
@@ -9808,12 +9816,14 @@ void PlayerBGCollision(void) {
       }
     }
 
-    if ((Player_Y & 0xff) < 0xd0) {
+    if ((Player.y & 0xff) < 0xd0) {
       // Inlined: BlockBufferColli_Side
       // side check 2
-      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 6, Player_X, Player_Y);
+      const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 6,
+                                                                                Player.x,
+                                                                                Player.y);
       const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player_X & 0xf;
+      const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = sVar9_a == MT_0;
       if (!cond) {
@@ -9846,12 +9856,12 @@ static void CheckSideMTiles(const u8 dir, const u8 bVar5, const u8 bVar2, const 
     if (JumpspringAnimCtrl != 0) {
       return;
     }
-  } else if ((Player_State == PLAYERSTATE_UNK_0) && (PlayerFacingDir == DIR_RIGHT) && (bVar5 == MT_WATERPIPE_B || bVar5 == MT_PIPE_SIDEWAYS_BL)) {
-    if (Player_SprAttrib == 0) {
+  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (bVar5 == MT_WATERPIPE_B || bVar5 == MT_PIPE_SIDEWAYS_BL)) {
+    if (Player.sprattrib == 0) {
       Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
     }
-    Player_SprAttrib |= 0x20;
-    if ((Player_X & 0xf) != 0) {
+    Player.sprattrib |= 0x20;
+    if ((Player.x & 0xf) != 0) {
       const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
       ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
     }
@@ -9883,13 +9893,13 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
 
   if ((param_1 == MT_FLAGPOLE_T) || (param_1 == MT_FLAGPOLE_M)) {
     if (GameEngineSubroutine != GR_UNK_5) {
-      PlayerFacingDir = DIR_RIGHT;
+      Player.facing_dir = DIR_RIGHT;
       ScrollLock += 1;
       if (GameEngineSubroutine != GR_UNK_4) {
         KillEnemies(0x33);
         EventMusicQueue = MUSIC_EVENT_STOP;
         FlagpoleSoundQueue = SOUND_SQ1_FLAGPOLE;
-        FlagpoleCollisionYPos = (Player_Y & 0xff);
+        FlagpoleCollisionYPos = (Player.y & 0xff);
 
         FlagpoleScore = 0;
 
@@ -9897,7 +9907,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
 
         // Award the player points depending on how far up the flag pole they are
         for (int i = 4; i > 0; i--) {
-          if (flagpole_score_y_pos[i] <= (Player_Y & 0xff)) {
+          if (flagpole_score_y_pos[i] <= (Player.y & 0xff)) {
             FlagpoleScore = i;
             break;
           }
@@ -9914,17 +9924,17 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
       }
       GameEngineSubroutine = GR_UNK_4;
     }
-  } else if ((param_1 == MT_SPECIAL_VINE) && ((Player_Y & 0xff) < 0x20)) {
+  } else if ((param_1 == MT_SPECIAL_VINE) && ((Player.y & 0xff) < 0x20)) {
     GameEngineSubroutine = GR_UNK_1;
   }
-  Player_State = PLAYERSTATE_UNK_3;
-  Player_X_Speed = 0;
-  Player_X_Speed_frac = 0;
-  if ((u8)((Player_X & 0xff) - (ScreenLeft & 0xff)) < 0x10) {
-    PlayerFacingDir = DIR_LEFT;
+  Player.state = PLAYERSTATE_UNK_3;
+  Player.x_speed = 0;
+  Player.x_speed_frac = 0;
+  if ((u8)((Player.x & 0xff) - (ScreenLeft & 0xff)) < 0x10) {
+    Player.facing_dir = DIR_LEFT;
   }
 
-  // NES note: The game assumes PlayerFacingDir is >= 1, but that's not always the case.
+  // NES note: The game assumes Player.facing_dir is >= 1, but that's not always the case.
   // It can = 0, and when it is, it references a 6502 instruction operand ($8A in SMB1, $69 in SMB2J).
   // It occurs in level 2-1 in this SMB1 TAS: https://tasvideos.org/6913S
   //
@@ -9940,15 +9950,15 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
   static const i8 ploc_adder_lookup[4] = { 7, -1, 0, 24 };
 #endif
 
-  Player_X &= 0xff00;
-  Player_X += ((u8)(mt_x * 16) + xpos_adder_lookup[PlayerFacingDir]) & 0xff;
+  Player.x &= 0xff00;
+  Player.x += ((u8)(mt_x * 16) + xpos_adder_lookup[Player.facing_dir]) & 0xff;
 
   if ((mt_x % 32) == 0) {
     // mt_x is the first column of an even page
 
-    Player_X &= 0x00ff;
-    Player_X += ScreenRight & 0xff00;
-    Player_X += (ploc_adder_lookup[PlayerFacingDir]) << 8;
+    Player.x &= 0x00ff;
+    Player.x += ScreenRight & 0xff00;
+    Player.x += (ploc_adder_lookup[Player.facing_dir]) << 8;
   }
 }
 
@@ -10011,12 +10021,12 @@ void HandlePipeEntry(const u8 param_1, const u8 param_2) {
     ChangeAreaTimer = 0x30;
     GameEngineSubroutine = GR_UNK_3;
     Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    Player_SprAttrib = 0x20;
+    Player.sprattrib = 0x20;
     if (WarpZoneControl != 0) {
 #ifdef SMB1_MODE
-      if ((Player_X & 0xff) < 0x60) {
+      if ((Player.x & 0xff) < 0x60) {
         bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4];
-      } else if ((Player_X & 0xff) < 0xa0) {
+      } else if ((Player.x & 0xff) < 0xa0) {
         bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 1];
       } else {
         bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 2];
@@ -10053,18 +10063,18 @@ void ImpedePlayerMove(const u8 dir) {
   bool nxspd;
 
   if (dir == DIR_RIGHT) {
-    nxspd = Player_X_Speed >= 0;
+    nxspd = Player.x_speed >= 0;
   } else {
-    nxspd = (i8)(Player_X_Speed - 1) < 0;
+    nxspd = (i8)(Player.x_speed - 1) < 0;
   }
 
   if (nxspd) {
     // NXSpd
 
     SideCollisionTimer = 0x10;
-    Player_X_Speed = 0;
+    Player.x_speed = 0;
 
-    Player_X += dir == DIR_RIGHT ? -1 : 1;
+    Player.x += dir == DIR_RIGHT ? -1 : 1;
   }
 
   if (dir == DIR_RIGHT) {
@@ -10384,7 +10394,7 @@ void ChkForBump_HammerBroJ(const u8 objoff) {
 // SM2MAIN:add9
 // Signature: [X] -> [N, C, r00]
 struct_ncr00 PlayerEnemyDiff(const u8 param_1) {
-  const u16 player_pos = Player_X;
+  const u16 player_pos = Player.x;
   const u16 enemy_pos  = Actors[param_1].x;
 
   const i16 diff = enemy_pos - player_pos;
@@ -12076,7 +12086,7 @@ void DrawSmallPlatform(const u8 objoff) {
 void DrawBubble(const u8 objoff) {
   u8 bVar1;
 
-  if ((Player_Y >= 0x100 && Player_Y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
+  if ((Player.y >= 0x100 && Player.y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
     bVar1 = Bubbles[objoff].sprdata_offset;
     SPRITE_X(bVar1, 0) = Bubble_Rel_XPos;
     SPRITE_Y(bVar1, 0) = Bubble_Rel_YPos;
@@ -12133,11 +12143,11 @@ static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, c
 
 
 static inline void player_gfx_processing(const u8 frame) {
-  const u8 sproff = Player_SprDataOffset;
+  const u8 sproff = Player.sprdata_offset;
   const u8 xpos = Player_Rel_XPos;
   const u8 ypos = Player_Rel_YPos;
-  const u8 dir = PlayerFacingDir;
-  const u8 attrs = Player_SprAttrib;
+  const u8 dir = Player.facing_dir;
+  const u8 attrs = Player.sprattrib;
   const u8 num_rows = 4;
 
   Player_Pos_ForScroll = xpos;
@@ -12176,18 +12186,18 @@ static inline void player_gfx_processing(const u8 frame) {
     }
   }
 
-  if (FireballThrowingTimer > PlayerAnimTimer) {
-    FireballThrowingTimer = PlayerAnimTimer;
+  if (FireballThrowingTimer > Player.anim_timer) {
+    FireballThrowingTimer = Player.anim_timer;
 
     const u8 frame = PLAYERFRAME_BIG_FIREBALL_THROW;
-    const u8 num_rows = (Player_X_Speed == 0 && Left_Right_Buttons == 0) ? 4 : 3;
+    const u8 num_rows = (Player.x_speed == 0 && Left_Right_Buttons == 0) ? 4 : 3;
 
     draw_player(frame, sproff, xpos, ypos, dir, attrs, num_rows);
   } else {
     FireballThrowingTimer = 0;
   }
 
-  const u8 sprite_offset = Player_SprDataOffset;
+  const u8 sprite_offset = Player.sprdata_offset;
 
   if (Player_OffscreenBits & 0x80) {
     // First row is off the screen
@@ -12224,10 +12234,10 @@ static inline void player_gfx_processing(const u8 frame) {
 
 static inline u8 handle_change_size(void) {
   if ((FrameCounter & 3) == 0) {
-    PlayerAnimCtrl += 1;
-    if (PlayerAnimCtrl >= 10) {
-      PlayerAnimCtrl = 0;
-      PlayerChangeSizeFlag = false;
+    Player.anim_ctrl += 1;
+    if (Player.anim_ctrl >= 10) {
+      Player.anim_ctrl = 0;
+      Player.change_size_flag = false;
     }
   }
 
@@ -12259,12 +12269,12 @@ static inline u8 handle_change_size(void) {
     PLAYERFRAME_BIG_SWIM_0
   };
 
-  expect(PlayerAnimCtrl < 10);
+  expect(Player.anim_ctrl < 10);
 
-  if (PlayerSize != 0) {
-    return frames_down[PlayerAnimCtrl];
+  if (Player.size != 0) {
+    return frames_down[Player.anim_ctrl];
   } else {
-    return frames_up[PlayerAnimCtrl];
+    return frames_up[Player.anim_ctrl];
   }
 }
 
@@ -12273,42 +12283,42 @@ static inline u8 process_player_action(void) {
   u8 play_frames = 0;
   u8 idx = 0;
 
-  const bool big = PlayerSize == 0;
+  const bool big = Player.size == 0;
 
-  expect(Player_State <= PLAYERSTATE_UNK_3);
+  expect(Player.state <= PLAYERSTATE_UNK_3);
 
-  if (Player_State == PLAYERSTATE_UNK_3) {
-    if (Player_Y_Speed != 0) {
+  if (Player.state == PLAYERSTATE_UNK_3) {
+    if (Player.y_speed != 0) {
       play_frames = 2;
     } else {
-      PlayerAnimCtrl = 0;
+      Player.anim_ctrl = 0;
     }
     idx = big ? PLAYERFRAME_BIG_CLIMB_0
               : PLAYERFRAME_SMALL_CLIMB_0;
-  } else if (Player_State == PLAYERSTATE_UNK_2) {
+  } else if (Player.state == PLAYERSTATE_UNK_2) {
     idx = big ? PLAYERFRAME_BIG_WALK_0
               : PLAYERFRAME_SMALL_WALK_0;
-  } else if (Player_State == PLAYERSTATE_UNK_1) {
+  } else if (Player.state == PLAYERSTATE_UNK_1) {
     if (SwimmingFlag) {
-      if (JumpSwimTimer != 0 || PlayerAnimCtrl != 0 || (A_B_Buttons & BUTTON_A)) {
+      if (JumpSwimTimer != 0 || Player.anim_ctrl != 0 || (A_B_Buttons & BUTTON_A)) {
         play_frames = 3;
       }
       idx = big ? PLAYERFRAME_BIG_SWIM_0
                 : PLAYERFRAME_SMALL_SWIM_0;
-    } else if (CrouchingFlag) {
-      PlayerAnimCtrl = 0;
+    } else if (Player.crouching_flag) {
+      Player.anim_ctrl = 0;
       // NES note: The small "dead" variant shouldn't happen normally
       idx = big ? PLAYERFRAME_BIG_CROUCH
                 : PLAYERFRAME_DEAD;
     } else {
-      PlayerAnimCtrl = 0;
+      Player.anim_ctrl = 0;
       idx = big ? PLAYERFRAME_BIG_JUMP
                 : PLAYERFRAME_SMALL_JUMP;
     }
   } else {
-    if (!CrouchingFlag) {
-      if (Player_X_Speed != 0 || Left_Right_Buttons != 0) {
-        if (Player_XSpeedAbsolute < 9 || (Player_MovingDir & PlayerFacingDir) != 0) {
+    if (!Player.crouching_flag) {
+      if (Player.x_speed != 0 || Left_Right_Buttons != 0) {
+        if (Player.x_speed_absolute < 9 || (Player.moving_dir & Player.facing_dir) != 0) {
           play_frames = 3;
           idx = big ? PLAYERFRAME_BIG_WALK_0
                     : PLAYERFRAME_SMALL_WALK_0;
@@ -12329,35 +12339,35 @@ static inline u8 process_player_action(void) {
               break;
           }
 #endif
-          PlayerAnimCtrl = 0;
+          Player.anim_ctrl = 0;
           idx = big ? PLAYERFRAME_BIG_SKID
                     : PLAYERFRAME_SMALL_SKID;
         }
       } else {
-        PlayerAnimCtrl = 0;
+        Player.anim_ctrl = 0;
         idx = big ? PLAYERFRAME_BIG_STAND
                   : PLAYERFRAME_SMALL_STAND;
       }
     } else {
-      PlayerAnimCtrl = 0;
+      Player.anim_ctrl = 0;
       // NES note: The small "dead" variant shouldn't happen normally
       idx = big ? PLAYERFRAME_BIG_CROUCH
                 : PLAYERFRAME_DEAD;
     }
   }
 
-  u8 res = PlayerAnimCtrl + idx;
+  u8 res = Player.anim_ctrl + idx;
 
   // NES note: the < 0x20 check is here because the original (from GetOffsetFromAnimCtrl) has a likely unencounterable carry bug where it adds 1 if bit 0x20 (bit 5) is set.
-  expect(PlayerAnimCtrl < 0x20);
+  expect(Player.anim_ctrl < 0x20);
   expect(res < _PLAYERFRAME_NUM);
 
   if (play_frames != 0) {
-    if (PlayerAnimTimer == 0) {
-      PlayerAnimTimer = PlayerAnimTimerSet;
-      PlayerAnimCtrl += 1;
-      if (PlayerAnimCtrl >= play_frames) {
-        PlayerAnimCtrl = 0;
+    if (Player.anim_timer == 0) {
+      Player.anim_timer = Player.anim_timer_set;
+      Player.anim_ctrl += 1;
+      if (Player.anim_ctrl >= play_frames) {
+        Player.anim_ctrl = 0;
       }
     }
   }
@@ -12379,7 +12389,7 @@ void PlayerGfxHandler(void) {
     return;
   }
 
-  if (PlayerChangeSizeFlag) {
+  if (Player.change_size_flag) {
     player_gfx_processing(handle_change_size());
     return;
   }
@@ -12390,17 +12400,17 @@ void PlayerGfxHandler(void) {
     return;
   }
 
-  if (Player_State == PLAYERSTATE_UNK_0) {
+  if (Player.state == PLAYERSTATE_UNK_0) {
     return;
   }
 
   if ((FrameCounter & 4) == 0) {
-    u8 abVar2 = Player_SprDataOffset;
-    if ((PlayerFacingDir & DIR_RIGHT) == 0) {
+    u8 abVar2 = Player.sprdata_offset;
+    if ((Player.facing_dir & DIR_RIGHT) == 0) {
       abVar2 += 4;
     }
 
-    if (PlayerSize != 0) {
+    if (Player.size != 0) {
       if (SPRITE_TILE(abVar2, 6) != STILE_PLAYER__0x48) {
         SPRITE_TILE(abVar2, 6) = STILE_PLAYER__0x46;
       }
@@ -12434,8 +12444,8 @@ void DrawPlayer_Intermediate(void) {
 // Signature: [] -> []
 void RelativePlayerPosition(void) {
   // Inlined: GetObjRelativePosition
-  Player_Rel_YPos = (Player_Y & 0xff);
-  Player_Rel_XPos = (Player_X & 0xff) - (ScreenLeft & 0xff);
+  Player_Rel_YPos = (Player.y & 0xff);
+  Player_Rel_XPos = (Player.x & 0xff) - (ScreenLeft & 0xff);
 
   // Note: Register Y is set to 0. Some callers assume this.
 }
@@ -12501,8 +12511,8 @@ void RelativeBlockPosition(const u8 objoff) {
 // Signature: [] -> []
 void GetPlayerOffscreenBits(void) {
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Player_X);
-  const u8 ybits = GetYOffscreenBits(Player_Y);
+  const u8 xbits = GetXOffscreenBits(Player.x);
+  const u8 ybits = GetYOffscreenBits(Player.y);
   Player_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 

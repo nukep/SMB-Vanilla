@@ -3,7 +3,7 @@ with open('from-to.txt', 'r') as f:
 
 lines = contents.split('\n')
 
-sname = 'Cannons'
+sname = 'Player'
 
 for line in lines:
     line = line.strip()
@@ -15,10 +15,9 @@ for line in lines:
 
     print(f'''
 @@
-expression i;
 @@
 
-- {sname}[i].{from_s}
-+ {sname}[i].{to_s}
+- {from_s}
++ {sname}.{to_s}
 ''')
 

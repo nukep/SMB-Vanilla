@@ -115,23 +115,23 @@ V_struct_begin(6, Cannons, struct SMB_cannon)
 V_struct_end
 
 
-V_u8        (Player_State)
-V_u8        (PlayerFacingDir)
+V_u8        (Player.state)
+V_u8        (Player.facing_dir)
 V_u8_array  (5, FirebarSpinDirection)
 
 V_u8        (PowerUpType)
-V_u8        (Player_MovingDir)
+V_u8        (Player.moving_dir)
 
-V_u16       (Player_X)
+V_u16       (Player.x)
 
-V_u16       (Player_Y)
+V_u16       (Player.y)
 
-V_i8       (Player_X_Speed)
+V_i8       (Player.x_speed)
 
-V_i8       (Player_Y_Speed)
+V_i8       (Player.y_speed)
 
-// $3C5 is Player_SprAttrib. It's commented out for similar reasons to Actors.sprattrib.
-// V_u8        (Player_SprAttrib)
+// $3C5 is Player.sprattrib. It's commented out for similar reasons to Actors.sprattrib.
+// V_u8        (Player.sprattrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
 
@@ -230,10 +230,10 @@ V_u8        (Cannon_Or_Whirlpool_Offset)
 
 V_u8        (BowserHitPoints)
 V_u8        (StompChainCounter)
-V_u8        (Player_CollisionBits)
+V_u8        (Player.collision_bits)
 
 
-V_u8        (Player_BoundBoxCtrl)
+V_u8        (Player.bbox_ctrl)
 
 V_u8_array  (0x1A0, Block_Buffers)
 
@@ -261,33 +261,33 @@ V_u8        (ChangeAreaTimer)
 V_u8        (SprShuffleAmtOffset)
 V_u8_array  (3, SprShuffleAmt)
 
-V_u8        (Player_SprDataOffset)
+V_u8        (Player.sprdata_offset)
 V_u8_array  (7, Enemy_SprDataOffset)
 V_u8_array  (2, Block_SprDataOffset)
 
 // V_u8        (SavedJoypadBits1)
 // V_u8        (SavedJoypadBits2)
 V_i8        (Player_X_Scroll)
-V_u8        (Player_XSpeedAbsolute)
+V_u8        (Player.x_speed_absolute)
 V_u8        (FrictionAdderHigh)
 V_u8        (FrictionAdderLow)
 V_i8        (RunningSpeed)
 V_bool      (SwimmingFlag)
-V_i8        (Player_X_Speed_frac)
+V_i8        (Player.x_speed_frac)
 V_u8        (DiffToHaltJump)
 V_u16       (JumpOrigin_Y)
 V_u8        (VerticalForce)
 V_u8        (VerticalForceDown)
-V_bool      (PlayerChangeSizeFlag)
-V_u8        (PlayerAnimTimerSet)
-V_u8        (PlayerAnimCtrl)
+V_bool      (Player.change_size_flag)
+V_u8        (Player.anim_timer_set)
+V_u8        (Player.anim_ctrl)
 V_u8        (JumpspringAnimCtrl)
 V_u8        (FlagpoleCollisionYPos)
 V_u8        (PlayerEntranceCtrl)
 V_u8        (FireballThrowingTimer)
 V_bool      (DeathMusicLoaded)
 V_u8        (FlagpoleSoundQueue)
-V_bool      (CrouchingFlag)
+V_bool      (Player.crouching_flag)
 V_u8        (GameTimerSetting)
 V_bool      (DisableCollisionDet)
 V_u8        (DemoAction)
@@ -336,9 +336,9 @@ V_u8        (AreaPointer)
 V_u8        (EntrancePage)
 V_u8        (AltEntranceControl)
 V_u8        (CurrentPlayer)
-V_u8        (PlayerSize)
+V_u8        (Player.size)
 V_u8        (Player_Pos_ForScroll)
-V_u8        (PlayerStatus)
+V_u8        (Player.player_status)
 V_bool      (FetchNewGameTimerFlag)
 V_u8        (JoypadOverride)
 V_bool      (GameTimerExpiredFlag)
@@ -363,7 +363,7 @@ V_u8        (GamePauseTimer)
 V_u8        (IntervalTimerControl)
 
 V_u8        (SelectTimer)
-V_u8        (PlayerAnimTimer)
+V_u8        (Player.anim_timer)
 V_u8        (JumpSwimTimer)
 V_u8        (RunningTimer)
 V_u8        (BlockBounceTimer)

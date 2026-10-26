@@ -420,10 +420,10 @@ void PoisonMushBlock(const u8 param_1) {
 // SM2MAIN:a64e
 // Signature: [X] -> []
 void SetBounce(const u8 param_1) {
-  Player_Y_Speed = -6;
+  Player.y_speed = -6;
   const u8 actor_id = actor_get_id(param_1);
   if ((actor_id == A_RED_PARATROOPA) || (actor_id == A_GREEN_PARATROOPA_HORIZONTAL)) {
-    Player_Y_Speed = -8;
+    Player.y_speed = -8;
   }
 }
 
@@ -926,7 +926,7 @@ void BlowPlayerAround(void) {
     const u8 mask = (FrameCounter & 0x80) ? 1 : 3;
     if ((FrameCounter & mask) == 0) {
       Player_X_Scroll += 1;
-      Player_X += 1;
+      Player.x += 1;
     }
   }
 }

@@ -10,6 +10,33 @@ struct SMB_boundingbox {
   u8 br_y;
 };
 
+struct SMB_player {
+  u8 state;
+  u8 facing_dir;
+  u8 moving_dir;
+  u16 x;
+  u16 y;
+  u8 y_frac;
+  i8 x_speed;
+  i8 y_speed;
+  i8 y_speed_frac;
+  u8 sprattrib;
+  u8 bbox_ctrl;
+  u8 x_frac;
+  u8 collision_bits;
+  struct SMB_boundingbox bbox;
+  u8 sprdata_offset;
+  u8 x_speed_absolute;
+  i8 x_speed_frac;
+  bool change_size_flag;
+  u8 anim_timer;
+  u8 anim_timer_set;
+  u8 anim_ctrl;
+  u8 size;
+  bool crouching_flag;              // behaves as a boolean. values are 0 and 4 in the original, and is tested for 0/non-0
+  u8 player_status;
+};
+
 struct SMB_actor {
   u8 flag;
   u8 id;
@@ -160,6 +187,7 @@ struct SMB_vars {
 
 
   /* common ----------------------- */
+  struct SMB_player Player;
   struct SMB_actor Actors[6];
   struct SMB_fireball Fireballs[2];
   struct SMB_block Blocks[4];
@@ -174,31 +202,20 @@ struct SMB_vars {
   u8 Left_Right_Buttons;
   u8 PreviousA_B_Buttons;
   u8 GameEngineSubroutine;
-  u8 Player_State;
-  u8 PlayerFacingDir;
 
   u8 FirebarSpinDirection[5];
   i8 FirebarSpinSpeed[5];
   u8 PlatformCollisionFlag[5];
 
   u8 PowerUpType;
-  u8 Player_MovingDir;
 
-  u16 Player_X;
 
-  u16 Player_Y;
 
-  u8 Player_Y_frac;
 
-  i8 Player_X_Speed;
 
-  i8 Player_Y_Speed;
 
-  i8 Player_Y_Speed_frac;
 
-  u8 Player_SprAttrib;
 
-  u8 Player_BoundBoxCtrl;
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;
@@ -281,7 +298,6 @@ struct SMB_vars {
 
   u8 AttributeBuffer[7];
 
-  u8 Player_X_frac;
 
   i8 MaximumLeftSpeed;
   i8 MaximumRightSpeed;
@@ -290,9 +306,7 @@ struct SMB_vars {
 
   u8 BowserHitPoints;
   u8 StompChainCounter;
-  u8 Player_CollisionBits;
 
-  struct SMB_boundingbox Player_BoundingBox;
 
   u8 Block_Buffers[0x1A0];
 
@@ -320,33 +334,26 @@ struct SMB_vars {
   u8 SprShuffleAmtOffset;
   u8 SprShuffleAmt[3];
 
-  u8 Player_SprDataOffset;
   u8 Enemy_SprDataOffset[7];    // +1, because SpriteShuffler() reads Enemy_SprDataOffset[6]
   u8 Block_SprDataOffset[2];
 
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;
   i8 Player_X_Scroll;
-  u8 Player_XSpeedAbsolute;
   u8 FrictionAdderHigh;
   u8 FrictionAdderLow;
   i8 RunningSpeed;
   bool SwimmingFlag;
-  i8 Player_X_Speed_frac;
   u8 DiffToHaltJump;
   u16 JumpOrigin_Y;
   u8 VerticalForce;
   u8 VerticalForceDown;
-  bool PlayerChangeSizeFlag;
-  u8 PlayerAnimTimerSet;
-  u8 PlayerAnimCtrl;
   u8 JumpspringAnimCtrl;
   u8 FlagpoleCollisionYPos;
   u8 PlayerEntranceCtrl;
   u8 FireballThrowingTimer;
   bool DeathMusicLoaded;
   u8 FlagpoleSoundQueue;
-  bool CrouchingFlag;              // behaves as a boolean. values are 0 and 4 in the original, and is tested for 0/non-0
   u8 GameTimerSetting;
   bool DisableCollisionDet;
   u8 DemoAction;
@@ -399,9 +406,7 @@ struct SMB_vars {
   u8 EntrancePage;
   u8 AltEntranceControl;
   u8 CurrentPlayer;
-  u8 PlayerSize;
   u8 Player_Pos_ForScroll;
-  u8 PlayerStatus;
   bool FetchNewGameTimerFlag;    // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. FetchNewGameTimeFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
   u8 JoypadOverride;
   bool GameTimerExpiredFlag;
@@ -426,7 +431,6 @@ struct SMB_vars {
   u8 IntervalTimerControl;
 
   u8 SelectTimer;
-  u8 PlayerAnimTimer;
   u8 JumpSwimTimer;
   u8 RunningTimer;
   u8 BlockBounceTimer;
