@@ -102,14 +102,14 @@ struct SMB_fireball {
 };
 
 struct SMB_block {
-  u8 Block_State;
-  u16 Block_X;
-  u16 Block_Y;
-  u8 Block_Y_frac;
-  i8 Block_X_Speed;
-  i8 Block_Y_Speed;
-  i8 Block_Y_Speed_frac;
-  u8 Block_X_frac;
+  u8 state;
+  u16 x;
+  u16 y;
+  u8 y_frac;
+  i8 x_speed;
+  i8 y_speed;
+  i8 y_speed_frac;
+  u8 x_frac;
 };
 
 struct SMB_misc {

@@ -64,17 +64,17 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
 V_struct_end
 
 V_struct_begin(4, Blocks, struct SMB_block)
-  V_soa_u8    (Block_State)
-  V_soa_u16   (Block_X)
-  V_soa_u16   (Block_Y)
-  V_soa_i8    (Block_X_Speed)
-  V_soa_i8    (Block_Y_Speed)
+  V_soa_u8    (state)
+  V_soa_u16   (x)
+  V_soa_u16   (y)
+  V_soa_i8    (x_speed)
+  V_soa_i8    (y_speed)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
-    V_soa_u8    (Block_X_frac)
-    V_soa_u8    (Block_Y_frac)
-    V_soa_i8    (Block_Y_Speed_frac)
+    V_soa_u8    (x_frac)
+    V_soa_u8    (y_frac)
+    V_soa_i8    (y_speed_frac)
   }
 V_struct_end
 
