@@ -144,9 +144,6 @@
 #define Player_BoundBoxCtrl              VAR(Player_BoundBoxCtrl)
 
 #define Player_BoundingBox               VAR(Player_BoundingBox)
-#define Enemy_BoundingBox                VAR_array(Enemy_BoundingBox)
-#define Fireball_BoundingBox             VAR_array(Fireball_BoundingBox)
-#define Misc_BoundingBox                 VAR_array(Misc_BoundingBox)
 
 #define Block_Buffers                    VAR_array(Block_Buffers)
 #define BlockBufferColumnPos             VAR(BlockBufferColumnPos)

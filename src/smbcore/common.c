@@ -494,24 +494,24 @@ static void clear_objects_page(void) {
 
   for (int i = 0; i < 6; i++) {
     Actors[i].Enemy_BoundBoxCtrl = 0;
-    Enemy_BoundingBox[i].tl_x = 0;
-    Enemy_BoundingBox[i].tl_y = 0;
-    Enemy_BoundingBox[i].br_x = 0;
-    Enemy_BoundingBox[i].br_y = 0;
+    Actors[i].Enemy_BoundingBox.tl_x = 0;
+    Actors[i].Enemy_BoundingBox.tl_y = 0;
+    Actors[i].Enemy_BoundingBox.br_x = 0;
+    Actors[i].Enemy_BoundingBox.br_y = 0;
   }
   for (int i = 0; i < 2; i++) {
     Fireballs[i].Fireball_BoundBoxCtrl = 0;
-    Fireball_BoundingBox[i].tl_x = 0;
-    Fireball_BoundingBox[i].tl_y = 0;
-    Fireball_BoundingBox[i].br_x = 0;
-    Fireball_BoundingBox[i].br_y = 0;
+    Fireballs[i].Fireball_BoundingBox.tl_x = 0;
+    Fireballs[i].Fireball_BoundingBox.tl_y = 0;
+    Fireballs[i].Fireball_BoundingBox.br_x = 0;
+    Fireballs[i].Fireball_BoundingBox.br_y = 0;
   }
   for (int i = 0; i < 9; i++) {
     Miscs[i].Misc_BoundBoxCtrl = 0;
-    Misc_BoundingBox[i].tl_x = 0;
-    Misc_BoundingBox[i].tl_y = 0;
-    Misc_BoundingBox[i].br_x = 0;
-    Misc_BoundingBox[i].br_y = 0;
+    Miscs[i].Misc_BoundingBox.tl_x = 0;
+    Miscs[i].Misc_BoundingBox.tl_y = 0;
+    Miscs[i].Misc_BoundingBox.br_x = 0;
+    Miscs[i].Misc_BoundingBox.br_y = 0;
   }
 }
 
@@ -8754,8 +8754,8 @@ void FireballEnemyCollision(const u8 objoff) {
     if (actor_id == A_GOOMBA && actor_state_get_raw(i) >= 2) { continue; }
     if (Actors[i].EnemyOffscrBitsMasked != 0) { continue; }
 
-    const bool bVar3 = boundingbox_overlaps(&Enemy_BoundingBox[i],
-                                            &Fireball_BoundingBox[objoff]);
+    const bool bVar3 = boundingbox_overlaps(&Actors[i].Enemy_BoundingBox,
+                                            &Fireballs[objoff].Fireball_BoundingBox);
 
     if (bVar3) {
       Fireballs[objoff].Fireball_State = 0x80;
@@ -8899,7 +8899,8 @@ void PlayerHammerCollision(const u8 objoff) {
   }
 
   // Inlined: PlayerCollisionCore
-  const bool bVar2 = boundingbox_overlaps(&Player_BoundingBox, &Misc_BoundingBox[objoff]);
+  const bool bVar2 = boundingbox_overlaps(&Player_BoundingBox,
+                                          &Miscs[objoff].Misc_BoundingBox);
 
   if (bVar2) {
     if (!Miscs[objoff].Misc_Collision_Flag) {
@@ -8982,7 +8983,8 @@ void PlayerEnemyCollision(const u8 objoff) {
 
   // Inlined: GetEnemyBoundBoxOfs
   // Inlined: PlayerCollisionCore
-  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox, &Enemy_BoundingBox[objoff]);
+  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+                                          &Actors[objoff].Enemy_BoundingBox);
   if (!bVar3) {
     actor_collideswith_player_clear(objoff);
     return;
@@ -9331,8 +9333,8 @@ void EnemiesCollision(const u8 objoff) {
       continue;
     }
 
-    const bool bVar2 = boundingbox_overlaps(&Enemy_BoundingBox[i],
-                                            &Enemy_BoundingBox[objoff]);
+    const bool bVar2 = boundingbox_overlaps(&Actors[i].Enemy_BoundingBox,
+                                            &Actors[objoff].Enemy_BoundingBox);
 
     if (!bVar2) {
       actor_collideswith_actor_clear(i, objoff);
@@ -9440,7 +9442,8 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
 
   const u8 bVar1 = (Actors[param_1].Enemy_Y & 0xff);
   // Inlined: PlayerCollisionCore
-  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox, &Enemy_BoundingBox[param_1]);
+  const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+                                          &Actors[param_1].Enemy_BoundingBox);
   if (bVar3) {
     ProcLPlatCollisions(param_1, bVar1, objoff);
   }
@@ -9470,17 +9473,18 @@ void SmallPlatformCollision(const u8 objoff) {
       return;
     }
 
-    if ((Enemy_BoundingBox[objoff].tl_y >= 0x20)) {
+    if ((Actors[objoff].Enemy_BoundingBox.tl_y >= 0x20)) {
       // Inlined: PlayerCollisionCore
-      const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox, &Enemy_BoundingBox[objoff]);
+      const bool bVar3 = boundingbox_overlaps(&Player_BoundingBox,
+                                              &Actors[objoff].Enemy_BoundingBox);
       if (bVar3) {
         ProcLPlatCollisions(objoff, i, objoff);
         return;
       }
     }
 
-    Enemy_BoundingBox[objoff].tl_y += 0x80;
-    Enemy_BoundingBox[objoff].br_y += 0x80;
+    Actors[objoff].Enemy_BoundingBox.tl_y += 0x80;
+    Actors[objoff].Enemy_BoundingBox.br_y += 0x80;
   }
 }
 
@@ -9491,20 +9495,20 @@ void SmallPlatformCollision(const u8 objoff) {
 void ProcLPlatCollisions(const u8 i, const u8 param_3, const u8 objoff) {
   expect_is_enemyoff(i);
 
-  if (((u8)(Enemy_BoundingBox[i].br_y - Player_BoundingBox.tl_y) < 4) && (Player_Y_Speed < 0)) {
+  if (((u8)(Actors[i].Enemy_BoundingBox.br_y - Player_BoundingBox.tl_y) < 4) && (Player_Y_Speed < 0)) {
     Player_Y_Speed = 1;
   }
 
-  if (((u8)(Player_BoundingBox.br_y - Enemy_BoundingBox[i].tl_y) < 6) && (Player_Y_Speed >= 0)) {
+  if (((u8)(Player_BoundingBox.br_y - Actors[i].Enemy_BoundingBox.tl_y) < 6) && (Player_Y_Speed >= 0)) {
     u8 tmp3 = param_3;
     if (!actor_is(i, A_SMALLPLATFORM_1) && (!actor_is(i, A_SMALLPLATFORM_2))) {
       tmp3 = i;
     }
     PlatformCollisionFlag[objoff] = tmp3;
     Player_State = PLAYERSTATE_UNK_0;
-  } else if ((u8)(Player_BoundingBox.br_x - Enemy_BoundingBox[i].tl_x) <= 7) {
+  } else if ((u8)(Player_BoundingBox.br_x - Actors[i].Enemy_BoundingBox.tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
-  } else if ((u8)(Enemy_BoundingBox[i].br_x - Player_BoundingBox.tl_x - 1) <= 8) {
+  } else if ((u8)(Actors[i].Enemy_BoundingBox.br_x - Player_BoundingBox.tl_x - 1) <= 8) {
     ImpedePlayerMove(DIR_LEFT);
   }
 }
@@ -10518,7 +10522,7 @@ void GetFireballBoundBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Fireballs[objoff].Fireball_BoundBoxCtrl;
-  struct SMB_boundingbox *bbox = &Fireball_BoundingBox[objoff];
+  struct SMB_boundingbox *bbox = &Fireballs[objoff].Fireball_BoundingBox;
   const u16 x = Fireballs[objoff].Fireball_X;
   const u16 y = Fireballs[objoff].Fireball_Y;
 
@@ -10538,7 +10542,7 @@ void GetMiscBoundBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Miscs[objoff].Misc_BoundBoxCtrl;
-  struct SMB_boundingbox *bbox = &Misc_BoundingBox[objoff];
+  struct SMB_boundingbox *bbox = &Miscs[objoff].Misc_BoundingBox;
   const u16 x = Miscs[objoff].Misc_X;
   const u16 y = Miscs[objoff].Misc_Y;
 
@@ -10621,7 +10625,7 @@ void SetupEOffsetFBBox(const u8 objoff) {
 
   // Inlined: BoundingBoxCore
   const u8 ctrl = Actors[objoff].Enemy_BoundBoxCtrl;
-  struct SMB_boundingbox *bbox = &Enemy_BoundingBox[objoff];
+  struct SMB_boundingbox *bbox = &Actors[objoff].Enemy_BoundingBox;
   const u16 x = Actors[objoff].Enemy_X;
   const u16 y = Actors[objoff].Enemy_Y;
 
@@ -10639,10 +10643,10 @@ void SetupEOffsetFBBox(const u8 objoff) {
 void MoveBoundBoxOffscreen(const u8 objoff) {
   expect_is_enemyoff(objoff);
 
-  Enemy_BoundingBox[objoff].tl_x = 0xff;
-  Enemy_BoundingBox[objoff].tl_y = 0xff;
-  Enemy_BoundingBox[objoff].br_x = 0xff;
-  Enemy_BoundingBox[objoff].br_y = 0xff;
+  Actors[objoff].Enemy_BoundingBox.tl_x = 0xff;
+  Actors[objoff].Enemy_BoundingBox.tl_y = 0xff;
+  Actors[objoff].Enemy_BoundingBox.br_x = 0xff;
+  Actors[objoff].Enemy_BoundingBox.br_y = 0xff;
 }
 
 
