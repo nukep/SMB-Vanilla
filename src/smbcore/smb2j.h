@@ -264,7 +264,7 @@ void smb2j_ProcFireball_Bubble(void);
 void smb2j_FireballObjCore(u8 param_1);
 #define FireballObjCore smb2j_FireballObjCore
 
-void smb2j_BubbleCheck(u8 param_1);
+void smb2j_BubbleCheck(struct SMB_bubble *bubble, const bool random);
 #define BubbleCheck smb2j_BubbleCheck
 
 void smb2j_SetupBubble_buggy(u8 param_1,u8 param_2);
@@ -900,7 +900,7 @@ void smb2j_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
 void smb2j_DrawSmallPlatform(u8 param_1);
 #define DrawSmallPlatform smb2j_DrawSmallPlatform
 
-void smb2j_DrawBubble(u8 param_1);
+void smb2j_DrawBubble(const struct SMB_bubble *bubble);
 #define DrawBubble smb2j_DrawBubble
 
 void smb2j_PlayerGfxHandler(void);
@@ -912,7 +912,7 @@ void smb2j_DrawPlayer_Intermediate(void);
 void smb2j_RelativePlayerPosition(void);
 #define RelativePlayerPosition smb2j_RelativePlayerPosition
 
-void smb2j_RelativeBubblePosition(u8 param_1);
+void smb2j_RelativeBubblePosition(const struct SMB_bubble *bubble);
 #define RelativeBubblePosition smb2j_RelativeBubblePosition
 
 void smb2j_RelativeFireballPosition(u8 param_1);
@@ -933,7 +933,7 @@ void smb2j_GetPlayerOffscreenBits(void);
 void smb2j_GetFireballOffscreenBits(u8 param_1);
 #define GetFireballOffscreenBits smb2j_GetFireballOffscreenBits
 
-void smb2j_GetBubbleOffscreenBits(u8 param_1);
+void smb2j_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
 #define GetBubbleOffscreenBits smb2j_GetBubbleOffscreenBits
 
 void smb2j_GetMiscOffscreenBits(u8 param_1);

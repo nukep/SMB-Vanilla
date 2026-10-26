@@ -3834,10 +3834,13 @@ void ProcFireball_Bubble(void) {
 
   if (AreaType == AREA_WATER) {
     for (int i = 2; i >= 0; i--) {
-      BubbleCheck(i);
-      RelativeBubblePosition(i);
-      GetBubbleOffscreenBits(i);
-      DrawBubble(i);
+      struct SMB_bubble *bubble = &Bubbles[i];
+      const bool random = PseudoRandomBitReg[i + 1] & 1;
+
+      BubbleCheck(bubble, random);
+      RelativeBubblePosition(bubble);
+      GetBubbleOffscreenBits(bubble);
+      DrawBubble(bubble);
     }
   }
 }
@@ -3897,11 +3900,11 @@ void FireballObjCore(const u8 objoff) {
   Fireballs[objoff].state = 0;
 }
 
-static inline void check_and_setup_bubble(const u8 param_1, const bool random, const bool docheck, const bool bug) {
+static inline void check_and_setup_bubble(struct SMB_bubble *bubble, const bool random, const bool docheck, const bool bug) {
   bool setup_bubble = true;
 
   if (docheck) {
-    if ((Bubbles[param_1].y & 0xff) != SPRITE_Y_OFFSCREEN) {
+    if ((bubble->y & 0xff) != SPRITE_Y_OFFSCREEN) {
       setup_bubble = false;
     } else if (AirBubbleTimer != 0) {
       return;
@@ -3921,37 +3924,37 @@ static inline void check_and_setup_bubble(const u8 param_1, const bool random, c
     // NES note: The carry flag causes the constant to be incremented by 1
     const u8 a = c ? (8 + 1) : 0;
 
-    Bubbles[param_1].x = Player.x;
+    bubble->x = Player.x;
 
-    Bubbles[param_1].x += a;
+    bubble->x += a;
 
-    Bubbles[param_1].y = 0x0100 + ((Player.y + 8) & 0xff);
+    bubble->y = 0x0100 + ((Player.y + 8) & 0xff);
 
     AirBubbleTimer = air_bubble_timer;
   }
 
   // MoveBubl
 
-  const u16 old_y = Bubbles[param_1].y;
+  const u16 old_y = bubble->y;
 
-  sub_16_8_frac_2(&Bubbles[param_1].y, &Bubbles[param_1].y_frac,
+  sub_16_8_frac_2(&bubble->y, &bubble->y_frac,
                   bubble_mforce_data);
 
   // Quirk: keep high byte unmodified
-  set_16_hi(&Bubbles[param_1].y, old_y >> 8);
+  set_16_hi(&bubble->y, old_y >> 8);
 
-  if ((Bubbles[param_1].y & 0xff) < 0x20) {
-    set_16_lo(&Bubbles[param_1].y, SPRITE_Y_OFFSCREEN);
+  if ((bubble->y & 0xff) < 0x20) {
+    set_16_lo(&bubble->y, SPRITE_Y_OFFSCREEN);
   }
 }
 
 // SMB:b6f9
 // SM2MAIN:8265
-// Signature: [X] -> []
-void BubbleCheck(const u8 objoff) {
+// Original signature: [X] -> []
+void BubbleCheck(struct SMB_bubble *bubble, const bool random) {
   const bool docheck = true;
   const bool bug = false;
-  check_and_setup_bubble(objoff, PseudoRandomBitReg[objoff + 1] & 1, docheck, bug);
+  check_and_setup_bubble(bubble, random, docheck, bug);
 }
 
 
@@ -3968,7 +3971,7 @@ void SetupBubble_buggy(const u8 buggy_argument_1, const u8 buggy_argument_2) {
   const bool random_unused = false;
   const bool docheck = false;
   const bool bug = true;
-  check_and_setup_bubble(buggy_argument_1, random_unused, docheck, bug);
+  check_and_setup_bubble(&Bubbles[buggy_argument_1], random_unused, docheck, bug);
 }
 
 
@@ -12110,11 +12113,11 @@ void DrawSmallPlatform(const u8 objoff) {
 // SMB:ede1
 // SM2MAIN:babc
 // Signature: [X] -> []
-void DrawBubble(const u8 objoff) {
+void DrawBubble(const struct SMB_bubble *bubble) {
   u8 bVar1;
 
   if ((Player.y >= 0x100 && Player.y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
-    bVar1 = Bubbles[objoff].sprdata_offset;
+    bVar1 = bubble->sprdata_offset;
     SPRITE_X(bVar1, 0) = Bubble_Rel_XPos;
     SPRITE_Y(bVar1, 0) = Bubble_Rel_YPos;
     SPRITE_TILE(bVar1, 0) = STILE_BUBBLE;
@@ -12481,11 +12484,11 @@ void RelativePlayerPosition(void) {
 // SMB:f131
 // SM2MAIN:be16
 // Signature: [X] -> []
-void RelativeBubblePosition(const u8 objoff) {
+void RelativeBubblePosition(const struct SMB_bubble *bubble) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  Bubble_Rel_YPos = (Bubbles[objoff].y & 0xff);
-  Bubble_Rel_XPos = (Bubbles[objoff].x & 0xff) - (ScreenLeft & 0xff);
+  Bubble_Rel_XPos = (bubble->x & 0xff) - (ScreenLeft & 0xff);
+  Bubble_Rel_YPos = (bubble->y & 0xff);
 }
 
 
@@ -12559,11 +12562,11 @@ void GetFireballOffscreenBits(const u8 param_1) {
 // SMB:f191
 // SM2MAIN:be76
 // Signature: [X] -> []
-void GetBubbleOffscreenBits(const u8 objoff) {
+void GetBubbleOffscreenBits(const struct SMB_bubble *bubble) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Bubbles[objoff].x);
-  const u8 ybits = GetYOffscreenBits(Bubbles[objoff].y);
+  const u8 xbits = GetXOffscreenBits(bubble->x);
+  const u8 ybits = GetYOffscreenBits(bubble->y);
   Bubble_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
