@@ -11,79 +11,79 @@ struct SMB_boundingbox {
 };
 
 struct SMB_actor {
-  u8 Enemy_Flag;
-  u8 Enemy_ID;
-  u8 Enemy_State;
-  u8 Enemy_MovingDir;
+  u8 flag;
+  u8 id;
+  u8 state;
+  u8 moving_dir;
 
-  u16 Enemy_X;
+  u16 x;
 
   union {
-    u8 Enemy_X_frac;
+    u8 x_frac;
 
-    u8 RedPTroopaOrigXPos;
-    u8 YPlatformTopYPos;
+    u8 redptroopa_orig_x;
+    u8 yplatform_top_y;
   };
 
-  u16 Enemy_Y;
+  u16 y;
 
   union {
-    u8 Enemy_Y_frac;
+    u8 y_frac;
 
-    u8 BowserFlamePRandomOfs;
-    u8 PiranhaPlantUpYPos;
-  };
-
-  union {
-    i8 Enemy_X_Speed;
-
-    i8 BlooperMoveSpeed;
-    u8 CheepCheepMoveMFlag;
-    u8 ExplosionGfxCounter;
-    u8 FirebarSpinState_Low;
-    u8 Jumpspring_FixedYPos;
-    i8 LakituMoveSpeed;
-    i8 PiranhaPlant_Y_Speed;
-    u8 RedPTroopaCenterYPos;
-    u8 XMoveSecondaryCounter;
-    u8 YPlatformCenterYPos;
+    u8 bowser_flame_rng;
+    u8 piranha_plant_up_y;
   };
 
   union {
-    i8 Enemy_Y_Speed;
+    i8 x_speed;
 
-    u8 BlooperMoveCounter;
-    u8 ExplosionTimerCounter;
-    u8 FirebarSpinState_High;
-    u8 LakituMoveDirection;
-    u8 PiranhaPlant_MoveFlag;
-    u8 XMovePrimaryCounter;
+    i8 bloober_move_speed;
+    u8 cheepcheep_move_mflag;
+    u8 explosion_gfx_counter;
+    u8 firebar_spin_state_low;
+    u8 jumpspring_fixed_y;
+    i8 lakitu_move_speed;
+    i8 piranha_plant_y_speed;
+    u8 redptroopa_center_y;
+    u8 xmove_secondary_counter;
+    u8 yplatform_center_y;
   };
 
   union {
-    i8 Enemy_Y_Speed_frac;
+    i8 y_speed;
 
-    u8 CheepCheepOrigYPos;
-    u8 PiranhaPlantDownYPos;
+    u8 bloober_move_counter;
+    u8 explosion_timer_counter;
+    u8 firebar_spin_state_high;
+    u8 lakitu_move_direction;
+    u8 piranha_plant_move_flag;
+    u8 xmove_primary_counter;
   };
 
-  u8 Enemy_SprAttrib;
+  union {
+    i8 y_speed_frac;
 
-  u8 FloateyNum_Control;
-  u8 FloateyNum_X_Pos;
-  u8 FloateyNum_Y_Pos;
-  u8 ShellChainCounter;
-  u8 FloateyNum_Timer;
+    u8 cheepcheep_orig_y;
+    u8 piranha_plant_down_y;
+  };
 
-  u8 EnemyOffscrBitsMasked;
+  u8 sprattrib;
 
-  u8 Enemy_CollisionBits;
+  u8 floateynum_control;
+  u8 floateynum_x;
+  u8 floateynum_y;
+  u8 shell_chain_counter;
+  u8 floateynum_timer;
 
-  u8 Enemy_BoundBoxCtrl;
-  struct SMB_boundingbox Enemy_BoundingBox;
+  u8 offscr_bits_masked;
 
-  u8 EnemyFrameTimer;
-  u8 HammerBroJumpTimer;
+  u8 collision_bits;
+
+  u8 bbox_ctrl;
+  struct SMB_boundingbox bbox;
+
+  u8 frame_timer;
+  u8 hammerbro_jump_timer;
 };
 
 struct SMB_fireball {

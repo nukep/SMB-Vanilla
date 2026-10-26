@@ -70,3 +70,26 @@ There are aliases into enemy/actor fields.
 I should properly move these in.
 
 
+I really want to rename these damn fields.
+
+Let's do that.
+
+I might've been able to manage this with an IDE-powered rename feature.
+But this project is weird with linking (it compiles the same files with SMB1_MODE and SMB2J_MODE defines),
+so it doesn't really work.
+Also there are macros in the way (Actors is actually SMB_STATE->vars.Actors)
+
+There are two parts to this:
+1) Create coccinelle patches to rename the field accesses
+2) Rename the fields in the struct definitions
+
+A from -> to table makes sense. Parse that and generate code.
+
+There are also comments that refer to these fields.
+
+I'd rather make Coccinelle patches first, THEN do a basic word search/replace
+in order to identify where documentation refers to them.
+
+Other things like the deserializer and testrunner refer to them.
+It'd be annoying for Coccinelle to replace those too.
+

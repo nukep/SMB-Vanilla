@@ -175,10 +175,10 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       CMPVAR(Player_BoundingBox.br_y);
 
       for (int i = 0; i < 6; i++) {
-        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, tl_x);
-        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, tl_y);
-        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, br_x);
-        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, br_y);
+        CMPVAR_BBOX(Actors, i, bbox, tl_x);
+        CMPVAR_BBOX(Actors, i, bbox, tl_y);
+        CMPVAR_BBOX(Actors, i, bbox, br_x);
+        CMPVAR_BBOX(Actors, i, bbox, br_y);
       }
 
       for (int i = 0; i < 2; i++) {

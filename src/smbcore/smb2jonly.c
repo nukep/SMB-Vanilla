@@ -895,25 +895,25 @@ void PatchPlayerNamePal(void) {
 // Signature: [X] -> []
 void MoveUpsideDownPiranhaP(const u8 param_1) {
   if (actor_state_get_raw(param_1) != 0) { return; }
-  if (Actors[param_1].EnemyFrameTimer != 0) { return; }
+  if (Actors[param_1].frame_timer != 0) { return; }
 
-  if (Actors[param_1].PiranhaPlant_MoveFlag == 0) {
-    Actors[param_1].PiranhaPlant_Y_Speed *= -1;
-    Actors[param_1].PiranhaPlant_MoveFlag += 1;
+  if (Actors[param_1].piranha_plant_move_flag == 0) {
+    Actors[param_1].piranha_plant_y_speed *= -1;
+    Actors[param_1].piranha_plant_move_flag += 1;
   }
 
   if (TimerControl == 0) {
-    u8 bVar3 = Actors[param_1].PiranhaPlantUpYPos;
-    if (Actors[param_1].PiranhaPlant_Y_Speed < 0) {
-      bVar3 = Actors[param_1].PiranhaPlantDownYPos;
+    u8 bVar3 = Actors[param_1].piranha_plant_up_y;
+    if (Actors[param_1].piranha_plant_y_speed < 0) {
+      bVar3 = Actors[param_1].piranha_plant_down_y;
     }
 
-    add_low_wraparound(&Actors[param_1].Enemy_Y,
-                       Actors[param_1].PiranhaPlant_Y_Speed);
+    add_low_wraparound(&Actors[param_1].y,
+                       Actors[param_1].piranha_plant_y_speed);
 
-    if ((Actors[param_1].Enemy_Y & 0xff) == bVar3) {
-      Actors[param_1].PiranhaPlant_MoveFlag = 0;
-      Actors[param_1].EnemyFrameTimer = 0x20;
+    if ((Actors[param_1].y & 0xff) == bVar3) {
+      Actors[param_1].piranha_plant_move_flag = 0;
+      Actors[param_1].frame_timer = 0x20;
     }
   }
 }
@@ -1294,7 +1294,7 @@ void MushroomRetainersForW8(void) {
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
-      set_16_lo(&Actors[0].Enemy_Y, MRetainerYPos[BlueColorOfs]);
+      set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
       EnemyGfxHandler(0);
@@ -1303,8 +1303,8 @@ void MushroomRetainersForW8(void) {
   BlueColorOfs = bVar1;
   WorldNumber = bStack0000;
   Enemy_SprDataOffset[0] = 0x30;
-  Actors[0].Enemy_Y &= 0xff00;
-  Actors[0].Enemy_Y |= 0xb8;
+  Actors[0].y &= 0xff00;
+  Actors[0].y |= 0xb8;
 }
 
 

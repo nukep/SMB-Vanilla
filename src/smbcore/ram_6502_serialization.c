@@ -40,9 +40,9 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 
   for (int i = 0; i < 6; i++) {
     struct SMB_actor *item = &vars->Actors[i];
-    item->Enemy_Flag = buf[0x000F + i];
-    item->Enemy_ID   = buf[0x0016 + i];
-    item->Enemy_X    = (buf[(0x006E) + i] << 8) | (buf[(0x0087) + i]);
+    item->flag = buf[0x000F + i];
+    item->id   = buf[0x0016 + i];
+    item->x    = (buf[(0x006E) + i] << 8) | (buf[(0x0087) + i]);
   }
 
   if (which_game == GAME_SMB1) {
@@ -77,7 +77,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
   BBOX_D(vars->Player_BoundingBox, 0x04ac);
 
   for (int i = 0; i < 6; i++) {
-    BBOX_D(vars->Actors[i].Enemy_BoundingBox, 0x4b0 + i*4);
+    BBOX_D(vars->Actors[i].bbox, 0x4b0 + i*4);
   }
   for (int i = 0; i < 2; i++) {
     BBOX_D(vars->Fireballs[i].Fireball_BoundingBox, 0x4b0 + 6*4 + i*4);

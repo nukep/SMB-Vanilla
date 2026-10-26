@@ -1280,8 +1280,8 @@ void CastleObject(const u8 objoff) {
 
       expect(i != NO_AVAIL_ENEMY_SLOT);
 
-      Actors[i].Enemy_X = (CurrentPageLoc << 8) + GetAreaObjXPosition();
-      Actors[i].Enemy_Y = 0x0190;
+      Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      Actors[i].y = 0x0190;
       actor_activate(i, A_STARFLAG);
     }
   }
@@ -1370,9 +1370,9 @@ void ExitPipe(const u8 objoff) {
 // Signature: [A, X, r07] -> []
 void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
   const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  Actors[param_2].Enemy_X = xpos;
+  Actors[param_2].x = xpos;
 
-  Actors[param_2].Enemy_Y = 0x0100 + GetAreaObjYPosition(param_3);
+  Actors[param_2].y = 0x0100 + GetAreaObjYPosition(param_3);
 
   actor_activate(param_2, actor_id);
 
@@ -1529,8 +1529,8 @@ void FlagpoleObject(void) {
   u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   x -= 8;
 
-  Actors[5].Enemy_X = x;
-  set_16_lo(&Actors[5].Enemy_Y, 0x30);
+  Actors[5].x = x;
+  set_16_lo(&Actors[5].y, 0x30);
 
   FlagpoleFNum_Y_f = 0xb000;
 
@@ -1683,10 +1683,10 @@ void Jumpspring(const u8 param_1) {
   }
 #endif
 
-  Actors[i].Enemy_X = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  Actors[i].Jumpspring_FixedYPos = bVar2;
-  Actors[i].Enemy_Y = 0x0100 + bVar2;
+  Actors[i].jumpspring_fixed_y = bVar2;
+  Actors[i].y = 0x0100 + bVar2;
 
   // Original incremented the value
   expect_weak(!actor_is_active(i));
@@ -2169,12 +2169,12 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     const u8 bVar4 = FindEmptyEnemySlot();
     if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
       SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
-      const u8 cVar1 = bVar3 * 0x10 + (Actors[bVar4].Enemy_Y & 0xff);
+      const u8 cVar1 = bVar3 * 0x10 + (Actors[bVar4].y & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      set_16_lo(&Actors[bVar4].Enemy_Y, bVar2);
-      Actors[bVar4].PiranhaPlantDownYPos = bVar2;
-      Actors[bVar4].PiranhaPlantUpYPos = cVar1 + 0xe;
-      Actors[bVar4].PiranhaPlant_MoveFlag += 1;
+      set_16_lo(&Actors[bVar4].y, bVar2);
+      Actors[bVar4].piranha_plant_down_y = bVar2;
+      Actors[bVar4].piranha_plant_up_y = cVar1 + 0xe;
+      Actors[bVar4].piranha_plant_move_flag += 1;
     }
   }
 

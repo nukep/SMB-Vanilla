@@ -323,76 +323,76 @@ static inline void player_collides_left_clear(void) {
 
 #define ACTOR_COLLISIONBIT_PLAYER 1
 
-// Enemy_CollisionBits[n] has this layout:
+// Actors[n].collision_bits has this layout:
 //   012345_P
 // where 0-5 is if it's colliding with that actor
 // and P is if it's colliding with the player
 #define ACTOR_COLLISIONBIT_ACTOR(i) (1 << (7 - (i)))
 
 static inline bool actor_collideswith_player(const u8 a) {
-  return (Actors[a].Enemy_CollisionBits & ACTOR_COLLISIONBIT_PLAYER) != 0;
+  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_PLAYER) != 0;
 }
 
 static inline void actor_collideswith_player_set(const u8 a) {
-  Actors[a].Enemy_CollisionBits |= ACTOR_COLLISIONBIT_PLAYER;
+  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_PLAYER;
 }
 
 static inline void actor_collideswith_player_clear(const u8 a) {
-  Actors[a].Enemy_CollisionBits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
+  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
 }
 
 static inline bool actor_collideswith_actor(const u8 a, const u8 b) {
-  return (Actors[a].Enemy_CollisionBits & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
+  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
 }
 
 static inline void actor_collideswith_actor_set(const u8 a, const u8 b) {
-  Actors[a].Enemy_CollisionBits |= ACTOR_COLLISIONBIT_ACTOR(b);
+  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b);
 }
 
 static inline void actor_collideswith_actor_clear(const u8 a, const u8 b) {
-  Actors[a].Enemy_CollisionBits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
+  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
 }
 
 // Assigns a back-reference from a duplicate actor to its original
 static inline void actor_set_duplicate_backref(const u8 idx_dup, const u8 idx_original) {
   expect((idx_original & 0xf0) == 0);
-  Actors[idx_dup].Enemy_Flag = 0x80 | (idx_original & 0xf);
+  Actors[idx_dup].flag = 0x80 | (idx_original & 0xf);
 }
 
 // Reads a back-reference from a duplicate actor to its original, if it exists.
 // Returns true and sets idx_original if it does.
 static inline bool actor_get_duplicate_backref(const u8 idx_dup, u8 *idx_original) {
-  if (Actors[idx_dup].Enemy_Flag & 0x80) {
-    *idx_original = Actors[idx_dup].Enemy_Flag & 0xf;
+  if (Actors[idx_dup].flag & 0x80) {
+    *idx_original = Actors[idx_dup].flag & 0xf;
     return true;
   }
   return false;
 }
 
 static inline void actor_deactivate(const u8 idx) {
-  Actors[idx].Enemy_Flag = 0;
+  Actors[idx].flag = 0;
 }
 
 static inline void actor_activate(const u8 idx, const u8 id) {
-  Actors[idx].Enemy_Flag = 1;
-  Actors[idx].Enemy_ID = id;
+  Actors[idx].flag = 1;
+  Actors[idx].id = id;
 }
 
 static inline bool actor_is_active(const u8 idx) {
   // also returns true if a tagged value is set
-  return Actors[idx].Enemy_Flag != 0;
+  return Actors[idx].flag != 0;
 }
 
 static inline u8 actor_get_id(const u8 idx) {
-  return Actors[idx].Enemy_ID;
+  return Actors[idx].id;
 }
 
 static inline void actor_set_id(const u8 idx, const u8 id) {
-  Actors[idx].Enemy_ID = id;
+  Actors[idx].id = id;
 }
 
 static inline bool actor_is(const u8 idx, const u8 id) {
-  return Actors[idx].Enemy_ID == id;
+  return Actors[idx].id == id;
 }
 
 
@@ -409,15 +409,15 @@ static inline bool actor_is(const u8 idx, const u8 id) {
 static inline u8 actor_state_get_raw(const u8 idx) {
   // 99% of the time, we expect the actor to be active
   expect_weak(actor_is_active(idx));
-  return Actors[idx].Enemy_State;
+  return Actors[idx].state;
 }
 static inline u8 actor_state_get_raw_unchecked(const u8 idx) {
-  return Actors[idx].Enemy_State;
+  return Actors[idx].state;
 }
 
 static inline void actor_state_set_raw(const u8 idx, const u8 val) {
   // This doesn't do an active check, because writing doesn't do anything that bad
-  Actors[idx].Enemy_State = val;
+  Actors[idx].state = val;
 }
 
 static inline bool actor_state_is_hammerbro_jump(const u8 idx) {
@@ -427,20 +427,20 @@ static inline bool actor_state_is_hammerbro_jump(const u8 idx) {
 
 static inline void actor_state_set_hammerbro_jump(const u8 idx) {
   expect(actor_is(idx, A_HAMMER_BRO));
-  Actors[idx].Enemy_State |= 0x01;
+  Actors[idx].state |= 0x01;
 }
 
 static inline void actor_state_clear_hammerbro_jump(const u8 idx) {
   // This clears more bits because it's what the game did
   // just keeps bit 7 and bit 3
-  Actors[idx].Enemy_State &= 0x88;
+  Actors[idx].state &= 0x88;
 }
 
 static inline void actor_state_set_stun(const u8 idx) {
   // Note: can be called for A_HAMMER_BRO
 
-  Actors[idx].Enemy_State &= 0xf0;
-  Actors[idx].Enemy_State |= ACTOR_STATE_STUN;
+  Actors[idx].state &= 0xf0;
+  Actors[idx].state |= ACTOR_STATE_STUN;
 }
 
 static inline bool actor_state_is_hammerbro_throw(const u8 idx) {
@@ -450,10 +450,10 @@ static inline bool actor_state_is_hammerbro_throw(const u8 idx) {
 
 static inline void actor_state_set_hammerbro_throw(const u8 idx) {
   expect(actor_is(idx, A_HAMMER_BRO));
-  Actors[idx].Enemy_State |= 0x08;
+  Actors[idx].state |= 0x08;
 }
 static inline void actor_state_clear_hammerbro_throw_unchecked(const u8 idx) {
-  Actors[idx].Enemy_State &= (u8)(~0x08);
+  Actors[idx].state &= (u8)(~0x08);
 }
 
 static inline bool actor_state_is_lakitu_normal(const u8 idx) {
@@ -470,14 +470,14 @@ static inline bool actor_state_is_kicked(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x80) != 0;
 }
 static inline bool actor_state_is_kicked_unchecked(const u8 idx) {
-  return (Actors[idx].Enemy_State & 0x80) != 0;
+  return (Actors[idx].state & 0x80) != 0;
 }
 
 static inline void actor_state_set_kicked(const u8 idx) {
-  Actors[idx].Enemy_State |= 0x80;
+  Actors[idx].state |= 0x80;
 }
 static inline void actor_state_clear_kicked(const u8 idx) {
-  Actors[idx].Enemy_State &= (u8)(~0x80);
+  Actors[idx].state &= (u8)(~0x80);
 }
 
 // This is different from ACTOR_STATE_FALLING.
@@ -485,7 +485,7 @@ static inline bool actor_state_is_falling_override(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x40) != 0;
 }
 static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
-  return (Actors[idx].Enemy_State & 0x40) != 0;
+  return (Actors[idx].state & 0x40) != 0;
 }
 
 // known actors to use this:
@@ -495,21 +495,21 @@ static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
 // A_BOWSER
 // A_POWERUP
 static inline void actor_state_set_falling_override(const u8 idx) {
-  Actors[idx].Enemy_State |= 0x40;
+  Actors[idx].state |= 0x40;
 }
 static inline void actor_state_clear_falling_override(const u8 idx) {
-  Actors[idx].Enemy_State &= (u8)(~0x40);
+  Actors[idx].state &= (u8)(~0x40);
 }
 
 static inline bool actor_state_is_defeated(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x20) != 0;
 }
 static inline bool actor_state_is_defeated_unchecked(const u8 idx) {
-  return (Actors[idx].Enemy_State & 0x20) != 0;
+  return (Actors[idx].state & 0x20) != 0;
 }
 
 static inline void actor_state_set_defeated(const u8 idx) {
-  Actors[idx].Enemy_State |= 0x20;
+  Actors[idx].state |= 0x20;
 }
 
 static inline bool actor_state_powerup_is_emerged(const u8 idx) {
@@ -519,7 +519,7 @@ static inline bool actor_state_powerup_is_emerged(const u8 idx) {
 
 static inline void actor_state_powerup_set_emerged(const u8 idx) {
   expect(actor_is(idx, A_POWERUP));
-  Actors[idx].Enemy_State = 0x80;
+  Actors[idx].state = 0x80;
 }
 
 static inline bool actor_state_is_bowser_normal(const u8 idx) {

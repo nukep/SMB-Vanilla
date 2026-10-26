@@ -10,39 +10,39 @@
 
 V_struct_begin(6, Actors, struct SMB_actor)
   // Note: partially in $00-$0F range, which overlaps with FDS bios.
-  // V_soa_u8        (Enemy_Flag)
+  // V_soa_u8        (flag)
 
-  V_soa_u8    (Enemy_ID)
-  V_soa_u8    (Enemy_State)
-  V_soa_u8    (Enemy_MovingDir)
-  V_soa_u16   (Enemy_X)
-  V_soa_u16   (Enemy_Y)
-  V_soa_i8    (Enemy_X_Speed)
-  V_soa_i8    (Enemy_Y_Speed)
+  V_soa_u8    (id)
+  V_soa_u8    (state)
+  V_soa_u8    (moving_dir)
+  V_soa_u16   (x)
+  V_soa_u16   (y)
+  V_soa_i8    (x_speed)
+  V_soa_i8    (y_speed)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
-    V_soa_u8    (Enemy_X_frac)
-    V_soa_u8    (Enemy_Y_frac)
-    V_soa_i8    (Enemy_Y_Speed_frac)
+    V_soa_u8    (x_frac)
+    V_soa_u8    (y_frac)
+    V_soa_i8    (y_speed_frac)
   }
 
-  // Note: $3C5-$3CA is Enemy_SprAttrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-  // V_soa_u8    (Enemy_SprAttrib)
+  // Note: $3C5-$3CA is sprattrib. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
+  // V_soa_u8    (sprattrib)
 
-  V_soa_u8    (FloateyNum_Control)
-  V_soa_u8    (FloateyNum_X_Pos)
-  V_soa_u8    (FloateyNum_Y_Pos)
-  V_soa_u8    (ShellChainCounter)
-  V_soa_u8    (FloateyNum_Timer)
+  V_soa_u8    (floateynum_control)
+  V_soa_u8    (floateynum_x)
+  V_soa_u8    (floateynum_y)
+  V_soa_u8    (shell_chain_counter)
+  V_soa_u8    (floateynum_timer)
 
   // Note: in $0300 page, hence commented out
-  // V_soa_u8    (EnemyOffscrBitsMasked)
+  // V_soa_u8    (offscr_bits_masked)
 
-  V_soa_u8    (Enemy_CollisionBits)
-  V_soa_u8    (Enemy_BoundBoxCtrl)
-  V_soa_u8    (EnemyFrameTimer)
-  V_soa_u8    (HammerBroJumpTimer)
+  V_soa_u8    (collision_bits)
+  V_soa_u8    (bbox_ctrl)
+  V_soa_u8    (frame_timer)
+  V_soa_u8    (hammerbro_jump_timer)
 V_struct_end
 
 V_struct_begin(2, Fireballs, struct SMB_fireball)
@@ -130,7 +130,7 @@ V_i8       (Player_X_Speed)
 
 V_i8       (Player_Y_Speed)
 
-// $3C5 is Player_SprAttrib. It's commented out for similar reasons to Enemy_SprAttrib.
+// $3C5 is Player_SprAttrib. It's commented out for similar reasons to Actors.sprattrib.
 // V_u8        (Player_SprAttrib)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
