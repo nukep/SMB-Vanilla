@@ -1,6 +1,0 @@
-Block_Orig_XPos     | orig_x
-Block_Orig_YPos     | orig_y
-Block_BBuf_Low      | bbuf_low
-Block_Metatile      | metatile
-Block_PageLoc2      | pageloc2
-Block_RepFlag       | rep_flag
