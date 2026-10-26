@@ -1,0 +1,19 @@
+I'm experimenting with replacing the "objoff" parameters with pointers.
+This feels like it'd be cleaner code.
+To do this, I'm using a ton of Vim macros.
+
+I have to be mindful of callers, because it's too easy to overlook errors if I just rely on the compiler.
+e.g. SetupVine(5, 0) still compiled, because 0 is a pointer.
+
+
+reserved scratch space:
+a, b, c, d
+
+macro s = synchronize function signatures for smb1.h and smb2j.h. relies on window numbers.
+0f(ý5b"ayiw0vt(ý5"dyf(ý5lva)"by2gg/\<a\>k0vt(ý5"dPllva("bP0f(ý5bismb1_:w3ggnk0vt(ý5"dPllva("bP0f(ý5bismb2j_:w1
+need to update the above to handle return values, too!
+uses temporary registers a,b
+name: a
+params: b
+return type and name: d
+

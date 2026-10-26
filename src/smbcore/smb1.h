@@ -2,6 +2,7 @@
 #define SMBCORE_SMB1_H
 
 #include "structs.h"
+#include "vars.h"
 
 void smb1_Reset(void);
 #define Reset smb1_Reset
@@ -291,7 +292,7 @@ void smb1_FlagpoleRoutine(void);
 void smb1_JumpspringHandler(u8 param_1);
 #define JumpspringHandler smb1_JumpspringHandler
 
-void smb1_Setup_Vine(u8 param_1,u8 param_2);
+void smb1_Setup_Vine(const u8 param_1, const struct SMB_block *block);
 #define Setup_Vine smb1_Setup_Vine
 
 void smb1_VineObjectHandler(u8 param_1);
@@ -306,7 +307,7 @@ void smb1_BulletBillHandler(u8 param_1);
 bool smb1_SpawnHammerObj(u8 objoff);
 #define SpawnHammerObj smb1_SpawnHammerObj
 
-void smb1_CoinBlock(u8 param_1);
+void smb1_CoinBlock(const struct SMB_block *block);
 #define CoinBlock smb1_CoinBlock
 
 void smb1_MiscObjectsCore(void);
@@ -321,7 +322,7 @@ void smb1_AddToScore(i32 amount);
 void smb1_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb1_WriteScoreAndCoinTally
 
-void smb1_SetupPowerUp(u8 param_1);
+void smb1_SetupPowerUp(const struct SMB_block *block);
 #define SetupPowerUp smb1_SetupPowerUp
 
 void smb1_PwrUpJmp(void);
@@ -336,13 +337,13 @@ void smb1_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
 void smb1_BumpBlock(u16 mt_x,u16 mt_y,u8 param_2);
 #define BumpBlock smb1_BumpBlock
 
-void smb1_MushFlowerBlock(u8 param_1);
+void smb1_MushFlowerBlock(const struct SMB_block *block);
 #define MushFlowerBlock smb1_MushFlowerBlock
 
-void smb1_StarBlock(u8 param_1);
+void smb1_StarBlock(const struct SMB_block *block);
 #define StarBlock smb1_StarBlock
 
-void smb1_ExtraLifeMushBlock(u8 param_1);
+void smb1_ExtraLifeMushBlock(const struct SMB_block *block);
 #define ExtraLifeMushBlock smb1_ExtraLifeMushBlock
 
 void smb1_VineBlock(void);
@@ -351,13 +352,13 @@ void smb1_VineBlock(void);
 void smb1_BrickShatter(u16 mt_x, u16 mt_y);
 #define BrickShatter smb1_BrickShatter
 
-u8 smb1_CheckTopOfBlock(u16 mt_x, u16 mt_y);
+struct SMB_block* smb1_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
 #define CheckTopOfBlock smb1_CheckTopOfBlock
 
-void smb1_SpawnBrickChunks(u8 param_1);
+void smb1_SpawnBrickChunks(struct SMB_block *block);
 #define SpawnBrickChunks smb1_SpawnBrickChunks
 
-void smb1_BlockObjectsCore(u8 param_1);
+void smb1_BlockObjectsCore(struct SMB_block *block);
 #define BlockObjectsCore smb1_BlockObjectsCore
 
 void smb1_BlockObjMT_Updater(void);
@@ -879,10 +880,10 @@ void smb1_EnemyGfxHandler(u8 param_1);
 void smb1_SprObjectOffscrChk(u8 objoff);
 #define SprObjectOffscrChk smb1_SprObjectOffscrChk
 
-void smb1_DrawBlock(u8 param_1);
+void smb1_DrawBlock(const struct SMB_block *block);
 #define DrawBlock smb1_DrawBlock
 
-void smb1_DrawBrickChunks(u8 param_1);
+void smb1_DrawBrickChunks(const struct SMB_block *block);
 #define DrawBrickChunks smb1_DrawBrickChunks
 
 void smb1_DrawFireball(u8 param_1);
@@ -924,7 +925,7 @@ void smb1_RelativeMiscPosition(u8 param_1);
 void smb1_RelativeEnemyPosition(u8 param_1);
 #define RelativeEnemyPosition smb1_RelativeEnemyPosition
 
-void smb1_RelativeBlockPosition(u8 param_1);
+void smb1_RelativeBlockPosition(const struct SMB_block *block);
 #define RelativeBlockPosition smb1_RelativeBlockPosition
 
 void smb1_GetPlayerOffscreenBits(void);
@@ -942,7 +943,7 @@ void smb1_GetMiscOffscreenBits(u8 param_1);
 void smb1_GetEnemyOffscreenBits(u8 param_1);
 #define GetEnemyOffscreenBits smb1_GetEnemyOffscreenBits
 
-void smb1_GetBlockOffscreenBits(u8 param_1);
+void smb1_GetBlockOffscreenBits(const struct SMB_block *block);
 #define GetBlockOffscreenBits smb1_GetBlockOffscreenBits
 
 u8 smb1_GetXOffscreenBits(u16 param_1);

@@ -2543,13 +2543,15 @@ void Entrance_GameTimerSetup(void) {
   if (JoypadOverride != 0) {
     Player.state = PLAYERSTATE_UNK_3;
 
-    // Inlined: InitBlock_XY_Pos
-    Blocks[0].x = Player.x + 8;
-    Blocks[0].x &= 0xfff0;
-    Blocks[0].pageloc2 = (Blocks[0].x >> 8);
-    Blocks[0].y = (Player.y & 0xff00) + 0xf0;
+    struct SMB_block *block = &Blocks[0];
 
-    Setup_Vine(5, 0);
+    // Inlined: InitBlock_XY_Pos
+    block->x = Player.x + 8;
+    block->x &= 0xfff0;
+    block->pageloc2 = (Blocks[0].x >> 8);
+    block->y = (Player.y & 0xff00) + 0xf0;
+
+    Setup_Vine(5, block);
 
     // The X register was set to 5 as an argument to Setup_Vine. It becomes the new buggy argument.
     // I'm unsure if this could ever be used, unless a modded ROM has Mario climbing a vine underwater or something.
@@ -2805,8 +2807,8 @@ void GameCoreRoutine(void) {
   RelativePlayerPosition();
   PlayerGfxHandler();
   BlockObjMT_Updater();
-  BlockObjectsCore(1);
-  BlockObjectsCore(0);
+  BlockObjectsCore(&Blocks[1]);
+  BlockObjectsCore(&Blocks[0]);
   MiscObjectsCore();
   ProcessCannons();
   ProcessWhirlpools();
@@ -4202,12 +4204,9 @@ void JumpspringHandler(const u8 objoff) {
 // SMB:b91e
 // SM2MAIN:84aa
 // Signature: [X, Y] -> []
-void Setup_Vine(const u8 param_1, const u8 param_2) {
+void Setup_Vine(const u8 param_1, const struct SMB_block *block) {
   // NES note: Y=0x60 is passed by CheckpointEnemyID. This is a bug.
-  const bool bug = param_2 == 0x60;
-
-  // also does expect_is_blockoff
-  expect(param_2 < 4 || param_2 == 0x60);
+  const bool bug = block == NULL;
 
   expect_is_enemyoff(param_1);
 
@@ -4215,10 +4214,9 @@ void Setup_Vine(const u8 param_1, const u8 param_2) {
 
   if (!bug) {
     // Normal behavaior
-    expect_is_blockoff(param_2);
-    Actors[param_1].x = Blocks[param_2].x;
+    Actors[param_1].x = block->x;
     Actors[param_1].y &= 0xff00;
-    Actors[param_1].y |= Blocks[param_2].y & 0xff;
+    Actors[param_1].y |= block->y & 0xff;
   } else {
     // The workaround is to resolve as the variables that would be accessed in the original game.
     // If Y == 0x60, then Block_X_Position[param_2] accesses address $EF,
@@ -4440,7 +4438,7 @@ bool SpawnHammerObj(const u8 objoff) {
 // SMB:bb38
 // SM2MAIN:8703
 // Signature: [X] -> []
-void CoinBlock(const u8 param_1) {
+void CoinBlock(const struct SMB_block *block) {
   // NES Note: The carry flag is technically an input to this function. However, it's a bug.
   // This function is always called from a jumptable, which sets the carry flag (C) to false for jumptable indices < 0x80 (which CoinBlock always is)
 
@@ -4455,8 +4453,8 @@ void CoinBlock(const u8 param_1) {
     }
   }
 
-  Miscs[JumpCoinMiscOffset].x = Blocks[param_1].x | 5;
-  Miscs[JumpCoinMiscOffset].y = 0x0100 + ((Blocks[param_1].y - 0x10) & 0xff);
+  Miscs[JumpCoinMiscOffset].x = block->x | 5;
+  Miscs[JumpCoinMiscOffset].y = 0x0100 + ((block->y - 0x10) & 0xff);
 
   // NES Note: There's a bug where the carry flag is unmodified by FindEmptyMiscSlot.
   // It's usually set by this point, but in the below case, it's not.
@@ -4648,10 +4646,10 @@ void WriteScoreAndCoinTally(void) {
 // SMB:bc49
 // SM2MAIN:8802
 // Signature: [X] -> []
-void SetupPowerUp(const u8 param_1) {
+void SetupPowerUp(const struct SMB_block *block) {
   actor_set_id(5, A_POWERUP);
-  Actors[5].x = Blocks[param_1].x;
-  Actors[5].y = 0x0100 + ((Blocks[param_1].y - 8) & 0xff);
+  Actors[5].x = block->x;
+  Actors[5].y = 0x0100 + ((block->y - 8) & 0xff);
   PwrUpJmp();
 }
 
@@ -4759,46 +4757,46 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   // Inlined: DestroyBlockMetatile
   draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
-  const u8 sprdataoff = BlockOffsetToggle;
+  struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   // These are only read from BlockObjMT_Updater.
-  Blocks[sprdataoff].orig_y = mt_y * 16;
-  Blocks[sprdataoff].bbuf_low = MTX_TO_R06(mt_x);
+  block->orig_y = mt_y * 16;
+  block->bbuf_low = MTX_TO_R06(mt_x);
 
   const u8 mt = get_metatile(mt_x, mt_y);
 
   // Inlined: BlockBumpedChk
 
   if (metatile_is_itemblock(mt)) {
-    Blocks[sprdataoff].state = 0x11;
+    block->state = 0x11;
     if ((mt == MT_BRICK_2_COINS) || (mt == MT_BRICK_COINS)) {
       if (!BrickCoinTimerFlag) {
         BrickCoinTimer = 0xb;
         BrickCoinTimerFlag = true;
       }
-      Blocks[sprdataoff].metatile = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
+      block->metatile = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
     } else {
-      Blocks[sprdataoff].metatile = MT_BLOCK_EMPTY;
+      block->metatile = MT_BLOCK_EMPTY;
     }
   } else {
-    Blocks[sprdataoff].metatile = (Player.size == 0) ? MT_0 : mt;
+    block->metatile = (Player.size == 0) ? MT_0 : mt;
   }
 
   // Inlined: InitBlock_XY_Pos
-  Blocks[sprdataoff].x = Player.x + 8;
-  Blocks[sprdataoff].x &= 0xfff0;
-  Blocks[sprdataoff].pageloc2 = (Blocks[sprdataoff].x >> 8);
+  block->x = Player.x + 8;
+  block->x &= 0xfff0;
+  block->pageloc2 = (block->x >> 8);
 
   const i8 yadderdata = (!Player.crouching_flag && Player.size == 0) ? 0x4 : 0x12;
-  Blocks[sprdataoff].y = Player.y;
-  add_low_wraparound(&Blocks[sprdataoff].y, yadderdata);
-  Blocks[sprdataoff].y &= 0xfff0;
+  block->y = Player.y;
+  add_low_wraparound(&block->y, yadderdata);
+  block->y &= 0xfff0;
 
   set_metatile(mt_x, mt_y, MT_SPECIAL_BLOCKHIT);
 
   BlockBounceTimer = 0x10;
 
-  if (Blocks[sprdataoff].state == 0x11) {
+  if (block->state == 0x11) {
     BumpBlock(mt_x, mt_y, param_1);
   } else {
     BrickShatter(mt_x, mt_y);
@@ -4840,12 +4838,12 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
   // End bug reimplementation here
 #endif
 
-  const u8 bVar2 = CheckTopOfBlock(mt_x, mt_y);
+  struct SMB_block *block = CheckTopOfBlock(mt_x, mt_y);
   Square1SoundQueue = SOUND_SQ1_BUMP;
-  Blocks[bVar2].x_speed = 0;
-  Blocks[bVar2].y_speed_frac = 0;
+  block->x_speed = 0;
+  block->y_speed_frac = 0;
   Player.y_speed = 0;
-  Blocks[bVar2].y_speed = -2;
+  block->y_speed = -2;
 
   if (bug) {
     return;
@@ -4859,20 +4857,20 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
   case MT_QUESTIONBLOCK_POWERUP:
   case MT_BRICK_2_POWERUP:
   case MT_BRICK_POWERUP:
-    MushFlowerBlock(bVar2);
+    MushFlowerBlock(block);
     break;
 
   case MT_QUESTIONBLOCK_COIN:
   case MT_HIDDEN_1COIN:
   case MT_BRICK_2_COINS:
   case MT_BRICK_COINS:
-    CoinBlock(bVar2);
+    CoinBlock(block);
     break;
 
   case MT_HIDDEN_1UP:
   case MT_BRICK_2_1UP:
   case MT_BRICK_1UP:
-    ExtraLifeMushBlock(bVar2);
+    ExtraLifeMushBlock(block);
     break;
 
   case MT_BRICK_2_VINE:
@@ -4882,19 +4880,19 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
 
   case MT_BRICK_2_STAR:
   case MT_BRICK_STAR:
-    StarBlock(bVar2);
+    StarBlock(block);
     break;
 
 #ifdef SMB2J_MODE
   case MT_HIDDEN_POWERUP:
-    MushFlowerBlock(bVar2);
+    MushFlowerBlock(block);
     break;
 
   case MT_QUESTIONBLOCK_POISONSHROOM:
   case MT_HIDDEN_POISONSHROOM:
   case MT_BRICK_2_POISONSHROOM:
   case MT_BRICK_POISONSHROOM:
-    PoisonMushBlock(bVar2);
+    PoisonMushBlock(block);
     break;
 #endif
   }
@@ -4904,27 +4902,27 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
 // SMB:bdd2
 // SM2MAIN:899b
 // Signature: [X] -> []
-void MushFlowerBlock(const u8 param_1) {
+void MushFlowerBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_MUSHROOM;
-  SetupPowerUp(param_1);
+  SetupPowerUp(block);
 }
 
 
 // SMB:bdd5
 // SM2MAIN:899e
 // Signature: [X] -> []
-void StarBlock(const u8 param_1) {
+void StarBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_STAR;
-  SetupPowerUp(param_1);
+  SetupPowerUp(block);
 }
 
 
 // SMB:bdd8
 // SM2MAIN:89a4
 // Signature: [X] -> []
-void ExtraLifeMushBlock(const u8 param_1) {
+void ExtraLifeMushBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_1UP;
-  SetupPowerUp(param_1);
+  SetupPowerUp(block);
 }
 
 
@@ -4932,7 +4930,7 @@ void ExtraLifeMushBlock(const u8 param_1) {
 // SM2MAIN:89ab
 // Signature: [] -> []
 void VineBlock(void) {
-  Setup_Vine(5, BlockOffsetToggle);
+  Setup_Vine(5, &Blocks[BlockOffsetToggle]);
 }
 
 
@@ -4942,10 +4940,10 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  const u8 sVar1 = CheckTopOfBlock(mt_x, mt_y);
-  Blocks[sVar1].rep_flag = 1;
+  struct SMB_block *block = CheckTopOfBlock(mt_x, mt_y);
+  block->rep_flag = 1;
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
-  SpawnBrickChunks(sVar1);
+  SpawnBrickChunks(block);
   Player.y_speed = -2;
 
   AddToScore(5);
@@ -4954,25 +4952,25 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
 
 // SMB:be1f
 // SM2MAIN:89f0
-u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
+struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [r02, r06, r07] -> [X]
   // Reworked to use metatile coordinates instead of pointer
 
+  struct SMB_block *block = &Blocks[BlockOffsetToggle];
+
   if (mt_y == 0) {
-    return BlockOffsetToggle;
+    return block;
   }
 
   const u16 mt_y_above = mt_y - 1;
 
   if (get_metatile(mt_x, mt_y_above) != MT_COIN) {
-    return BlockOffsetToggle;
+    return block;
   }
 
   set_metatile(mt_x, mt_y_above, MT_0);
 
   RemoveCoin_Axe(mt_x, mt_y_above);
-
-  const u8 sprdataoffset_ctrl = BlockOffsetToggle;
 
   // Inlines SetupJumpCoin
   // Inlines FindEmptyMiscSlot
@@ -4986,7 +4984,7 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
     }
   }
 
-  Miscs[JumpCoinMiscOffset].x = Blocks[sprdataoffset_ctrl].pageloc2 << 8;
+  Miscs[JumpCoinMiscOffset].x = block->pageloc2 << 8;
   Miscs[JumpCoinMiscOffset].x |= (mt_x * 16 + 5) & 0xff;
 
   Miscs[JumpCoinMiscOffset].y = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
@@ -5003,93 +5001,94 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
   GiveOneCoin();
   CoinTallyFor1Ups += 1;
 
-  return sprdataoffset_ctrl;
+  return block;
 }
 
 
 // SMB:be41
 // SM2MAIN:8a12
 // Signature: [X] -> []
-void SpawnBrickChunks(const u8 param_1) {
-  Blocks[param_1].orig_x = Blocks[param_1].x & 0xff;
+void SpawnBrickChunks(struct SMB_block *block) {
+  block->orig_x = block->x & 0xff;
 
-  Blocks[param_1].x_speed = -16;
+  block->x_speed = -16;
 
-  Blocks[param_1].y_speed = -6;
-  Blocks[param_1].y_speed_frac = 0;
+  block->y_speed = -6;
+  block->y_speed_frac = 0;
 
-  Blocks[param_1].x_speed_2 = -16;
+  block->x_speed_2 = -16;
 
-  Blocks[param_1].y_speed_2 = -4;
-  Blocks[param_1].y_speed_frac_2 = 0;
+  block->y_speed_2 = -4;
+  block->y_speed_frac_2 = 0;
 
-  Blocks[param_1].x_2 = Blocks[param_1].x;
-  set_16_lo(&Blocks[param_1].y_2, Blocks[param_1].y + 8);
+  block->x_2 = block->x;
+  set_16_lo(&block->y_2, block->y + 8);
 }
 
 
 // SMB:be70
 // SM2MAIN:8a41
-// Signature: [X] -> []
-void BlockObjectsCore(const u8 objoff) {
-  if (Blocks[objoff].state == 0) {
+void BlockObjectsCore(struct SMB_block *block) {
+  // Original signature: [X] -> []
+
+  if (block->state == 0) {
     return;
   }
 
-  const u8 bStack0000 = Blocks[objoff].state & 0xf;
+  const u8 bStack0000 = block->state & 0xf;
 
   if (bStack0000 == 1) {
     // Inlined: ImposeGravityBlock
-    add_gravity_helper(&Blocks[objoff].y, &Blocks[objoff].y_frac,
-                       &Blocks[objoff].y_speed, &Blocks[objoff].y_speed_frac,
+    add_gravity_helper(&block->y, &block->y_frac,
+                       &block->y_speed, &block->y_speed_frac,
                        0, 0x50, 0, 8);
 
-    RelativeBlockPosition(objoff);
-    GetBlockOffscreenBits(objoff);
-    DrawBlock(objoff);
+    RelativeBlockPosition(block);
+    GetBlockOffscreenBits(block);
+    DrawBlock(block);
 
-    if (((Blocks[objoff].y & 0xff) & 0xf) > 4) {
-      Blocks[objoff].state = 1;
+    if (((block->y & 0xff) & 0xf) > 4) {
+      block->state = 1;
     } else {
-      Blocks[objoff].rep_flag = 1;
-      Blocks[objoff].state = 0;
+      block->rep_flag = 1;
+      block->state = 0;
     }
     return;
   } else {
     // Inlined: ImposeGravityBlock
-    add_gravity_helper(&Blocks[objoff].y, &Blocks[objoff].y_frac,
-                       &Blocks[objoff].y_speed, &Blocks[objoff].y_speed_frac,
+    add_gravity_helper(&block->y, &block->y_frac,
+                       &block->y_speed, &block->y_speed_frac,
                        0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
-    add_16_8_frac_2(&Blocks[objoff].x, &Blocks[objoff].x_frac,
-                    Blocks[objoff].x_speed * 16);
+    add_16_8_frac_2(&block->x, &block->x_frac,
+                    block->x_speed * 16);
 
     // Inlined: ImposeGravityBlock
-    add_gravity_helper(&Blocks[objoff].y_2, &Blocks[objoff].y_frac_2,
-                       &Blocks[objoff].y_speed_2, &Blocks[objoff].y_speed_frac_2,
+    add_gravity_helper(&block->y_2, &block->y_frac_2,
+                       &block->y_speed_2, &block->y_speed_frac_2,
                        0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
-    add_16_8_frac_2(&Blocks[objoff].x_2,
-                    &Blocks[objoff].x_frac_2,
-                    Blocks[objoff].x_speed_2 * 16);
+    add_16_8_frac_2(&block->x_2,
+                    &block->x_frac_2,
+                    block->x_speed_2 * 16);
 
-    RelativeBlockPosition(objoff);
-    GetBlockOffscreenBits(objoff);
-    DrawBrickChunks(objoff);
+    RelativeBlockPosition(block);
+    GetBlockOffscreenBits(block);
+    DrawBrickChunks(block);
 
-    if ((Blocks[objoff].y >> 8) == 0) {
-      Blocks[objoff].state = bStack0000;
+    if ((block->y >> 8) == 0) {
+      block->state = bStack0000;
       return;
     }
-    if ((Blocks[objoff].y_2 & 0xff) > 0xf0) {
-      set_16_lo(&Blocks[objoff].y_2, 0xf0);
+    if ((block->y_2 & 0xff) > 0xf0) {
+      set_16_lo(&block->y_2, 0xf0);
     }
-    if ((Blocks[objoff].y & 0xff) < 0xf0) {
-      Blocks[objoff].state = bStack0000;
+    if ((block->y & 0xff) < 0xf0) {
+      block->state = bStack0000;
     } else {
-      Blocks[objoff].state = 0;
+      block->state = 0;
     }
   }
 }
@@ -5698,7 +5697,8 @@ void CheckpointEnemyID(const u8 param_1) {
   if (actor_id == 0x2f) {
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
-    Setup_Vine(objoff, 0x60);
+    // This port indicates the bug with a null pointer.
+    Setup_Vine(objoff, NULL);
     return;
   }
   if (actor_id == 0x30) {
@@ -11835,8 +11835,8 @@ void SprObjectOffscrChk(const u8 objoff) {
 // SMB:ebd1
 // SM2MAIN:b8ac
 // Signature: [X] -> []
-void DrawBlock(const u8 objoff) {
-  const u8 sproff = Blocks[objoff].sprdata_offset;
+void DrawBlock(const struct SMB_block *block) {
+  const u8 sproff = block->sprdata_offset;
 
   {
     // Inlined: DrawOneSpriteRow
@@ -11859,7 +11859,7 @@ void DrawBlock(const u8 objoff) {
     SPRITE_TILE(sproff, 0) = STILE_BRICK;
     SPRITE_TILE(sproff, 1) = STILE_BRICK;
   }
-  if (Blocks[objoff].metatile == MT_BLOCK_EMPTY) {
+  if (block->metatile == MT_BLOCK_EMPTY) {
     // Inlined: DumpFourSpr
     // NES note: If the offset is 255, this wraparounds the sprite page
     // because it's incremented before passing to DumpFourSpr.
@@ -11894,7 +11894,7 @@ void DrawBlock(const u8 objoff) {
 // SMB:ec53
 // SM2MAIN:b92e
 // Signature: [X] -> []
-void DrawBrickChunks(const u8 objoff) {
+void DrawBrickChunks(const struct SMB_block *block) {
   // NES note: There's leftover code to draw a ball instead of a brick chunk.
   // This doesn't seem to get used in practice.
 
@@ -11903,7 +11903,7 @@ void DrawBrickChunks(const u8 objoff) {
   const u8 tilepalette = draw_brick_chunk ? 3 : 2;
   const u8 tileidx     = draw_brick_chunk ? STILE_BRICK_CHUNK : STILE_BALL;
 
-  const u8 off = Blocks[objoff].sprdata_offset;
+  const u8 off = block->sprdata_offset;
 
   // NES note: If the sprite offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpFourSpr.
@@ -11937,7 +11937,7 @@ void DrawBrickChunks(const u8 objoff) {
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
 
-  const u8 b = Blocks[objoff].orig_x - (ScreenLeft & 0xff);
+  const u8 b = block->orig_x - (ScreenLeft & 0xff);
 
   // Set X for all 4 sprites
   SPRITE_X(off, 0) = x1;
@@ -12524,12 +12524,12 @@ void RelativeEnemyPosition(const u8 param_1) {
 // SMB:f159
 // SM2MAIN:be3e
 // Signature: [X] -> []
-void RelativeBlockPosition(const u8 objoff) {
+void RelativeBlockPosition(const struct SMB_block *block) {
   // Inlined: GetObjRelativePosition
-  Block_Rel_YPos   = (Blocks[objoff].y & 0xff);
-  Block_Rel_XPos   = (Blocks[objoff].x & 0xff) - (ScreenLeft & 0xff);
-  Block_Rel_YPos_2 = (Blocks[objoff].y_2 & 0xff);
-  Block_Rel_XPos_2 = (Blocks[objoff].x_2 & 0xff) - (ScreenLeft & 0xff);
+  Block_Rel_YPos   = (block->y & 0xff);
+  Block_Rel_XPos   = (block->x & 0xff) - (ScreenLeft & 0xff);
+  Block_Rel_YPos_2 = (block->y_2 & 0xff);
+  Block_Rel_XPos_2 = (block->x_2 & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12595,10 +12595,10 @@ void GetEnemyOffscreenBits(const u8 param_1) {
 // SMB:f1b6
 // SM2MAIN:be9b
 // Signature: [X] -> []
-void GetBlockOffscreenBits(const u8 param_1) {
+void GetBlockOffscreenBits(const struct SMB_block *block) {
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Blocks[param_1].x);
-  const u8 ybits = GetYOffscreenBits(Blocks[param_1].y);
+  const u8 xbits = GetXOffscreenBits(block->x);
+  const u8 ybits = GetYOffscreenBits(block->y);
   Block_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 

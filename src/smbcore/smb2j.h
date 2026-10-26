@@ -2,6 +2,7 @@
 #define SMBCORE_SMB2J_H
 
 #include "structs.h"
+#include "vars.h"
 
 bool smb2j_load_file(struct SMB_state *state, int file_id);
 
@@ -284,7 +285,7 @@ void smb2j_FlagpoleRoutine(void);
 void smb2j_JumpspringHandler(u8 param_1);
 #define JumpspringHandler smb2j_JumpspringHandler
 
-void smb2j_Setup_Vine(u8 param_1,u8 param_2);
+void smb2j_Setup_Vine(const u8 param_1, const struct SMB_block *block);
 #define Setup_Vine smb2j_Setup_Vine
 
 void smb2j_VineObjectHandler(u8 param_1);
@@ -299,7 +300,7 @@ void smb2j_BulletBillHandler(u8 param_1);
 bool smb2j_SpawnHammerObj(u8 objoff);
 #define SpawnHammerObj smb2j_SpawnHammerObj
 
-void smb2j_CoinBlock(u8 param_1);
+void smb2j_CoinBlock(const struct SMB_block *block);
 #define CoinBlock smb2j_CoinBlock
 
 void smb2j_MiscObjectsCore(void);
@@ -314,7 +315,7 @@ void smb2j_AddToScore(i32 amount);
 void smb2j_WriteScoreAndCoinTally(void);
 #define WriteScoreAndCoinTally smb2j_WriteScoreAndCoinTally
 
-void smb2j_SetupPowerUp(u8 param_1);
+void smb2j_SetupPowerUp(const struct SMB_block *block);
 #define SetupPowerUp smb2j_SetupPowerUp
 
 void smb2j_PwrUpJmp(void);
@@ -329,16 +330,16 @@ void smb2j_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
 void smb2j_BumpBlock(u16 mt_x,u16 mt_y,u8 param_2);
 #define BumpBlock smb2j_BumpBlock
 
-void smb2j_MushFlowerBlock(u8 param_1);
+void smb2j_MushFlowerBlock(const struct SMB_block *block);
 #define MushFlowerBlock smb2j_MushFlowerBlock
 
-void smb2j_StarBlock(u8 param_1);
+void smb2j_StarBlock(const struct SMB_block *block);
 #define StarBlock smb2j_StarBlock
 
-void smb2j_PoisonMushBlock(u8 param_1);
+void smb2j_PoisonMushBlock(const struct SMB_block *block);
 #define PoisonMushBlock smb2j_PoisonMushBlock
 
-void smb2j_ExtraLifeMushBlock(u8 param_1);
+void smb2j_ExtraLifeMushBlock(const struct SMB_block *block);
 #define ExtraLifeMushBlock smb2j_ExtraLifeMushBlock
 
 void smb2j_VineBlock(void);
@@ -347,13 +348,13 @@ void smb2j_VineBlock(void);
 void smb2j_BrickShatter(u16 mt_x, u16 mt_y);
 #define BrickShatter smb2j_BrickShatter
 
-u8 smb2j_CheckTopOfBlock(u16 mt_x, u16 mt_y);
+struct SMB_block* smb2j_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
 #define CheckTopOfBlock smb2j_CheckTopOfBlock
 
-void smb2j_SpawnBrickChunks(u8 param_1);
+void smb2j_SpawnBrickChunks(struct SMB_block *block);
 #define SpawnBrickChunks smb2j_SpawnBrickChunks
 
-void smb2j_BlockObjectsCore(u8 param_1);
+void smb2j_BlockObjectsCore(struct SMB_block *block);
 #define BlockObjectsCore smb2j_BlockObjectsCore
 
 void smb2j_BlockObjMT_Updater(void);
@@ -878,10 +879,10 @@ void smb2j_EnemyGfxHandler(u8 param_1);
 void smb2j_SprObjectOffscrChk(u8 objoff);
 #define SprObjectOffscrChk smb2j_SprObjectOffscrChk
 
-void smb2j_DrawBlock(u8 param_1);
+void smb2j_DrawBlock(const struct SMB_block *block);
 #define DrawBlock smb2j_DrawBlock
 
-void smb2j_DrawBrickChunks(u8 param_1);
+void smb2j_DrawBrickChunks(const struct SMB_block *block);
 #define DrawBrickChunks smb2j_DrawBrickChunks
 
 void smb2j_DrawFireball(u8 param_1);
@@ -923,7 +924,7 @@ void smb2j_RelativeMiscPosition(u8 param_1);
 void smb2j_RelativeEnemyPosition(u8 param_1);
 #define RelativeEnemyPosition smb2j_RelativeEnemyPosition
 
-void smb2j_RelativeBlockPosition(u8 param_1);
+void smb2j_RelativeBlockPosition(const struct SMB_block *block);
 #define RelativeBlockPosition smb2j_RelativeBlockPosition
 
 void smb2j_GetPlayerOffscreenBits(void);
@@ -941,7 +942,7 @@ void smb2j_GetMiscOffscreenBits(u8 param_1);
 void smb2j_GetEnemyOffscreenBits(u8 param_1);
 #define GetEnemyOffscreenBits smb2j_GetEnemyOffscreenBits
 
-void smb2j_GetBlockOffscreenBits(u8 param_1);
+void smb2j_GetBlockOffscreenBits(const struct SMB_block *block);
 #define GetBlockOffscreenBits smb2j_GetBlockOffscreenBits
 
 u8 smb2j_GetXOffscreenBits(u16 param_1);

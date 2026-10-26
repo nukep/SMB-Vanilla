@@ -411,9 +411,9 @@ void WriteGameText(const u8 param_1) {
 
 // SM2MAIN:89a1
 // Signature: [X] -> []
-void PoisonMushBlock(const u8 param_1) {
+void PoisonMushBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_POISONSHROOM;
-  SetupPowerUp(param_1);
+  SetupPowerUp(block);
 }
 
 
