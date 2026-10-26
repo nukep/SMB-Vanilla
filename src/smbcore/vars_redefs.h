@@ -13,69 +13,21 @@
 #define PatchCurrentPlayer               VAR(PatchCurrentPlayer)
 #define NameTableSelect                  VAR(NameTableSelect)
 /* common ----------------------- */
+#define Player                           VAR(Player)
+#define Actors                           VAR(Actors)
+#define Fireballs                        VAR(Fireballs)
+#define Blocks                           VAR(Blocks)
+#define Miscs                            VAR(Miscs)
+#define Bubbles                          VAR(Bubbles)
+#define Cannons                          VAR(Cannons)
+
 #define FrameCounter                     VAR(FrameCounter)
 #define A_B_Buttons                      VAR(A_B_Buttons)
 #define Up_Down_Buttons                  VAR(Up_Down_Buttons)
 #define Left_Right_Buttons               VAR(Left_Right_Buttons)
 #define PreviousA_B_Buttons              VAR(PreviousA_B_Buttons)
 #define GameEngineSubroutine             VAR(GameEngineSubroutine)
-#define Enemy_Flag                       VAR_array(Enemy_Flag)
-#define Enemy_ID                         VAR_array(Enemy_ID)
-#define Player_State                     VAR(Player_State)
-#define Enemy_State                      VAR_array(Enemy_State)
-#define Fireball_State                   VAR_array(Fireball_State)
-#define Block_State                      VAR_array(Block_State)
-#define Misc_State                       VAR_array(Misc_State)
-#define PlayerFacingDir                  VAR(PlayerFacingDir)
-#define FirebarSpinDirection             VAR_array(FirebarSpinDirection)
-#define PowerUpType                      VAR(PowerUpType)
-#define FireballBouncingFlag             VAR_array(FireballBouncingFlag)
-#define HammerBroJumpTimer               VAR_array(HammerBroJumpTimer)
-#define Player_MovingDir                 VAR(Player_MovingDir)
-#define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
 
-#define Player_X_Speed                   VAR(Player_X_Speed)
-#define Enemy_X_Speed                    VAR_array(Enemy_X_Speed)
-#define Fireball_X_Speed                 VAR_array(Fireball_X_Speed)
-#define Block_X_Speed                    VAR_array(Block_X_Speed)
-#define Misc_X_Speed                     VAR_array(Misc_X_Speed)
-
-#define Player_Y_Speed                   VAR(Player_Y_Speed)
-#define Enemy_Y_Speed                    VAR_array(Enemy_Y_Speed)
-#define Fireball_Y_Speed                 VAR_array(Fireball_Y_Speed)
-#define Block_Y_Speed                    VAR_array(Block_Y_Speed)
-#define Misc_Y_Speed                     VAR_array(Misc_Y_Speed)
-
-#define Player_Y_Speed_frac              VAR(Player_Y_Speed_frac)
-#define Enemy_Y_Speed_frac               VAR_array(Enemy_Y_Speed_frac)
-#define Fireball_Y_Speed_frac            VAR_array(Fireball_Y_Speed_frac)
-#define Block_Y_Speed_frac               VAR_array(Block_Y_Speed_frac)
-#define Misc_Y_Speed_frac                VAR_array(Misc_Y_Speed_frac)
-
-#define Unsigned_0x58                    VAR_array(Unsigned_0x58)
-
-#define Player_X                         VAR(Player_X)
-#define Enemy_X                          VAR_array(Enemy_X)
-#define Fireball_X                       VAR_array(Fireball_X)
-#define Block_X                          VAR_array(Block_X)
-#define Misc_X                           VAR_array(Misc_X)
-#define Bubble_X                         VAR_array(Bubble_X)
-
-#define Player_Y                         VAR(Player_Y)
-#define Enemy_Y                          VAR_array(Enemy_Y)
-#define Fireball_Y                       VAR_array(Fireball_Y)
-#define Block_Y                          VAR_array(Block_Y)
-#define Misc_Y                           VAR_array(Misc_Y)
-#define Bubble_Y                         VAR_array(Bubble_Y)
-
-#define Player_Y_frac                    VAR(Player_Y_frac)
-#define Enemy_Y_frac                     VAR_array(Enemy_Y_frac)
-#define Fireball_Y_frac                  VAR_array(Fireball_Y_frac)
-#define Block_Y_frac                     VAR_array(Block_Y_frac)
-#define Misc_Y_frac                      VAR_array(Misc_Y_frac)
-#define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
-
-#define Unsigned_0xA0                    VAR_array(Unsigned_0xA0)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -94,11 +46,6 @@
 #define VerticalFlipFlag                 VAR(VerticalFlipFlag)
 #define FlagpoleFNum_Y_f                 VAR(FlagpoleFNum_Y_f)
 #define FlagpoleScore                    VAR(FlagpoleScore)
-#define FloateyNum_Control               VAR_array(FloateyNum_Control)
-#define FloateyNum_X_Pos                 VAR_array(FloateyNum_X_Pos)
-#define FloateyNum_Y_Pos                 VAR_array(FloateyNum_Y_Pos)
-#define ShellChainCounter                VAR_array(ShellChainCounter)
-#define FloateyNum_Timer                 VAR_array(FloateyNum_Timer)
 #define Sprite_Data                      VAR_array(Sprite_Data)
 #define VRAM_Data1                       VAR_array(VRAM_Data1)
 #define VRAM_Data2                       VAR_array(VRAM_Data2)
@@ -110,14 +57,12 @@
 #define BowserFront_Offset               VAR(BowserFront_Offset)
 #define BridgeCollapseOffset             VAR(BridgeCollapseOffset)
 #define BowserGfxFlag                    VAR(BowserGfxFlag)
-#define FirebarSpinSpeed                 VAR_array(FirebarSpinSpeed)
 #define VineFlagOffset                   VAR(VineFlagOffset)
 #define VineHeight                       VAR(VineHeight)
 #define VineObjOffset                    VAR_array(VineObjOffset)
 #define VineStart_Y_Position             VAR(VineStart_Y_Position)
 #define BalPlatformAlignment             VAR(BalPlatformAlignment)
 #define Platform_X_Scroll                VAR(Platform_X_Scroll)
-#define PlatformCollisionFlag            VAR_array(PlatformCollisionFlag)
 #define SprObject_Rel_XPos               VAR_array(SprObject_Rel_XPos)
 #define SprObject_Rel_YPos               VAR_array(SprObject_Rel_YPos)
 
@@ -137,59 +82,27 @@
 #define Block_Rel_YPos_2                 VAR(Block_Rel_YPos_2)
 #define Misc_Rel_YPos                    VAR(Misc_Rel_YPos)
 
-#define Player_SprAttrib                 VAR(Player_SprAttrib)
-#define Enemy_SprAttrib                  VAR_array(Enemy_SprAttrib)
 #define Player_OffscreenBits             VAR(Player_OffscreenBits)
 #define Enemy_OffscreenBits              VAR(Enemy_OffscreenBits)
 #define FBall_OffscreenBits              VAR(FBall_OffscreenBits)
 #define Bubble_OffscreenBits             VAR(Bubble_OffscreenBits)
 #define Block_OffscreenBits              VAR(Block_OffscreenBits)
 #define Misc_OffscreenBits               VAR(Misc_OffscreenBits)
-#define EnemyOffscrBitsMasked            VAR_array(EnemyOffscrBitsMasked)
-#define Block_Orig_YPos                  VAR_array(Block_Orig_YPos)
-#define Block_BBuf_Low                   VAR_array(Block_BBuf_Low)
-#define Block_Metatile                   VAR_array(Block_Metatile)
-#define Block_PageLoc2                   VAR_array(Block_PageLoc2)
-#define Block_RepFlag                    VAR_array(Block_RepFlag)
 #define BlockOffsetToggle                VAR(BlockOffsetToggle)
 #define Block_ResidualCounter            VAR(Block_ResidualCounter)
-#define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
-#define Player_X_frac                    VAR_array(Player_X_frac)
-#define Enemy_X_frac                     VAR_array(Enemy_X_frac)
-#define Fireball_X_frac                  VAR_array(Fireball_X_frac)
-#define Block_X_frac                     VAR_array(Block_X_frac)
-#define Misc_X_frac                      VAR_array(Misc_X_frac)
-#define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define Unsigned_0x434                   VAR_array(Unsigned_0x434)
+
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
 #define Cannon_Or_Whirlpool_Offset       VAR(Cannon_Or_Whirlpool_Offset)
-#define Cannon_X                         VAR_array(Cannon_X)
-#define Cannon_Y                         VAR_array(Cannon_Y)
-#define Cannon_Timer                     VAR_array(Cannon_Timer)
 #define BowserHitPoints                  VAR(BowserHitPoints)
 #define StompChainCounter                VAR(StompChainCounter)
-#define Player_CollisionBits             VAR(Player_CollisionBits)
-#define Enemy_CollisionBits              VAR_array(Enemy_CollisionBits)
-
-#define Player_BoundBoxCtrl              VAR(Player_BoundBoxCtrl)
-#define Enemy_BoundBoxCtrl               VAR_array(Enemy_BoundBoxCtrl)
-#define Fireball_BoundBoxCtrl            VAR_array(Fireball_BoundBoxCtrl)
-#define Misc_BoundBoxCtrl                VAR_array(Misc_BoundBoxCtrl)
-
-#define Player_BoundingBox               VAR(Player_BoundingBox)
-#define Enemy_BoundingBox                VAR_array(Enemy_BoundingBox)
-#define Fireball_BoundingBox             VAR_array(Fireball_BoundingBox)
-#define Misc_BoundingBox                 VAR_array(Misc_BoundingBox)
 
 #define Block_Buffers                    VAR_array(Block_Buffers)
 #define BlockBufferColumnPos             VAR(BlockBufferColumnPos)
 #define MetatileBuffer                   VAR_array(MetatileBuffer)
-#define HammerEnemyOffset                VAR_array(HammerEnemyOffset)
 #define JumpCoinMiscOffset               VAR(JumpCoinMiscOffset)
 #define BrickCoinTimerFlag               VAR(BrickCoinTimerFlag)
-#define Misc_Collision_Flag              VAR_array(Misc_Collision_Flag)
 #define Unused_0x6C7                     VAR_array(Unused_0x6C7)
 #define EnemyFrenzyBuffer                VAR(EnemyFrenzyBuffer)
 #define SecondaryHardMode                VAR(SecondaryHardMode)
@@ -210,36 +123,25 @@
 #define SprShuffleAmtOffset              VAR(SprShuffleAmtOffset)
 #define SprShuffleAmt                    VAR_array(SprShuffleAmt)
 
-#define Player_SprDataOffset             VAR(Player_SprDataOffset)
-#define Enemy_SprDataOffset              VAR_array(Enemy_SprDataOffset)
-#define Block_SprDataOffset              VAR_array(Block_SprDataOffset)
-#define Bubble_SprDataOffset             VAR_array(Bubble_SprDataOffset)
-#define FBall_SprDataOffset              VAR_array(FBall_SprDataOffset)
-#define Misc_SprDataOffset               VAR_array(Misc_SprDataOffset)
+#define Actor_sprdata_offset_extra       VAR(Actor_sprdata_offset_extra)
 
 #define SavedJoypadBits1                 VAR(SavedJoypadBits1)
 #define SavedJoypadBits2                 VAR(SavedJoypadBits2)
 #define Player_X_Scroll                  VAR(Player_X_Scroll)
-#define Player_XSpeedAbsolute            VAR(Player_XSpeedAbsolute)
 #define FrictionAdderHigh                VAR(FrictionAdderHigh)
 #define FrictionAdderLow                 VAR(FrictionAdderLow)
 #define RunningSpeed                     VAR(RunningSpeed)
 #define SwimmingFlag                     VAR(SwimmingFlag)
-#define Player_X_Speed_frac              VAR(Player_X_Speed_frac)
 #define DiffToHaltJump                   VAR(DiffToHaltJump)
 #define JumpOrigin_Y                     VAR(JumpOrigin_Y)
 #define VerticalForce                    VAR(VerticalForce)
 #define VerticalForceDown                VAR(VerticalForceDown)
-#define PlayerChangeSizeFlag             VAR(PlayerChangeSizeFlag)
-#define PlayerAnimTimerSet               VAR(PlayerAnimTimerSet)
-#define PlayerAnimCtrl                   VAR(PlayerAnimCtrl)
 #define JumpspringAnimCtrl               VAR(JumpspringAnimCtrl)
 #define FlagpoleCollisionYPos            VAR(FlagpoleCollisionYPos)
 #define PlayerEntranceCtrl               VAR(PlayerEntranceCtrl)
 #define FireballThrowingTimer            VAR(FireballThrowingTimer)
 #define DeathMusicLoaded                 VAR(DeathMusicLoaded)
 #define FlagpoleSoundQueue               VAR(FlagpoleSoundQueue)
-#define CrouchingFlag                    VAR(CrouchingFlag)
 #define GameTimerSetting                 VAR(GameTimerSetting)
 #define DisableCollisionDet              VAR(DisableCollisionDet)
 #define DemoAction                       VAR(DemoAction)
@@ -288,9 +190,7 @@
 #define EntrancePage                     VAR(EntrancePage)
 #define AltEntranceControl               VAR(AltEntranceControl)
 #define CurrentPlayer                    VAR(CurrentPlayer)
-#define PlayerSize                       VAR(PlayerSize)
 #define Player_Pos_ForScroll             VAR(Player_Pos_ForScroll)
-#define PlayerStatus                     VAR(PlayerStatus)
 #define FetchNewGameTimerFlag            VAR(FetchNewGameTimerFlag)
 #define JoypadOverride                   VAR(JoypadOverride)
 #define GameTimerExpiredFlag             VAR(GameTimerExpiredFlag)
@@ -314,7 +214,6 @@
 #define GamePauseTimer                   VAR(GamePauseTimer)
 #define IntervalTimerControl             VAR(IntervalTimerControl)
 #define SelectTimer                      VAR(SelectTimer)
-#define PlayerAnimTimer                  VAR(PlayerAnimTimer)
 #define JumpSwimTimer                    VAR(JumpSwimTimer)
 #define RunningTimer                     VAR(RunningTimer)
 #define BlockBounceTimer                 VAR(BlockBounceTimer)
@@ -322,14 +221,12 @@
 #define JumpspringTimer                  VAR(JumpspringTimer)
 #define GameTimerCtrlTimer               VAR(GameTimerCtrlTimer)
 #define ClimbSideTimer                   VAR(ClimbSideTimer)
-#define EnemyFrameTimer                  VAR_array(EnemyFrameTimer)
 #define BowserFireBreathTimer            VAR(BowserFireBreathTimer)
 #define StompTimer                       VAR(StompTimer)
 #define AirBubbleTimer                   VAR(AirBubbleTimer)
 #define UnusedTimer1                     VAR(UnusedTimer1)
 #define UnusedTimer2                     VAR(UnusedTimer2)
 #define ScrollIntervalTimer              VAR(ScrollIntervalTimer)
-#define EnemyIntervalTimer               VAR_array(EnemyIntervalTimer)
 #define BrickCoinTimer                   VAR(BrickCoinTimer)
 #define InjuryTimer                      VAR(InjuryTimer)
 #define StarInvincibleTimer              VAR(StarInvincibleTimer)
@@ -406,26 +303,8 @@
 
 // reuses memory
 
-#define VictoryDestPageLoc               FirebarSpinDirection[0]
-#define VictoryWalkControl               FirebarSpinDirection[1]
-
-#define BlooperMoveSpeed                 Enemy_X_Speed
-#define CheepCheepMoveMFlag              Unsigned_0x58
-#define ExplosionGfxCounter              Unsigned_0x58
-#define FirebarSpinState_Low             Unsigned_0x58
-#define Jumpspring_FixedYPos             Unsigned_0x58
-#define LakituMoveSpeed                  Enemy_X_Speed
-#define PiranhaPlant_Y_Speed             Enemy_X_Speed
-#define RedPTroopaCenterYPos             Unsigned_0x58
-#define XMoveSecondaryCounter            Unsigned_0x58
-#define YPlatformCenterYPos              Unsigned_0x58
-
-#define BlooperMoveCounter               Unsigned_0xA0
-#define ExplosionTimerCounter            Unsigned_0xA0
-#define FirebarSpinState_High            Unsigned_0xA0
-#define LakituMoveDirection              Unsigned_0xA0
-#define PiranhaPlant_MoveFlag            Unsigned_0xA0
-#define XMovePrimaryCounter              Unsigned_0xA0
+#define VictoryDestPageLoc               Actors[0].firebar_spin_direction
+#define VictoryWalkControl               Actors[1].firebar_spin_direction
 
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
@@ -436,25 +315,14 @@
 // but a page clear ($0300-$03FF) happens afterwards on SecondaryGameSetup
 #define VRAM_Buffer2                     (VRAM_Data2 + 1)
 
-#define HammerThrowingTimer PlatformCollisionFlag
-
-#define RedPTroopaOrigXPos               Enemy_X_frac
-#define YPlatformTopYPos                 Enemy_X_frac
-
-#define BowserFlamePRandomOfs            Enemy_Y_frac
-#define PiranhaPlantUpYPos               Enemy_Y_frac
-
-#define CheepCheepOrigYPos               Unsigned_0x434
-#define PiranhaPlantDownYPos             Unsigned_0x434
-
 // the whirlpools reuse memory from the cannons (or vice-versa)
-#define Whirlpool_X                      Cannon_X
-#define Whirlpool_Length                 Cannon_Y
-#define Whirlpool_Flag                   Cannon_Timer[0]
+#define Whirlpool_X(i)                   Cannons[i].x
+#define Whirlpool_Length(i)              Cannons[i].y
+#define Whirlpool_Flag                   Cannons[0].timer
 
-#define Alt_SprDataOffset                Block_SprDataOffset
+#define Alt_SprDataOffset(i)             Blocks[i].sprdata_offset
 
-#define FrenzyEnemyTimer                 EnemyFrameTimer[5]
+#define FrenzyEnemyTimer                 Actors[5].frame_timer
 
 #define GameTimerDisplay                 (TimerDigits + 3)
 

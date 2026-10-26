@@ -80,15 +80,15 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         } \
         report_var(#name, movie_vars.name, compareto->name); \
       }
-#define CMPVAR_FIELD(name, idx, fname) \
-      if (movie_vars.name[idx].fname != compareto->name[idx].fname) { \
+#define CMPVAR_BBOX(sname, idx, name, fname) \
+      if (movie_vars.sname[idx].name.fname != compareto->sname[idx].name.fname) { \
         if (userdata->mode_failframe) { \
           userdata->failframe_result = framecounter - 1; \
           return false; \
         } \
         char namebuf[256]; \
-        snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s", #name, i, #fname); \
-        report_var(namebuf, movie_vars.name[idx].fname, compareto->name[idx].fname); \
+        snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s.%s", #sname, i, #name, #fname); \
+        report_var(namebuf, movie_vars.sname[idx].name.fname, compareto->sname[idx].name.fname); \
       }
 #define CMPVAR_ARRAY(name, len) \
       for (int i = 0; i < (len); i++) { \
@@ -103,6 +103,17 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         } \
       }
 
+#define CMPVAR_SOAFIELD(name) \
+      if (expected_item->name != actual_item->name) { \
+        if (userdata->mode_failframe) { \
+          userdata->failframe_result = framecounter - 1; \
+          return false; \
+        } \
+        char namebuf[256]; \
+        snprintf(namebuf, sizeof(namebuf), "%s[%02X].%s", varname, s_i, #name); \
+        report_var(namebuf, expected_item->name, actual_item->name); \
+      }
+
 #define V_u8(name) CMPVAR(name);
 #define V_i8(name) CMPVAR(name);
 #define V_bool(name) CMPVAR(name);
@@ -113,6 +124,28 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 #define V_u16_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_i16_array(len, name) CMPVAR_ARRAY(name, len);
 #define V_bool_array(len, name) CMPVAR_ARRAY(name, len);
+
+#define V_soa_u8(name) CMPVAR_SOAFIELD(name);
+#define V_soa_i8(name) CMPVAR_SOAFIELD(name);
+#define V_soa_bool(name) CMPVAR_SOAFIELD(name);
+#define V_soa_u16(name) CMPVAR_SOAFIELD(name);
+#define V_soa_i16(name) CMPVAR_SOAFIELD(name);
+
+#define V_struct_begin(len, name, typ) \
+  for (int s_i = 0; s_i < (len); s_i++) { \
+    const char *varname = #name; \
+    typ *expected_item = &movie_vars.name[s_i]; \
+    typ *actual_item = &compareto->name[s_i]; \
+
+#define V_struct_end }
+
+      // If it's 5, it's drawing the title screen.
+      // The original would use this area of memory, but this port does not.
+      // The SMB1 title screen overwrites these in the original,
+      // because the memory overlaps them.
+      // This port doesn't touch them.
+      // The original clears these by the next frame anyway.
+      const bool drawing_titlescreen = movie_vars.VRAM_Buffer_AddrCtrl == 5;
 
 #include "testrunner_cmpvals.inc"
 
@@ -129,59 +162,37 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
 
       // Specialized comparisons
 
-      if (movie_vars.VRAM_Buffer_AddrCtrl != 5) {
-        // If it's 5, it's drawing the title screen.
-        // The original would use this area of memory, but this port does not.
+      if (!drawing_titlescreen) {
         CMPVAR_ARRAY(VRAM_Data1, 0x40);
-
-        // The SMB1 title screen overwrites these in the original,
-        // because the memory overlaps them.
-        // This port doesn't touch them.
-        // The original clears these by the next frame anyway.
-        CMPVAR(Player_X_frac);
-        CMPVAR_ARRAY(Enemy_X_frac, 6);
-        CMPVAR_ARRAY(Fireball_X_frac, 2);
-        CMPVAR_ARRAY(Block_X_frac, 4);
-        CMPVAR_ARRAY(Misc_X_frac, 9);
-
-        CMPVAR(Player_Y_frac);
-        CMPVAR_ARRAY(Enemy_Y_frac, 6);
-        CMPVAR_ARRAY(Fireball_Y_frac, 2);
-        CMPVAR_ARRAY(Block_Y_frac, 4);
-        CMPVAR_ARRAY(Misc_Y_frac, 9);
-        CMPVAR_ARRAY(Bubble_Y_frac, 3);
-
-        CMPVAR(Player_Y_Speed_frac)
-        CMPVAR_ARRAY(Enemy_Y_Speed_frac, 6);
-        CMPVAR_ARRAY(Fireball_Y_Speed_frac, 2);
-        CMPVAR_ARRAY(Block_Y_Speed_frac, 4);
-        CMPVAR_ARRAY(Misc_Y_Speed_frac, 9);
+        CMPVAR(Player.x_frac);
+        CMPVAR(Player.y_frac);
+        CMPVAR(Player.y_speed_frac)
       }
 
-      CMPVAR(Player_BoundingBox.tl_x);
-      CMPVAR(Player_BoundingBox.tl_y);
-      CMPVAR(Player_BoundingBox.br_x);
-      CMPVAR(Player_BoundingBox.br_y);
+      CMPVAR(Player.bbox.tl_x);
+      CMPVAR(Player.bbox.tl_y);
+      CMPVAR(Player.bbox.br_x);
+      CMPVAR(Player.bbox.br_y);
 
       for (int i = 0; i < 6; i++) {
-        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Actors, i, bbox, tl_x);
+        CMPVAR_BBOX(Actors, i, bbox, tl_y);
+        CMPVAR_BBOX(Actors, i, bbox, br_x);
+        CMPVAR_BBOX(Actors, i, bbox, br_y);
       }
 
       for (int i = 0; i < 2; i++) {
-        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Fireballs, i, bbox, tl_x);
+        CMPVAR_BBOX(Fireballs, i, bbox, tl_y);
+        CMPVAR_BBOX(Fireballs, i, bbox, br_x);
+        CMPVAR_BBOX(Fireballs, i, bbox, br_y);
       }
 
       for (int i = 0; i < 9; i++) {
-        CMPVAR_FIELD(Misc_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Misc_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Misc_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Misc_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Miscs, i, bbox, tl_x);
+        CMPVAR_BBOX(Miscs, i, bbox, tl_y);
+        CMPVAR_BBOX(Miscs, i, bbox, br_x);
+        CMPVAR_BBOX(Miscs, i, bbox, br_y);
       }
     }
 

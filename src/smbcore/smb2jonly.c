@@ -412,7 +412,7 @@ void WriteGameText(const u8 param_1) {
 // SM2MAIN:89a1
 // Signature: [X] -> []
 void PoisonMushBlock(const u8 param_1) {
-  PowerUpType = POWERUP_POISONSHROOM;
+  Actors[5].powerup_type = POWERUP_POISONSHROOM;
   SetupPowerUp(param_1);
 }
 
@@ -420,10 +420,10 @@ void PoisonMushBlock(const u8 param_1) {
 // SM2MAIN:a64e
 // Signature: [X] -> []
 void SetBounce(const u8 param_1) {
-  Player_Y_Speed = -6;
+  Player.y_speed = -6;
   const u8 actor_id = actor_get_id(param_1);
   if ((actor_id == A_RED_PARATROOPA) || (actor_id == A_GREEN_PARATROOPA_HORIZONTAL)) {
-    Player_Y_Speed = -8;
+    Player.y_speed = -8;
   }
 }
 
@@ -895,24 +895,25 @@ void PatchPlayerNamePal(void) {
 // Signature: [X] -> []
 void MoveUpsideDownPiranhaP(const u8 param_1) {
   if (actor_state_get_raw(param_1) != 0) { return; }
-  if (EnemyFrameTimer[param_1] != 0) { return; }
+  if (Actors[param_1].frame_timer != 0) { return; }
 
-  if (PiranhaPlant_MoveFlag[param_1] == 0) {
-    PiranhaPlant_Y_Speed[param_1] *= -1;
-    PiranhaPlant_MoveFlag[param_1] += 1;
+  if (Actors[param_1].piranha_plant_move_flag == 0) {
+    Actors[param_1].piranha_plant_y_speed *= -1;
+    Actors[param_1].piranha_plant_move_flag += 1;
   }
 
   if (TimerControl == 0) {
-    u8 bVar3 = PiranhaPlantUpYPos[param_1];
-    if (PiranhaPlant_Y_Speed[param_1] < 0) {
-      bVar3 = PiranhaPlantDownYPos[param_1];
+    u8 bVar3 = Actors[param_1].piranha_plant_up_y;
+    if (Actors[param_1].piranha_plant_y_speed < 0) {
+      bVar3 = Actors[param_1].piranha_plant_down_y;
     }
 
-    add_low_wraparound(&Enemy_Y[param_1], PiranhaPlant_Y_Speed[param_1]);
+    add_low_wraparound(&Actors[param_1].y,
+                       Actors[param_1].piranha_plant_y_speed);
 
-    if ((Enemy_Y[param_1] & 0xff) == bVar3) {
-      PiranhaPlant_MoveFlag[param_1] = 0;
-      EnemyFrameTimer[param_1] = 0x20;
+    if ((Actors[param_1].y & 0xff) == bVar3) {
+      Actors[param_1].piranha_plant_move_flag = 0;
+      Actors[param_1].frame_timer = 0x20;
     }
   }
 }
@@ -925,7 +926,7 @@ void BlowPlayerAround(void) {
     const u8 mask = (FrameCounter & 0x80) ? 1 : 3;
     if ((FrameCounter & mask) == 0) {
       Player_X_Scroll += 1;
-      Player_X += 1;
+      Player.x += 1;
     }
   }
 }
@@ -972,7 +973,7 @@ void SimulateWind(void) {
     LeavesYPos[i] += adder;
   }
 
-  u8 sproff = Enemy_SprDataOffset[6];
+  u8 sproff = Actor_sprdata_offset_extra;
 
   for (int i = 0; i < 12; i++) {
     SPRITE_Y(sproff, 0) = LeavesYPos[i];
@@ -981,7 +982,7 @@ void SimulateWind(void) {
     SPRITE_X(sproff, 0) = LeavesXPos[i];
     sproff += 4;
     if (i+1 == 6) {
-      sproff = Alt_SprDataOffset[0];
+      sproff = Alt_SprDataOffset(0);
     }
   }
 }
@@ -1291,9 +1292,9 @@ void MushroomRetainersForW8(void) {
     expect(BlueDelayFlag < 10);
 
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
-      Enemy_SprDataOffset[0] = MRSpriteDataOfs[BlueColorOfs];
+      Actors[0].sprdata_offset = MRSpriteDataOfs[BlueColorOfs];
       actor_set_id(0, A_RETAINER);
-      set_16_lo(&Enemy_Y[0], MRetainerYPos[BlueColorOfs]);
+      set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
       EnemyGfxHandler(0);
@@ -1301,9 +1302,9 @@ void MushroomRetainersForW8(void) {
   } while (BlueColorOfs -= 1, BlueColorOfs != 0);
   BlueColorOfs = bVar1;
   WorldNumber = bStack0000;
-  Enemy_SprDataOffset[0] = 0x30;
-  Enemy_Y[0] &= 0xff00;
-  Enemy_Y[0] |= 0xb8;
+  Actors[0].sprdata_offset = 0x30;
+  Actors[0].y &= 0xff00;
+  Actors[0].y |= 0xb8;
 }
 
 

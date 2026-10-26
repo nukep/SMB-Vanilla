@@ -229,6 +229,9 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
 #define X(addr, var) if (blockoff == (addr)-0x500) { return var; }
 #define XARRAY(addr, var) if (blockoff >= (addr)-0x500) { return var[blockoff - ((addr) - 0x500)]; }
 
+// struct-of-arrays access
+#define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return sname[blockoff - ((addr) - 0x500)].var; }
+
     // mt_y = 15
 
     X(0x06CF, DuplicateObj_Offset);
@@ -240,16 +243,17 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
 
     // mt_y = 14
 
-    XARRAY(0x06BE, Misc_Collision_Flag);
+    XSOA(0x06BE, Miscs, collision_flag);
     X(0x06BC, BrickCoinTimerFlag);
     X(0x06B7, JumpCoinMiscOffset);
 
     // mt_y = 13
 
-    XARRAY(0x06AE, HammerEnemyOffset);
+    XSOA(0x06AE, Miscs, hammerenemy_offset);
     XARRAY(0x06A1, MetatileBuffer);
     X(0x06A0, BlockBufferColumnPos);
 
+#undef XSOA
 #undef XARRAY
 #undef X
 
@@ -301,94 +305,94 @@ static inline u8 up_down_buttons_as_vertdir(void) {
 static inline bool player_collides_dir(u8 dir) {
   // Any direction in dir
   // (if dir == DIR_LEFT | DIR_RIGHT, this'll return true if it's either)
-  return (Player_CollisionBits & dir) != 0;
+  return (Player.collision_bits & dir) != 0;
 }
 
 static inline bool player_collides_vertdir(u8 side) {
   // Any side
-  return (Player_CollisionBits & side) != 0;
+  return (Player.collision_bits & side) != 0;
 }
 
 static inline void player_collides_right_clear(void) {
-  Player_CollisionBits &= INVBITS_u8(PLAYER_COLLISIONBIT_RIGHT);
+  Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_RIGHT);
 }
 static inline void player_collides_left_clear(void) {
-  Player_CollisionBits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
+  Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
 
 #define ACTOR_COLLISIONBIT_PLAYER 1
 
-// Enemy_CollisionBits[n] has this layout:
+// Actors[n].collision_bits has this layout:
 //   012345_P
 // where 0-5 is if it's colliding with that actor
 // and P is if it's colliding with the player
 #define ACTOR_COLLISIONBIT_ACTOR(i) (1 << (7 - (i)))
 
 static inline bool actor_collideswith_player(const u8 a) {
-  return (Enemy_CollisionBits[a] & ACTOR_COLLISIONBIT_PLAYER) != 0;
+  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_PLAYER) != 0;
 }
 
 static inline void actor_collideswith_player_set(const u8 a) {
-  Enemy_CollisionBits[a] |= ACTOR_COLLISIONBIT_PLAYER;
+  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_PLAYER;
 }
 
 static inline void actor_collideswith_player_clear(const u8 a) {
-  Enemy_CollisionBits[a] &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
+  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
 }
 
 static inline bool actor_collideswith_actor(const u8 a, const u8 b) {
-  return (Enemy_CollisionBits[a] & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
+  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
 }
 
 static inline void actor_collideswith_actor_set(const u8 a, const u8 b) {
-  Enemy_CollisionBits[a] |= ACTOR_COLLISIONBIT_ACTOR(b);
+  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b);
 }
 
 static inline void actor_collideswith_actor_clear(const u8 a, const u8 b) {
-  Enemy_CollisionBits[a] &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
+  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
 }
 
 // Assigns a back-reference from a duplicate actor to its original
 static inline void actor_set_duplicate_backref(const u8 idx_dup, const u8 idx_original) {
   expect((idx_original & 0xf0) == 0);
-  Enemy_Flag[idx_dup] = 0x80 | (idx_original & 0xf);
+  Actors[idx_dup].flag = 0x80 | (idx_original & 0xf);
 }
 
 // Reads a back-reference from a duplicate actor to its original, if it exists.
 // Returns true and sets idx_original if it does.
 static inline bool actor_get_duplicate_backref(const u8 idx_dup, u8 *idx_original) {
-  if (Enemy_Flag[idx_dup] & 0x80) {
-    *idx_original = Enemy_Flag[idx_dup] & 0xf;
+  if (Actors[idx_dup].flag & 0x80) {
+    *idx_original = Actors[idx_dup].flag & 0xf;
     return true;
   }
   return false;
 }
 
 static inline void actor_deactivate(const u8 idx) {
-  Enemy_Flag[idx] = 0;
+  Actors[idx].flag = 0;
 }
 
 static inline void actor_activate(const u8 idx, const u8 id) {
-  Enemy_Flag[idx] = 1;
-  Enemy_ID[idx] = id;
+  Actors[idx].flag = 1;
+  Actors[idx].id = id;
 }
 
 static inline bool actor_is_active(const u8 idx) {
   // also returns true if a tagged value is set
-  return Enemy_Flag[idx] != 0;
+  return Actors[idx].flag != 0;
 }
 
 static inline u8 actor_get_id(const u8 idx) {
-  return Enemy_ID[idx];
+  return Actors[idx].id;
 }
 
 static inline void actor_set_id(const u8 idx, const u8 id) {
-  Enemy_ID[idx] = id;
+  Actors[idx].id = id;
 }
 
 static inline bool actor_is(const u8 idx, const u8 id) {
-  return Enemy_ID[idx] == id;
+  return Actors[idx].id == id;
 }
 
 
@@ -405,15 +409,15 @@ static inline bool actor_is(const u8 idx, const u8 id) {
 static inline u8 actor_state_get_raw(const u8 idx) {
   // 99% of the time, we expect the actor to be active
   expect_weak(actor_is_active(idx));
-  return Enemy_State[idx];
+  return Actors[idx].state;
 }
 static inline u8 actor_state_get_raw_unchecked(const u8 idx) {
-  return Enemy_State[idx];
+  return Actors[idx].state;
 }
 
 static inline void actor_state_set_raw(const u8 idx, const u8 val) {
   // This doesn't do an active check, because writing doesn't do anything that bad
-  Enemy_State[idx] = val;
+  Actors[idx].state = val;
 }
 
 static inline bool actor_state_is_hammerbro_jump(const u8 idx) {
@@ -423,20 +427,20 @@ static inline bool actor_state_is_hammerbro_jump(const u8 idx) {
 
 static inline void actor_state_set_hammerbro_jump(const u8 idx) {
   expect(actor_is(idx, A_HAMMER_BRO));
-  Enemy_State[idx] |= 0x01;
+  Actors[idx].state |= 0x01;
 }
 
 static inline void actor_state_clear_hammerbro_jump(const u8 idx) {
   // This clears more bits because it's what the game did
   // just keeps bit 7 and bit 3
-  Enemy_State[idx] &= 0x88;
+  Actors[idx].state &= 0x88;
 }
 
 static inline void actor_state_set_stun(const u8 idx) {
   // Note: can be called for A_HAMMER_BRO
 
-  Enemy_State[idx] &= 0xf0;
-  Enemy_State[idx] |= ACTOR_STATE_STUN;
+  Actors[idx].state &= 0xf0;
+  Actors[idx].state |= ACTOR_STATE_STUN;
 }
 
 static inline bool actor_state_is_hammerbro_throw(const u8 idx) {
@@ -446,10 +450,10 @@ static inline bool actor_state_is_hammerbro_throw(const u8 idx) {
 
 static inline void actor_state_set_hammerbro_throw(const u8 idx) {
   expect(actor_is(idx, A_HAMMER_BRO));
-  Enemy_State[idx] |= 0x08;
+  Actors[idx].state |= 0x08;
 }
 static inline void actor_state_clear_hammerbro_throw_unchecked(const u8 idx) {
-  Enemy_State[idx] &= (u8)(~0x08);
+  Actors[idx].state &= (u8)(~0x08);
 }
 
 static inline bool actor_state_is_lakitu_normal(const u8 idx) {
@@ -466,14 +470,14 @@ static inline bool actor_state_is_kicked(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x80) != 0;
 }
 static inline bool actor_state_is_kicked_unchecked(const u8 idx) {
-  return (Enemy_State[idx] & 0x80) != 0;
+  return (Actors[idx].state & 0x80) != 0;
 }
 
 static inline void actor_state_set_kicked(const u8 idx) {
-  Enemy_State[idx] |= 0x80;
+  Actors[idx].state |= 0x80;
 }
 static inline void actor_state_clear_kicked(const u8 idx) {
-  Enemy_State[idx] &= (u8)(~0x80);
+  Actors[idx].state &= (u8)(~0x80);
 }
 
 // This is different from ACTOR_STATE_FALLING.
@@ -481,7 +485,7 @@ static inline bool actor_state_is_falling_override(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x40) != 0;
 }
 static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
-  return (Enemy_State[idx] & 0x40) != 0;
+  return (Actors[idx].state & 0x40) != 0;
 }
 
 // known actors to use this:
@@ -491,21 +495,21 @@ static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
 // A_BOWSER
 // A_POWERUP
 static inline void actor_state_set_falling_override(const u8 idx) {
-  Enemy_State[idx] |= 0x40;
+  Actors[idx].state |= 0x40;
 }
 static inline void actor_state_clear_falling_override(const u8 idx) {
-  Enemy_State[idx] &= (u8)(~0x40);
+  Actors[idx].state &= (u8)(~0x40);
 }
 
 static inline bool actor_state_is_defeated(const u8 idx) {
   return (actor_state_get_raw(idx) & 0x20) != 0;
 }
 static inline bool actor_state_is_defeated_unchecked(const u8 idx) {
-  return (Enemy_State[idx] & 0x20) != 0;
+  return (Actors[idx].state & 0x20) != 0;
 }
 
 static inline void actor_state_set_defeated(const u8 idx) {
-  Enemy_State[idx] |= 0x20;
+  Actors[idx].state |= 0x20;
 }
 
 static inline bool actor_state_powerup_is_emerged(const u8 idx) {
@@ -515,7 +519,7 @@ static inline bool actor_state_powerup_is_emerged(const u8 idx) {
 
 static inline void actor_state_powerup_set_emerged(const u8 idx) {
   expect(actor_is(idx, A_POWERUP));
-  Enemy_State[idx] = 0x80;
+  Actors[idx].state = 0x80;
 }
 
 static inline bool actor_state_is_bowser_normal(const u8 idx) {

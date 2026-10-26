@@ -14,6 +14,7 @@
 #define expect_is_blockoff(x) expect((x) < 4)
 #define expect_is_miscoff(x) expect((x) < 9)
 #define expect_is_bubbleoff(x) expect((x) < 3)
+#define expect_is_powerupoff(x) expect((x) == 5)
 
 static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {
   // Digits are in big-endian order

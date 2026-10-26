@@ -1280,8 +1280,8 @@ void CastleObject(const u8 objoff) {
 
       expect(i != NO_AVAIL_ENEMY_SLOT);
 
-      Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
-      Enemy_Y[i] = 0x0190;
+      Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      Actors[i].y = 0x0190;
       actor_activate(i, A_STARFLAG);
     }
   }
@@ -1370,9 +1370,9 @@ void ExitPipe(const u8 objoff) {
 // Signature: [A, X, r07] -> []
 void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
   const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  Enemy_X[param_2] = xpos;
+  Actors[param_2].x = xpos;
 
-  Enemy_Y[param_2] = 0x0100 + GetAreaObjYPosition(param_3);
+  Actors[param_2].y = 0x0100 + GetAreaObjYPosition(param_3);
 
   actor_activate(param_2, actor_id);
 
@@ -1529,8 +1529,8 @@ void FlagpoleObject(void) {
   u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   x -= 8;
 
-  Enemy_X[5] = x;
-  set_16_lo(&Enemy_Y[5], 0x30);
+  Actors[5].x = x;
+  set_16_lo(&Actors[5].y, 0x30);
 
   FlagpoleFNum_Y_f = 0xb000;
 
@@ -1645,8 +1645,8 @@ void BulletBillCannon(const u8 param_1) {
   }
 
   const u8 y = GetAreaObjYPosition(bVar1);
-  Cannon_Y[Cannon_Or_Whirlpool_Offset] = y;
-  Cannon_X[Cannon_Or_Whirlpool_Offset] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  Cannons[Cannon_Or_Whirlpool_Offset].y = y;
+  Cannons[Cannon_Or_Whirlpool_Offset].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {
@@ -1683,10 +1683,10 @@ void Jumpspring(const u8 param_1) {
   }
 #endif
 
-  Enemy_X[i] = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  Jumpspring_FixedYPos[i] = bVar2;
-  Enemy_Y[i] = 0x0100 + bVar2;
+  Actors[i].jumpspring_fixed_y = bVar2;
+  Actors[i].y = 0x0100 + bVar2;
 
   // Original incremented the value
   expect_weak(!actor_is_active(i));
@@ -1708,9 +1708,9 @@ void Hole_Empty(const u8 param_1) {
 
     x -= 0x10;
 
-    Whirlpool_X[Cannon_Or_Whirlpool_Offset] = x;
+    Whirlpool_X(Cannon_Or_Whirlpool_Offset) = x;
 
-    Whirlpool_Length[Cannon_Or_Whirlpool_Offset] = (bVar2 + 2) * 0x10;
+    Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (bVar2 + 2) * 0x10;
 
     Cannon_Or_Whirlpool_Offset += 1;
     if (Cannon_Or_Whirlpool_Offset >= 5) {
@@ -2092,10 +2092,10 @@ void MushroomLedge(const u8 param_1) {
     MetatileBuffer[(u8)(mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
 
     // Bug workaround: In SMB1 World 4-3, the mushroom ledges attempt to draw the stems at y = 13 and beyond.
-    // This would access HammerEnemyOffset[0], which in this level is always either 0 or the stem metatile.
+    // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
     // There are no hammer bros in that level, but setting this ensures RAM tests pass.
     if (mt_y + 2 == 13) {
-      HammerEnemyOffset[0] = MT_MUSHROOMLEDGE_STEM_UNDER;
+      Miscs[0].hammerenemy_offset = MT_MUSHROOMLEDGE_STEM_UNDER;
       return;
     }
 
@@ -2169,12 +2169,12 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     const u8 bVar4 = FindEmptyEnemySlot();
     if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
       SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
-      const u8 cVar1 = bVar3 * 0x10 + (Enemy_Y[bVar4] & 0xff);
+      const u8 cVar1 = bVar3 * 0x10 + (Actors[bVar4].y & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      set_16_lo(&Enemy_Y[bVar4], bVar2);
-      PiranhaPlantDownYPos[bVar4] = bVar2;
-      PiranhaPlantUpYPos[bVar4] = cVar1 + 0xe;
-      PiranhaPlant_MoveFlag[bVar4] += 1;
+      set_16_lo(&Actors[bVar4].y, bVar2);
+      Actors[bVar4].piranha_plant_down_y = bVar2;
+      Actors[bVar4].piranha_plant_up_y = cVar1 + 0xe;
+      Actors[bVar4].piranha_plant_move_flag += 1;
     }
   }
 
