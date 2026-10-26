@@ -1,18 +1,23 @@
-struct_name = 'Blocks'
+struct_name = 'Miscs'
 
 fields = '''
-  Block_State
-  Block_X
-  Block_Y
-  Block_Y_frac
-  Block_X_Speed
-  Block_Y_Speed
-  Block_Y_Speed_frac
-  Block_X_frac
+  Misc_State
+  Misc_X
+  Misc_Y
+  Misc_Y_frac
+  Misc_X_Speed
+  Misc_Y_Speed
+  Misc_Y_Speed_frac
+  Misc_BoundBoxCtrl
+  Misc_X_frac
+  HammerEnemyOffset
+  Misc_Collision_Flag
+  Misc_SprDataOffset
 '''
 
 # struct SMB_boundingbox Enemy_BoundingBox;
 # struct SMB_boundingbox Fireball_BoundingBox;
+# struct SMB_boundingbox Misc_BoundingBox;
 
 fields = fields.split('\n')
 fields = [x for x in fields if x]

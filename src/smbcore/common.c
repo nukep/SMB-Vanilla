@@ -199,8 +199,8 @@ static void imposegravity_block(const u8 idx, const bool do_subtract, const u8 a
 
 static void imposegravity_misc(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Misc_Y[idx], &Misc_Y_frac[idx],
-    &Misc_Y_Speed[idx], &Misc_Y_Speed_frac[idx],
+    &Miscs[idx].Misc_Y, &Miscs[idx].Misc_Y_frac,
+    &Miscs[idx].Misc_Y_Speed, &Miscs[idx].Misc_Y_Speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -289,11 +289,11 @@ static void clear_zero_one_pages(void) {
   }
 
   for (int i = 0; i < 9; i++) {
-    Misc_State[i] = 0;
-    Misc_X_Speed[i] = 0;
-    Misc_Y_Speed[i] = 0;
-    Misc_X[i] = 0;
-    Misc_Y[i] = 0;
+    Miscs[i].Misc_State = 0;
+    Miscs[i].Misc_X_Speed = 0;
+    Miscs[i].Misc_Y_Speed = 0;
+    Miscs[i].Misc_X = 0;
+    Miscs[i].Misc_Y = 0;
   }
 
   for (int i = 0; i < 3; i++) {
@@ -458,9 +458,9 @@ static void clear_objects_page(void) {
   }
 
   for (int i = 0; i < 9; i++) {
-    Misc_X_frac[i] = 0;
-    Misc_Y_frac[i] = 0;
-    Misc_Y_Speed_frac[i] = 0;
+    Miscs[i].Misc_X_frac = 0;
+    Miscs[i].Misc_Y_frac = 0;
+    Miscs[i].Misc_Y_Speed_frac = 0;
   }
 
   for (int i = 0; i < 3; i++) {
@@ -507,7 +507,7 @@ static void clear_objects_page(void) {
     Fireball_BoundingBox[i].br_y = 0;
   }
   for (int i = 0; i < 9; i++) {
-    Misc_BoundBoxCtrl[i] = 0;
+    Miscs[i].Misc_BoundBoxCtrl = 0;
     Misc_BoundingBox[i].tl_x = 0;
     Misc_BoundingBox[i].tl_y = 0;
     Misc_BoundingBox[i].br_x = 0;
@@ -534,12 +534,12 @@ static void clear_extra1(void) {
     MetatileBuffer[i] = 0;
   }
   for (int i = 0; i < 9; i++) {
-    HammerEnemyOffset[i] = 0;
+    Miscs[i].HammerEnemyOffset = 0;
   }
   JumpCoinMiscOffset = 0;
   BrickCoinTimerFlag = false;
   for (int i = 0; i < 9; i++) {
-    Misc_Collision_Flag[i] = false;
+    Miscs[i].Misc_Collision_Flag = false;
   }
   for (int i = 0; i < 4; i++) {
     Unused_0x6C7[i] = 0;
@@ -580,7 +580,7 @@ static void clear_extra1(void) {
     Fireballs[i].FBall_SprDataOffset = 0;
   }
   for (int i = 0; i < 9; i++) {
-    Misc_SprDataOffset[i] = 0;
+    Miscs[i].Misc_SprDataOffset = 0;
   }
 
   SavedJoypadBits1 = 0;
@@ -1311,7 +1311,7 @@ void SpriteShuffler(void) {
     sprite_shuffler_helper(&Fireballs[i].FBall_SprDataOffset, amount);
   }
   for (int i = 0; i < 9; i++) {
-    sprite_shuffler_helper(&Misc_SprDataOffset[i], amount);
+    sprite_shuffler_helper(&Miscs[i].Misc_SprDataOffset, amount);
   }
 
   SprShuffleAmtOffset += 1;
@@ -1320,9 +1320,9 @@ void SpriteShuffler(void) {
   }
 
   for (int i = 0; i < 3; i++) {
-    Misc_SprDataOffset[i*3 + 0] = Enemy_SprDataOffset[i + 4];
-    Misc_SprDataOffset[i*3 + 1] = Enemy_SprDataOffset[i + 4] + 8;
-    Misc_SprDataOffset[i*3 + 2] = Enemy_SprDataOffset[i + 4] + 16;
+    Miscs[i * 3 + 0].Misc_SprDataOffset = Enemy_SprDataOffset[i + 4];
+    Miscs[i * 3 + 1].Misc_SprDataOffset = Enemy_SprDataOffset[i + 4] + 8;
+    Miscs[i * 3 + 2].Misc_SprDataOffset = Enemy_SprDataOffset[i + 4] + 16;
   }
 }
 
@@ -4411,13 +4411,13 @@ bool SpawnHammerObj(const u8 objoff) {
     return false;
   }
 
-  if (Misc_State[bVar2] != 0) {
+  if (Miscs[bVar2].Misc_State != 0) {
     return false;
   }
 
-  HammerEnemyOffset[bVar2] = objoff;
-  Misc_State[bVar2] = 0x90;
-  Misc_BoundBoxCtrl[bVar2] = 7;
+  Miscs[bVar2].HammerEnemyOffset = objoff;
+  Miscs[bVar2].Misc_State = 0x90;
+  Miscs[bVar2].Misc_BoundBoxCtrl = 7;
   return true;
 }
 
@@ -4434,24 +4434,24 @@ void CoinBlock(const u8 param_1) {
   JumpCoinMiscOffset = 8;
 
   for (int i = 8; i >= 6; i--) {
-    if (Misc_State[i] == 0) {
+    if (Miscs[i].Misc_State == 0) {
       JumpCoinMiscOffset = i;
       break;
     }
   }
 
-  Misc_X[JumpCoinMiscOffset] = Blocks[param_1].Block_X | 5;
-  Misc_Y[JumpCoinMiscOffset] = 0x0100 + ((Blocks[param_1].Block_Y - 0x10) & 0xff);
+  Miscs[JumpCoinMiscOffset].Misc_X = Blocks[param_1].Block_X | 5;
+  Miscs[JumpCoinMiscOffset].Misc_Y = 0x0100 + ((Blocks[param_1].Block_Y - 0x10) & 0xff);
 
   // NES Note: There's a bug where the carry flag is unmodified by FindEmptyMiscSlot.
   // It's usually set by this point, but in the below case, it's not.
-  if (Misc_State[8] == 0) {
-    sub_low_wraparound(&Misc_Y[JumpCoinMiscOffset], 1);
+  if (Miscs[8].Misc_State == 0) {
+    sub_low_wraparound(&Miscs[JumpCoinMiscOffset].Misc_Y, 1);
   }
 
   // Inlined: JCoinC
-  Misc_Y_Speed[JumpCoinMiscOffset] = -5;
-  Misc_State[JumpCoinMiscOffset] = 1;
+  Miscs[JumpCoinMiscOffset].Misc_Y_Speed = -5;
+  Miscs[JumpCoinMiscOffset].Misc_State = 1;
   Square2SoundQueue = SOUND_SQ2_COIN;
   GiveOneCoin();
   CoinTallyFor1Ups += 1;
@@ -4463,38 +4463,38 @@ void CoinBlock(const u8 param_1) {
 // Signature: [X] -> []
 static inline void ProcHammerObj(const u8 objoff) {
   if (TimerControl == 0) {
-    if ((Misc_State[objoff] & 0x7f) < 2) {
+    if ((Miscs[objoff].Misc_State & 0x7f) < 2) {
       const u8 in_r01 = 0xf;
       imposegravity_misc(objoff, 0, 0x10, in_r01, 4);
 
       // Inlined: MoveObjectHorizontally
-      add_16_8_frac_2(&Misc_X[objoff], &Misc_X_frac[objoff],
-                      Misc_X_Speed[objoff] * 16);
+      add_16_8_frac_2(&Miscs[objoff].Misc_X, &Miscs[objoff].Misc_X_frac,
+                      Miscs[objoff].Misc_X_Speed * 16);
 
       PlayerHammerCollision(objoff);
     } else {
-      const u8 owner = HammerEnemyOffset[objoff];
+      const u8 owner = Miscs[objoff].HammerEnemyOffset;
       // owner is the wielder of the hammer.
       // It could be a hammer bro, bowser, or even a bloober (e.g. if you kill Bowser with a fireball at the end of World 6-4)
 
-      if ((Misc_State[objoff] & 0x7f) == 2) {
+      if ((Miscs[objoff].Misc_State & 0x7f) == 2) {
         // SetHSpd
-        Misc_Y_Speed[objoff] = -2;
+        Miscs[objoff].Misc_Y_Speed = -2;
 
         // Intended for a hammer bro, but could be other actor ids (see above note)
         actor_state_clear_hammerbro_throw_unchecked(owner);
 
         expect(Actors[owner].Enemy_MovingDir == DIR_RIGHT || Actors[owner].Enemy_MovingDir == DIR_LEFT);
 
-        Misc_X_Speed[objoff] = Actors[owner].Enemy_MovingDir == DIR_RIGHT ? 16 : -16;
+        Miscs[objoff].Misc_X_Speed = Actors[owner].Enemy_MovingDir == DIR_RIGHT ? 16 : -16;
       }
 
       // SetHPos
-      Misc_State[objoff] -= 1;
+      Miscs[objoff].Misc_State -= 1;
 
-      Misc_X[objoff] = Actors[owner].Enemy_X + 2;
+      Miscs[objoff].Misc_X = Actors[owner].Enemy_X + 2;
 
-      Misc_Y[objoff] = 0x0100 + ((Actors[owner].Enemy_Y - 10) & 0xff);
+      Miscs[objoff].Misc_Y = 0x0100 + ((Actors[owner].Enemy_Y - 10) & 0xff);
     }
   }
 
@@ -4508,21 +4508,21 @@ static inline void ProcHammerObj(const u8 objoff) {
 // SM2MAIN:8772
 // Signature: [X] -> []
 static inline void ProcJumpCoin(const u8 objoff) {
-  if (Misc_State[objoff] == 1) {
+  if (Miscs[objoff].Misc_State == 1) {
     // JCoinRun
     const u8 in_r01 = 3;
     imposegravity_misc(objoff, 0, 0x50, in_r01, 6);
 
-    if (Misc_Y_Speed[objoff] == 5) {
-      Misc_State[objoff] += 1;
+    if (Miscs[objoff].Misc_Y_Speed == 5) {
+      Miscs[objoff].Misc_State += 1;
     }
   } else {
-    Misc_State[objoff] += 1;
+    Miscs[objoff].Misc_State += 1;
 
-    Misc_X[objoff] += ScrollAmount;
+    Miscs[objoff].Misc_X += ScrollAmount;
 
-    if (Misc_State[objoff] == 0x30) {
-      Misc_State[objoff] = 0;
+    if (Miscs[objoff].Misc_State == 0x30) {
+      Miscs[objoff].Misc_State = 0;
       return;
     }
   }
@@ -4538,11 +4538,11 @@ static inline void ProcJumpCoin(const u8 objoff) {
 // Signature: [] -> []
 void MiscObjectsCore(void) {
   for (int i = 8; i >= 0; i--) {
-    if (Misc_State[i] == 0) {
+    if (Miscs[i].Misc_State == 0) {
       continue;
     }
 
-    if ((i8)Misc_State[i] < 0) {
+    if ((i8) Miscs[i].Misc_State < 0) {
       ProcHammerObj(i);
     } else {
       ProcJumpCoin(i);
@@ -4965,25 +4965,25 @@ u8 CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
   JumpCoinMiscOffset = 8;
 
   for (int i = 8; i >= 6; i--) {
-    if (Misc_State[i] == 0) {
+    if (Miscs[i].Misc_State == 0) {
       JumpCoinMiscOffset = i;
       break;
     }
   }
 
-  Misc_X[JumpCoinMiscOffset] = Block_PageLoc2[sprdataoffset_ctrl] << 8;
-  Misc_X[JumpCoinMiscOffset] |= (mt_x * 16 + 5) & 0xff;
+  Miscs[JumpCoinMiscOffset].Misc_X = Block_PageLoc2[sprdataoffset_ctrl] << 8;
+  Miscs[JumpCoinMiscOffset].Misc_X |= (mt_x * 16 + 5) & 0xff;
 
-  Misc_Y[JumpCoinMiscOffset] = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
+  Miscs[JumpCoinMiscOffset].Misc_Y = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
 
   // NES note: carry quirk
   if (mt_x & 0x10) {
-    add_low_wraparound(&Misc_Y[JumpCoinMiscOffset], 1);
+    add_low_wraparound(&Miscs[JumpCoinMiscOffset].Misc_Y, 1);
   }
 
   // Inlined: JCoinC
-  Misc_Y_Speed[JumpCoinMiscOffset] = -5;
-  Misc_State[JumpCoinMiscOffset] = 1;
+  Miscs[JumpCoinMiscOffset].Misc_Y_Speed = -5;
+  Miscs[JumpCoinMiscOffset].Misc_State = 1;
   Square2SoundQueue = SOUND_SQ2_COIN;
   GiveOneCoin();
   CoinTallyFor1Ups += 1;
@@ -8902,15 +8902,15 @@ void PlayerHammerCollision(const u8 objoff) {
   const bool bVar2 = boundingbox_overlaps(&Player_BoundingBox, &Misc_BoundingBox[objoff]);
 
   if (bVar2) {
-    if (!Misc_Collision_Flag[objoff]) {
-      Misc_Collision_Flag[objoff] = true;
-      Misc_X_Speed[objoff] *= -1;
+    if (!Miscs[objoff].Misc_Collision_Flag) {
+      Miscs[objoff].Misc_Collision_Flag = true;
+      Miscs[objoff].Misc_X_Speed *= -1;
       if (StarInvincibleTimer == 0) {
         InjurePlayer();
       }
     }
   } else {
-    Misc_Collision_Flag[objoff] = false;
+    Miscs[objoff].Misc_Collision_Flag = false;
   }
 }
 
@@ -10537,10 +10537,10 @@ void GetMiscBoundBox(const u8 objoff) {
   expect_is_miscoff(objoff);
 
   // Inlined: BoundingBoxCore
-  const u8 ctrl = Misc_BoundBoxCtrl[objoff];
+  const u8 ctrl = Miscs[objoff].Misc_BoundBoxCtrl;
   struct SMB_boundingbox *bbox = &Misc_BoundingBox[objoff];
-  const u16 x = Misc_X[objoff];
-  const u16 y = Misc_Y[objoff];
+  const u16 x = Miscs[objoff].Misc_X;
+  const u16 y = Miscs[objoff].Misc_Y;
 
   // Every caller sets these values
   expect(Misc_Rel_XPos == ((x - ScreenLeft) & 0xff));
@@ -10552,7 +10552,7 @@ void GetMiscBoundBox(const u8 objoff) {
   if (objoff < 4) {
     x_quirk = Blocks[objoff].Block_X;
   } else {
-    x_quirk = Misc_X[objoff - 4];
+    x_quirk = Miscs[objoff - 4].Misc_X;
   }
 
   set_entity_boundingbox_helper(bbox, x, y, &BBOX_LOOKUP[ctrl], x_quirk);
@@ -10771,10 +10771,10 @@ void DrawHammer(const u8 objoff) {
     SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ | 3,
   };
 
-  const u8 sproff = Misc_SprDataOffset[objoff];
+  const u8 sproff = Miscs[objoff].Misc_SprDataOffset;
 
   u8 i;
-  if ((TimerControl == 0) && ((Misc_State[objoff] & 0x7f) == 1)) {
+  if ((TimerControl == 0) && ((Miscs[objoff].Misc_State & 0x7f) == 1)) {
     i = (FrameCounter >> 2) & 3;
   } else {
     i = 0;
@@ -10793,7 +10793,7 @@ void DrawHammer(const u8 objoff) {
   SPRITE_ATTR(sproff, 1) = attr_lookup[i];
 
   if ((Misc_OffscreenBits & 0xfc) != 0) {
-    Misc_State[objoff] = 0;
+    Miscs[objoff].Misc_State = 0;
 
     // Inlined: DumpTwoSpr
     SPRITE_Y(sproff, 0) = SPRITE_Y_OFFSCREEN;
@@ -10937,9 +10937,9 @@ void DrawLargePlatform(const u8 objoff) {
 void JCoinGfxHandler(const u8 objoff) {
   static const u8 jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
 
-  u8 bVar2 = Misc_SprDataOffset[objoff];
-  if (Misc_State[objoff] < 2) {
-    u8 bVar1 = (Misc_Y[objoff] & 0xff);
+  u8 bVar2 = Miscs[objoff].Misc_SprDataOffset;
+  if (Miscs[objoff].Misc_State < 2) {
+    u8 bVar1 = (Miscs[objoff].Misc_Y & 0xff);
     SPRITE_Y(bVar2, 0) = bVar1;
     SPRITE_Y(bVar2, 1) = bVar1 + 8;
     bVar1 = Misc_Rel_XPos;
@@ -10959,12 +10959,12 @@ void JCoinGfxHandler(const u8 objoff) {
     SPRITE_ATTR(bVar2, 1) = 0x82;
   } else {
     if ((FrameCounter & 1) == 0) {
-      sub_low_wraparound(&Misc_Y[objoff], 1);
+      sub_low_wraparound(&Miscs[objoff].Misc_Y, 1);
     }
 
     // Inlined: DumpTwoSpr
-    SPRITE_Y(bVar2, 0) = (Misc_Y[objoff] & 0xff);
-    SPRITE_Y(bVar2, 1) = (Misc_Y[objoff] & 0xff);
+    SPRITE_Y(bVar2, 0) = (Miscs[objoff].Misc_Y & 0xff);
+    SPRITE_Y(bVar2, 1) = (Miscs[objoff].Misc_Y & 0xff);
 
     const u8 bVar1 = Misc_Rel_XPos;
     SPRITE_X(bVar2, 0) = Misc_Rel_XPos;
@@ -12465,8 +12465,8 @@ void RelativeFireballPosition(const u8 objoff) {
 void RelativeMiscPosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  Misc_Rel_YPos = (Misc_Y[objoff] & 0xff);
-  Misc_Rel_XPos = (Misc_X[objoff] & 0xff) - (ScreenLeft & 0xff);
+  Misc_Rel_YPos = (Miscs[objoff].Misc_Y & 0xff);
+  Misc_Rel_XPos = (Miscs[objoff].Misc_X & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12533,8 +12533,8 @@ void GetBubbleOffscreenBits(const u8 objoff) {
 void GetMiscOffscreenBits(const u8 param_1) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Misc_X[param_1]);
-  const u8 ybits = GetYOffscreenBits(Misc_Y[param_1]);
+  const u8 xbits = GetXOffscreenBits(Miscs[param_1].Misc_X);
+  const u8 ybits = GetYOffscreenBits(Miscs[param_1].Misc_Y);
   Misc_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
