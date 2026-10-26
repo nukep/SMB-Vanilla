@@ -79,21 +79,21 @@ V_struct_begin(4, Blocks, struct SMB_block)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
-  V_soa_u8    (Misc_State)
-  V_soa_u16   (Misc_X)
-  V_soa_u16   (Misc_Y)
-  V_soa_i8    (Misc_X_Speed)
-  V_soa_i8    (Misc_Y_Speed)
-  V_soa_u8    (Misc_BoundBoxCtrl)
-  V_soa_u8    (HammerEnemyOffset)
-  V_soa_bool  (Misc_Collision_Flag)
-  V_soa_u8    (Misc_SprDataOffset)
+  V_soa_u8    (state)
+  V_soa_u16   (x)
+  V_soa_u16   (y)
+  V_soa_i8    (x_speed)
+  V_soa_i8    (y_speed)
+  V_soa_u8    (bbox_ctrl)
+  V_soa_u8    (hammerenemy_offset)
+  V_soa_bool  (collision_flag)
+  V_soa_u8    (sprdata_offset)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
-    V_soa_u8    (Misc_X_frac)
-    V_soa_u8    (Misc_Y_frac)
-    V_soa_i8    (Misc_Y_Speed_frac)
+    V_soa_u8    (x_frac)
+    V_soa_u8    (y_frac)
+    V_soa_i8    (y_speed_frac)
   }
 V_struct_end
 

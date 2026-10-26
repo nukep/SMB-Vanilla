@@ -2092,10 +2092,10 @@ void MushroomLedge(const u8 param_1) {
     MetatileBuffer[(u8)(mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
 
     // Bug workaround: In SMB1 World 4-3, the mushroom ledges attempt to draw the stems at y = 13 and beyond.
-    // This would access HammerEnemyOffset[0], which in this level is always either 0 or the stem metatile.
+    // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
     // There are no hammer bros in that level, but setting this ensures RAM tests pass.
     if (mt_y + 2 == 13) {
-      Miscs[0].HammerEnemyOffset = MT_MUSHROOMLEDGE_STEM_UNDER;
+      Miscs[0].hammerenemy_offset = MT_MUSHROOMLEDGE_STEM_UNDER;
       return;
     }
 

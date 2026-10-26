@@ -243,13 +243,13 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
 
     // mt_y = 14
 
-    XSOA(0x06BE, Miscs, Misc_Collision_Flag);
+    XSOA(0x06BE, Miscs, collision_flag);
     X(0x06BC, BrickCoinTimerFlag);
     X(0x06B7, JumpCoinMiscOffset);
 
     // mt_y = 13
 
-    XSOA(0x06AE, Miscs, HammerEnemyOffset);
+    XSOA(0x06AE, Miscs, hammerenemy_offset);
     XARRAY(0x06A1, MetatileBuffer);
     X(0x06A0, BlockBufferColumnPos);
 

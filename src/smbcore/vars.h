@@ -113,19 +113,19 @@ struct SMB_block {
 };
 
 struct SMB_misc {
-  u8 Misc_State;
-  u16 Misc_X;
-  u16 Misc_Y;
-  u8 Misc_Y_frac;
-  i8 Misc_X_Speed;
-  i8 Misc_Y_Speed;
-  i8 Misc_Y_Speed_frac;
-  u8 Misc_BoundBoxCtrl;
-  u8 Misc_X_frac;
-  struct SMB_boundingbox Misc_BoundingBox;
-  u8 HammerEnemyOffset;
-  bool Misc_Collision_Flag;
-  u8 Misc_SprDataOffset;
+  u8 state;
+  u16 x;
+  u16 y;
+  u8 y_frac;
+  i8 x_speed;
+  i8 y_speed;
+  i8 y_speed_frac;
+  u8 bbox_ctrl;
+  u8 x_frac;
+  struct SMB_boundingbox bbox;
+  u8 hammerenemy_offset;
+  bool collision_flag;
+  u8 sprdata_offset;
 };
 
 struct SMB_bubble {

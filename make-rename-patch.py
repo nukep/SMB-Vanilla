@@ -3,7 +3,7 @@ with open('from-to.txt', 'r') as f:
 
 lines = contents.split('\n')
 
-sname = 'Blocks'
+sname = 'Miscs'
 
 for line in lines:
     line = line.strip()
