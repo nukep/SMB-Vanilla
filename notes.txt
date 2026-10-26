@@ -65,4 +65,8 @@ Actors[i].Enemy_ID
 
 I have to update the spatch-smb script I have to include header files.
 
+There are aliases into enemy/actor fields.
+
+I should properly move these in.
+
 

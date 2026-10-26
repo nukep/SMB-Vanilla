@@ -7,16 +7,45 @@ fields = '''
   Enemy_MovingDir
 
   Enemy_X
-  Enemy_X_frac
+
+    Enemy_X_frac
+
+    RedPTroopaOrigXPos
+    YPlatformTopYPos
 
   Enemy_Y
-  Enemy_Y_frac
 
-  Enemy_X_Speed
+    Enemy_Y_frac
 
-  Enemy_Y_Speed
+    BowserFlamePRandomOfs
+    PiranhaPlantUpYPos
 
-  Enemy_Y_Speed_frac
+    Enemy_X_Speed
+
+    BlooperMoveSpeed
+    CheepCheepMoveMFlag
+    ExplosionGfxCounter
+    FirebarSpinState_Low
+    Jumpspring_FixedYPos
+    LakituMoveSpeed
+    PiranhaPlant_Y_Speed
+    RedPTroopaCenterYPos
+    XMoveSecondaryCounter
+    YPlatformCenterYPos
+
+    Enemy_Y_Speed
+
+    BlooperMoveCounter
+    ExplosionTimerCounter
+    FirebarSpinState_High
+    LakituMoveDirection
+    PiranhaPlant_MoveFlag
+    XMovePrimaryCounter
+
+    Enemy_Y_Speed_frac
+
+    CheepCheepOrigYPos
+    PiranhaPlantDownYPos
 
   Enemy_SprAttrib
 
@@ -36,6 +65,8 @@ fields = '''
   HammerBroJumpTimer
 
 '''
+
+# struct SMB_boundingbox Enemy_BoundingBox;
 
 fields = fields.split('\n')
 fields = [x for x in fields if x]

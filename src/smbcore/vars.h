@@ -17,27 +17,54 @@ struct SMB_actor {
   u8 Enemy_MovingDir;
 
   u16 Enemy_X;
-  u8 Enemy_X_frac;
+
+  union {
+    u8 Enemy_X_frac;
+
+    u8 RedPTroopaOrigXPos;
+    u8 YPlatformTopYPos;
+  };
 
   u16 Enemy_Y;
-  u8 Enemy_Y_frac;
+
+  union {
+    u8 Enemy_Y_frac;
+
+    u8 BowserFlamePRandomOfs;
+    u8 PiranhaPlantUpYPos;
+  };
 
   union {
     i8 Enemy_X_Speed;
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x58;
+
+    i8 BlooperMoveSpeed;
+    u8 CheepCheepMoveMFlag;
+    u8 ExplosionGfxCounter;
+    u8 FirebarSpinState_Low;
+    u8 Jumpspring_FixedYPos;
+    i8 LakituMoveSpeed;
+    i8 PiranhaPlant_Y_Speed;
+    u8 RedPTroopaCenterYPos;
+    u8 XMoveSecondaryCounter;
+    u8 YPlatformCenterYPos;
   };
 
   union {
     i8 Enemy_Y_Speed;
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0xA0;
+
+    u8 BlooperMoveCounter;
+    u8 ExplosionTimerCounter;
+    u8 FirebarSpinState_High;
+    u8 LakituMoveDirection;
+    u8 PiranhaPlant_MoveFlag;
+    u8 XMovePrimaryCounter;
   };
 
   union {
     i8 Enemy_Y_Speed_frac;
-    // temporary, just so it doesn't inherit the signedness
-    u8 Unsigned_0x434;
+
+    u8 CheepCheepOrigYPos;
+    u8 PiranhaPlantDownYPos;
   };
 
   u8 Enemy_SprAttrib;

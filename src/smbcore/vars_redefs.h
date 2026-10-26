@@ -35,19 +35,46 @@
 #define Enemy_MovingDir                  VAR_array(Enemy_MovingDir)
 
 #define Player_X_Speed                   VAR(Player_X_Speed)
+
+// union'd
 #define Enemy_X_Speed                    VAR_array(Enemy_X_Speed)
+#define BlooperMoveSpeed                 VAR_array(BlooperMoveSpeed)
+#define CheepCheepMoveMFlag              VAR_array(CheepCheepMoveMFlag)
+#define ExplosionGfxCounter              VAR_array(ExplosionGfxCounter)
+#define FirebarSpinState_Low             VAR_array(FirebarSpinState_Low)
+#define Jumpspring_FixedYPos             VAR_array(Jumpspring_FixedYPos)
+#define LakituMoveSpeed                  VAR_array(LakituMoveSpeed)
+#define PiranhaPlant_Y_Speed             VAR_array(PiranhaPlant_Y_Speed)
+#define RedPTroopaCenterYPos             VAR_array(RedPTroopaCenterYPos)
+#define XMoveSecondaryCounter            VAR_array(XMoveSecondaryCounter)
+#define YPlatformCenterYPos              VAR_array(YPlatformCenterYPos)
+
 #define Fireball_X_Speed                 VAR_array(Fireball_X_Speed)
 #define Block_X_Speed                    VAR_array(Block_X_Speed)
 #define Misc_X_Speed                     VAR_array(Misc_X_Speed)
 
 #define Player_Y_Speed                   VAR(Player_Y_Speed)
+
+// union'd
 #define Enemy_Y_Speed                    VAR_array(Enemy_Y_Speed)
+#define BlooperMoveCounter               VAR_array(BlooperMoveCounter)
+#define ExplosionTimerCounter            VAR_array(ExplosionTimerCounter)
+#define FirebarSpinState_High            VAR_array(FirebarSpinState_High)
+#define LakituMoveDirection              VAR_array(LakituMoveDirection)
+#define PiranhaPlant_MoveFlag            VAR_array(PiranhaPlant_MoveFlag)
+#define XMovePrimaryCounter              VAR_array(XMovePrimaryCounter)
+
 #define Fireball_Y_Speed                 VAR_array(Fireball_Y_Speed)
 #define Block_Y_Speed                    VAR_array(Block_Y_Speed)
 #define Misc_Y_Speed                     VAR_array(Misc_Y_Speed)
 
 #define Player_Y_Speed_frac              VAR(Player_Y_Speed_frac)
+
+// union'd
 #define Enemy_Y_Speed_frac               VAR_array(Enemy_Y_Speed_frac)
+#define CheepCheepOrigYPos               VAR_array(CheepCheepOrigYPos)
+#define PiranhaPlantDownYPos             VAR_array(PiranhaPlantDownYPos)
+
 #define Fireball_Y_Speed_frac            VAR_array(Fireball_Y_Speed_frac)
 #define Block_Y_Speed_frac               VAR_array(Block_Y_Speed_frac)
 #define Misc_Y_Speed_frac                VAR_array(Misc_Y_Speed_frac)
@@ -69,13 +96,17 @@
 #define Bubble_Y                         VAR_array(Bubble_Y)
 
 #define Player_Y_frac                    VAR(Player_Y_frac)
+
+// union'd
 #define Enemy_Y_frac                     VAR_array(Enemy_Y_frac)
+#define BowserFlamePRandomOfs            VAR_array(BowserFlamePRandomOfs)
+#define PiranhaPlantUpYPos               VAR_array(PiranhaPlantUpYPos)
+
 #define Fireball_Y_frac                  VAR_array(Fireball_Y_frac)
 #define Block_Y_frac                     VAR_array(Block_Y_frac)
 #define Misc_Y_frac                      VAR_array(Misc_Y_frac)
 #define Bubble_Y_frac                    VAR_array(Bubble_Y_frac)
 
-#define Unsigned_0xA0                    VAR_array(Unsigned_0xA0)
 #define rEF                              VAR(rEF)
 #define NoteLenLookupTblOfs              VAR(NoteLenLookupTblOfs)
 #define Square1SoundBuffer               VAR(Square1SoundBuffer)
@@ -156,12 +187,15 @@
 #define Block_Orig_XPos                  VAR_array(Block_Orig_XPos)
 #define AttributeBuffer                  VAR_array(AttributeBuffer)
 #define Player_X_frac                    VAR_array(Player_X_frac)
+
+// union'd
 #define Enemy_X_frac                     VAR_array(Enemy_X_frac)
+#define RedPTroopaOrigXPos               VAR_array(RedPTroopaOrigXPos)
+#define YPlatformTopYPos                 VAR_array(YPlatformTopYPos)
+
 #define Fireball_X_frac                  VAR_array(Fireball_X_frac)
 #define Block_X_frac                     VAR_array(Block_X_frac)
 #define Misc_X_frac                      VAR_array(Misc_X_frac)
-#define Unsigned_0x400                   VAR_array(Unsigned_0x400)
-#define Unsigned_0x434                   VAR_array(Unsigned_0x434)
 #define MaximumLeftSpeed                 VAR(MaximumLeftSpeed)
 #define MaximumRightSpeed                VAR(MaximumRightSpeed)
 #define Cannon_Or_Whirlpool_Offset       VAR(Cannon_Or_Whirlpool_Offset)
@@ -409,24 +443,6 @@
 #define VictoryDestPageLoc               FirebarSpinDirection[0]
 #define VictoryWalkControl               FirebarSpinDirection[1]
 
-#define BlooperMoveSpeed                 Enemy_X_Speed
-#define CheepCheepMoveMFlag              Unsigned_0x58
-#define ExplosionGfxCounter              Unsigned_0x58
-#define FirebarSpinState_Low             Unsigned_0x58
-#define Jumpspring_FixedYPos             Unsigned_0x58
-#define LakituMoveSpeed                  Enemy_X_Speed
-#define PiranhaPlant_Y_Speed             Enemy_X_Speed
-#define RedPTroopaCenterYPos             Unsigned_0x58
-#define XMoveSecondaryCounter            Unsigned_0x58
-#define YPlatformCenterYPos              Unsigned_0x58
-
-#define BlooperMoveCounter               Unsigned_0xA0
-#define ExplosionTimerCounter            Unsigned_0xA0
-#define FirebarSpinState_High            Unsigned_0xA0
-#define LakituMoveDirection              Unsigned_0xA0
-#define PiranhaPlant_MoveFlag            Unsigned_0xA0
-#define XMovePrimaryCounter              Unsigned_0xA0
-
 #define VRAM_Buffer1_Offset              VRAM_Data1[0]
 #define VRAM_Buffer1                     (VRAM_Data1 + 1)
 #define VRAM_Buffer2_Offset              VRAM_Data2[0]
@@ -438,14 +454,6 @@
 
 #define HammerThrowingTimer PlatformCollisionFlag
 
-#define RedPTroopaOrigXPos               Enemy_X_frac
-#define YPlatformTopYPos                 Enemy_X_frac
-
-#define BowserFlamePRandomOfs            Enemy_Y_frac
-#define PiranhaPlantUpYPos               Enemy_Y_frac
-
-#define CheepCheepOrigYPos               Unsigned_0x434
-#define PiranhaPlantDownYPos             Unsigned_0x434
 
 // the whirlpools reuse memory from the cannons (or vice-versa)
 #define Whirlpool_X                      Cannon_X
