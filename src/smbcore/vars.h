@@ -11,55 +11,63 @@ struct SMB_boundingbox {
 };
 
 struct SMB_player {
-  u8 state;
-  u8 facing_dir;
-  u8 moving_dir;
   u16 x;
   u16 y;
+  u8 x_frac;
   u8 y_frac;
+
+  u8 state;
+
+  u8 bbox_ctrl;
+  struct SMB_boundingbox bbox;
+
+  u8 sprdata_offset;
+
   i8 x_speed;
+  i8 x_speed_frac;
   i8 y_speed;
   i8 y_speed_frac;
-  u8 sprattrib;
-  u8 bbox_ctrl;
-  u8 x_frac;
+
+  u8 moving_dir;
   u8 collision_bits;
-  struct SMB_boundingbox bbox;
-  u8 sprdata_offset;
+  u8 sprattrib;
+
+  u8 facing_dir;
   u8 x_speed_absolute;
-  i8 x_speed_frac;
   bool change_size_flag;
   u8 anim_timer;
   u8 anim_timer_set;
   u8 anim_ctrl;
   u8 size;
-  bool crouching_flag;              // behaves as a boolean. values are 0 and 4 in the original, and is tested for 0/non-0
+  bool crouching_flag;
   u8 player_status;
 };
 
 struct SMB_actor {
   u8 flag;
   u8 id;
-  u8 state;
-  u8 moving_dir;
 
   u16 x;
-
+  u16 y;
   union {
     u8 x_frac;
 
     u8 redptroopa_orig_x;
     u8 yplatform_top_y;
   };
-
-  u16 y;
-
   union {
     u8 y_frac;
 
     u8 bowser_flame_rng;
     u8 piranha_plant_up_y;
   };
+
+  u8 state;
+
+  u8 bbox_ctrl;
+  struct SMB_boundingbox bbox;
+
+  u8 sprdata_offset;
 
   union {
     i8 x_speed;
@@ -94,6 +102,8 @@ struct SMB_actor {
     u8 piranha_plant_down_y;
   };
 
+  u8 moving_dir;
+  u8 collision_bits;
   u8 sprattrib;
 
   u8 floateynum_control;
@@ -103,11 +113,6 @@ struct SMB_actor {
   u8 floateynum_timer;
 
   u8 offscr_bits_masked;
-
-  u8 collision_bits;
-
-  u8 bbox_ctrl;
-  struct SMB_boundingbox bbox;
 
   u8 frame_timer;
   u8 hammerbro_jump_timer;
@@ -124,43 +129,51 @@ struct SMB_actor {
     u8 hammer_throwing_timer;
   };
 
-  u8 sprdata_offset;
-
   u8 interval_timer;
 };
 
 struct SMB_fireball {
-  u8 state;
   u16 x;
   u16 y;
+  u8 x_frac;
   u8 y_frac;
+
+  u8 state;
+
+  u8 bbox_ctrl;
+  struct SMB_boundingbox bbox;
+
+  u8 sprdata_offset;
+
   i8 x_speed;
   i8 y_speed;
   i8 y_speed_frac;
-  u8 bbox_ctrl;
-  u8 x_frac;
-  struct SMB_boundingbox bbox;
-  u8 sprdata_offset;
+
   bool bouncing_flag;
 };
 
 struct SMB_block {
-  u8 state;
   u16 x;
   u16 y;
+  u8 x_frac;
   u8 y_frac;
+
+  u8 state;
+
+  u8 sprdata_offset;
+
   i8 x_speed;
   i8 y_speed;
   i8 y_speed_frac;
-  u8 x_frac;
 
   u16 x_2;
   u16 y_2;
+  u8 x_frac_2;
   u8 y_frac_2;
+
   i8 x_speed_2;
   i8 y_speed_2;
   i8 y_speed_frac_2;
-  u8 x_frac_2;
 
   u8 orig_x;
   u8 orig_y;
@@ -168,24 +181,27 @@ struct SMB_block {
   u8 metatile;
   u8 pageloc2;
   u8 rep_flag;
-
-  u8 sprdata_offset;
 };
 
 struct SMB_misc {
-  u8 state;
   u16 x;
   u16 y;
+  u8 x_frac;
   u8 y_frac;
+
+  u8 state;
+
+  u8 bbox_ctrl;
+  struct SMB_boundingbox bbox;
+
+  u8 sprdata_offset;
+
   i8 x_speed;
   i8 y_speed;
   i8 y_speed_frac;
-  u8 bbox_ctrl;
-  u8 x_frac;
-  struct SMB_boundingbox bbox;
+
   u8 hammerenemy_offset;
   bool collision_flag;
-  u8 sprdata_offset;
 };
 
 struct SMB_bubble {
@@ -218,7 +234,6 @@ struct SMB_vars {
   // see GetPlayerColors() for more details
   u8 PatchCurrentPlayer;
 
-
   /* common ----------------------- */
   struct SMB_player Player;
   struct SMB_actor Actors[6];
@@ -226,7 +241,6 @@ struct SMB_vars {
   struct SMB_block Blocks[2];
   struct SMB_misc Miscs[9];
   struct SMB_bubble Bubbles[3];
-
   struct SMB_cannon Cannons[6];
 
   u8 FrameCounter;
