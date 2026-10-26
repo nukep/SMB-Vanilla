@@ -1708,9 +1708,9 @@ void Hole_Empty(const u8 param_1) {
 
     x -= 0x10;
 
-    Whirlpool_X[Cannon_Or_Whirlpool_Offset] = x;
+    Whirlpool_X(Cannon_Or_Whirlpool_Offset) = x;
 
-    Whirlpool_Length[Cannon_Or_Whirlpool_Offset] = (bVar2 + 2) * 0x10;
+    Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (bVar2 + 2) * 0x10;
 
     Cannon_Or_Whirlpool_Offset += 1;
     if (Cannon_Or_Whirlpool_Offset >= 5) {

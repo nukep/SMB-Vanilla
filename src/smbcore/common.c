@@ -4052,10 +4052,10 @@ void ProcessWhirlpools(void) {
   }
 
   for (int i = 4; i >= 0; i--) {
-    const u8 length = Whirlpool_Length[i];
+    const u8 length = Whirlpool_Length(i);
 
     const u16 player_x    = Player_X;
-    const u16 whirlpool_x = Whirlpool_X[i];
+    const u16 whirlpool_x = Whirlpool_X(i);
 
     if (whirlpool_x < 256) {
       continue;
