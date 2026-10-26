@@ -80,15 +80,15 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
         } \
         report_var(#name, movie_vars.name, compareto->name); \
       }
-#define CMPVAR_FIELD(name, idx, fname) \
-      if (movie_vars.name[idx].fname != compareto->name[idx].fname) { \
+#define CMPVAR_BBOX(sname, idx, name, fname) \
+      if (movie_vars.sname[idx].name.fname != compareto->sname[idx].name.fname) { \
         if (userdata->mode_failframe) { \
           userdata->failframe_result = framecounter - 1; \
           return false; \
         } \
         char namebuf[256]; \
-        snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s", #name, i, #fname); \
-        report_var(namebuf, movie_vars.name[idx].fname, compareto->name[idx].fname); \
+        snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s.%s", #sname, i, #name, #fname); \
+        report_var(namebuf, movie_vars.sname[idx].name.fname, compareto->sname[idx].name.fname); \
       }
 #define CMPVAR_ARRAY(name, len) \
       for (int i = 0; i < (len); i++) { \
@@ -189,24 +189,24 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       CMPVAR(Player_BoundingBox.br_y);
 
       for (int i = 0; i < 6; i++) {
-        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Enemy_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, tl_x);
+        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, tl_y);
+        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, br_x);
+        CMPVAR_BBOX(Actors, i, Enemy_BoundingBox, br_y);
       }
 
       for (int i = 0; i < 2; i++) {
-        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Fireball_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, tl_x);
+        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, tl_y);
+        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, br_x);
+        CMPVAR_BBOX(Fireballs, i, Fireball_BoundingBox, br_y);
       }
 
       for (int i = 0; i < 9; i++) {
-        CMPVAR_FIELD(Misc_BoundingBox, i, tl_x);
-        CMPVAR_FIELD(Misc_BoundingBox, i, tl_y);
-        CMPVAR_FIELD(Misc_BoundingBox, i, br_x);
-        CMPVAR_FIELD(Misc_BoundingBox, i, br_y);
+        CMPVAR_BBOX(Miscs, i, Misc_BoundingBox, tl_x);
+        CMPVAR_BBOX(Miscs, i, Misc_BoundingBox, tl_y);
+        CMPVAR_BBOX(Miscs, i, Misc_BoundingBox, br_x);
+        CMPVAR_BBOX(Miscs, i, Misc_BoundingBox, br_y);
       }
     }
 
