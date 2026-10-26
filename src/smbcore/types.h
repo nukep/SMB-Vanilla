@@ -229,6 +229,9 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
 #define X(addr, var) if (blockoff == (addr)-0x500) { return var; }
 #define XARRAY(addr, var) if (blockoff >= (addr)-0x500) { return var[blockoff - ((addr) - 0x500)]; }
 
+// struct-of-arrays access
+#define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return sname[blockoff - ((addr) - 0x500)].var; }
+
     // mt_y = 15
 
     X(0x06CF, DuplicateObj_Offset);
@@ -240,16 +243,17 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
 
     // mt_y = 14
 
-    XARRAY(0x06BE, Misc_Collision_Flag);
+    XSOA(0x06BE, Miscs, Misc_Collision_Flag);
     X(0x06BC, BrickCoinTimerFlag);
     X(0x06B7, JumpCoinMiscOffset);
 
     // mt_y = 13
 
-    XARRAY(0x06AE, HammerEnemyOffset);
+    XSOA(0x06AE, Miscs, HammerEnemyOffset);
     XARRAY(0x06A1, MetatileBuffer);
     X(0x06A0, BlockBufferColumnPos);
 
+#undef XSOA
 #undef XARRAY
 #undef X
 
