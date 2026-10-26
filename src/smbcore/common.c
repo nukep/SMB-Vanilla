@@ -189,14 +189,6 @@ static void imposegravity_fireball(const u8 idx, const bool do_subtract, const u
   );
 }
 
-static void imposegravity_block(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
-  add_gravity_helper(
-    &Blocks[idx].y, &Blocks[idx].y_frac,
-    &Blocks[idx].y_speed, &Blocks[idx].y_speed_frac,
-    do_subtract, add_by, sub_by, q
-  );
-}
-
 static void imposegravity_misc(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
     &Miscs[idx].y, &Miscs[idx].y_frac,
@@ -280,12 +272,17 @@ static void clear_zero_one_pages(void) {
     Fireballs[i].y = 0;
   }
 
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 2; i++) {
     Blocks[i].state = 0;
     Blocks[i].x_speed = 0;
     Blocks[i].y_speed = 0;
     Blocks[i].x = 0;
     Blocks[i].y = 0;
+
+    Blocks[i].x_speed_2 = 0;
+    Blocks[i].y_speed_2 = 0;
+    Blocks[i].x_2 = 0;
+    Blocks[i].y_2 = 0;
   }
 
   for (int i = 0; i < 9; i++) {
@@ -451,10 +448,14 @@ static void clear_objects_page(void) {
     Fireballs[i].y_speed_frac = 0;
   }
 
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 2; i++) {
     Blocks[i].x_frac = 0;
     Blocks[i].y_frac = 0;
     Blocks[i].y_speed_frac = 0;
+
+    Blocks[i].x_frac_2 = 0;
+    Blocks[i].y_frac_2 = 0;
+    Blocks[i].y_speed_frac_2 = 0;
   }
 
   for (int i = 0; i < 9; i++) {
@@ -5017,13 +5018,13 @@ void SpawnBrickChunks(const u8 param_1) {
   Blocks[param_1].y_speed = -6;
   Blocks[param_1].y_speed_frac = 0;
 
-  Blocks[param_1 + 2].x_speed = -16;
+  Blocks[param_1].x_speed_2 = -16;
 
-  Blocks[param_1 + 2].y_speed = -4;
-  Blocks[param_1 + 2].y_speed_frac = 0;
+  Blocks[param_1].y_speed_2 = -4;
+  Blocks[param_1].y_speed_frac_2 = 0;
 
-  Blocks[param_1 + 2].x = Blocks[param_1].x;
-  set_16_lo(&Blocks[param_1 + 2].y, Blocks[param_1].y + 8);
+  Blocks[param_1].x_2 = Blocks[param_1].x;
+  set_16_lo(&Blocks[param_1].y_2, Blocks[param_1].y + 8);
 }
 
 
@@ -5039,7 +5040,9 @@ void BlockObjectsCore(const u8 objoff) {
 
   if (bStack0000 == 1) {
     // Inlined: ImposeGravityBlock
-    imposegravity_block(objoff, 0, 0x50, 0, 8);
+    add_gravity_helper(&Blocks[objoff].y, &Blocks[objoff].y_frac,
+                       &Blocks[objoff].y_speed, &Blocks[objoff].y_speed_frac,
+                       0, 0x50, 0, 8);
 
     RelativeBlockPosition(objoff);
     GetBlockOffscreenBits(objoff);
@@ -5054,19 +5057,23 @@ void BlockObjectsCore(const u8 objoff) {
     return;
   } else {
     // Inlined: ImposeGravityBlock
-    imposegravity_block(objoff, 0, 0x50, 0, 8);
+    add_gravity_helper(&Blocks[objoff].y, &Blocks[objoff].y_frac,
+                       &Blocks[objoff].y_speed, &Blocks[objoff].y_speed_frac,
+                       0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
     add_16_8_frac_2(&Blocks[objoff].x, &Blocks[objoff].x_frac,
                     Blocks[objoff].x_speed * 16);
 
     // Inlined: ImposeGravityBlock
-    imposegravity_block(objoff + 2, 0, 0x50, 0, 8);
+    add_gravity_helper(&Blocks[objoff].y_2, &Blocks[objoff].y_frac_2,
+                       &Blocks[objoff].y_speed_2, &Blocks[objoff].y_speed_frac_2,
+                       0, 0x50, 0, 8);
 
     // Inlined: MoveObjectHorizontally
-    add_16_8_frac_2(&Blocks[objoff + 2].x,
-                    &Blocks[objoff + 2].x_frac,
-                    Blocks[objoff + 2].x_speed * 16);
+    add_16_8_frac_2(&Blocks[objoff].x_2,
+                    &Blocks[objoff].x_frac_2,
+                    Blocks[objoff].x_speed_2 * 16);
 
     RelativeBlockPosition(objoff);
     GetBlockOffscreenBits(objoff);
@@ -5076,8 +5083,8 @@ void BlockObjectsCore(const u8 objoff) {
       Blocks[objoff].state = bStack0000;
       return;
     }
-    if ((Blocks[objoff + 2].y & 0xff) > 0xf0) {
-      set_16_lo(&Blocks[objoff + 2].y, 0xf0);
+    if ((Blocks[objoff].y_2 & 0xff) > 0xf0) {
+      set_16_lo(&Blocks[objoff].y_2, 0xf0);
     }
     if ((Blocks[objoff].y & 0xff) < 0xf0) {
       Blocks[objoff].state = bStack0000;
@@ -10579,8 +10586,10 @@ void GetMiscBoundBox(const u8 objoff) {
   u16 x_quirk;
 
   // NES note: This is a likely oversight in the original
-  if (objoff < 4) {
+  if (objoff < 2) {
     x_quirk = Blocks[objoff].x;
+  } else if (objoff < 4) {
+    x_quirk = Blocks[objoff - 2].x_2;
   } else {
     x_quirk = Miscs[objoff - 4].x;
   }
@@ -12519,8 +12528,8 @@ void RelativeBlockPosition(const u8 objoff) {
   // Inlined: GetObjRelativePosition
   Block_Rel_YPos   = (Blocks[objoff].y & 0xff);
   Block_Rel_XPos   = (Blocks[objoff].x & 0xff) - (ScreenLeft & 0xff);
-  Block_Rel_YPos_2 = (Blocks[objoff + 2].y & 0xff);
-  Block_Rel_XPos_2 = (Blocks[objoff + 2].x & 0xff) - (ScreenLeft & 0xff);
+  Block_Rel_YPos_2 = (Blocks[objoff].y_2 & 0xff);
+  Block_Rel_XPos_2 = (Blocks[objoff].x_2 & 0xff) - (ScreenLeft & 0xff);
 }
 
 

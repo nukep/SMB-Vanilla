@@ -153,6 +153,14 @@ struct SMB_block {
   i8 y_speed;
   i8 y_speed_frac;
   u8 x_frac;
+
+  u16 x_2;
+  u16 y_2;
+  u8 y_frac_2;
+  i8 x_speed_2;
+  i8 y_speed_2;
+  i8 y_speed_frac_2;
+  u8 x_frac_2;
 };
 
 struct SMB_misc {
@@ -206,7 +214,7 @@ struct SMB_vars {
   struct SMB_player Player;
   struct SMB_actor Actors[6];
   struct SMB_fireball Fireballs[2];
-  struct SMB_block Blocks[4];
+  struct SMB_block Blocks[2];
   struct SMB_misc Miscs[9];
   struct SMB_bubble Bubbles[3];
 

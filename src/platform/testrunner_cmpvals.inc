@@ -71,18 +71,27 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
   }
 V_struct_end
 
-V_struct_begin(4, Blocks, struct SMB_block)
+V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_u8    (state)
   V_soa_u16   (x)
   V_soa_u16   (y)
   V_soa_i8    (x_speed)
   V_soa_i8    (y_speed)
 
+  V_soa_u16   (x_2)
+  V_soa_u16   (y_2)
+  V_soa_i8    (x_speed_2)
+  V_soa_i8    (y_speed_2)
+
   // Checked conditionally
   if (!drawing_titlescreen) {
     V_soa_u8    (x_frac)
     V_soa_u8    (y_frac)
     V_soa_i8    (y_speed_frac)
+
+    V_soa_u8    (x_frac_2)
+    V_soa_u8    (y_frac_2)
+    V_soa_i8    (y_speed_frac_2)
   }
 V_struct_end
 

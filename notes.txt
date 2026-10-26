@@ -146,3 +146,70 @@ The decrement timer subroutine just decrements all numbers in that memory range,
 But if it's always 0 (or just not read), it doesn't matter.
 
 
+All of these are length 2:
+u8 Block_Orig_XPos[2];
+u8 Block_Orig_YPos[2];
+u8 Block_BBuf_Low[2];
+u8 Block_Metatile[2];
+u8 Block_PageLoc2[2];
+u8 Block_RepFlag[2];
+
+All of them butt up to each other in the original memory layout,
+with the sole exception of Block_Orig_XPos.
+But because Orig_YPos does, it's reasonable to assume XPos is supposed to be length 2.
+
+Only read from BlockObjMT_Updater:
+Block_Orig_XPos
+Block_Orig_YPos
+Block_BBuf_Low
+Block_RepFlag
+
+Read from BlockObjMT_Updater and DrawBlock
+Block_Metatile
+
+Only read from CheckTopOfBlock:
+Block_PageLoc2
+
+When _is_ i >= 2 for Blocks[i]?
+I'm pretty sure it's just for the brick shattering, but I could be wrong.
+
+I'm gonna instrument...
+
+These are the only functions that use i >= 2:
+
+block >= 2: clear_objects_page
+block >= 2: clear_zero_one_pages
+block >= 2: imposegravity_block
+block >= 2: BlockObjectsCore
+block >= 2: GetMiscBoundBox
+block >= 2: RelativeBlockPosition
+block >= 2: SpawnBrickChunks
+
+BlockObjectsCore calls into imposegravity_block with objoff + 2:
+    imposegravity_block(objoff + 2, 0, 0x50, 0, 8);
+
+GetMiscBoundBox implements a quirk
+
+RelativeBlockPosition also adds 2:
+  Block_Rel_YPos_2 = (Blocks[objoff + 2].y & 0xff);
+  Block_Rel_XPos_2 = (Blocks[objoff + 2].x & 0xff) - (ScreenLeft & 0xff);
+
+SpawnBrickChunks adds 2:
+  Blocks[param_1 + 2].x_speed = -16;
+  Blocks[param_1 + 2].y_speed = -4;
+  Blocks[param_1 + 2].y_speed_frac = 0;
+  Blocks[param_1 + 2].x = Blocks[param_1].x;
+  set_16_lo(&Blocks[param_1 + 2].y, Blocks[param_1].y + 8);
+
+
+This behaves more like duplicating the fields, to be honest.
+
+e.g. if we have an "x" field, we'd also have an "x_2" field, or something.
+
+I'll try that out.
+
+RelativeBlockPosition reads the accumulated x/y values and sets other values
+that are eventually used for drawing.
+
+There are two extra "state" fields that are used, from 0x0028 to 0x0029.
+

@@ -49,7 +49,7 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
   V_soa_bool      (0x003A, bouncing_flag)
 V_struct_end
 
-V_struct_begin(4, Blocks, struct SMB_block)
+V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_u8        (0x0026, state)
   V_soa_u16       (0x0076, 0x008F, x)
   V_soa_u16       (0x00BE, 0x00D7, y)
@@ -58,6 +58,14 @@ V_struct_begin(4, Blocks, struct SMB_block)
   V_soa_i8        (0x00A8, y_speed)
   V_soa_i8        (0x043C, y_speed_frac)
   V_soa_u8        (0x0409, x_frac)
+
+  V_soa_u16       (0x0078, 0x0091, x_2)
+  V_soa_u16       (0x00C0, 0x00D9, y_2)
+  V_soa_u8        (0x0421, y_frac_2)
+  V_soa_i8        (0x0062, x_speed_2)
+  V_soa_i8        (0x00AA, y_speed_2)
+  V_soa_i8        (0x043E, y_speed_frac_2)
+  V_soa_u8        (0x040B, x_frac_2)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
