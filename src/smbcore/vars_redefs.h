@@ -462,7 +462,7 @@
 
 #define Alt_SprDataOffset                Block_SprDataOffset
 
-#define FrenzyEnemyTimer                 EnemyFrameTimer[5]
+#define FrenzyEnemyTimer                 Actors[5].EnemyFrameTimer
 
 #define GameTimerDisplay                 (TimerDigits + 3)
 
