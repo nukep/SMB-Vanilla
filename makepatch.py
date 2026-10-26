@@ -1,18 +1,10 @@
-struct_name = 'Miscs'
+struct_name = 'Bubbles'
 
 fields = '''
-  Misc_State
-  Misc_X
-  Misc_Y
-  Misc_Y_frac
-  Misc_X_Speed
-  Misc_Y_Speed
-  Misc_Y_Speed_frac
-  Misc_BoundBoxCtrl
-  Misc_X_frac
-  HammerEnemyOffset
-  Misc_Collision_Flag
-  Misc_SprDataOffset
+  Bubble_X
+  Bubble_Y
+  Bubble_Y_frac
+  Bubble_SprDataOffset
 '''
 
 # struct SMB_boundingbox Enemy_BoundingBox;

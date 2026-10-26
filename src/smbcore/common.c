@@ -297,8 +297,8 @@ static void clear_zero_one_pages(void) {
   }
 
   for (int i = 0; i < 3; i++) {
-    Bubble_X[i] = 0;
-    Bubble_Y[i] = 0;
+    Bubbles[i].Bubble_X = 0;
+    Bubbles[i].Bubble_Y = 0;
   }
 
   for (int i = 0; i < 5; i++) {
@@ -464,7 +464,7 @@ static void clear_objects_page(void) {
   }
 
   for (int i = 0; i < 3; i++) {
-    Bubble_Y_frac[i] = 0;
+    Bubbles[i].Bubble_Y_frac = 0;
   }
 
   MaximumLeftSpeed = 0;
@@ -574,7 +574,7 @@ static void clear_extra1(void) {
     Block_SprDataOffset[i] = 0;
   }
   for (int i = 0; i < 3; i++) {
-    Bubble_SprDataOffset[i] = 0;
+    Bubbles[i].Bubble_SprDataOffset = 0;
   }
   for (int i = 0; i < 2; i++) {
     Fireballs[i].FBall_SprDataOffset = 0;
@@ -1305,7 +1305,7 @@ void SpriteShuffler(void) {
     sprite_shuffler_helper(&Block_SprDataOffset[i], amount);
   }
   for (int i = 0; i < 3; i++) {
-    sprite_shuffler_helper(&Bubble_SprDataOffset[i], amount);
+    sprite_shuffler_helper(&Bubbles[i].Bubble_SprDataOffset, amount);
   }
   for (int i = 0; i < 2; i++) {
     sprite_shuffler_helper(&Fireballs[i].FBall_SprDataOffset, amount);
@@ -2390,9 +2390,9 @@ void SecondaryGameSetup(void) {
     // 54 58
     Block_SprDataOffset[i] = (9*6 + i*4)*4;
   }
-  Bubble_SprDataOffset[0] = 9*4;
-  Bubble_SprDataOffset[1] = 62*4;
-  Bubble_SprDataOffset[2] = 63*4;
+  Bubbles[0].Bubble_SprDataOffset = 9*4;
+  Bubbles[1].Bubble_SprDataOffset = 62*4;
+  Bubbles[2].Bubble_SprDataOffset = 63*4;
   Fireballs[0].FBall_SprDataOffset = 10*4;
   Fireballs[1].FBall_SprDataOffset = 11*4;
 
@@ -3884,7 +3884,7 @@ static inline void check_and_setup_bubble(const u8 param_1, const bool random, c
   bool setup_bubble = true;
 
   if (docheck) {
-    if ((Bubble_Y[param_1] & 0xff) != SPRITE_Y_OFFSCREEN) {
+    if ((Bubbles[param_1].Bubble_Y & 0xff) != SPRITE_Y_OFFSCREEN) {
       setup_bubble = false;
     } else if (AirBubbleTimer != 0) {
       return;
@@ -3904,27 +3904,27 @@ static inline void check_and_setup_bubble(const u8 param_1, const bool random, c
     // NES note: The carry flag causes the constant to be incremented by 1
     const u8 a = c ? (8 + 1) : 0;
 
-    Bubble_X[param_1] = Player_X;
+    Bubbles[param_1].Bubble_X = Player_X;
 
-    Bubble_X[param_1] += a;
+    Bubbles[param_1].Bubble_X += a;
 
-    Bubble_Y[param_1] = 0x0100 + ((Player_Y + 8) & 0xff);
+    Bubbles[param_1].Bubble_Y = 0x0100 + ((Player_Y + 8) & 0xff);
 
     AirBubbleTimer = air_bubble_timer;
   }
 
   // MoveBubl
 
-  const u16 old_y = Bubble_Y[param_1];
+  const u16 old_y = Bubbles[param_1].Bubble_Y;
 
-  sub_16_8_frac_2(&Bubble_Y[param_1], &Bubble_Y_frac[param_1],
+  sub_16_8_frac_2(&Bubbles[param_1].Bubble_Y, &Bubbles[param_1].Bubble_Y_frac,
                   bubble_mforce_data);
 
   // Quirk: keep high byte unmodified
-  set_16_hi(&Bubble_Y[param_1], old_y >> 8);
+  set_16_hi(&Bubbles[param_1].Bubble_Y, old_y >> 8);
 
-  if ((Bubble_Y[param_1] & 0xff) < 0x20) {
-    set_16_lo(&Bubble_Y[param_1], SPRITE_Y_OFFSCREEN);
+  if ((Bubbles[param_1].Bubble_Y & 0xff) < 0x20) {
+    set_16_lo(&Bubbles[param_1].Bubble_Y, SPRITE_Y_OFFSCREEN);
   }
 }
 
@@ -12073,7 +12073,7 @@ void DrawBubble(const u8 objoff) {
   u8 bVar1;
 
   if ((Player_Y >= 0x100 && Player_Y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
-    bVar1 = Bubble_SprDataOffset[objoff];
+    bVar1 = Bubbles[objoff].Bubble_SprDataOffset;
     SPRITE_X(bVar1, 0) = Bubble_Rel_XPos;
     SPRITE_Y(bVar1, 0) = Bubble_Rel_YPos;
     SPRITE_TILE(bVar1, 0) = STILE_BUBBLE;
@@ -12443,8 +12443,8 @@ void RelativePlayerPosition(void) {
 void RelativeBubblePosition(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  Bubble_Rel_YPos = (Bubble_Y[objoff] & 0xff);
-  Bubble_Rel_XPos = (Bubble_X[objoff] & 0xff) - (ScreenLeft & 0xff);
+  Bubble_Rel_YPos = (Bubbles[objoff].Bubble_Y & 0xff);
+  Bubble_Rel_XPos = (Bubbles[objoff].Bubble_X & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12521,8 +12521,8 @@ void GetFireballOffscreenBits(const u8 param_1) {
 void GetBubbleOffscreenBits(const u8 objoff) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Bubble_X[objoff]);
-  const u8 ybits = GetYOffscreenBits(Bubble_Y[objoff]);
+  const u8 xbits = GetXOffscreenBits(Bubbles[objoff].Bubble_X);
+  const u8 ybits = GetYOffscreenBits(Bubbles[objoff].Bubble_Y);
   Bubble_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
