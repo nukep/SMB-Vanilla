@@ -88,8 +88,11 @@ OffscreenBoundsCheck(objoff);
 SmallPlatformCollision(objoff);
     ProcLPlatCollisions
 MoveSmallPlatform(objoff);
+  MoveLiftPlatforms(param_1);
+  ChkSmallPlatCollision(param_1);
+    PositionPlayerOnS_Plat
 LargePlatformCollision(objoff);
-LargePlatformSubroutines(objoff);
+  ChkForPlayerC_LargeP(actor_state_get_raw(&Actors[objoff]), objoff);
 
 ProcLPlatCollisions sets the index of "i" (actor1) to platform_collision_flag.
 Is it ever read as an offset?

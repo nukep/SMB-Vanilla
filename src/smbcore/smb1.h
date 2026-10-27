@@ -691,13 +691,13 @@ void smb1_RightPlatform(u8 objoff);
 void smb1_MoveLargeLiftPlat(u8 param_1);
 #define MoveLargeLiftPlat smb1_MoveLargeLiftPlat
 
-void smb1_MoveSmallPlatform(u8 param_1);
+void smb1_MoveSmallPlatform(struct SMB_actor *actor);
 #define MoveSmallPlatform smb1_MoveSmallPlatform
 
-void smb1_MoveLiftPlatforms(u8 param_1);
+void smb1_MoveLiftPlatforms(struct SMB_actor *actor);
 #define MoveLiftPlatforms smb1_MoveLiftPlatforms
 
-void smb1_ChkSmallPlatCollision(u8 param_1);
+void smb1_ChkSmallPlatCollision(const struct SMB_actor *actor);
 #define ChkSmallPlatCollision smb1_ChkSmallPlatCollision
 
 void smb1_OffscreenBoundsCheck(struct SMB_actor *actor);
@@ -745,7 +745,7 @@ void smb1_ProcEnemyCollisions(u8 param_1,u8 param_2);
 void smb1_EnemyTurnAround(u8 param_1);
 #define EnemyTurnAround smb1_EnemyTurnAround
 
-void smb1_LargePlatformCollision(u8 param_1);
+void smb1_LargePlatformCollision(struct SMB_actor *actor);
 #define LargePlatformCollision smb1_LargePlatformCollision
 
 void smb1_SmallPlatformCollision(struct SMB_actor *actor);
@@ -754,7 +754,7 @@ void smb1_SmallPlatformCollision(struct SMB_actor *actor);
 void smb1_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struct SMB_actor *actor2);
 #define ProcLPlatCollisions smb1_ProcLPlatCollisions
 
-void smb1_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);
+void smb1_PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor);
 #define PositionPlayerOnS_Plat smb1_PositionPlayerOnS_Plat
 
 void smb1_PositionPlayerOnVPlat(u8 param_1);

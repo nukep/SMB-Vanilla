@@ -6954,7 +6954,7 @@ void RunSmallPlatform(const u8 objoff) {
   SmallPlatformCollision(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   DrawSmallPlatform(&Actors[objoff]);
-  MoveSmallPlatform(objoff);
+  MoveSmallPlatform(&Actors[objoff]);
   OffscreenBoundsCheck(&Actors[objoff]);
 }
 
@@ -6966,7 +6966,7 @@ void RunLargePlatform(const u8 objoff) {
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   LargePlatformBoundBox(&Actors[objoff]);
-  LargePlatformCollision(objoff);
+  LargePlatformCollision(&Actors[objoff]);
   if (TimerControl == 0) {
     LargePlatformSubroutines(objoff);
   }
@@ -8638,7 +8638,7 @@ void RightPlatform(const u8 objoff) {
 // SM2MAIN:a289
 // Signature: [X] -> []
 void MoveLargeLiftPlat(const u8 param_1) {
-  MoveLiftPlatforms(param_1);
+  MoveLiftPlatforms(&Actors[param_1]);
   ChkYPCollision(param_1);
 }
 
@@ -8646,37 +8646,37 @@ void MoveLargeLiftPlat(const u8 param_1) {
 // SMB:d655
 // SM2MAIN:a28f
 // Signature: [X] -> []
-void MoveSmallPlatform(const u8 param_1) {
-  MoveLiftPlatforms(param_1);
-  ChkSmallPlatCollision(param_1);
+void MoveSmallPlatform(struct SMB_actor *actor) {
+  MoveLiftPlatforms(actor);
+  ChkSmallPlatCollision(actor);
 }
 
 
 // SMB:d65b
 // SM2MAIN:a295
 // Signature: [X] -> []
-void MoveLiftPlatforms(const u8 param_1) {
+void MoveLiftPlatforms(struct SMB_actor *actor) {
   if (TimerControl != 0) {
     return;
   }
 
-  const u16 old_y = Actors[param_1].y;
+  const u16 old_y = actor->y;
 
-  add_16_8_frac(&Actors[param_1].y, &Actors[param_1].y_frac,
-                Actors[param_1].y_speed,
-                Actors[param_1].y_speed_frac);
+  add_16_8_frac(&actor->y, &actor->y_frac,
+                actor->y_speed,
+                actor->y_speed_frac);
 
   // Quirk: keep high byte unmodified
-  set_16_hi(&Actors[param_1].y, old_y >> 8);
+  set_16_hi(&actor->y, old_y >> 8);
 }
 
 
 // SMB:d671
 // SM2MAIN:a2ab
 // Signature: [X] -> []
-void ChkSmallPlatCollision(const u8 param_1) {
-  if (Actors[param_1].platform_collision_flag != 0) {
-    PositionPlayerOnS_Plat(Actors[param_1].platform_collision_flag, param_1);
+void ChkSmallPlatCollision(const struct SMB_actor *actor) {
+  if (actor->platform_collision_flag != 0) {
+    PositionPlayerOnS_Plat(actor->platform_collision_flag, actor);
   }
 }
 
@@ -9460,18 +9460,19 @@ void EnemyTurnAround(const u8 param_1) {
 }
 
 
-static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff);
+static inline void ChkForPlayerC_LargeP(const struct SMB_actor *actor1, struct SMB_actor *actor2);
 
 // SMB:db45
 // SM2MAIN:a7ba
 // Signature: [X] -> []
-void LargePlatformCollision(const u8 objoff) {
-  Actors[objoff].platform_collision_flag = 0xff;
-  if ((TimerControl == 0) && (actor_state_get_raw(&Actors[objoff]) < 0x80)) {
-    if (actor_is(&Actors[objoff], A_LARGEPLATFORM_BALANCE)) {
-      ChkForPlayerC_LargeP(actor_state_get_raw(&Actors[objoff]), objoff);
+void LargePlatformCollision(struct SMB_actor *actor) {
+  actor->platform_collision_flag = 0xff;
+  if ((TimerControl == 0) && (actor_state_get_raw(actor) < 0x80)) {
+    if (actor_is(actor, A_LARGEPLATFORM_BALANCE)) {
+      ChkForPlayerC_LargeP(&Actors[actor_state_get_raw(actor)],
+                           actor);
     }
-    ChkForPlayerC_LargeP(objoff, objoff);
+    ChkForPlayerC_LargeP(actor, actor);
   }
 }
 
@@ -9479,19 +9480,19 @@ void LargePlatformCollision(const u8 objoff) {
 // SMB:db5f
 // SM2MAIN:a7d4
 // Signature: [X, r08] -> []
-static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
+static inline void ChkForPlayerC_LargeP(const struct SMB_actor *actor1, struct SMB_actor *actor2) {
   if (CheckPlayerVertical()) {
     return;
   }
 
   // Inlined: GetEnemyBoundBoxOfs
 
-  const u8 bVar1 = (Actors[param_1].y & 0xff);
+  const u8 bVar1 = (actor1->y & 0xff);
   // Inlined: PlayerCollisionCore
   const bool bVar3 = boundingbox_overlaps(&Player.bbox,
-                                          &Actors[param_1].bbox);
+                                          &actor1->bbox);
   if (bVar3) {
-    ProcLPlatCollisions(&Actors[param_1], bVar1, &Actors[objoff]);
+    ProcLPlatCollisions(actor1, bVar1, actor2);
   }
 }
 
@@ -9559,11 +9560,11 @@ void ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struc
 // SMB:dc19
 // SM2MAIN:a88e
 // Signature: [A, X] -> []
-void PositionPlayerOnS_Plat(const u8 param_1, const u8 param_2) {
+void PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor) {
   expect(param_1 == 1 || param_1 == 2);
 
-  if ((GameEngineSubroutine != GR_UNK_11) && ((Actors[param_2].y >> 8) == 1)) {
-    u16 ypos = Actors[param_2].y;
+  if ((GameEngineSubroutine != GR_UNK_11) && ((actor->y >> 8) == 1)) {
+    u16 ypos = actor->y;
     if (param_1 == 1) {
       add_low_wraparound(&ypos, 0x80);
     }
