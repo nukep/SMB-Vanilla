@@ -652,7 +652,7 @@ void smb1_AwardTimerCastle(void);
 void smb1_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb1_EndAreaPoints
 
-void smb1_DrawStarFlag(u8 param_1);
+void smb1_DrawStarFlag(const struct SMB_actor *actor);
 #define DrawStarFlag smb1_DrawStarFlag
 
 void smb1_MovePiranhaPlant(u8 param_1);
@@ -865,13 +865,13 @@ void smb1_DrawHammer(struct SMB_misc *misc);
 void smb1_FlagpoleGfxHandler(u8 param_1);
 #define FlagpoleGfxHandler smb1_FlagpoleGfxHandler
 
-void smb1_DrawLargePlatform(u8 param_1);
+void smb1_DrawLargePlatform(const struct SMB_actor *actor);
 #define DrawLargePlatform smb1_DrawLargePlatform
 
 void smb1_JCoinGfxHandler(struct SMB_misc *misc);
 #define JCoinGfxHandler smb1_JCoinGfxHandler
 
-void smb1_DrawPowerUp(u8 objoff);
+void smb1_DrawPowerUp(struct SMB_actor *actor);
 #define DrawPowerUp smb1_DrawPowerUp
 
 void smb1_EnemyGfxHandler(struct SMB_actor *actor);
@@ -898,7 +898,7 @@ void smb1_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 void smb1_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
 #define DrawExplosion_Fireworks smb1_DrawExplosion_Fireworks
 
-void smb1_DrawSmallPlatform(u8 param_1);
+void smb1_DrawSmallPlatform(const struct SMB_actor *actor);
 #define DrawSmallPlatform smb1_DrawSmallPlatform
 
 void smb1_DrawBubble(const struct SMB_bubble *bubble);

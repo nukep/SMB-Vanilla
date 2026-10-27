@@ -648,7 +648,7 @@ void smb2j_AwardTimerCastle(void);
 void smb2j_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb2j_EndAreaPoints
 
-void smb2j_DrawStarFlag(u8 param_1);
+void smb2j_DrawStarFlag(const struct SMB_actor *actor);
 #define DrawStarFlag smb2j_DrawStarFlag
 
 void smb2j_MovePiranhaPlant(u8 param_1);
@@ -864,13 +864,13 @@ void smb2j_DrawHammer(struct SMB_misc *misc);
 void smb2j_FlagpoleGfxHandler(u8 param_1);
 #define FlagpoleGfxHandler smb2j_FlagpoleGfxHandler
 
-void smb2j_DrawLargePlatform(u8 param_1);
+void smb2j_DrawLargePlatform(const struct SMB_actor *actor);
 #define DrawLargePlatform smb2j_DrawLargePlatform
 
 void smb2j_JCoinGfxHandler(struct SMB_misc *misc);
 #define JCoinGfxHandler smb2j_JCoinGfxHandler
 
-void smb2j_DrawPowerUp(u8 objoff);
+void smb2j_DrawPowerUp(struct SMB_actor *actor);
 #define DrawPowerUp smb2j_DrawPowerUp
 
 void smb2j_EnemyGfxHandler(struct SMB_actor *actor);
@@ -897,7 +897,7 @@ void smb2j_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 void smb2j_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
 #define DrawExplosion_Fireworks smb2j_DrawExplosion_Fireworks
 
-void smb2j_DrawSmallPlatform(u8 param_1);
+void smb2j_DrawSmallPlatform(const struct SMB_actor *actor);
 #define DrawSmallPlatform smb2j_DrawSmallPlatform
 
 void smb2j_DrawBubble(const struct SMB_bubble *bubble);

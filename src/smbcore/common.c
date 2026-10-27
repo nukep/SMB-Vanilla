@@ -4698,6 +4698,8 @@ void PowerUpObjHandler(const u8 objoff) {
   // Original signature: [] -> []
   // Note: This port accepts an objoff argument. The original hard-coded "5".
 
+  expect_is_powerupoff(objoff);
+
   if (actor_state_get_raw(&Actors[objoff]) == 0) {
     return;
   }
@@ -4757,7 +4759,7 @@ void PowerUpObjHandler(const u8 objoff) {
   RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyOffscreenBits(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
-  DrawPowerUp(objoff);
+  DrawPowerUp(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
   OffscreenBoundsCheck(objoff);
 }
@@ -6951,7 +6953,7 @@ void RunSmallPlatform(const u8 objoff) {
   SmallPlatformBoundBox(&Actors[objoff]);
   SmallPlatformCollision(objoff);
   RelativeEnemyPosition(&Actors[objoff]);
-  DrawSmallPlatform(objoff);
+  DrawSmallPlatform(&Actors[objoff]);
   MoveSmallPlatform(objoff);
   OffscreenBoundsCheck(objoff);
 }
@@ -6969,7 +6971,7 @@ void RunLargePlatform(const u8 objoff) {
     LargePlatformSubroutines(objoff);
   }
   RelativeEnemyPosition(&Actors[objoff]);
-  DrawLargePlatform(objoff);
+  DrawLargePlatform(&Actors[objoff]);
   OffscreenBoundsCheck(objoff);
 }
 
@@ -8120,12 +8122,12 @@ void RunStarFlagObj(const u8 objoff) {
     // RaiseFlagSetoffFWorks(objoff);
     if ((Actors[objoff].y & 0xff) >= 0x72) {
       sub_low_wraparound(&Actors[objoff].y, 1);
-      DrawStarFlag(objoff);
+      DrawStarFlag(&Actors[objoff]);
     } else if ((FireworksCounter != 0) && (FireworksCounter < 0x80)) {
       EnemyFrenzyBuffer = A_FIREWORKS;
-      DrawStarFlag(objoff);
+      DrawStarFlag(&Actors[objoff]);
     } else {
-      DrawStarFlag(objoff);
+      DrawStarFlag(&Actors[objoff]);
       Actors[objoff].interval_timer = 6;
       StarFlagTaskControl = STARFLAGTASK_UNK_4;
     }
@@ -8134,7 +8136,7 @@ void RunStarFlagObj(const u8 objoff) {
   if (param_1 == STARFLAGTASK_UNK_4) {
     // DelayToAreaEnd(objoff);
 
-    DrawStarFlag(objoff);
+    DrawStarFlag(&Actors[objoff]);
     if ((Actors[objoff].interval_timer == 0) && (EventMusicBuffer == 0)) {
       StarFlagTaskControl = STARFLAGTASK_UNK_5;
     }
@@ -8256,13 +8258,13 @@ void EndAreaPoints(i32 amount) {
 // SMB:d365
 // SM2MAIN:9f91
 // Signature: [X] -> []
-void DrawStarFlag(const u8 objoff) {
+void DrawStarFlag(const struct SMB_actor *actor) {
   static const u8 xpos_lookup[4] = { 0, 8, 0, 8 };
   static const u8 ypos_lookup[4] = { 0, 0, 8, 8 };
   static const u8 tile_lookup[4] = { STILE_FLAG_TL, STILE_FLAG_TR, STILE_FLAG_BL, STILE_FLAG_BR };
 
-  RelativeEnemyPosition(&Actors[objoff]);
-  const u8 bVar2 = Actors[objoff].sprdata_offset;
+  RelativeEnemyPosition(actor);
+  const u8 bVar2 = actor->sprdata_offset;
 
   for (int i = 0; i < 4; i++) {
     SPRITE_X_semistrict(bVar2, 3-i)    = Enemy_Rel_XPos + xpos_lookup[i];
@@ -10923,15 +10925,15 @@ void FlagpoleGfxHandler(const u8 objoff) {
 // SMB:e5c8
 // SM2MAIN:b26e
 // Signature: [X] -> []
-void DrawLargePlatform(const u8 objoff) {
-  const u8 sproff1 = Actors[objoff].sprdata_offset;
+void DrawLargePlatform(const struct SMB_actor *actor) {
+  const u8 sproff1 = actor->sprdata_offset;
 
   // Inlined: SixSpriteStacker
   for (int i = 0; i < 6; i++) {
     SPRITE_X_strict(sproff1, i) = Enemy_Rel_XPos + i*8;
   }
 
-  const u8 ypos = (Actors[objoff].y & 0xff);
+  const u8 ypos = (actor->y & 0xff);
 
   // Inlined: DumpFourSpr
   SPRITE_Y(sproff1, 0) = ypos;
@@ -10944,7 +10946,7 @@ void DrawLargePlatform(const u8 objoff) {
     bVar11 = SPRITE_Y_OFFSCREEN;
   }
 
-  const u8 bVar3 = Actors[objoff].sprdata_offset;
+  const u8 bVar3 = actor->sprdata_offset;
 
   // NES note: If the offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpSixSpr.
@@ -10962,8 +10964,8 @@ void DrawLargePlatform(const u8 objoff) {
     SPRITE_ATTR(bVar3, i) = 2;
   }
 
-  const u8 xoffscrbits = GetXOffscreenBits(Actors[objoff].x);
-  const u8 bVar1 = Actors[objoff].sprdata_offset;
+  const u8 xoffscrbits = GetXOffscreenBits(actor->x);
+  const u8 bVar1 = actor->sprdata_offset;
 
   // NES version is unrolled. We rolled up the loop in this port
   for (int i = 0; i < 6; i++) {
@@ -11031,11 +11033,10 @@ void JCoinGfxHandler(struct SMB_misc *misc) {
 
 // SMB:e6d2
 // SM2MAIN:b37d
-void DrawPowerUp(const u8 objoff) {
+void DrawPowerUp(struct SMB_actor *actor) {
   // Original signature: [] -> []
   // Note: This port accepts an objoff argument. The original hard-coded "5".
 
-  expect_is_powerupoff(objoff);
 
   static const u8 tiles[_POWERUP_NUM][4] = {
     { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // regular mushroom
@@ -11050,19 +11051,19 @@ void DrawPowerUp(const u8 objoff) {
 
   static const u8 palettes[] = { 2, 1, 2, 1, 3 };
 
-  const u8 sproff = Actors[objoff].sprdata_offset;
+  const u8 sproff = actor->sprdata_offset;
 
   {
     // Inlined: DrawOneSpriteRow
 
-    const u8 left_tileidx_1  = tiles[Actors[objoff].powerup_type][0];
-    const u8 right_tileidx_1 = tiles[Actors[objoff].powerup_type][1];
-    const u8 left_tileidx_2  = tiles[Actors[objoff].powerup_type][2];
-    const u8 right_tileidx_2 = tiles[Actors[objoff].powerup_type][3];
+    const u8 left_tileidx_1  = tiles[actor->powerup_type][0];
+    const u8 right_tileidx_1 = tiles[actor->powerup_type][1];
+    const u8 left_tileidx_2  = tiles[actor->powerup_type][2];
+    const u8 right_tileidx_2 = tiles[actor->powerup_type][3];
 
     const u8 xpos = Enemy_Rel_XPos;
     const u8 ypos = Enemy_Rel_YPos + 8;
-    const u8 attrs = palettes[Actors[objoff].powerup_type] | Actors[objoff].sprattrib;
+    const u8 attrs = palettes[actor->powerup_type] | actor->sprattrib;
 
     const bool flip_horz = false;
 
@@ -11070,12 +11071,12 @@ void DrawPowerUp(const u8 objoff) {
     draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
   }
 
-  expect(is_powerup_valid(Actors[objoff].powerup_type));
+  expect(is_powerup_valid(actor->powerup_type));
 
-  if (Actors[objoff].powerup_type == POWERUP_FIREFLOWER) {
+  if (actor->powerup_type == POWERUP_FIREFLOWER) {
     // Flicker the powerup by cycling its palette
 
-    const u8 attrs = ((FrameCounter >> 1) & 3) | Actors[objoff].sprattrib;
+    const u8 attrs = ((FrameCounter >> 1) & 3) | actor->sprattrib;
 
     // Only flicker the top half of the fire flower
     SPRITE_ATTR(sproff, 0) = attrs;
@@ -11086,10 +11087,10 @@ void DrawPowerUp(const u8 objoff) {
     SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
   }
 
-  if (Actors[objoff].powerup_type == POWERUP_STAR) {
+  if (actor->powerup_type == POWERUP_STAR) {
     // Flicker the powerup by cycling its palette
 
-    const u8 attrs = ((FrameCounter >> 1) & 3) | Actors[objoff].sprattrib;
+    const u8 attrs = ((FrameCounter >> 1) & 3) | actor->sprattrib;
 
     SPRITE_ATTR(sproff, 0) = attrs;
     SPRITE_ATTR(sproff, 1) = attrs;
@@ -11101,7 +11102,7 @@ void DrawPowerUp(const u8 objoff) {
     SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
   }
 
-  SprObjectOffscrChk(&Actors[objoff]);
+  SprObjectOffscrChk(actor);
 }
 
 
@@ -12062,8 +12063,8 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 param_2) {
 // SMB:ed66
 // SM2MAIN:ba41
 // Signature: [X] -> []
-void DrawSmallPlatform(const u8 objoff) {
-  const u8 bVar2 = Actors[objoff].sprdata_offset;
+void DrawSmallPlatform(const struct SMB_actor *actor) {
+  const u8 bVar2 = actor->sprdata_offset;
 
   // NES note: If the offset is 254 or 255, this wraparounds the sprite page
   // because it's incremented before passing to DumpSixSpr.
@@ -12083,7 +12084,7 @@ void DrawSmallPlatform(const u8 objoff) {
   SPRITE_X(bVar2, 4) = bVar1 + 8;
   SPRITE_X(bVar2, 2) = bVar1 + 0x10;
   SPRITE_X(bVar2, 5) = bVar1 + 0x10;
-  u8 bStack0000 = (Actors[objoff].y & 0xff);
+  u8 bStack0000 = (actor->y & 0xff);
   bVar1 = bStack0000;
   if (bStack0000 < 0x20) {
     bVar1 = SPRITE_Y_OFFSCREEN;

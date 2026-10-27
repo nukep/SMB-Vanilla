@@ -75,3 +75,14 @@ MoveD_EnemyVertically(objoff);
 MoveEnemyHorizontally(objoff);
 EnemyGfxHandler(objoff);
   SprObjectOffscrChk
+
+Next up:
+
+DrawFirebar_Collision
+DrawStarFlag
+DrawVine
+DrawLargePlatform
+DrawPowerUp
+DrawFirebar
+DrawExplosion_Fireworks
+DrawSmallPlatform
