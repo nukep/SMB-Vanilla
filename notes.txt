@@ -175,3 +175,18 @@ smb1:  void ChkToStunEnemies(const u8 actor_id, const u8 param_2)
 smb2j: void ChkToStunEnemies(const u8 param_1)
 
 
+Look at this again:
+PowerUpObjHandler
+  PlayerEnemyCollision(objoff);
+    HandlePowerUpCollision(objoff);
+    EnemyFacePlayer(objoff)
+    EnemyTurnAround(objoff);
+    SetBounce(objoff);
+
+There was an old check for objoff in PlayerEnemyCollision.
+I removed it because it'd break our pointer approach anyway:
+  // NES note: SetBounce could overwrite the enemy id if it misbehaves
+  // I'm not sure if this is achievable
+  expect(objoff != 0x9f - 0x16);
+
+

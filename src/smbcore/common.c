@@ -4407,7 +4407,7 @@ void BulletBillHandler(const u8 objoff) {
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
-  PlayerEnemyCollision(objoff);
+  PlayerEnemyCollision(&Actors[objoff]);
   // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
   expect(objoff < 0xeb - 0xcf);
   EnemyGfxHandler(&Actors[objoff]);
@@ -4694,26 +4694,24 @@ void PwrUpJmp(void) {
 
 // SMB:bc85
 // SM2MAIN:883e
-void PowerUpObjHandler(const u8 objoff) {
+void PowerUpObjHandler(struct SMB_actor *actor) {
   // Original signature: [] -> []
   // Note: This port accepts an objoff argument. The original hard-coded "5".
 
-  expect_is_powerupoff(objoff);
-
-  if (actor_state_get_raw(&Actors[objoff]) == 0) {
+  if (actor_state_get_raw(actor) == 0) {
     return;
   }
 
-  if (actor_state_powerup_is_emerged(&Actors[objoff])) {
+  if (actor_state_powerup_is_emerged(actor)) {
     if (TimerControl == 0) {
 
       // NES note: The original SMB2J checks for powerup_type == 5,
       // but it doesn't exist.
       // This port ignores it.
 
-      expect(is_powerup_valid(Actors[objoff].powerup_type));
+      expect(is_powerup_valid(actor->powerup_type));
 
-      switch (Actors[objoff].powerup_type) {
+      switch (actor->powerup_type) {
         case POWERUP_MUSHROOM:
         case POWERUP_1UP:
 #ifdef SMB2J_MODE
@@ -4721,33 +4719,33 @@ void PowerUpObjHandler(const u8 objoff) {
 #endif
           // Sliding
 
-          MoveNormalEnemy(&Actors[objoff]);
-          EnemyToBGCollisionDet(&Actors[objoff]);
+          MoveNormalEnemy(actor);
+          EnemyToBGCollisionDet(actor);
           break;
 
         case POWERUP_STAR:
           // Bouncing
 
-          MoveJumpingEnemy(&Actors[objoff]);
-          EnemyJump(&Actors[objoff]);
+          MoveJumpingEnemy(actor);
+          EnemyJump(actor);
           break;
       }
     }
   } else {
-    u8 counter = actor_state_get_raw(&Actors[objoff]);
+    u8 counter = actor_state_get_raw(actor);
 
     if ((FrameCounter & 3) == 0) {
-      sub_low_wraparound(&Actors[objoff].y, 1);
+      sub_low_wraparound(&actor->y, 1);
 
       if (counter > 0x10) {
         counter = 0x80;
-        Actors[objoff].x_speed = 0x10;
-        actor_state_powerup_set_emerged(&Actors[objoff]);
-        Actors[objoff].sprattrib = 0;
-        Actors[objoff].moving_dir = DIR_RIGHT;
+        actor->x_speed = 0x10;
+        actor_state_powerup_set_emerged(actor);
+        actor->sprattrib = 0;
+        actor->moving_dir = DIR_RIGHT;
       } else {
         counter += 1;
-        actor_state_set_raw(&Actors[objoff], counter);
+        actor_state_set_raw(actor, counter);
       }
     }
 
@@ -4756,12 +4754,12 @@ void PowerUpObjHandler(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(&Actors[objoff]);
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  GetEnemyBoundBox(&Actors[objoff]);
-  DrawPowerUp(&Actors[objoff]);
-  PlayerEnemyCollision(objoff);
-  OffscreenBoundsCheck(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
+  GetEnemyOffscreenBits(actor);
+  GetEnemyBoundBox(actor);
+  DrawPowerUp(actor);
+  PlayerEnemyCollision(actor);
+  OffscreenBoundsCheck(actor);
 }
 
 
@@ -6751,8 +6749,8 @@ void RunEnemyObjectsCore(const u8 objoff) {
   if (param_1 == 0x1a) {
     // NES note: Power ups are always set to index 5.
     // The original makes this assumption in PowerUpObjHandler
-    expect(objoff == 5);
-    PowerUpObjHandler(objoff);
+    expect_is_powerupoff(objoff);
+    PowerUpObjHandler(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x1b) {
@@ -6811,7 +6809,7 @@ void RunNormalEnemies(const u8 objoff) {
 
   EnemyToBGCollisionDet(&Actors[objoff]);
   EnemiesCollision(objoff);
-  PlayerEnemyCollision(objoff);
+  PlayerEnemyCollision(&Actors[objoff]);
   if (TimerControl == 0) {
     EnemyMovementSubs(objoff);
   }
@@ -6930,7 +6928,7 @@ void RunBowserFlame(const u8 objoff) {
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
-  PlayerEnemyCollision(objoff);
+  PlayerEnemyCollision(&Actors[objoff]);
   OffscreenBoundsCheck(&Actors[objoff]);
 }
 
@@ -7969,7 +7967,7 @@ void BowserGfxHandler(const u8 objoff) {
   if (actor_state_is_bowser_normal(&Actors[objoff])) {
     Actors[objoff].bbox_ctrl = 10;
     GetEnemyBoundBox(&Actors[objoff]);
-    PlayerEnemyCollision(objoff);
+    PlayerEnemyCollision(&Actors[objoff]);
   }
 
   const u8 dup_objoff = DuplicateObj_Offset;
@@ -7990,7 +7988,7 @@ void BowserGfxHandler(const u8 objoff) {
   if (actor_state_is_bowser_normal(&Actors[dup_objoff])) {
     Actors[dup_objoff].bbox_ctrl = 10;
     GetEnemyBoundBox(&Actors[dup_objoff]);
-    PlayerEnemyCollision(dup_objoff);
+    PlayerEnemyCollision(&Actors[dup_objoff]);
   }
 }
 
@@ -8964,29 +8962,27 @@ void PlayerHammerCollision(struct SMB_misc *misc) {
 // SMB:d800
 // SM2MAIN:a44f
 // Signature: [X] -> []
-void HandlePowerUpCollision(const u8 objoff) {
-  expect_is_powerupoff(objoff);
-
+void HandlePowerUpCollision(struct SMB_actor *actor) {
   // note: the caller always set X to r08
 
-  EraseEnemyObject(&Actors[objoff]);
+  EraseEnemyObject(actor);
 
-  expect(is_powerup_valid(Actors[objoff].powerup_type));
+  expect(is_powerup_valid(actor->powerup_type));
 
 #ifdef SMB2J_MODE
-  if (Actors[objoff].powerup_type == POWERUP_POISONSHROOM) {
+  if (actor->powerup_type == POWERUP_POISONSHROOM) {
     InjurePlayer();
     return;
   }
 #endif
 
-  SetupFloateyNumber(6, &Actors[objoff]);
+  SetupFloateyNumber(6, actor);
 
   Square2SoundQueue = SOUND_SQ2_POWERUP_GRAB;
 
-  if (Actors[objoff].powerup_type == POWERUP_1UP) {
-    Actors[objoff].floateynum_control = 0xb;
-  } else if (Actors[objoff].powerup_type == POWERUP_STAR) {
+  if (actor->powerup_type == POWERUP_1UP) {
+    actor->floateynum_control = 0xb;
+  } else if (actor->powerup_type == POWERUP_STAR) {
     StarInvincibleTimer = 0x23;
     AreaMusicQueue = MUSIC_AREA_STAR;
   } else if (Player.player_status == PLAYERSTATUS_SMALL) {
@@ -9009,7 +9005,7 @@ void HandlePowerUpCollision(const u8 objoff) {
 // SMB:d853
 // SM2MAIN:a4ab
 // Signature: [X] -> []
-void PlayerEnemyCollision(const u8 objoff) {
+void PlayerEnemyCollision(struct SMB_actor *actor) {
   // Note: X is always equal to r08 at the caller
 
   if (FrameCounter & 1) {
@@ -9018,46 +9014,47 @@ void PlayerEnemyCollision(const u8 objoff) {
   if (CheckPlayerVertical()) {
     return;
   }
-  if (Actors[objoff].offscr_bits_masked != 0) {
+  if (actor->offscr_bits_masked != 0) {
     return;
   }
   if (GameEngineSubroutine != GR_UNK_8) {
     return;
   }
-  if (actor_state_is_defeated(&Actors[objoff])) {
+  if (actor_state_is_defeated(actor)) {
     return;
   }
 
   // Inlined: GetEnemyBoundBoxOfs
   // Inlined: PlayerCollisionCore
   const bool bVar3 = boundingbox_overlaps(&Player.bbox,
-                                          &Actors[objoff].bbox);
+                                          &actor->bbox);
   if (!bVar3) {
-    actor_collideswith_player_clear(&Actors[objoff]);
+    actor_collideswith_player_clear(actor);
     return;
   }
 
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+  const u8 actor_id = actor_get_id(actor);
 
   if (actor_id == A_POWERUP) {
-    HandlePowerUpCollision(objoff);
+    expect_is_powerupoff(actor->self_idx);
+    HandlePowerUpCollision(actor);
     return;
   }
 
   if (StarInvincibleTimer != 0) {
-    ShellOrBlockDefeat(&Actors[objoff]);
+    ShellOrBlockDefeat(actor);
     return;
   }
 
-  if (actor_collideswith_player(&Actors[objoff])) {
+  if (actor_collideswith_player(actor)) {
     return;
   }
 
-  if (Actors[objoff].offscr_bits_masked != 0) {
+  if (actor->offscr_bits_masked != 0) {
     return;
   }
 
-  actor_collideswith_player_set(&Actors[objoff]);
+  actor_collideswith_player_set(actor);
 
   if (actor_id == A_PODOBOO || actor_id == A_PIRANHA_PLANT) {
     InjurePlayer();
@@ -9082,15 +9079,15 @@ void PlayerEnemyCollision(const u8 objoff) {
       return;
     }
 
-    if (!actor_state_is_kicked(&Actors[objoff]) && (actor_state_get_raw(&Actors[objoff]) & 6) != 0) {
+    if (!actor_state_is_kicked(actor) && (actor_state_get_raw(actor) & 6) != 0) {
       if (actor_id == A_GOOMBA) {
         return;
       }
       Square1SoundQueue = SOUND_SQ1_KICK;
-      actor_state_set_kicked(&Actors[objoff]);
-      Actors[objoff].x_speed = EnemyFacePlayer(objoff) ? -0x30 : 0x30;
+      actor_state_set_kicked(actor);
+      actor->x_speed = EnemyFacePlayer(actor) ? -0x30 : 0x30;
 
-      const u8 interval_timer = Actors[objoff].interval_timer;
+      const u8 interval_timer = actor->interval_timer;
 
       u8 points;
 
@@ -9101,7 +9098,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       default: points = StompChainCounter + 3; break;
       }
 
-      SetupFloateyNumber(points, &Actors[objoff]);
+      SetupFloateyNumber(points, actor);
       return;
     }
   }
@@ -9123,7 +9120,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       break;
 
     default:
-      cond1 = (Actors[objoff].y & 0xff) <= (u8)((Player.y & 0xff) + 0xC);
+      cond1 = (actor->y & 0xff) <= (u8)((Player.y & 0xff) + 0xC);
       break;
     }
 
@@ -9143,13 +9140,13 @@ void PlayerEnemyCollision(const u8 objoff) {
       // Inlined: LInj
 
       const bool right_of_enemy = Player_Rel_XPos >= Enemy_Rel_XPos;
-      const bool enemy_facing_left = Actors[objoff].moving_dir != DIR_RIGHT;
+      const bool enemy_facing_left = actor->moving_dir != DIR_RIGHT;
 
       if (right_of_enemy && enemy_facing_left) {
-        EnemyTurnAround(objoff);
+        EnemyTurnAround(actor);
       }
       if (!right_of_enemy && !enemy_facing_left) {
-        EnemyTurnAround(objoff);
+        EnemyTurnAround(actor);
       }
 
       InjurePlayer();
@@ -9211,61 +9208,57 @@ void PlayerEnemyCollision(const u8 objoff) {
     }
 
     if (cond4) {
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_STOMPED);
+      actor_state_set_raw(actor, ACTOR_STATE_STOMPED);
       StompChainCounter += 1;
-      SetupFloateyNumber(StompChainCounter + StompTimer, &Actors[objoff]);
+      SetupFloateyNumber(StompChainCounter + StompTimer, actor);
       StompTimer += 1;
 
-      Actors[objoff].interval_timer = !PrimaryHardMode ? 16 : 11;
+      actor->interval_timer = !PrimaryHardMode ? 16 : 11;
 
 #ifdef SMB1_MODE
       Player.y_speed = -4;
 #endif
 #ifdef SMB2J_MODE
-      SetBounce(objoff);
+      SetBounce(actor);
 #endif
     } else {
 #ifdef SMB2J_MODE
-      // NES note: SetBounce could overwrite the enemy id if it misbehaves
-      // I'm not sure if this is achievable
-      expect(objoff != 0x9f - 0x16);
-
-      SetBounce(objoff);
+      SetBounce(actor);
 #endif
 
-      actor_set_id(&Actors[objoff],
-                   is_actor_even(Actors[objoff].id) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE);
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      SetupFloateyNumber(3, &Actors[objoff]);
+      actor_set_id(actor,
+                   is_actor_even(actor->id) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE);
+      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+      SetupFloateyNumber(3, actor);
       // Inlined: InitVStf
-      Actors[objoff].y_speed = 0;
-      Actors[objoff].y_speed_frac = 0;
-      Actors[objoff].x_speed = EnemyFacePlayer(objoff) ? -8 : 8;
+      actor->y_speed = 0;
+      actor->y_speed_frac = 0;
+      actor->x_speed = EnemyFacePlayer(actor) ? -8 : 8;
 #ifdef SMB1_MODE
       Player.y_speed = -4;
 #endif
     }
   } else {
-    SetupFloateyNumber(points, &Actors[objoff]);
-    const u8 old_movingdir = Actors[objoff].moving_dir;
+    SetupFloateyNumber(points, actor);
+    const u8 old_movingdir = actor->moving_dir;
 
     // Inlined: SetStun (SMB1), NoDemote (SMB2J)
     // Note: removing an Actors.state assignment here because it's not read until it's written to again
 
-    SetStun2(&Actors[objoff]);
-    Actors[objoff].moving_dir = old_movingdir;
-    actor_state_set_raw(&Actors[objoff], 0);
-    actor_state_set_defeated(&Actors[objoff]);
+    SetStun2(actor);
+    actor->moving_dir = old_movingdir;
+    actor_state_set_raw(actor, 0);
+    actor_state_set_defeated(actor);
     // Inlined: InitVStf
-    Actors[objoff].y_speed = 0;
-    Actors[objoff].y_speed_frac = 0;
-    Actors[objoff].x_speed = 0;
+    actor->y_speed = 0;
+    actor->y_speed_frac = 0;
+    actor->x_speed = 0;
 
 #ifdef SMB1_MODE
     Player.y_speed = -3;
 #endif
 #ifdef SMB2J_MODE
-    SetBounce(objoff);
+    SetBounce(actor);
 #endif
   }
   return;
@@ -9317,9 +9310,9 @@ void ForceInjury(void) {
 // SMB:da05
 // SM2MAIN:a66e
 // Signature: [X] -> [Y]
-bool EnemyFacePlayer(const u8 objoff) {
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(&Actors[objoff]);
-  Actors[objoff].moving_dir = sVar2.n ? 2 : 1;
+bool EnemyFacePlayer(struct SMB_actor *actor) {
+  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
+  actor->moving_dir = sVar2.n ? 2 : 1;
   return sVar2.n;
 }
 
@@ -9405,8 +9398,8 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
 
   if (actor_state_get_raw(&Actors[objoff]) < 6) {
     if (actor_state_get_raw(&Actors[param_2]) < 6) {
-      EnemyTurnAround(param_2);
-      EnemyTurnAround(objoff);
+      EnemyTurnAround(&Actors[param_2]);
+      EnemyTurnAround(&Actors[objoff]);
       return;
     }
 
@@ -9439,8 +9432,8 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
 // SMB:db1c
 // SM2MAIN:a78d
 // Signature: [X] -> []
-void EnemyTurnAround(const u8 param_1) {
-  const u8 actor_id = actor_get_id(&Actors[param_1]);
+void EnemyTurnAround(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
 
   switch (actor_id) {
   case A_GREEN_KOOPA:
@@ -9455,8 +9448,8 @@ void EnemyTurnAround(const u8 param_1) {
   case A_PIRANHA_PLANT_SMB2J:
 #endif
     // Inlined: RXSpd
-    Actors[param_1].x_speed *= -1;
-    Actors[param_1].moving_dir ^= 3;
+    actor->x_speed *= -1;
+    actor->moving_dir ^= 3;
     break;
   }
 }

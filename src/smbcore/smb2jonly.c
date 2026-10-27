@@ -419,9 +419,9 @@ void PoisonMushBlock(const struct SMB_block *block) {
 
 // SM2MAIN:a64e
 // Signature: [X] -> []
-void SetBounce(const u8 param_1) {
+void SetBounce(const struct SMB_actor *actor) {
   Player.y_speed = -6;
-  const u8 actor_id = actor_get_id(&Actors[param_1]);
+  const u8 actor_id = actor_get_id(actor);
   if ((actor_id == A_RED_PARATROOPA) || (actor_id == A_GREEN_PARATROOPA_HORIZONTAL)) {
     Player.y_speed = -8;
   }

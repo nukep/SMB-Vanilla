@@ -328,7 +328,7 @@ void smb1_SetupPowerUp(const struct SMB_block *block);
 void smb1_PwrUpJmp(void);
 #define PwrUpJmp smb1_PwrUpJmp
 
-void smb1_PowerUpObjHandler(u8 objoff);
+void smb1_PowerUpObjHandler(struct SMB_actor *actor);
 #define PowerUpObjHandler smb1_PowerUpObjHandler
 
 void smb1_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
@@ -718,10 +718,10 @@ void smb1_EnemySmackScore(const u8 param_1, struct SMB_actor *actor);
 void smb1_PlayerHammerCollision(struct SMB_misc *misc);
 #define PlayerHammerCollision smb1_PlayerHammerCollision
 
-void smb1_HandlePowerUpCollision(u8 param_1);
+void smb1_HandlePowerUpCollision(struct SMB_actor *actor);
 #define HandlePowerUpCollision smb1_HandlePowerUpCollision
 
-void smb1_PlayerEnemyCollision(u8 param_1);
+void smb1_PlayerEnemyCollision(struct SMB_actor *actor);
 #define PlayerEnemyCollision smb1_PlayerEnemyCollision
 
 void smb1_InjurePlayer(void);
@@ -730,7 +730,7 @@ void smb1_InjurePlayer(void);
 void smb1_ForceInjury(void);
 #define ForceInjury smb1_ForceInjury
 
-bool smb1_EnemyFacePlayer(u8 param_1);
+bool smb1_EnemyFacePlayer(struct SMB_actor *actor);
 #define EnemyFacePlayer smb1_EnemyFacePlayer
 
 void smb1_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
@@ -742,7 +742,7 @@ void smb1_EnemiesCollision(u8 param_1);
 void smb1_ProcEnemyCollisions(u8 param_1,u8 param_2);
 #define ProcEnemyCollisions smb1_ProcEnemyCollisions
 
-void smb1_EnemyTurnAround(u8 param_1);
+void smb1_EnemyTurnAround(struct SMB_actor *actor);
 #define EnemyTurnAround smb1_EnemyTurnAround
 
 void smb1_LargePlatformCollision(struct SMB_actor *actor);

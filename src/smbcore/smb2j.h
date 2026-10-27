@@ -321,7 +321,7 @@ void smb2j_SetupPowerUp(const struct SMB_block *block);
 void smb2j_PwrUpJmp(void);
 #define PwrUpJmp smb2j_PwrUpJmp
 
-void smb2j_PowerUpObjHandler(u8 objoff);
+void smb2j_PowerUpObjHandler(struct SMB_actor *actor);
 #define PowerUpObjHandler smb2j_PowerUpObjHandler
 
 void smb2j_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
@@ -714,10 +714,10 @@ void smb2j_EnemySmackScore(const u8 param_1, struct SMB_actor *actor);
 void smb2j_PlayerHammerCollision(struct SMB_misc *misc);
 #define PlayerHammerCollision smb2j_PlayerHammerCollision
 
-void smb2j_HandlePowerUpCollision(u8 param_1);
+void smb2j_HandlePowerUpCollision(struct SMB_actor *actor);
 #define HandlePowerUpCollision smb2j_HandlePowerUpCollision
 
-void smb2j_PlayerEnemyCollision(u8 param_1);
+void smb2j_PlayerEnemyCollision(struct SMB_actor *actor);
 #define PlayerEnemyCollision smb2j_PlayerEnemyCollision
 
 void smb2j_InjurePlayer(void);
@@ -726,10 +726,10 @@ void smb2j_InjurePlayer(void);
 void smb2j_ForceInjury(void);
 #define ForceInjury smb2j_ForceInjury
 
-void smb2j_SetBounce(u8 param_1);
+void smb2j_SetBounce(const struct SMB_actor *actor);
 #define SetBounce smb2j_SetBounce
 
-bool smb2j_EnemyFacePlayer(u8 param_1);
+bool smb2j_EnemyFacePlayer(struct SMB_actor *actor);
 #define EnemyFacePlayer smb2j_EnemyFacePlayer
 
 void smb2j_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
@@ -741,7 +741,7 @@ void smb2j_EnemiesCollision(u8 param_1);
 void smb2j_ProcEnemyCollisions(u8 param_1,u8 param_2);
 #define ProcEnemyCollisions smb2j_ProcEnemyCollisions
 
-void smb2j_EnemyTurnAround(u8 param_1);
+void smb2j_EnemyTurnAround(struct SMB_actor *actor);
 #define EnemyTurnAround smb2j_EnemyTurnAround
 
 void smb2j_LargePlatformCollision(struct SMB_actor *actor);
