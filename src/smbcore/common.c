@@ -4200,7 +4200,7 @@ void JumpspringHandler(const u8 objoff) {
   // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
   expect(objoff < 0xeb - 0xcf);
   EnemyGfxHandler(&Actors[objoff]);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
   if ((JumpspringAnimCtrl != 0) && (JumpspringTimer == 0)) {
     JumpspringTimer = 4;
     JumpspringAnimCtrl += 1;
@@ -4358,7 +4358,7 @@ void ProcessCannons(void) {
 
     if (chk_bb) {
       if (actor_is(&Actors[i], A_BULLET_BILL_CANNON)) {
-        OffscreenBoundsCheck(i);
+        OffscreenBoundsCheck(&Actors[i]);
         if (actor_is_active(&Actors[i])) {
           GetEnemyOffscreenBits(&Actors[i]);
 
@@ -4761,7 +4761,7 @@ void PowerUpObjHandler(const u8 objoff) {
   GetEnemyBoundBox(&Actors[objoff]);
   DrawPowerUp(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -6815,7 +6815,7 @@ void RunNormalEnemies(const u8 objoff) {
   if (TimerControl == 0) {
     EnemyMovementSubs(objoff);
   }
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -6931,7 +6931,7 @@ void RunBowserFlame(const u8 objoff) {
   RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -6940,7 +6940,7 @@ void RunBowserFlame(const u8 objoff) {
 // Signature: [X] -> []
 void RunFirebarObj(const u8 objoff) {
   ProcFirebar(objoff);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -6951,11 +6951,11 @@ void RunSmallPlatform(const u8 objoff) {
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   SmallPlatformBoundBox(&Actors[objoff]);
-  SmallPlatformCollision(objoff);
+  SmallPlatformCollision(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   DrawSmallPlatform(&Actors[objoff]);
   MoveSmallPlatform(objoff);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -6972,7 +6972,7 @@ void RunLargePlatform(const u8 objoff) {
   }
   RelativeEnemyPosition(&Actors[objoff]);
   DrawLargePlatform(&Actors[objoff]);
-  OffscreenBoundsCheck(objoff);
+  OffscreenBoundsCheck(&Actors[objoff]);
 }
 
 
@@ -8681,12 +8681,12 @@ void ChkSmallPlatCollision(const u8 param_1) {
 }
 
 // Return true if the actor at the given index should be erased.
-static inline bool offscreenboundscheck_condition(const u8 idx) {
+static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor) {
   // NES note: the original had _tons_ of quirks with the carry flag,
   // because ADC and SBC were not accompanied with a CLC or SEC.
   // These quirks are separated in case a feature-enhancing port wants to remove them.
 
-  const u8 actor_id = actor_get_id(&Actors[idx]);
+  const u8 actor_id = actor_get_id(actor);
 
   if (actor_id == A_FLYING_CHEEPCHEEP) {
     return false;
@@ -8694,7 +8694,7 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
 
   const i16 sl = (i16)ScreenLeft;
   const i16 sr = (i16)ScreenRight;
-  const i16 e  = (i16) Actors[idx].x;
+  const i16 e  = (i16)actor->x;
 
   i16 left_bound  = sl - 0x48;
   i16 right_bound = sr + 0x48;
@@ -8755,7 +8755,7 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
 
     // Note: this reads the actor state even if the slot is deactivated
 
-    if (actor_state_get_raw_unchecked(&Actors[idx]) == ACTOR_STATE_SPINY_EGG) { return false; }
+    if (actor_state_get_raw_unchecked(actor) == ACTOR_STATE_SPINY_EGG) { return false; }
     if (actor_id == A_PIRANHA_PLANT) { return false; }
     if (actor_id == A_FLAGPOLE) { return false; }
     if (actor_id == A_STARFLAG) { return false; }
@@ -8774,9 +8774,9 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
 // SMB:d67a
 // SM2MAIN:a2b4
 // Signature: [X] -> []
-void OffscreenBoundsCheck(const u8 param_1) {
-  if (offscreenboundscheck_condition(param_1)) {
-    EraseEnemyObject(&Actors[param_1]);
+void OffscreenBoundsCheck(struct SMB_actor *actor) {
+  if (offscreenboundscheck_condition(actor)) {
+    EraseEnemyObject(actor);
   }
 }
 
@@ -9491,7 +9491,7 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
   const bool bVar3 = boundingbox_overlaps(&Player.bbox,
                                           &Actors[param_1].bbox);
   if (bVar3) {
-    ProcLPlatCollisions(param_1, bVar1, objoff);
+    ProcLPlatCollisions(&Actors[param_1], bVar1, &Actors[objoff]);
   }
 }
 
@@ -9499,14 +9499,12 @@ static inline void ChkForPlayerC_LargeP(const u8 param_1, const u8 objoff) {
 // SMB:db7b
 // SM2MAIN:a7f0
 // Signature: [X] -> []
-void SmallPlatformCollision(const u8 objoff) {
-  expect_is_enemyoff(objoff);
-
+void SmallPlatformCollision(struct SMB_actor *actor) {
   if (TimerControl != 0) {
     return;
   }
 
-  Actors[objoff].platform_collision_flag = 0;
+  actor->platform_collision_flag = 0;
 
   if (CheckPlayerVertical()) {
     return;
@@ -9519,18 +9517,18 @@ void SmallPlatformCollision(const u8 objoff) {
       return;
     }
 
-    if ((Actors[objoff].bbox.tl_y >= 0x20)) {
+    if ((actor->bbox.tl_y >= 0x20)) {
       // Inlined: PlayerCollisionCore
       const bool bVar3 = boundingbox_overlaps(&Player.bbox,
-                                              &Actors[objoff].bbox);
+                                              &actor->bbox);
       if (bVar3) {
-        ProcLPlatCollisions(objoff, i, objoff);
+        ProcLPlatCollisions(actor, i, actor);
         return;
       }
     }
 
-    Actors[objoff].bbox.tl_y += 0x80;
-    Actors[objoff].bbox.br_y += 0x80;
+    actor->bbox.tl_y += 0x80;
+    actor->bbox.br_y += 0x80;
   }
 }
 
@@ -9538,23 +9536,21 @@ void SmallPlatformCollision(const u8 objoff) {
 // SMB:dbbc
 // SM2MAIN:a831
 // Signature: [X, r00, r08] -> []
-void ProcLPlatCollisions(const u8 i, const u8 param_3, const u8 objoff) {
-  expect_is_enemyoff(i);
-
-  if (((u8)(Actors[i].bbox.br_y - Player.bbox.tl_y) < 4) && (Player.y_speed < 0)) {
+void ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struct SMB_actor *actor2) {
+  if (((u8)(actor1->bbox.br_y - Player.bbox.tl_y) < 4) && (Player.y_speed < 0)) {
     Player.y_speed = 1;
   }
 
-  if (((u8)(Player.bbox.br_y - Actors[i].bbox.tl_y) < 6) && (Player.y_speed >= 0)) {
+  if (((u8)(Player.bbox.br_y - actor1->bbox.tl_y) < 6) && (Player.y_speed >= 0)) {
     u8 tmp3 = param_3;
-    if (!actor_is(&Actors[i], A_SMALLPLATFORM_1) && (!actor_is(&Actors[i], A_SMALLPLATFORM_2))) {
-      tmp3 = i;
+    if (!actor_is(actor1, A_SMALLPLATFORM_1) && (!actor_is(actor1, A_SMALLPLATFORM_2))) {
+      tmp3 = actor1->self_idx;
     }
-    Actors[objoff].platform_collision_flag = tmp3;
+    actor2->platform_collision_flag = tmp3;
     Player.state = PLAYERSTATE_UNK_0;
-  } else if ((u8)(Player.bbox.br_x - Actors[i].bbox.tl_x) <= 7) {
+  } else if ((u8)(Player.bbox.br_x - actor1->bbox.tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
-  } else if ((u8)(Actors[i].bbox.br_x - Player.bbox.tl_x - 1) <= 8) {
+  } else if ((u8)(actor1->bbox.br_x - Player.bbox.tl_x - 1) <= 8) {
     ImpedePlayerMove(DIR_LEFT);
   }
 }

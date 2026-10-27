@@ -273,6 +273,10 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
   state->start_on_world = 1;
   state->start_on_level = 1;
 
+  for (int i = 0; i < 6; i++) {
+    Actors[i].self_idx = i;
+  }
+
   // Supports the quirk in GetMiscBoundBox()
   for (int i = 0; i < 9; i++) {
     Miscs[i].self_idx = i;

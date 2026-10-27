@@ -696,7 +696,7 @@ void smb2j_MoveLiftPlatforms(u8 param_1);
 void smb2j_ChkSmallPlatCollision(u8 param_1);
 #define ChkSmallPlatCollision smb2j_ChkSmallPlatCollision
 
-void smb2j_OffscreenBoundsCheck(u8 param_1);
+void smb2j_OffscreenBoundsCheck(struct SMB_actor *actor);
 #define OffscreenBoundsCheck smb2j_OffscreenBoundsCheck
 
 void smb2j_FireballEnemyCollision(struct SMB_fireball *fireball);
@@ -747,10 +747,10 @@ void smb2j_EnemyTurnAround(u8 param_1);
 void smb2j_LargePlatformCollision(u8 param_1);
 #define LargePlatformCollision smb2j_LargePlatformCollision
 
-void smb2j_SmallPlatformCollision(u8 param_1);
+void smb2j_SmallPlatformCollision(struct SMB_actor *actor);
 #define SmallPlatformCollision smb2j_SmallPlatformCollision
 
-void smb2j_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
+void smb2j_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struct SMB_actor *actor2);
 #define ProcLPlatCollisions smb2j_ProcLPlatCollisions
 
 void smb2j_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);

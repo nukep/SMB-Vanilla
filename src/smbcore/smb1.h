@@ -700,7 +700,7 @@ void smb1_MoveLiftPlatforms(u8 param_1);
 void smb1_ChkSmallPlatCollision(u8 param_1);
 #define ChkSmallPlatCollision smb1_ChkSmallPlatCollision
 
-void smb1_OffscreenBoundsCheck(u8 param_1);
+void smb1_OffscreenBoundsCheck(struct SMB_actor *actor);
 #define OffscreenBoundsCheck smb1_OffscreenBoundsCheck
 
 void smb1_FireballEnemyCollision(struct SMB_fireball *fireball);
@@ -748,10 +748,10 @@ void smb1_EnemyTurnAround(u8 param_1);
 void smb1_LargePlatformCollision(u8 param_1);
 #define LargePlatformCollision smb1_LargePlatformCollision
 
-void smb1_SmallPlatformCollision(u8 param_1);
+void smb1_SmallPlatformCollision(struct SMB_actor *actor);
 #define SmallPlatformCollision smb1_SmallPlatformCollision
 
-void smb1_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
+void smb1_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struct SMB_actor *actor2);
 #define ProcLPlatCollisions smb1_ProcLPlatCollisions
 
 void smb1_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);

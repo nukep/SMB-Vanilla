@@ -78,11 +78,23 @@ EnemyGfxHandler(objoff);
 
 Next up:
 
-DrawFirebar_Collision
 DrawStarFlag
-DrawVine
 DrawLargePlatform
 DrawPowerUp
-DrawFirebar
-DrawExplosion_Fireworks
 DrawSmallPlatform
+
+OffscreenBoundsCheck(objoff);
+    offscreenboundscheck_condition
+SmallPlatformCollision(objoff);
+    ProcLPlatCollisions
+MoveSmallPlatform(objoff);
+LargePlatformCollision(objoff);
+LargePlatformSubroutines(objoff);
+
+ProcLPlatCollisions sets the index of "i" (actor1) to platform_collision_flag.
+Is it ever read as an offset?
+It's compared with an offset in other functions, such as BalancePlatform.
+I don't want to figure all of that out right now.
+
+Okay fine. I'll add a self_idx field.
+
