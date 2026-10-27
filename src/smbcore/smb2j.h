@@ -711,7 +711,7 @@ void smb2j_ShellOrBlockDefeat(u8 param_1);
 void smb2j_EnemySmackScore(u8 param_1,u8 param_2);
 #define EnemySmackScore smb2j_EnemySmackScore
 
-void smb2j_PlayerHammerCollision(u8 param_1);
+void smb2j_PlayerHammerCollision(struct SMB_misc *misc);
 #define PlayerHammerCollision smb2j_PlayerHammerCollision
 
 void smb2j_HandlePowerUpCollision(u8 param_1);
@@ -831,7 +831,7 @@ void smb2j_FireballBGCollision(struct SMB_fireball *fireball);
 void smb2j_GetFireballBoundBox(struct SMB_fireball *fireball);
 #define GetFireballBoundBox smb2j_GetFireballBoundBox
 
-void smb2j_GetMiscBoundBox(u8 param_1);
+void smb2j_GetMiscBoundBox(struct SMB_misc *misc);
 #define GetMiscBoundBox smb2j_GetMiscBoundBox
 
 void smb2j_GetEnemyBoundBox(u8 param_1);
@@ -858,7 +858,7 @@ struct blockbuffer_colli_result smb2j_BlockBufferCollision_coords(u8 param_3, u1
 void smb2j_DrawVine(u8 param_1);
 #define DrawVine smb2j_DrawVine
 
-void smb2j_DrawHammer(u8 objoff);
+void smb2j_DrawHammer(struct SMB_misc *misc);
 #define DrawHammer smb2j_DrawHammer
 
 void smb2j_FlagpoleGfxHandler(u8 param_1);
@@ -867,7 +867,7 @@ void smb2j_FlagpoleGfxHandler(u8 param_1);
 void smb2j_DrawLargePlatform(u8 param_1);
 #define DrawLargePlatform smb2j_DrawLargePlatform
 
-void smb2j_JCoinGfxHandler(u8 param_1);
+void smb2j_JCoinGfxHandler(struct SMB_misc *misc);
 #define JCoinGfxHandler smb2j_JCoinGfxHandler
 
 void smb2j_DrawPowerUp(u8 objoff);
@@ -918,7 +918,7 @@ void smb2j_RelativeBubblePosition(const struct SMB_bubble *bubble);
 void smb2j_RelativeFireballPosition(const struct SMB_fireball *fireball);
 #define RelativeFireballPosition smb2j_RelativeFireballPosition
 
-void smb2j_RelativeMiscPosition(u8 param_1);
+void smb2j_RelativeMiscPosition(const struct SMB_misc *misc);
 #define RelativeMiscPosition smb2j_RelativeMiscPosition
 
 void smb2j_RelativeEnemyPosition(u8 param_1);
@@ -936,7 +936,7 @@ void smb2j_GetFireballOffscreenBits(const struct SMB_fireball *fireball);
 void smb2j_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
 #define GetBubbleOffscreenBits smb2j_GetBubbleOffscreenBits
 
-void smb2j_GetMiscOffscreenBits(u8 param_1);
+void smb2j_GetMiscOffscreenBits(const struct SMB_misc *misc);
 #define GetMiscOffscreenBits smb2j_GetMiscOffscreenBits
 
 void smb2j_GetEnemyOffscreenBits(u8 param_1);

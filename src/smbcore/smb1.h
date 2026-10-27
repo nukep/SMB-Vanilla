@@ -715,7 +715,7 @@ void smb1_ShellOrBlockDefeat(u8 param_1);
 void smb1_EnemySmackScore(u8 param_1,u8 param_2);
 #define EnemySmackScore smb1_EnemySmackScore
 
-void smb1_PlayerHammerCollision(u8 param_1);
+void smb1_PlayerHammerCollision(struct SMB_misc *misc);
 #define PlayerHammerCollision smb1_PlayerHammerCollision
 
 void smb1_HandlePowerUpCollision(u8 param_1);
@@ -832,7 +832,7 @@ void smb1_FireballBGCollision(struct SMB_fireball *fireball);
 void smb1_GetFireballBoundBox(struct SMB_fireball *fireball);
 #define GetFireballBoundBox smb1_GetFireballBoundBox
 
-void smb1_GetMiscBoundBox(u8 param_1);
+void smb1_GetMiscBoundBox(struct SMB_misc *misc);
 #define GetMiscBoundBox smb1_GetMiscBoundBox
 
 void smb1_GetEnemyBoundBox(u8 param_1);
@@ -859,7 +859,7 @@ struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16
 void smb1_DrawVine(u8 param_1);
 #define DrawVine smb1_DrawVine
 
-void smb1_DrawHammer(u8 objoff);
+void smb1_DrawHammer(struct SMB_misc *misc);
 #define DrawHammer smb1_DrawHammer
 
 void smb1_FlagpoleGfxHandler(u8 param_1);
@@ -868,7 +868,7 @@ void smb1_FlagpoleGfxHandler(u8 param_1);
 void smb1_DrawLargePlatform(u8 param_1);
 #define DrawLargePlatform smb1_DrawLargePlatform
 
-void smb1_JCoinGfxHandler(u8 param_1);
+void smb1_JCoinGfxHandler(struct SMB_misc *misc);
 #define JCoinGfxHandler smb1_JCoinGfxHandler
 
 void smb1_DrawPowerUp(u8 objoff);
@@ -919,7 +919,7 @@ void smb1_RelativeBubblePosition(const struct SMB_bubble *bubble);
 void smb1_RelativeFireballPosition(const struct SMB_fireball *fireball);
 #define RelativeFireballPosition smb1_RelativeFireballPosition
 
-void smb1_RelativeMiscPosition(u8 param_1);
+void smb1_RelativeMiscPosition(const struct SMB_misc *misc);
 #define RelativeMiscPosition smb1_RelativeMiscPosition
 
 void smb1_RelativeEnemyPosition(u8 param_1);
@@ -937,7 +937,7 @@ void smb1_GetFireballOffscreenBits(const struct SMB_fireball *fireball);
 void smb1_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
 #define GetBubbleOffscreenBits smb1_GetBubbleOffscreenBits
 
-void smb1_GetMiscOffscreenBits(u8 param_1);
+void smb1_GetMiscOffscreenBits(const struct SMB_misc *misc);
 #define GetMiscOffscreenBits smb1_GetMiscOffscreenBits
 
 void smb1_GetEnemyOffscreenBits(u8 param_1);

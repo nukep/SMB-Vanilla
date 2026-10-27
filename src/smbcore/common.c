@@ -181,10 +181,10 @@ static void imposegravity_enemy(const u8 idx, const bool do_subtract, const u8 a
   );
 }
 
-static void imposegravity_misc(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+static void imposegravity_misc(struct SMB_misc *misc, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Miscs[idx].y, &Miscs[idx].y_frac,
-    &Miscs[idx].y_speed, &Miscs[idx].y_speed_frac,
+    &misc->y, &misc->y_frac,
+    &misc->y_speed, &misc->y_speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -4414,28 +4414,33 @@ void BulletBillHandler(const u8 objoff) {
 // SM2MAIN:865f
 // Signature: [r08] -> [C]
 bool SpawnHammerObj(const u8 objoff) {
-  u8 bVar2 = PseudoRandomBitReg[1] & 7;
-  if (bVar2 == 0) {
-    bVar2 = PseudoRandomBitReg[1] & 8;
+  // Pick a random Misc object
+  // Fun fact: This is not uniformly random.
+  // There's a 1/16 chance of it being index 0, 1/16 of being index 8, and 1/8 for the remaining ones.
+  u8 misc_idx = PseudoRandomBitReg[1] & 7;
+  if (misc_idx == 0) {
+    misc_idx = PseudoRandomBitReg[1] & 8;
   }
 
   // ofs = 4, 5, 6
-  const u8 ofs = 4 + bVar2 / 3;
+  const u8 ofs = 4 + misc_idx / 3;
 
-  // NES Note: `ofs < 6`, because the original would access Actors[6].flag,
-  // which is out of bounds, yet does not overlap with other memory. It's always set to 0.
-
+  // NES Note: `ofs < 6`, because the original would access Actors[6].flag (address $15) in this case,
+  // which is out of bounds, yet does not overlap with other memory.
+  // Address $15 is always set to 0.
   if (ofs < 6 && actor_is_active(ofs)) {
     return false;
   }
 
-  if (Miscs[bVar2].state != 0) {
+  struct SMB_misc *misc = &Miscs[misc_idx];
+
+  if (misc->state != 0) {
     return false;
   }
 
-  Miscs[bVar2].hammerenemy_offset = objoff;
-  Miscs[bVar2].state = 0x90;
-  Miscs[bVar2].bbox_ctrl = 7;
+  misc->hammerenemy_offset = objoff;
+  misc->state = 0x90;
+  misc->bbox_ctrl = 7;
   return true;
 }
 
@@ -4479,76 +4484,76 @@ void CoinBlock(const struct SMB_block *block) {
 // SMB:bac3
 // SM2MAIN:868e
 // Signature: [X] -> []
-static inline void ProcHammerObj(const u8 objoff) {
+static inline void ProcHammerObj(struct SMB_misc *misc) {
   if (TimerControl == 0) {
-    if ((Miscs[objoff].state & 0x7f) < 2) {
+    if ((misc->state & 0x7f) < 2) {
       const u8 in_r01 = 0xf;
-      imposegravity_misc(objoff, 0, 0x10, in_r01, 4);
+      imposegravity_misc(misc, 0, 0x10, in_r01, 4);
 
       // Inlined: MoveObjectHorizontally
-      add_16_8_frac_2(&Miscs[objoff].x, &Miscs[objoff].x_frac,
-                      Miscs[objoff].x_speed * 16);
+      add_16_8_frac_2(&misc->x, &misc->x_frac,
+                      misc->x_speed * 16);
 
-      PlayerHammerCollision(objoff);
+      PlayerHammerCollision(misc);
     } else {
-      const u8 owner = Miscs[objoff].hammerenemy_offset;
+      const u8 owner = misc->hammerenemy_offset;
       // owner is the wielder of the hammer.
       // It could be a hammer bro, bowser, or even a bloober (e.g. if you kill Bowser with a fireball at the end of World 6-4)
 
-      if ((Miscs[objoff].state & 0x7f) == 2) {
+      if ((misc->state & 0x7f) == 2) {
         // SetHSpd
-        Miscs[objoff].y_speed = -2;
+        misc->y_speed = -2;
 
         // Intended for a hammer bro, but could be other actor ids (see above note)
         actor_state_clear_hammerbro_throw_unchecked(owner);
 
         expect(Actors[owner].moving_dir == DIR_RIGHT || Actors[owner].moving_dir == DIR_LEFT);
 
-        Miscs[objoff].x_speed = Actors[owner].moving_dir == DIR_RIGHT ? 16 : -16;
+        misc->x_speed = Actors[owner].moving_dir == DIR_RIGHT ? 16 : -16;
       }
 
       // SetHPos
-      Miscs[objoff].state -= 1;
+      misc->state -= 1;
 
-      Miscs[objoff].x = Actors[owner].x + 2;
+      misc->x = Actors[owner].x + 2;
 
-      Miscs[objoff].y = 0x0100 + ((Actors[owner].y - 10) & 0xff);
+      misc->y = 0x0100 + ((Actors[owner].y - 10) & 0xff);
     }
   }
 
-  GetMiscOffscreenBits(objoff);
-  RelativeMiscPosition(objoff);
-  GetMiscBoundBox(objoff);
-  DrawHammer(objoff);
+  GetMiscOffscreenBits(misc);
+  RelativeMiscPosition(misc);
+  GetMiscBoundBox(misc);
+  DrawHammer(misc);
 }
 
 // SMB:bba7
 // SM2MAIN:8772
 // Signature: [X] -> []
-static inline void ProcJumpCoin(const u8 objoff) {
-  if (Miscs[objoff].state == 1) {
+static inline void ProcJumpCoin(struct SMB_misc *misc) {
+  if (misc->state == 1) {
     // JCoinRun
     const u8 in_r01 = 3;
-    imposegravity_misc(objoff, 0, 0x50, in_r01, 6);
+    imposegravity_misc(misc, 0, 0x50, in_r01, 6);
 
-    if (Miscs[objoff].y_speed == 5) {
-      Miscs[objoff].state += 1;
+    if (misc->y_speed == 5) {
+      misc->state += 1;
     }
   } else {
-    Miscs[objoff].state += 1;
+    misc->state += 1;
 
-    Miscs[objoff].x += ScrollAmount;
+    misc->x += ScrollAmount;
 
-    if (Miscs[objoff].state == 0x30) {
-      Miscs[objoff].state = 0;
+    if (misc->state == 0x30) {
+      misc->state = 0;
       return;
     }
   }
 
-  RelativeMiscPosition(objoff);
-  GetMiscOffscreenBits(objoff);
-  GetMiscBoundBox(objoff);
-  JCoinGfxHandler(objoff);
+  RelativeMiscPosition(misc);
+  GetMiscOffscreenBits(misc);
+  GetMiscBoundBox(misc);
+  JCoinGfxHandler(misc);
 }
 
 // SMB:bb96
@@ -4556,14 +4561,16 @@ static inline void ProcJumpCoin(const u8 objoff) {
 // Signature: [] -> []
 void MiscObjectsCore(void) {
   for (int i = 8; i >= 0; i--) {
-    if (Miscs[i].state == 0) {
+    struct SMB_misc *misc = &Miscs[i];
+
+    if (misc->state == 0) {
       continue;
     }
 
-    if ((i8) Miscs[i].state < 0) {
-      ProcHammerObj(i);
+    if ((i8) misc->state < 0) {
+      ProcHammerObj(misc);
     } else {
-      ProcJumpCoin(i);
+      ProcJumpCoin(misc);
     }
   }
 }
@@ -8904,7 +8911,7 @@ void EnemySmackScore(const u8 param_1, const u8 param_2) {
 // SMB:d7c4
 // SM2MAIN:a410
 // Signature: [X] -> []
-void PlayerHammerCollision(const u8 objoff) {
+void PlayerHammerCollision(struct SMB_misc *misc) {
   if ((FrameCounter & 1) == 0) {
     return;
   }
@@ -8926,18 +8933,18 @@ void PlayerHammerCollision(const u8 objoff) {
 
   // Inlined: PlayerCollisionCore
   const bool bVar2 = boundingbox_overlaps(&Player.bbox,
-                                          &Miscs[objoff].bbox);
+                                          &misc->bbox);
 
   if (bVar2) {
-    if (!Miscs[objoff].collision_flag) {
-      Miscs[objoff].collision_flag = true;
-      Miscs[objoff].x_speed *= -1;
+    if (!misc->collision_flag) {
+      misc->collision_flag = true;
+      misc->x_speed *= -1;
       if (StarInvincibleTimer == 0) {
         InjurePlayer();
       }
     }
   } else {
-    Miscs[objoff].collision_flag = false;
+    misc->collision_flag = false;
   }
 }
 
@@ -10573,14 +10580,12 @@ void GetFireballBoundBox(struct SMB_fireball *fireball) {
 // SMB:e236
 // SM2MAIN:aed4
 // Signature: [X] -> []
-void GetMiscBoundBox(const u8 objoff) {
-  expect_is_miscoff(objoff);
-
+void GetMiscBoundBox(struct SMB_misc *misc) {
   // Inlined: BoundingBoxCore
-  const u8 ctrl = Miscs[objoff].bbox_ctrl;
-  struct SMB_boundingbox *bbox = &Miscs[objoff].bbox;
-  const u16 x = Miscs[objoff].x;
-  const u16 y = Miscs[objoff].y;
+  const u8 ctrl = misc->bbox_ctrl;
+  struct SMB_boundingbox *bbox = &misc->bbox;
+  const u16 x = misc->x;
+  const u16 y = misc->y;
 
   // Every caller sets these values
   expect(Misc_Rel_XPos == ((x - ScreenLeft) & 0xff));
@@ -10797,7 +10802,7 @@ void DrawVine(const u8 vineoff) {
 // SMB:e4dc
 // SM2MAIN:b180
 // Signature: [X] -> []
-void DrawHammer(const u8 objoff) {
+void DrawHammer(struct SMB_misc *misc) {
   static const u8 xpos1_lookup[4] = { 4, 0, 4, 0 };
   static const u8 ypos1_lookup[4] = { 0, 4, 0, 4 };
   static const u8 tilenum1_lookup[4] = { STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED, STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED };
@@ -10813,10 +10818,10 @@ void DrawHammer(const u8 objoff) {
     SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ | 3,
   };
 
-  const u8 sproff = Miscs[objoff].sprdata_offset;
+  const u8 sproff = misc->sprdata_offset;
 
   u8 i;
-  if ((TimerControl == 0) && ((Miscs[objoff].state & 0x7f) == 1)) {
+  if ((TimerControl == 0) && ((misc->state & 0x7f) == 1)) {
     i = (FrameCounter >> 2) & 3;
   } else {
     i = 0;
@@ -10835,7 +10840,7 @@ void DrawHammer(const u8 objoff) {
   SPRITE_ATTR(sproff, 1) = attr_lookup[i];
 
   if ((Misc_OffscreenBits & 0xfc) != 0) {
-    Miscs[objoff].state = 0;
+    misc->state = 0;
 
     // Inlined: DumpTwoSpr
     SPRITE_Y(sproff, 0) = SPRITE_Y_OFFSCREEN;
@@ -10976,12 +10981,12 @@ void DrawLargePlatform(const u8 objoff) {
 // SMB:e686
 // SM2MAIN:b32c
 // Signature: [X] -> []
-void JCoinGfxHandler(const u8 objoff) {
+void JCoinGfxHandler(struct SMB_misc *misc) {
   static const u8 jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
 
-  u8 bVar2 = Miscs[objoff].sprdata_offset;
-  if (Miscs[objoff].state < 2) {
-    u8 bVar1 = (Miscs[objoff].y & 0xff);
+  u8 bVar2 = misc->sprdata_offset;
+  if (misc->state < 2) {
+    u8 bVar1 = (misc->y & 0xff);
     SPRITE_Y(bVar2, 0) = bVar1;
     SPRITE_Y(bVar2, 1) = bVar1 + 8;
     bVar1 = Misc_Rel_XPos;
@@ -11001,12 +11006,12 @@ void JCoinGfxHandler(const u8 objoff) {
     SPRITE_ATTR(bVar2, 1) = 0x82;
   } else {
     if ((FrameCounter & 1) == 0) {
-      sub_low_wraparound(&Miscs[objoff].y, 1);
+      sub_low_wraparound(&misc->y, 1);
     }
 
     // Inlined: DumpTwoSpr
-    SPRITE_Y(bVar2, 0) = (Miscs[objoff].y & 0xff);
-    SPRITE_Y(bVar2, 1) = (Miscs[objoff].y & 0xff);
+    SPRITE_Y(bVar2, 0) = (misc->y & 0xff);
+    SPRITE_Y(bVar2, 1) = (misc->y & 0xff);
 
     const u8 bVar1 = Misc_Rel_XPos;
     SPRITE_X(bVar2, 0) = Misc_Rel_XPos;
@@ -12506,11 +12511,11 @@ void RelativeFireballPosition(const struct SMB_fireball *fireball) {
 // SMB:f148
 // SM2MAIN:be2d
 // Signature: [X] -> []
-void RelativeMiscPosition(const u8 objoff) {
+void RelativeMiscPosition(const struct SMB_misc *misc) {
   // Inlined: GetProperObjOffset
   // Inlined: GetObjRelativePosition
-  Misc_Rel_YPos = (Miscs[objoff].y & 0xff);
-  Misc_Rel_XPos = (Miscs[objoff].x & 0xff) - (ScreenLeft & 0xff);
+  Misc_Rel_YPos = (misc->y & 0xff);
+  Misc_Rel_XPos = (misc->x & 0xff) - (ScreenLeft & 0xff);
 }
 
 
@@ -12574,11 +12579,11 @@ void GetBubbleOffscreenBits(const struct SMB_bubble *bubble) {
 // SMB:f19b
 // SM2MAIN:be80
 // Signature: [X] -> []
-void GetMiscOffscreenBits(const u8 param_1) {
+void GetMiscOffscreenBits(const struct SMB_misc *misc) {
   // Inlined: GetProperObjOffset
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Miscs[param_1].x);
-  const u8 ybits = GetYOffscreenBits(Miscs[param_1].y);
+  const u8 xbits = GetXOffscreenBits(misc->x);
+  const u8 ybits = GetYOffscreenBits(misc->y);
   Misc_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 
