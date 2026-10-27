@@ -1089,7 +1089,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_FLYING_CHEEPCHEEP)) {
+      if (actor_is(&Actors[i], A_FLYING_CHEEPCHEEP)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1102,7 +1102,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY)) {
+      if (actor_is(&Actors[i], A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1115,7 +1115,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_STOP_FRENZY)) {
+      if (actor_is(&Actors[i], A_STOP_FRENZY)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1282,7 +1282,7 @@ void CastleObject(const u8 objoff) {
 
       Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
       Actors[i].y = 0x0190;
-      actor_activate(i, A_STARFLAG);
+      actor_activate(&Actors[i], A_STARFLAG);
     }
   }
 }
@@ -1374,7 +1374,7 @@ void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
 
   Actors[param_2].y = 0x0100 + GetAreaObjYPosition(param_3);
 
-  actor_activate(param_2, actor_id);
+  actor_activate(&Actors[param_2], actor_id);
 
   InitPiranhaPlant(param_2);
 }
@@ -1442,7 +1442,7 @@ u8 FindEmptyEnemySlot(void) {
   // Rewritten to return a sentinel value if one is not found
 
   for (int i = 0; i < 5; i++) {
-    if (!actor_is_active(i)) {
+    if (!actor_is_active(&Actors[i])) {
       return i;
     }
   }
@@ -1535,8 +1535,8 @@ void FlagpoleObject(void) {
   FlagpoleFNum_Y_f = 0xb000;
 
   // Original incremented the value
-  expect_weak(!actor_is_active(5));
-  actor_activate(5, A_FLAGPOLE);
+  expect_weak(!actor_is_active(&Actors[5]));
+  actor_activate(&Actors[5], A_FLAGPOLE);
 }
 
 
@@ -1689,8 +1689,8 @@ void Jumpspring(const u8 param_1) {
   Actors[i].y = 0x0100 + bVar2;
 
   // Original incremented the value
-  expect_weak(!actor_is_active(i));
-  actor_activate(i, A_JUMPSPRING);
+  expect_weak(!actor_is_active(&Actors[i]));
+  actor_activate(&Actors[i], A_JUMPSPRING);
 
   MetatileBuffer[bVar1] = MT_JUMPSPRING_T;
   MetatileBuffer[bVar1 + 1] = MT_JUMPSPRING_B;

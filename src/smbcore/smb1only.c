@@ -323,18 +323,18 @@ void ChkToStunEnemies(const u8 actor_id, const u8 param_2) {
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
   case A_PIRANHA_PLANT:
-    actor_set_id(param_2, A_RED_KOOPA_GREENLIKE);
+    actor_set_id(&Actors[param_2], A_RED_KOOPA_GREENLIKE);
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor_set_id(param_2, A_GREEN_KOOPA);
+    actor_set_id(&Actors[param_2], A_GREEN_KOOPA);
     break;
   }
 
   // Inlined: SetStun
 
-  actor_state_set_stun(param_2);
+  actor_state_set_stun(&Actors[param_2]);
 
   SetStun2(param_2);
 }

@@ -5,7 +5,7 @@ To do this, I'm using a ton of Vim macros.
 I have to be mindful of callers, because it's too easy to overlook errors if I just rely on the compiler.
 e.g. SetupVine(5, 0) still compiled, because 0 is a pointer.
 
-register z = const struct SMB_misc *misc
+register z = const struct SMB_actor *actor
 
 reserved scratch space:
 a, b, c, d
@@ -16,4 +16,14 @@ uses temporary registers a,b
 name: a
 params: b
 return type and name: d
+
+
+---
+
+Actor notes:
+
+maybe inline actor_get_id
+
+The actor_collisionbit logic might rely on the actor index.
+The collision_bits field is semantically a set.
 
