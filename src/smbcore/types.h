@@ -386,14 +386,6 @@ static inline bool actor_is_active(const struct SMB_actor *actor) {
   return actor->flag != 0;
 }
 
-static inline u8 actor_get_id(const struct SMB_actor *actor) {
-  return actor->id;
-}
-
-static inline void actor_set_id(struct SMB_actor *actor, const u8 id) {
-  actor->id = id;
-}
-
 static inline bool actor_is(const struct SMB_actor *actor, const u8 id) {
   return actor->id == id;
 }

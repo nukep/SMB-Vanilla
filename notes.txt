@@ -69,8 +69,8 @@ actor_collideswith_actor_set(&Actors[i], objoff)
 Updated actor_get_duplicate_backref to write to an SMB_actor
 - HandleEnemyFBallCol itself isn't ported, uses self_idx workaround. todo.
 
-Look into what sets DuplicateObj_Offset
-and BowserFront_Offset
+Look into what sets DuplicateObj_Offset and BowserFront_Offset
+-
 
 Look into some other helpers:
       FindEmptyEnemySlot();
@@ -80,6 +80,12 @@ Weak references:
 - actor_state_get_raw() for BalancePlatform, A_LARGEPLATFORM_BALANCE
 - platform_collision_flag
 - VineObjOffset[...]
+  VineObjOffset[VineFlagOffset] = actor->self_idx;
+  Set in Setup_Vine. The only place that sets it aside from memory clearing.
+  Offset in it controlled by VineFlagOffset.
+  - Set in two places:
+      Setup_Vine: VineFlagOffset += 1;
+      VineObjectHandler: VineFlagOffset = 0;
 
 ... does this become an issue?
 Miscs[0].hammerenemy_offset = MT_MUSHROOMLEDGE_STEM_UNDER;
@@ -92,4 +98,10 @@ InitLongFirebar, InitBowser
 
 maybe rewrite to const-qualify with
 struct SMB_actor *const actor;
+
+
+rewrite some helpers:
+is_actor_valid. should take reference
+is_actor_groupenemy. same.
+is_actor_enemy. same.
 

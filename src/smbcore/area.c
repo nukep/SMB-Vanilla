@@ -19,7 +19,6 @@ static void CastleObject(u8 param_1);
 static void WaterPipe(u8 param_1);
 static void IntroPipe(u8 param_1);
 static void ExitPipe(u8 param_1);
-static void SetupPiranhaPlant(const u8 actor_id, struct SMB_actor *actor, const u8 param_3);
 static void VerticalPipe(u8 param_1, bool decorative);
 static struct_yr06r07 GetPipeHeight(u8 param_1);
 static u8 FindEmptyEnemySlot(void);
@@ -1365,21 +1364,6 @@ void ExitPipe(const u8 objoff) {
 }
 
 
-// SMB:N/A (inlined in VerticalPipe)
-// SM2MAIN:7772
-// Signature: [A, X, r07] -> []
-void SetupPiranhaPlant(const u8 actor_id, struct SMB_actor *actor, const u8 param_3) {
-  const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  actor->x = xpos;
-
-  actor->y = 0x0100 + GetAreaObjYPosition(param_3);
-
-  actor_activate(actor, actor_id);
-
-  InitPiranhaPlant(actor);
-}
-
-
 // SMB:98e5
 // SM2MAIN:7731
 // Signature: [X, r00] -> []
@@ -1403,7 +1387,13 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
   if (check) {
     const u8 i = FindEmptyEnemySlot();
     if (i != NO_AVAIL_ENEMY_SLOT) {
-      SetupPiranhaPlant(A_PIRANHA_PLANT, &Actors[i], bVar2);
+      struct SMB_actor *actor = &Actors[i];
+
+      // Inlined: SetupPiranhaPlant
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->y = 0x0100 + GetAreaObjYPosition(bVar2);
+      actor_activate(actor, A_PIRANHA_PLANT);
+      InitPiranhaPlant(actor);
     }
   }
 
@@ -2173,7 +2163,11 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
       struct SMB_actor *actor = &Actors[bVar4];
 
-      SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, actor, val);
+      // Inlined: SetupPiranhaPlant
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->y = 0x0100 + GetAreaObjYPosition(val);
+      actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
+      InitPiranhaPlant(actor);
 
       const u8 cVar1 = bVar3 * 0x10 + (actor->y & 0xff);
       const u8 bVar2 = cVar1 - 10;

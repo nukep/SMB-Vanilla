@@ -421,8 +421,8 @@ void PoisonMushBlock(const struct SMB_block *block) {
 // Signature: [X] -> []
 void SetBounce(const struct SMB_actor *actor) {
   Player.y_speed = -6;
-  const u8 actor_id = actor_get_id(actor);
-  if ((actor_id == A_RED_PARATROOPA) || (actor_id == A_GREEN_PARATROOPA_HORIZONTAL)) {
+
+  if ((actor->id == A_RED_PARATROOPA) || (actor->id == A_GREEN_PARATROOPA_HORIZONTAL)) {
     Player.y_speed = -8;
   }
 }
@@ -435,23 +435,21 @@ void ChkToStunEnemies(struct SMB_actor *actor) {
   // The NES implementation did a bunch of compares to hoan in on the object types,
   // but it's more obvious to just do the comparisons directly.
 
-  const u8 actor_id = actor_get_id(actor);
-
-  if (actor_id == A_GOOMBA || actor_id == A_POWERUP) {
+  if (actor->id == A_GOOMBA || actor->id == A_POWERUP) {
     SetStun2(actor);
     return;
   }
 
   // Turn these enemies into koopas
-  switch (actor_id) {
+  switch (actor->id) {
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
-    actor_set_id(actor, A_RED_KOOPA_GREENLIKE);
+    actor->id = A_RED_KOOPA_GREENLIKE;
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor_set_id(actor, A_GREEN_KOOPA);
+    actor->id = A_GREEN_KOOPA;
     break;
   }
 
@@ -1293,7 +1291,7 @@ void MushroomRetainersForW8(void) {
 
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Actors[0].sprdata_offset = MRSpriteDataOfs[BlueColorOfs];
-      actor_set_id(&Actors[0], A_RETAINER);
+      (&Actors[0])->id = A_RETAINER;
       set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;

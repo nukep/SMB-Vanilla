@@ -323,12 +323,12 @@ void ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor) {
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
   case A_PIRANHA_PLANT:
-    actor_set_id(actor, A_RED_KOOPA_GREENLIKE);
+    actor->id = A_RED_KOOPA_GREENLIKE;
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor_set_id(actor, A_GREEN_KOOPA);
+    actor->id = A_GREEN_KOOPA;
     break;
   }
 
