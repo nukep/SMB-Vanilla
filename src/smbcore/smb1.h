@@ -79,7 +79,7 @@ void smb1_PrintVictoryMessages(void);
 void smb1_PlayerEndWorld(void);
 #define PlayerEndWorld smb1_PlayerEndWorld
 
-void smb1_FloateyNumbersRoutine(u8 param_1);
+void smb1_FloateyNumbersRoutine(struct SMB_actor *actor);
 #define FloateyNumbersRoutine smb1_FloateyNumbersRoutine
 
 void smb1_ScreenRoutines(void);
@@ -394,13 +394,13 @@ void smb1_MovePlatformDown(struct SMB_actor *actor);
 void smb1_MovePlatformUp(struct SMB_actor *actor);
 #define MovePlatformUp smb1_MovePlatformUp
 
-void smb1_EnemiesAndLoopsCore(u8 param_1);
+void smb1_EnemiesAndLoopsCore(struct SMB_actor *actor);
 #define EnemiesAndLoopsCore smb1_EnemiesAndLoopsCore
 
 void smb1_ExecGameLoopback(u8 param_1);
 #define ExecGameLoopback smb1_ExecGameLoopback
 
-void smb1_ProcLoopCommand(u8 param_1);
+void smb1_ProcLoopCommand(struct SMB_actor *actor);
 #define ProcLoopCommand smb1_ProcLoopCommand
 
 void smb1_CheckThreeBytes(void);

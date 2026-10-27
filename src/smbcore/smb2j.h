@@ -81,7 +81,7 @@ void smb2j_EndCastleAward(void);
 void smb2j_PlayerEndWorld(void);
 #define PlayerEndWorld smb2j_PlayerEndWorld
 
-void smb2j_FloateyNumbersRoutine(u8 param_1);
+void smb2j_FloateyNumbersRoutine(struct SMB_actor *actor);
 #define FloateyNumbersRoutine smb2j_FloateyNumbersRoutine
 
 void smb2j_ScreenRoutines(void);
@@ -390,13 +390,13 @@ void smb2j_MovePlatformDown(struct SMB_actor *actor);
 void smb2j_MovePlatformUp(struct SMB_actor *actor);
 #define MovePlatformUp smb2j_MovePlatformUp
 
-void smb2j_EnemiesAndLoopsCore(u8 param_1);
+void smb2j_EnemiesAndLoopsCore(struct SMB_actor *actor);
 #define EnemiesAndLoopsCore smb2j_EnemiesAndLoopsCore
 
 void smb2j_ExecGameLoopback(u8 param_1);
 #define ExecGameLoopback smb2j_ExecGameLoopback
 
-void smb2j_ProcLoopCommand(u8 param_1);
+void smb2j_ProcLoopCommand(struct SMB_actor *actor);
 #define ProcLoopCommand smb2j_ProcLoopCommand
 
 void smb2j_CheckThreeBytes(void);

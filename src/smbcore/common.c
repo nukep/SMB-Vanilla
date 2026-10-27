@@ -1454,7 +1454,7 @@ void VictoryMode(void) {
       }
     }
 #endif
-    EnemiesAndLoopsCore(0);
+    EnemiesAndLoopsCore(&Actors[0]);
   }
   RelativePlayerPosition();
   PlayerGfxHandler();
@@ -1589,23 +1589,23 @@ void PlayerEndWorld(void) {
 // SMB:84c3
 // SM2MAIN:6421
 // Signature: [X] -> []
-void FloateyNumbersRoutine(const u8 objoff) {
-  if (Actors[objoff].floateynum_control == 0) {
+void FloateyNumbersRoutine(struct SMB_actor *actor) {
+  if (actor->floateynum_control == 0) {
     return;
   }
 
-  u8 bVar2 = Actors[objoff].floateynum_control;
+  u8 bVar2 = actor->floateynum_control;
   if (bVar2 >= 0xb) {
     bVar2 = 0xb;
   }
-  Actors[objoff].floateynum_control = bVar2;
+  actor->floateynum_control = bVar2;
 
-  const u8 timer = Actors[objoff].floateynum_timer;
+  const u8 timer = actor->floateynum_timer;
   if (timer == 0) {
-    Actors[objoff].floateynum_control = 0;
+    actor->floateynum_control = 0;
     return;
   }
-  Actors[objoff].floateynum_timer -= 1;
+  actor->floateynum_timer -= 1;
 
   if (timer == 0x2b) {
     if (bVar2 == 0xb) {
@@ -1621,7 +1621,7 @@ void FloateyNumbersRoutine(const u8 objoff) {
     AddToScore(amounts[bVar2]);
   }
 
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+  const u8 actor_id = actor_get_id(actor);
 
   bool cond = false;
 
@@ -1636,7 +1636,7 @@ void FloateyNumbersRoutine(const u8 objoff) {
   case A_BULLET_BILL:
   {
     // Note: this reads the actor state even if the slot is deactivated
-    const u8 state = actor_state_get_raw_unchecked(&Actors[objoff]);
+    const u8 state = actor_state_get_raw_unchecked(actor);
     cond |= state == ACTOR_STATE_NORMAL;
     cond |= state == ACTOR_STATE_FALLING;
   }
@@ -1658,18 +1658,18 @@ void FloateyNumbersRoutine(const u8 objoff) {
     break;
   }
 
-  const u8 offset = cond ? Blocks[BlockOffsetToggle].sprdata_offset : Actors[objoff].sprdata_offset;
+  const u8 offset = cond ? Blocks[BlockOffsetToggle].sprdata_offset : actor->sprdata_offset;
 
-  const u8 ypos = Actors[objoff].floateynum_y;
+  const u8 ypos = actor->floateynum_y;
   if (ypos >= 0x18) {
-    Actors[objoff].floateynum_y -= 1;
+    actor->floateynum_y -= 1;
   }
 
   // Inlined: DumpTwoSpr
   SPRITE_Y(offset, 0) = ypos - 9;
   SPRITE_Y(offset, 1) = ypos - 9;
 
-  const u8 xpos = Actors[objoff].floateynum_x;
+  const u8 xpos = actor->floateynum_x;
   SPRITE_X(offset, 0) = xpos;
   SPRITE_X(offset, 1) = xpos + 8;
   SPRITE_ATTR(offset, 0) = 2;
@@ -1690,7 +1690,7 @@ void FloateyNumbersRoutine(const u8 objoff) {
     STILE_SCORE_1UP_0, STILE_SCORE_1UP_1, //  "1-UP"
   };
 
-  const u8 ctrl = Actors[objoff].floateynum_control;
+  const u8 ctrl = actor->floateynum_control;
   SPRITE_TILE(offset, 0) = tiles[ctrl*2];
   SPRITE_TILE(offset, 1) = tiles[ctrl*2 + 1];
 }
@@ -2795,8 +2795,8 @@ void GameCoreRoutine(void) {
   ProcFireball_Bubble();
 
   for (int i = 0; i < 6; i++) {
-    EnemiesAndLoopsCore(i);
-    FloateyNumbersRoutine(i);
+    EnemiesAndLoopsCore(&Actors[i]);
+    FloateyNumbersRoutine(&Actors[i]);
   }
 
   GetPlayerOffscreenBits();
@@ -5283,25 +5283,23 @@ void MovePlatformUp(struct SMB_actor *actor) {
 // SMB:c047
 // SM2MAIN:8c23
 // Signature: [X] -> []
-void EnemiesAndLoopsCore(const u8 objoff) {
-  u8 idx_original;
-  if (actor_get_duplicate_backref(&Actors[objoff], &idx_original)) {
+void EnemiesAndLoopsCore(struct SMB_actor *actor) {
+  struct SMB_actor *actor_original;
+  if (actor_get_duplicate_backref(actor, &actor_original)) {
     // Deactivate the duplicate actor if the original is deactivated
-    if (!actor_is_active(&Actors[idx_original])) {
-      actor_deactivate(&Actors[objoff]);
+    if (!actor_is_active(actor_original)) {
+      actor_deactivate(actor);
     }
     return;
   }
 
-  if (actor_is_active(&Actors[objoff])) {
-    // Note: This check might not be needed. Here because EnemyGfxHandler and EnemyGfxHandler_bowser assume it's true.
-    expect(objoff < 0xeb - 0xcf);
-    RunEnemyObjectsCore(&Actors[objoff]);
+  if (actor_is_active(actor)) {
+    RunEnemyObjectsCore(actor);
     return;
   }
 
   if ((AreaParserTaskNum & 7) != 7) {
-    ProcLoopCommand(objoff);
+    ProcLoopCommand(actor);
   }
 }
 
@@ -5328,7 +5326,7 @@ void ExecGameLoopback(const u8 param_1) {
 // SMB:c0cc
 // SM2MAIN:8cb7
 // Signature: [X] -> []
-void ProcLoopCommand(const u8 objoff) {
+void ProcLoopCommand(struct SMB_actor *actor) {
   do {
     if (LoopCommand != 0 && CurrentColumnPos == 0) {
       for (int idx = ssw(0xb,0xc)-1; idx >= 0; idx--) {
@@ -5375,12 +5373,12 @@ void ProcLoopCommand(const u8 objoff) {
 
     u8 bVar4 = EnemyDataOffset;
     if (EnemyFrenzyQueue != 0) {
-      actor_activate(&Actors[objoff], EnemyFrenzyQueue);
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
+      actor_activate(actor, EnemyFrenzyQueue);
+      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       EnemyFrenzyQueue = 0;
       // Inlined: InitEnemyObject
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(&Actors[objoff]);
+      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+      CheckpointEnemyID(actor);
       return;
     }
 
@@ -5393,16 +5391,17 @@ void ProcLoopCommand(const u8 objoff) {
         }
         bVar4 = A_VINE;
       }
-      actor_set_id(&Actors[objoff], bVar4);
+      actor_set_id(actor, bVar4);
       // Inlined: InitEnemyObject
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(&Actors[objoff]);
+      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+      CheckpointEnemyID(actor);
       return;
     }
 
-    if ((((EnemyData[EnemyDataOffset] & 0xf) != 0xe) && (objoff >= 5))
-        && ((EnemyData[(u8)(EnemyDataOffset + 1)] & 0x3f) != 0x2e)) {
-      return;
+    if (actor->self_idx >= 5) {
+      if (((EnemyData[EnemyDataOffset] & 0xf) != 0xe) && (EnemyData[(u8)(EnemyDataOffset + 1)] & 0x3f) != 0x2e) {
+        return;
+      }
     }
 
     const u8 bVar5 = EnemyDataOffset + 1;
@@ -5412,11 +5411,11 @@ void ProcLoopCommand(const u8 objoff) {
     }
 
     if ((EnemyData[EnemyDataOffset] & 0xf) != 0xf || EnemyObjectPageSel) {
-      Actors[objoff].x = EnemyObjectPageLoc << 8;
-      Actors[objoff].x += EnemyData[bVar4] & 0xf0;
+      actor->x = EnemyObjectPageLoc << 8;
+      actor->x += EnemyData[bVar4] & 0xf0;
 
       const u16 sr = ScreenRight;
-      const u16 ex = Actors[objoff].x;
+      const u16 ex = actor->x;
 
       if (sr <= ex) {
         const u16 sr_ahead = ((sr + 0x30) / 16) * 16;
@@ -5430,15 +5429,15 @@ void ProcLoopCommand(const u8 objoff) {
             }
             bVar4 = A_VINE;
           }
-          actor_set_id(&Actors[objoff], bVar4);
+          actor_set_id(actor, bVar4);
           // Inlined: InitEnemyObject
-          actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-          CheckpointEnemyID(&Actors[objoff]);
+          actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+          CheckpointEnemyID(actor);
           return;
         }
 
         const u8 bVar1 = EnemyData[bVar4];
-        Actors[objoff].y = 0x0100 + ((bVar1 * 0x10) & 0xff);
+        actor->y = 0x0100 + ((bVar1 * 0x10) & 0xff);
         if ((u8)(bVar1 * 0x10) != 0xe0) {
           if ((EnemyData[bVar5] & 0x40) != 0 && !SecondaryHardMode) {
             EnemyDataOffset += 2;
@@ -5453,11 +5452,11 @@ void ProcLoopCommand(const u8 objoff) {
           if (bVar4 == A_GOOMBA && PrimaryHardMode) {
             bVar4 = A_BUZZY_BEETLE;
           }
-          actor_activate(&Actors[objoff], bVar4);
+          actor_activate(actor, bVar4);
           // Inlined: InitEnemyObject
-          actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-          CheckpointEnemyID(&Actors[objoff]);
-          if (!actor_is_active(&Actors[objoff])) {
+          actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+          CheckpointEnemyID(actor);
+          if (!actor_is_active(actor)) {
             return;
           }
           EnemyDataOffset += 2;
@@ -8834,10 +8833,10 @@ static void bowser_hit_fireball(const u8 idx, const u8 floatey_idx) {
 void HandleEnemyFBallCol(const u8 idx) {
   RelativeEnemyPosition(&Actors[idx]);
 
-  u8 idx_original;
+  struct SMB_actor *actor_original;
 
-  if (actor_get_duplicate_backref(&Actors[idx], &idx_original) && actor_is(&Actors[idx_original], A_BOWSER)) {
-    bowser_hit_fireball(idx_original, idx);
+  if (actor_get_duplicate_backref(&Actors[idx], &actor_original) && actor_is(actor_original, A_BOWSER)) {
+    bowser_hit_fireball(actor_original->self_idx, idx);
     return;
   }
 

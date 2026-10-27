@@ -361,10 +361,12 @@ static inline void actor_set_duplicate_backref(struct SMB_actor *actor_dup, stru
 }
 
 // Reads a back-reference from a duplicate actor to its original, if it exists.
-// Returns true and sets idx_original if it does.
-static inline bool actor_get_duplicate_backref(const struct SMB_actor *actor_dup, u8 *idx_original) {
+// Returns true and sets actor_original if it does.
+static inline bool actor_get_duplicate_backref(const struct SMB_actor *actor_dup, struct SMB_actor **actor_original) {
   if (actor_dup->flag & 0x80) {
-    *idx_original = actor_dup->flag & 0xf;
+    const u8 idx_original = actor_dup->flag & 0xf;
+    expect(idx_original < 6);
+    *actor_original = &Actors[idx_original];
     return true;
   }
   return false;
