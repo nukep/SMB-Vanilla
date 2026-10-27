@@ -1,7 +1,7 @@
 #include "ctx.h"
+#include "util.h"
+#include "vars.h"
 
-
-#define NO_AVAIL_ENEMY_SLOT 5
 
 static void RenderAreaGraphics(const bool left_side);
 static void RenderAttributeTables(void);
@@ -19,10 +19,8 @@ static void CastleObject(u8 param_1);
 static void WaterPipe(u8 param_1);
 static void IntroPipe(u8 param_1);
 static void ExitPipe(u8 param_1);
-static void SetupPiranhaPlant(u8 param_1, u8 param_2, u8 param_3);
 static void VerticalPipe(u8 param_1, bool decorative);
 static struct_yr06r07 GetPipeHeight(u8 param_1);
-static u8 FindEmptyEnemySlot(void);
 static void Hole_Water(u8 param_1);
 static void QuestionBlockRow_High(u8 param_1);
 static void QuestionBlockRow_Low(u8 param_1);
@@ -1089,7 +1087,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_FLYING_CHEEPCHEEP)) {
+      if (actor_is(&Actors[i], A_FLYING_CHEEPCHEEP)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1102,7 +1100,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY)) {
+      if (actor_is(&Actors[i], A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1115,7 +1113,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
-      if (actor_is(i, A_STOP_FRENZY)) {
+      if (actor_is(&Actors[i], A_STOP_FRENZY)) {
         EnemyFrenzyQueue = 0;
         return;
       }
@@ -1276,13 +1274,13 @@ void CastleObject(const u8 objoff) {
 
       MetatileBuffer[10] = MT_BRICK;
     } else if (j == 2) {
-      const u8 i = FindEmptyEnemySlot();
+      struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
-      expect(i != NO_AVAIL_ENEMY_SLOT);
+      expect(actor);
 
-      Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
-      Actors[i].y = 0x0190;
-      actor_activate(i, A_STARFLAG);
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      actor->y = 0x0190;
+      actor_activate(actor, A_STARFLAG);
     }
   }
 }
@@ -1365,21 +1363,6 @@ void ExitPipe(const u8 objoff) {
 }
 
 
-// SMB:N/A (inlined in VerticalPipe)
-// SM2MAIN:7772
-// Signature: [A, X, r07] -> []
-void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
-  const u16 xpos = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
-  Actors[param_2].x = xpos;
-
-  Actors[param_2].y = 0x0100 + GetAreaObjYPosition(param_3);
-
-  actor_activate(param_2, actor_id);
-
-  InitPiranhaPlant(param_2);
-}
-
-
 // SMB:98e5
 // SM2MAIN:7731
 // Signature: [X, r00] -> []
@@ -1401,9 +1384,14 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
 #endif
 
   if (check) {
-    const u8 i = FindEmptyEnemySlot();
-    if (i != NO_AVAIL_ENEMY_SLOT) {
-      SetupPiranhaPlant(A_PIRANHA_PLANT, i, bVar2);
+    struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
+
+    if (actor) {
+      // Inlined: SetupPiranhaPlant
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->y = 0x0100 + GetAreaObjYPosition(bVar2);
+      actor_activate(actor, A_PIRANHA_PLANT);
+      InitPiranhaPlant(actor);
     }
   }
 
@@ -1432,22 +1420,6 @@ struct_yr06r07 GetPipeHeight(const u8 param_1) {
   res.r06 = sVar1.y & 0x7;
   res.r07 = sVar1.r07;
   return res;
-}
-
-
-// SMB:994a
-// SM2MAIN:7791
-u8 FindEmptyEnemySlot(void) {
-  // Old signature: [] -> [X, C]
-  // Rewritten to return a sentinel value if one is not found
-
-  for (int i = 0; i < 5; i++) {
-    if (!actor_is_active(i)) {
-      return i;
-    }
-  }
-
-  return NO_AVAIL_ENEMY_SLOT;
 }
 
 
@@ -1529,14 +1501,16 @@ void FlagpoleObject(void) {
   u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   x -= 8;
 
-  Actors[5].x = x;
-  set_16_lo(&Actors[5].y, 0x30);
+  struct SMB_actor *flagpole = &Actors[5];
+
+  flagpole->x = x;
+  set_16_lo(&flagpole->y, 0x30);
 
   FlagpoleFNum_Y_f = 0xb000;
 
   // Original incremented the value
-  expect_weak(!actor_is_active(5));
-  actor_activate(5, A_FLAGPOLE);
+  expect_weak(!actor_is_active(flagpole));
+  actor_activate(flagpole, A_FLAGPOLE);
 }
 
 
@@ -1674,23 +1648,25 @@ void StaircaseObject(const u8 param_1) {
 void Jumpspring(const u8 param_1) {
   const struct_yr07 sVar4 = GetLrgObjAttrib(param_1);
   const u8 bVar1 = sVar4.r07;
-  const u8 i = FindEmptyEnemySlot();
 
+  struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
   
 #ifdef SMB2J_MODE
-  if (i == NO_AVAIL_ENEMY_SLOT) {
+  if (!jumpspring) {
     return;
   }
 #endif
 
-  Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  expect(jumpspring);
+
+  jumpspring->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  Actors[i].jumpspring_fixed_y = bVar2;
-  Actors[i].y = 0x0100 + bVar2;
+  jumpspring->jumpspring_fixed_y = bVar2;
+  jumpspring->y = 0x0100 + bVar2;
 
   // Original incremented the value
-  expect_weak(!actor_is_active(i));
-  actor_activate(i, A_JUMPSPRING);
+  expect_weak(!actor_is_active(jumpspring));
+  actor_activate(jumpspring, A_JUMPSPRING);
 
   MetatileBuffer[bVar1] = MT_JUMPSPRING_T;
   MetatileBuffer[bVar1 + 1] = MT_JUMPSPRING_B;
@@ -2166,15 +2142,22 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
   const u8 bVar3 = sVar6.r06;
 
   if (AreaObjectLength[objoff] != 0) {
-    const u8 bVar4 = FindEmptyEnemySlot();
-    if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
-      SetupPiranhaPlant(A_PIRANHA_PLANT_SMB2J, bVar4, val);
-      const u8 cVar1 = bVar3 * 0x10 + (Actors[bVar4].y & 0xff);
+    struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
+
+    if (actor) {
+      // Inlined: SetupPiranhaPlant
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->y = 0x0100 + GetAreaObjYPosition(val);
+      actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
+      InitPiranhaPlant(actor);
+
+      const u8 cVar1 = bVar3 * 0x10 + (actor->y & 0xff);
       const u8 bVar2 = cVar1 - 10;
-      set_16_lo(&Actors[bVar4].y, bVar2);
-      Actors[bVar4].piranha_plant_down_y = bVar2;
-      Actors[bVar4].piranha_plant_up_y = cVar1 + 0xe;
-      Actors[bVar4].piranha_plant_move_flag += 1;
+      set_16_lo(&actor->y, bVar2);
+
+      actor->piranha_plant_down_y = bVar2;
+      actor->piranha_plant_up_y = cVar1 + 0xe;
+      actor->piranha_plant_move_flag += 1;
     }
   }
 

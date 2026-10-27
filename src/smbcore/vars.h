@@ -130,6 +130,10 @@ struct SMB_actor {
   };
 
   u8 interval_timer;
+
+  // The index to refer to this object, i.e. Actors[self_idx].
+  // Used to support anything that relies on the offset within that table.
+  u8 self_idx;
 };
 
 struct SMB_fireball {
@@ -144,6 +148,9 @@ struct SMB_fireball {
   struct SMB_boundingbox bbox;
 
   u8 sprdata_offset;
+  // Note: This is specific to this port.
+  // Original behavior has this equality: Fireballs[i].sprdata_explosion_offset = Blocks[i].sprdata_offset
+  u8 sprdata_explosion_offset;
 
   i8 x_speed;
   i8 y_speed;
@@ -202,6 +209,10 @@ struct SMB_misc {
 
   u8 hammerenemy_offset;
   bool collision_flag;
+
+  // The index to refer to this object, i.e. Miscs[self_idx].
+  // Used to support the quirk in GetMiscBoundBox().
+  u8 self_idx;
 };
 
 struct SMB_bubble {

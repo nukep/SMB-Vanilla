@@ -320,6 +320,40 @@ static inline void player_collides_left_clear(void) {
   Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
+static inline bool actor_is_valid(const struct SMB_actor *actor) {
+  return actor->id <= 0x3f;
+}
+
+static inline bool actor_is_enemy(const struct SMB_actor *actor) {
+  return actor->id <= A_FLYING_CHEEPCHEEP;
+}
+
+static inline bool actor_is_unknown_class(const struct SMB_actor *actor) {
+  // I'm not sure what this is
+  return actor->id >= 0x18;
+}
+
+static inline bool actor_is_even(const struct SMB_actor *actor) {
+  return (actor->id & 1) == 0;
+}
+
+static inline bool actor_is_firebar(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_8;
+}
+
+static inline bool actor_is_firebar_short(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_4;
+}
+
+static inline bool actor_is_firebar_long(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_5 && actor->id <= A_FIREBAR_8;
+}
+
+static inline bool actor_is_platform_large(const struct SMB_actor *actor) {
+  return actor->id >= A_LARGEPLATFORM_BALANCE && actor->id <= A_LARGEPLATFORM_RIGHT;
+}
+
+
 
 #define ACTOR_COLLISIONBIT_PLAYER 1
 
@@ -329,70 +363,65 @@ static inline void player_collides_left_clear(void) {
 // and P is if it's colliding with the player
 #define ACTOR_COLLISIONBIT_ACTOR(i) (1 << (7 - (i)))
 
-static inline bool actor_collideswith_player(const u8 a) {
-  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_PLAYER) != 0;
+static inline bool actor_collideswith_player(const struct SMB_actor *a) {
+  return (a->collision_bits & ACTOR_COLLISIONBIT_PLAYER) != 0;
 }
 
-static inline void actor_collideswith_player_set(const u8 a) {
-  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_PLAYER;
+static inline void actor_collideswith_player_set(struct SMB_actor *a) {
+  a->collision_bits |= ACTOR_COLLISIONBIT_PLAYER;
 }
 
-static inline void actor_collideswith_player_clear(const u8 a) {
-  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
+static inline void actor_collideswith_player_clear(struct SMB_actor *a) {
+  a->collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
 }
 
-static inline bool actor_collideswith_actor(const u8 a, const u8 b) {
-  return (Actors[a].collision_bits & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
+static inline bool actor_collideswith_actor(const struct SMB_actor *a, const struct SMB_actor *b) {
+  return (a->collision_bits & ACTOR_COLLISIONBIT_ACTOR(b->self_idx)) != 0;
 }
 
-static inline void actor_collideswith_actor_set(const u8 a, const u8 b) {
-  Actors[a].collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b);
+static inline void actor_collideswith_actor_set(struct SMB_actor *a, const struct SMB_actor *b) {
+  a->collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b->self_idx);
 }
 
-static inline void actor_collideswith_actor_clear(const u8 a, const u8 b) {
-  Actors[a].collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
+static inline void actor_collideswith_actor_clear(struct SMB_actor *a, const struct SMB_actor *b) {
+  a->collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b->self_idx));
 }
 
 // Assigns a back-reference from a duplicate actor to its original
-static inline void actor_set_duplicate_backref(const u8 idx_dup, const u8 idx_original) {
+static inline void actor_set_duplicate_backref(struct SMB_actor *actor_dup, struct SMB_actor *actor_original) {
+  const u8 idx_original = actor_original->self_idx;
   expect((idx_original & 0xf0) == 0);
-  Actors[idx_dup].flag = 0x80 | (idx_original & 0xf);
+  actor_dup->flag = 0x80 | (idx_original & 0xf);
 }
 
 // Reads a back-reference from a duplicate actor to its original, if it exists.
-// Returns true and sets idx_original if it does.
-static inline bool actor_get_duplicate_backref(const u8 idx_dup, u8 *idx_original) {
-  if (Actors[idx_dup].flag & 0x80) {
-    *idx_original = Actors[idx_dup].flag & 0xf;
+// Returns true and sets actor_original if it does.
+static inline bool actor_get_duplicate_backref(const struct SMB_actor *actor_dup, struct SMB_actor **actor_original) {
+  if (actor_dup->flag & 0x80) {
+    const u8 idx_original = actor_dup->flag & 0xf;
+    expect(idx_original < 6);
+    *actor_original = &Actors[idx_original];
     return true;
   }
   return false;
 }
 
-static inline void actor_deactivate(const u8 idx) {
-  Actors[idx].flag = 0;
+static inline void actor_deactivate(struct SMB_actor *actor) {
+  actor->flag = 0;
 }
 
-static inline void actor_activate(const u8 idx, const u8 id) {
-  Actors[idx].flag = 1;
-  Actors[idx].id = id;
+static inline void actor_activate(struct SMB_actor *actor, const u8 id) {
+  actor->flag = 1;
+  actor->id = id;
 }
 
-static inline bool actor_is_active(const u8 idx) {
+static inline bool actor_is_active(const struct SMB_actor *actor) {
   // also returns true if a tagged value is set
-  return Actors[idx].flag != 0;
+  return actor->flag != 0;
 }
 
-static inline u8 actor_get_id(const u8 idx) {
-  return Actors[idx].id;
-}
-
-static inline void actor_set_id(const u8 idx, const u8 id) {
-  Actors[idx].id = id;
-}
-
-static inline bool actor_is(const u8 idx, const u8 id) {
-  return Actors[idx].id == id;
+static inline bool actor_is(const struct SMB_actor *actor, const u8 id) {
+  return actor->id == id;
 }
 
 
@@ -406,86 +435,86 @@ static inline bool actor_is(const u8 idx, const u8 id) {
 #define ACTOR_STATE_BULLETBILL_FIRING 1
 #define ACTOR_STATE_POWERUP_ACTIVE 1
 
-static inline u8 actor_state_get_raw(const u8 idx) {
+static inline u8 actor_state_get_raw(const struct SMB_actor *actor) {
   // 99% of the time, we expect the actor to be active
-  expect_weak(actor_is_active(idx));
-  return Actors[idx].state;
+  expect_weak(actor_is_active(actor));
+  return actor->state;
 }
-static inline u8 actor_state_get_raw_unchecked(const u8 idx) {
-  return Actors[idx].state;
+static inline u8 actor_state_get_raw_unchecked(const struct SMB_actor *actor) {
+  return actor->state;
 }
 
-static inline void actor_state_set_raw(const u8 idx, const u8 val) {
+static inline void actor_state_set_raw(struct SMB_actor *actor, const u8 val) {
   // This doesn't do an active check, because writing doesn't do anything that bad
-  Actors[idx].state = val;
+  actor->state = val;
 }
 
-static inline bool actor_state_is_hammerbro_jump(const u8 idx) {
-  expect(actor_is(idx, A_HAMMER_BRO));
-  return (actor_state_get_raw(idx) & 7) == 1;
+static inline bool actor_state_is_hammerbro_jump(const struct SMB_actor *actor) {
+  expect(actor_is(actor, A_HAMMER_BRO));
+  return (actor_state_get_raw(actor) & 7) == 1;
 }
 
-static inline void actor_state_set_hammerbro_jump(const u8 idx) {
-  expect(actor_is(idx, A_HAMMER_BRO));
-  Actors[idx].state |= 0x01;
+static inline void actor_state_set_hammerbro_jump(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_HAMMER_BRO));
+  actor->state |= 0x01;
 }
 
-static inline void actor_state_clear_hammerbro_jump(const u8 idx) {
+static inline void actor_state_clear_hammerbro_jump(struct SMB_actor *actor) {
   // This clears more bits because it's what the game did
   // just keeps bit 7 and bit 3
-  Actors[idx].state &= 0x88;
+  actor->state &= 0x88;
 }
 
-static inline void actor_state_set_stun(const u8 idx) {
+static inline void actor_state_set_stun(struct SMB_actor *actor) {
   // Note: can be called for A_HAMMER_BRO
 
-  Actors[idx].state &= 0xf0;
-  Actors[idx].state |= ACTOR_STATE_STUN;
+  actor->state &= 0xf0;
+  actor->state |= ACTOR_STATE_STUN;
 }
 
-static inline bool actor_state_is_hammerbro_throw(const u8 idx) {
-  expect(actor_is(idx, A_HAMMER_BRO));
-  return (actor_state_get_raw(idx) & 0x08) != 0;
+static inline bool actor_state_is_hammerbro_throw(const struct SMB_actor *actor) {
+  expect(actor_is(actor, A_HAMMER_BRO));
+  return (actor_state_get_raw(actor) & 0x08) != 0;
 }
 
-static inline void actor_state_set_hammerbro_throw(const u8 idx) {
-  expect(actor_is(idx, A_HAMMER_BRO));
-  Actors[idx].state |= 0x08;
+static inline void actor_state_set_hammerbro_throw(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_HAMMER_BRO));
+  actor->state |= 0x08;
 }
-static inline void actor_state_clear_hammerbro_throw_unchecked(const u8 idx) {
-  Actors[idx].state &= (u8)(~0x08);
-}
-
-static inline bool actor_state_is_lakitu_normal(const u8 idx) {
-  expect(actor_is(idx, A_LAKITU));
-  return actor_state_get_raw(idx) == 0;
+static inline void actor_state_clear_hammerbro_throw_unchecked(struct SMB_actor *actor) {
+  actor->state &= (u8)(~0x08);
 }
 
-static inline void actor_state_set_lakitu_leaving(const u8 idx) {
-  expect(actor_is(idx, A_LAKITU));
-  actor_state_set_raw(idx, 1);
+static inline bool actor_state_is_lakitu_normal(const struct SMB_actor *actor) {
+  expect(actor_is(actor, A_LAKITU));
+  return actor_state_get_raw(actor) == 0;
 }
 
-static inline bool actor_state_is_kicked(const u8 idx) {
-  return (actor_state_get_raw(idx) & 0x80) != 0;
-}
-static inline bool actor_state_is_kicked_unchecked(const u8 idx) {
-  return (Actors[idx].state & 0x80) != 0;
+static inline void actor_state_set_lakitu_leaving(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_LAKITU));
+  actor_state_set_raw(actor, 1);
 }
 
-static inline void actor_state_set_kicked(const u8 idx) {
-  Actors[idx].state |= 0x80;
+static inline bool actor_state_is_kicked(const struct SMB_actor *actor) {
+  return (actor_state_get_raw(actor) & 0x80) != 0;
 }
-static inline void actor_state_clear_kicked(const u8 idx) {
-  Actors[idx].state &= (u8)(~0x80);
+static inline bool actor_state_is_kicked_unchecked(const struct SMB_actor *actor) {
+  return (actor->state & 0x80) != 0;
+}
+
+static inline void actor_state_set_kicked(struct SMB_actor *actor) {
+  actor->state |= 0x80;
+}
+static inline void actor_state_clear_kicked(struct SMB_actor *actor) {
+  actor->state &= (u8)(~0x80);
 }
 
 // This is different from ACTOR_STATE_FALLING.
-static inline bool actor_state_is_falling_override(const u8 idx) {
-  return (actor_state_get_raw(idx) & 0x40) != 0;
+static inline bool actor_state_is_falling_override(const struct SMB_actor *actor) {
+  return (actor_state_get_raw(actor) & 0x40) != 0;
 }
-static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
-  return (Actors[idx].state & 0x40) != 0;
+static inline bool actor_state_is_falling_override_unchecked(const struct SMB_actor *actor) {
+  return (actor->state & 0x40) != 0;
 }
 
 // known actors to use this:
@@ -494,37 +523,37 @@ static inline bool actor_state_is_falling_override_unchecked(const u8 idx) {
 // A_RED_KOOPA
 // A_BOWSER
 // A_POWERUP
-static inline void actor_state_set_falling_override(const u8 idx) {
-  Actors[idx].state |= 0x40;
+static inline void actor_state_set_falling_override(struct SMB_actor *actor) {
+  actor->state |= 0x40;
 }
-static inline void actor_state_clear_falling_override(const u8 idx) {
-  Actors[idx].state &= (u8)(~0x40);
-}
-
-static inline bool actor_state_is_defeated(const u8 idx) {
-  return (actor_state_get_raw(idx) & 0x20) != 0;
-}
-static inline bool actor_state_is_defeated_unchecked(const u8 idx) {
-  return (Actors[idx].state & 0x20) != 0;
+static inline void actor_state_clear_falling_override(struct SMB_actor *actor) {
+  actor->state &= (u8)(~0x40);
 }
 
-static inline void actor_state_set_defeated(const u8 idx) {
-  Actors[idx].state |= 0x20;
+static inline bool actor_state_is_defeated(const struct SMB_actor *actor) {
+  return (actor_state_get_raw(actor) & 0x20) != 0;
+}
+static inline bool actor_state_is_defeated_unchecked(const struct SMB_actor *actor) {
+  return (actor->state & 0x20) != 0;
 }
 
-static inline bool actor_state_powerup_is_emerged(const u8 idx) {
-  expect(actor_is(idx, A_POWERUP));
-  return (actor_state_get_raw(idx) & 0x80) != 0;
+static inline void actor_state_set_defeated(struct SMB_actor *actor) {
+  actor->state |= 0x20;
 }
 
-static inline void actor_state_powerup_set_emerged(const u8 idx) {
-  expect(actor_is(idx, A_POWERUP));
-  Actors[idx].state = 0x80;
+static inline bool actor_state_powerup_is_emerged(const struct SMB_actor *actor) {
+  expect(actor_is(actor, A_POWERUP));
+  return (actor_state_get_raw(actor) & 0x80) != 0;
 }
 
-static inline bool actor_state_is_bowser_normal(const u8 idx) {
-  expect(actor_is(idx, A_BOWSER));
-  return actor_state_get_raw(idx) == 0;
+static inline void actor_state_powerup_set_emerged(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_POWERUP));
+  actor->state = 0x80;
+}
+
+static inline bool actor_state_is_bowser_normal(const struct SMB_actor *actor) {
+  expect(actor_is(actor, A_BOWSER));
+  return actor_state_get_raw(actor) == 0;
 }
 
 
