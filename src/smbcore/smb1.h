@@ -301,7 +301,7 @@ void smb1_VineObjectHandler(struct SMB_actor *actor);
 void smb1_ProcessCannons(void);
 #define ProcessCannons smb1_ProcessCannons
 
-void smb1_BulletBillHandler(u8 param_1);
+void smb1_BulletBillHandler(struct SMB_actor *actor);
 #define BulletBillHandler smb1_BulletBillHandler
 
 bool smb1_SpawnHammerObj(const struct SMB_actor *actor);
@@ -375,12 +375,6 @@ void smb1_MovePlayerVertically(void);
 
 void smb1_MoveD_EnemyVertically(struct SMB_actor *actor);
 #define MoveD_EnemyVertically smb1_MoveD_EnemyVertically
-
-void smb1_MoveRedPTroopaDown(u8 param_1);
-#define MoveRedPTroopaDown smb1_MoveRedPTroopaDown
-
-void smb1_MoveRedPTroopaUp(u8 param_1);
-#define MoveRedPTroopaUp smb1_MoveRedPTroopaUp
 
 void smb1_MoveEnemySlowVert(struct SMB_actor *actor);
 #define MoveEnemySlowVert smb1_MoveEnemySlowVert
@@ -706,7 +700,7 @@ void smb1_OffscreenBoundsCheck(struct SMB_actor *actor);
 void smb1_FireballEnemyCollision(struct SMB_fireball *fireball);
 #define FireballEnemyCollision smb1_FireballEnemyCollision
 
-void smb1_HandleEnemyFBallCol(u8 param_1);
+void smb1_HandleEnemyFBallCol(struct SMB_actor *actor);
 #define HandleEnemyFBallCol smb1_HandleEnemyFBallCol
 
 void smb1_ShellOrBlockDefeat(struct SMB_actor *actor);
@@ -862,7 +856,7 @@ void smb1_DrawVine(u8 param_1);
 void smb1_DrawHammer(struct SMB_misc *misc);
 #define DrawHammer smb1_DrawHammer
 
-void smb1_FlagpoleGfxHandler(u8 param_1);
+void smb1_FlagpoleGfxHandler(const struct SMB_actor *actor);
 #define FlagpoleGfxHandler smb1_FlagpoleGfxHandler
 
 void smb1_DrawLargePlatform(const struct SMB_actor *actor);
