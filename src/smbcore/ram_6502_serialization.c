@@ -37,14 +37,6 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 
 #define V_struct_end }
 
-
-  for (int i = 0; i < 6; i++) {
-    struct SMB_actor *item = &vars->Actors[i];
-    item->flag = buf[0x000F + i];
-    item->id   = buf[0x0016 + i];
-    item->x    = (buf[(0x006E) + i] << 8) | (buf[(0x0087) + i]);
-  }
-
   if (which_game == GAME_SMB1) {
 #define SMB1_LAYOUT
 #include "ram_6502_serialization.inc"
