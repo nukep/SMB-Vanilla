@@ -273,7 +273,7 @@ void smb2j_SetupBubble_buggy(u8 param_1,u8 param_2);
 void smb2j_RunGameTimer(void);
 #define RunGameTimer smb2j_RunGameTimer
 
-void smb2j_WarpZoneObject(u8 param_1);
+void smb2j_WarpZoneObject(struct SMB_actor *actor);
 #define WarpZoneObject smb2j_WarpZoneObject
 
 void smb2j_ProcessWhirlpools(void);
@@ -282,13 +282,13 @@ void smb2j_ProcessWhirlpools(void);
 void smb2j_FlagpoleRoutine(void);
 #define FlagpoleRoutine smb2j_FlagpoleRoutine
 
-void smb2j_JumpspringHandler(u8 param_1);
+void smb2j_JumpspringHandler(struct SMB_actor *actor);
 #define JumpspringHandler smb2j_JumpspringHandler
 
 void smb2j_Setup_Vine(const u8 param_1, const struct SMB_block *block);
 #define Setup_Vine smb2j_Setup_Vine
 
-void smb2j_VineObjectHandler(u8 param_1);
+void smb2j_VineObjectHandler(struct SMB_actor *actor);
 #define VineObjectHandler smb2j_VineObjectHandler
 
 void smb2j_ProcessCannons(void);
@@ -519,7 +519,7 @@ void smb2j_PosPlatform(u8 param_1,u8 param_2);
 void smb2j_RunEnemyObjectsCore(u8 objoff);
 #define RunEnemyObjectsCore smb2j_RunEnemyObjectsCore
 
-void smb2j_RunRetainerObj(u8 param_1);
+void smb2j_RunRetainerObj(struct SMB_actor *actor);
 #define RunRetainerObj smb2j_RunRetainerObj
 
 void smb2j_RunNormalEnemies(u8 param_1);
@@ -528,10 +528,10 @@ void smb2j_RunNormalEnemies(u8 param_1);
 void smb2j_EnemyMovementSubs(u8 param_1);
 #define EnemyMovementSubs smb2j_EnemyMovementSubs
 
-void smb2j_RunBowserFlame(u8 param_1);
+void smb2j_RunBowserFlame(struct SMB_actor *actor);
 #define RunBowserFlame smb2j_RunBowserFlame
 
-void smb2j_RunFirebarObj(u8 param_1);
+void smb2j_RunFirebarObj(struct SMB_actor *actor);
 #define RunFirebarObj smb2j_RunFirebarObj
 
 void smb2j_RunSmallPlatform(struct SMB_actor *actor);
@@ -591,7 +591,7 @@ void smb2j_MoveBulletBill(u8 param_1);
 void smb2j_MoveSwimmingCheepCheep(u8 param_1);
 #define MoveSwimmingCheepCheep smb2j_MoveSwimmingCheepCheep
 
-void smb2j_ProcFirebar(u8 param_1);
+void smb2j_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb2j_ProcFirebar
 
 u8 smb2j_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
@@ -630,16 +630,16 @@ void smb2j_BowserGfxHandler(u8 param_1);
 u8 smb2j_SetFlameTimer(void);
 #define SetFlameTimer smb2j_SetFlameTimer
 
-void smb2j_ProcBowserFlame(u8 param_1);
+void smb2j_ProcBowserFlame(struct SMB_actor *actor);
 #define ProcBowserFlame smb2j_ProcBowserFlame
 
-void smb2j_RunFireworks(u8 param_1);
+void smb2j_RunFireworks(struct SMB_actor *actor);
 #define RunFireworks smb2j_RunFireworks
 
-void smb2j_RunStarFlagObj(u8 param_1);
+void smb2j_RunStarFlagObj(struct SMB_actor *actor);
 #define RunStarFlagObj smb2j_RunStarFlagObj
 
-void smb2j_GameTimerFireworks(u8 param_1);
+void smb2j_GameTimerFireworks(struct SMB_actor *actor);
 #define GameTimerFireworks smb2j_GameTimerFireworks
 
 void smb2j_AwardTimerCastle(void);

@@ -4037,7 +4037,7 @@ void RunGameTimer(void) {
 // SMB:b7a4
 // SM2MAIN:8310
 // Signature: [X] -> []
-void WarpZoneObject(const u8 objoff) {
+void WarpZoneObject(struct SMB_actor *actor) {
   if (ScrollLock == 0) {
     return;
   }
@@ -4055,7 +4055,7 @@ void WarpZoneObject(const u8 objoff) {
 #endif
 
   ScrollLock = 0;
-  EraseEnemyObject(&Actors[objoff]);
+  EraseEnemyObject(actor);
 }
 
 
@@ -4161,8 +4161,8 @@ void FlagpoleRoutine(void) {
 // SMB:b8ba
 // SM2MAIN:8431
 // Signature: [X] -> []
-void JumpspringHandler(const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[objoff]);
+void JumpspringHandler(struct SMB_actor *actor) {
+  GetEnemyOffscreenBits(actor);
 
   const u8 animctrl = JumpspringAnimCtrl;
 
@@ -4177,8 +4177,8 @@ void JumpspringHandler(const u8 objoff) {
 
     static const u8 ypos_lookup[4] = { 8, 16, 8, 0 };
 
-    set_16_lo(&Actors[objoff].y,
-              Actors[objoff].jumpspring_fixed_y + ypos_lookup[animctrl - 1]);
+    set_16_lo(&actor->y,
+              actor->jumpspring_fixed_y + ypos_lookup[animctrl - 1]);
 
     if ((((animctrl != 1) && ((A_B_Buttons & BUTTON_A) != 0)) && ((A_B_Buttons & BUTTON_A & PreviousA_B_Buttons) == 0))) {
       JumpspringForce = -12;
@@ -4196,11 +4196,9 @@ void JumpspringHandler(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(&Actors[objoff]);
-  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
-  expect(objoff < 0xeb - 0xcf);
-  EnemyGfxHandler(&Actors[objoff]);
-  OffscreenBoundsCheck(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
+  EnemyGfxHandler(actor);
+  OffscreenBoundsCheck(actor);
   if ((JumpspringAnimCtrl != 0) && (JumpspringTimer == 0)) {
     JumpspringTimer = 4;
     JumpspringAnimCtrl += 1;
@@ -4245,10 +4243,8 @@ void Setup_Vine(const u8 param_1, const struct SMB_block *block) {
 // SMB:b94b
 // SM2MAIN:84d7
 // Signature: [X] -> []
-void VineObjectHandler(const u8 objoff) {
-  if (objoff != 5) {
-    return;
-  }
+void VineObjectHandler(struct SMB_actor *actor) {
+  // Note: moved actor offset check to caller
 
   // It's easier to assume these are the only two values.
   // It simplifies loops and lookups.
@@ -4258,14 +4254,14 @@ void VineObjectHandler(const u8 objoff) {
 
   if (VineHeight != checkheight) {
     if ((FrameCounter & 2) != 0) {
-      sub_low_wraparound(&Actors[5].y, 1);
+      sub_low_wraparound(&actor->y, 1);
       VineHeight += 1;
     }
   }
 
   if (VineHeight >= 8) {
-    RelativeEnemyPosition(&Actors[5]);
-    GetEnemyOffscreenBits(&Actors[objoff]);
+    RelativeEnemyPosition(actor);
+    GetEnemyOffscreenBits(actor);
 
     DrawVine(0);
     if (VineFlagOffset == 2) {
@@ -4285,8 +4281,8 @@ void VineObjectHandler(const u8 objoff) {
 
     if (VineHeight >= 0x20) {
       const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(27,
-                                                                                Actors[5].x,
-                                                                                Actors[5].y);
+                                                                                actor->x,
+                                                                                actor->y);
       const u16 mt_x = sVar6.mt_x;
       const u16 mt_y = sVar6.mt_y;
 
@@ -4300,12 +4296,12 @@ void VineObjectHandler(const u8 objoff) {
 
 #ifdef SMB2J_MODE
 
-  const u16 xpos = Actors[5].x;
+  const u16 xpos = actor->x;
 
   const i16 diff = xpos - ScreenLeft;
 
   if (diff < 0 || (diff % 256) < 9) {
-    actor_deactivate(&Actors[5]);
+    actor_deactivate(actor);
 
     const u16 mt_x = xpos >> 4;
 
@@ -6652,11 +6648,11 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 1) {
-    RunBowserFlame(objoff);
+    RunBowserFlame(&Actors[objoff]);
     return;
   }
   if (param_1 == 2) {
-    RunFireworks(objoff);
+    RunFireworks(&Actors[objoff]);
     return;
   }
   if (param_1 == 3) {
@@ -6672,35 +6668,35 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 7) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 8) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 9) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 10) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xb) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xc) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xd) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xe) {
-    RunFirebarObj(objoff);
+    RunFirebarObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xf) {
@@ -6754,29 +6750,35 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 0x1b) {
-    VineObjectHandler(objoff);
+    if (objoff == 5) {
+      VineObjectHandler(&Actors[objoff]);
+    }
     return;
   }
   if (param_1 == 0x1c) {
     return;
   }
   if (param_1 == 0x1d) {
-    RunStarFlagObj(objoff);
+    RunStarFlagObj(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x1e) {
-    JumpspringHandler(objoff);
+    // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+    expect(objoff < 0xeb - 0xcf);
+    JumpspringHandler(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x1f) {
     return;
   }
   if (param_1 == 0x20) {
-    WarpZoneObject(objoff);
+    WarpZoneObject(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x21) {
-    RunRetainerObj(objoff);
+    // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+    expect(objoff < 0xeb - 0xcf);
+    RunRetainerObj(&Actors[objoff]);
     return;
   }
   jmpengine_overflow(param_1);
@@ -6786,12 +6788,10 @@ void RunEnemyObjectsCore(const u8 objoff) {
 // SMB:c8d7
 // SM2MAIN:950c
 // Signature: [X] -> []
-void RunRetainerObj(const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
-  expect(objoff < 0xeb - 0xcf);
-  EnemyGfxHandler(&Actors[objoff]);
+void RunRetainerObj(struct SMB_actor *actor) {
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  EnemyGfxHandler(actor);
 }
 
 
@@ -6923,22 +6923,22 @@ void EnemyMovementSubs(const u8 objoff) {
 // SMB:c935
 // SM2MAIN:956a
 // Signature: [X] -> []
-void RunBowserFlame(const u8 objoff) {
-  ProcBowserFlame(objoff);
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  GetEnemyBoundBox(&Actors[objoff]);
-  PlayerEnemyCollision(&Actors[objoff]);
-  OffscreenBoundsCheck(&Actors[objoff]);
+void RunBowserFlame(struct SMB_actor *actor) {
+  ProcBowserFlame(actor);
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  GetEnemyBoundBox(actor);
+  PlayerEnemyCollision(actor);
+  OffscreenBoundsCheck(actor);
 }
 
 
 // SMB:c947
 // SM2MAIN:957c
 // Signature: [X] -> []
-void RunFirebarObj(const u8 objoff) {
-  ProcFirebar(objoff);
-  OffscreenBoundsCheck(&Actors[objoff]);
+void RunFirebarObj(struct SMB_actor *actor) {
+  ProcFirebar(actor);
+  OffscreenBoundsCheck(actor);
 }
 
 
@@ -7448,8 +7448,8 @@ void MoveSwimmingCheepCheep(const u8 objoff) {
 // SMB:cd3c
 // SM2MAIN:9971
 // Signature: [X] -> []
-void ProcFirebar(const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[objoff]);
+void ProcFirebar(struct SMB_actor *actor) {
+  GetEnemyOffscreenBits(actor);
 
   if ((Enemy_OffscreenBits & 8) != 0) {
     return;
@@ -7459,48 +7459,48 @@ void ProcFirebar(const u8 objoff) {
     // Inlined: FirebarSpin
     // NES note: it's only called once, and inlining reveals a full 16-bit addition and subtraction
 
-    u16 val = LOAD_16(Actors[objoff].firebar_spin_state_high,
-                      Actors[objoff].firebar_spin_state_low);
+    u16 val = LOAD_16(actor->firebar_spin_state_high,
+                      actor->firebar_spin_state_low);
 
-    if (Actors[objoff].firebar_spin_direction == 0) {
-      val += (u8) Actors[objoff].firebar_spin_speed;
+    if (actor->firebar_spin_direction == 0) {
+      val += (u8) actor->firebar_spin_speed;
     } else {
-      val -= (u8) Actors[objoff].firebar_spin_speed;
+      val -= (u8) actor->firebar_spin_speed;
     }
 
     val &= 0x1fff;
 
-    STORE_16(Actors[objoff].firebar_spin_state_high,
-             Actors[objoff].firebar_spin_state_low,
+    STORE_16(actor->firebar_spin_state_high,
+             actor->firebar_spin_state_low,
              val);
   }
 
 
-  u8 tmp1 = Actors[objoff].firebar_spin_state_high;
+  u8 tmp1 = actor->firebar_spin_state_high;
 
-  expect(is_actor_firebar(Actors[objoff].id));
+  expect(is_actor_firebar(actor->id));
 
-  if (is_actor_firebar_long(Actors[objoff].id)) {
+  if (is_actor_firebar_long(actor->id)) {
     if (tmp1 == 8 || tmp1 == 0x18) {
       tmp1 += 1;
-      Actors[objoff].firebar_spin_state_high = tmp1;
+      actor->firebar_spin_state_high = tmp1;
     }
   }
 
-  RelativeEnemyPosition(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
   // NES note: There's normally a call to GetFirebarPosition right after RelativeEnemyPosition,
   // but it does nothing. The results are unused.
   // This port omits it.
 
-  const u8 sproff = Actors[objoff].sprdata_offset;
+  const u8 sproff = actor->sprdata_offset;
   SPRITE_Y(sproff, 0) = Enemy_Rel_YPos;
   SPRITE_X(sproff, 0) = Enemy_Rel_XPos;
 
   u8 bVar2 = FirebarCollision(sproff, Enemy_Rel_XPos, Enemy_Rel_YPos);
 
-  expect(is_actor_firebar(Actors[objoff].id));
+  expect(is_actor_firebar(actor->id));
 
-  const u8 tmpred = is_actor_firebar_long(Actors[objoff].id) ? 11 : 5;
+  const u8 tmpred = is_actor_firebar_long(actor->id) ? 11 : 5;
 
   for (int i = 0; i < tmpred; i++) {
     struct_r01r02r03 sVar6;
@@ -8011,29 +8011,29 @@ u8 SetFlameTimer(void) {
 // SMB:d1eb
 // SM2MAIN:9e20
 // Signature: [X] -> []
-void ProcBowserFlame(const u8 objoff) {
+void ProcBowserFlame(struct SMB_actor *actor) {
   if (TimerControl == 0) {
-    u32 x = ((u32) Actors[objoff].x << 8) + Actors[objoff].x_frac;
+    u32 x = ((u32) actor->x << 8) + actor->x_frac;
 
     x -= SecondaryHardMode ? 0x160 : 0x140;
 
-    Actors[objoff].x = x >> 8;
-    Actors[objoff].x_frac = x & 0xff;
+    actor->x = x >> 8;
+    actor->x_frac = x & 0xff;
 
-    if ((Actors[objoff].y & 0xff) != FlameYPosData[Actors[objoff].bowser_flame_rng]) {
-      add_low_wraparound(&Actors[objoff].y,
-                         Actors[objoff].y_speed_frac);
+    if ((actor->y & 0xff) != FlameYPosData[actor->bowser_flame_rng]) {
+      add_low_wraparound(&actor->y,
+                         actor->y_speed_frac);
     }
   }
 
-  RelativeEnemyPosition(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
 
-  if (actor_state_get_raw(&Actors[objoff]) != 0) {
+  if (actor_state_get_raw(actor) != 0) {
     return;
   }
 
   const u8 bVar55 = ((FrameCounter & 2) != 0) ? 0x82 : 2;
-  const u8 offset = Actors[objoff].sprdata_offset;
+  const u8 offset = actor->sprdata_offset;
 
   static const u8 tiles[3] = { STILE_BOWSER_FLAME_0, STILE_BOWSER_FLAME_1, STILE_BOWSER_FLAME_2 };
 
@@ -8045,8 +8045,8 @@ void ProcBowserFlame(const u8 objoff) {
     Enemy_Rel_XPos += 8;
   }
 
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  const u8 bVar3 = Actors[objoff].sprdata_offset;
+  GetEnemyOffscreenBits(actor);
+  const u8 bVar3 = actor->sprdata_offset;
 
   const u8 bits = Enemy_OffscreenBits;
 
@@ -8068,31 +8068,31 @@ void ProcBowserFlame(const u8 objoff) {
 // SMB:d295
 // SM2MAIN:9eca
 // Signature: [X] -> []
-void RunFireworks(const u8 objoff) {
-  const u8 bVar1 = Actors[objoff].explosion_timer_counter - 1;
-  Actors[objoff].explosion_timer_counter = bVar1;
+void RunFireworks(struct SMB_actor *actor) {
+  const u8 bVar1 = actor->explosion_timer_counter - 1;
+  actor->explosion_timer_counter = bVar1;
   if (bVar1 == 0) {
-    Actors[objoff].explosion_timer_counter = 8;
-    Actors[objoff].explosion_gfx_counter += 1;
-    if (Actors[objoff].explosion_gfx_counter > 2) {
-      actor_deactivate(&Actors[objoff]);
+    actor->explosion_timer_counter = 8;
+    actor->explosion_gfx_counter += 1;
+    if (actor->explosion_gfx_counter > 2) {
+      actor_deactivate(actor);
       Square2SoundQueue = SOUND_SQ2_KABOOM;
       EndAreaPoints(50);
       return;
     }
   }
-  RelativeEnemyPosition(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
   Fireball_Rel_YPos = Enemy_Rel_YPos;
   Fireball_Rel_XPos = Enemy_Rel_XPos;
-  DrawExplosion_Fireworks(Actors[objoff].explosion_gfx_counter,
-                          Actors[objoff].sprdata_offset);
+  DrawExplosion_Fireworks(actor->explosion_gfx_counter,
+                          actor->sprdata_offset);
 }
 
 
 // SMB:d2d9
 // SM2MAIN:9f0e
 // Signature: [X] -> []
-void RunStarFlagObj(const u8 objoff) {
+void RunStarFlagObj(struct SMB_actor *actor) {
   EnemyFrenzyBuffer = 0;
 
   const u8 param_1 = StarFlagTaskControl;
@@ -8102,7 +8102,7 @@ void RunStarFlagObj(const u8 objoff) {
     return;
   }
   if (param_1 == STARFLAGTASK_UNK_1) {
-    GameTimerFireworks(objoff);
+    GameTimerFireworks(actor);
     StarFlagTaskControl = STARFLAGTASK_UNK_2;
     return;
   }
@@ -8117,15 +8117,15 @@ void RunStarFlagObj(const u8 objoff) {
   }
   if (param_1 == STARFLAGTASK_UNK_3) {
     // RaiseFlagSetoffFWorks(objoff);
-    if ((Actors[objoff].y & 0xff) >= 0x72) {
-      sub_low_wraparound(&Actors[objoff].y, 1);
-      DrawStarFlag(&Actors[objoff]);
+    if ((actor->y & 0xff) >= 0x72) {
+      sub_low_wraparound(&actor->y, 1);
+      DrawStarFlag(actor);
     } else if ((FireworksCounter != 0) && (FireworksCounter < 0x80)) {
       EnemyFrenzyBuffer = A_FIREWORKS;
-      DrawStarFlag(&Actors[objoff]);
+      DrawStarFlag(actor);
     } else {
-      DrawStarFlag(&Actors[objoff]);
-      Actors[objoff].interval_timer = 6;
+      DrawStarFlag(actor);
+      actor->interval_timer = 6;
       StarFlagTaskControl = STARFLAGTASK_UNK_4;
     }
     return;
@@ -8133,8 +8133,8 @@ void RunStarFlagObj(const u8 objoff) {
   if (param_1 == STARFLAGTASK_UNK_4) {
     // DelayToAreaEnd(objoff);
 
-    DrawStarFlag(&Actors[objoff]);
-    if ((Actors[objoff].interval_timer == 0) && (EventMusicBuffer == 0)) {
+    DrawStarFlag(actor);
+    if ((actor->interval_timer == 0) && (EventMusicBuffer == 0)) {
       StarFlagTaskControl = STARFLAGTASK_UNK_5;
     }
     return;
@@ -8148,8 +8148,8 @@ void RunStarFlagObj(const u8 objoff) {
 // SMB:d2f2
 // SM2MAIN:9f27
 // Signature: [X] -> []
-void GameTimerFireworks(const u8 objoff) {
-  expect(actor_is(&Actors[objoff], A_STARFLAG));
+void GameTimerFireworks(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_STARFLAG));
 
   const u8 last_digit = GameTimerDisplay[2];
 
@@ -8185,11 +8185,11 @@ void GameTimerFireworks(const u8 objoff) {
   // initial fireworks counter + starflag state = 6
   if (counter > 0 && counter < 128) {
     FireworksCounter = counter;
-    actor_state_set_raw(&Actors[objoff], 6 - counter);
+    actor_state_set_raw(actor, 6 - counter);
   } else {
     // No fireworks
     FireworksCounter = 0xff;
-    actor_state_set_raw(&Actors[objoff], 0);
+    actor_state_set_raw(actor, 0);
   }
 
   // Note: StarFlagTaskControl increment moved to caller

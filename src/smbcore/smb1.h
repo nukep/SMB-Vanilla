@@ -280,7 +280,7 @@ void smb1_SetupBubble_buggy(u8 param_1,u8 param_2);
 void smb1_RunGameTimer(void);
 #define RunGameTimer smb1_RunGameTimer
 
-void smb1_WarpZoneObject(u8 param_1);
+void smb1_WarpZoneObject(struct SMB_actor *actor);
 #define WarpZoneObject smb1_WarpZoneObject
 
 void smb1_ProcessWhirlpools(void);
@@ -289,13 +289,13 @@ void smb1_ProcessWhirlpools(void);
 void smb1_FlagpoleRoutine(void);
 #define FlagpoleRoutine smb1_FlagpoleRoutine
 
-void smb1_JumpspringHandler(u8 param_1);
+void smb1_JumpspringHandler(struct SMB_actor *actor);
 #define JumpspringHandler smb1_JumpspringHandler
 
 void smb1_Setup_Vine(const u8 param_1, const struct SMB_block *block);
 #define Setup_Vine smb1_Setup_Vine
 
-void smb1_VineObjectHandler(u8 param_1);
+void smb1_VineObjectHandler(struct SMB_actor *actor);
 #define VineObjectHandler smb1_VineObjectHandler
 
 void smb1_ProcessCannons(void);
@@ -523,7 +523,7 @@ void smb1_PosPlatform(u8 param_1,u8 param_2);
 void smb1_RunEnemyObjectsCore(u8 objoff);
 #define RunEnemyObjectsCore smb1_RunEnemyObjectsCore
 
-void smb1_RunRetainerObj(u8 param_1);
+void smb1_RunRetainerObj(struct SMB_actor *actor);
 #define RunRetainerObj smb1_RunRetainerObj
 
 void smb1_RunNormalEnemies(u8 param_1);
@@ -532,10 +532,10 @@ void smb1_RunNormalEnemies(u8 param_1);
 void smb1_EnemyMovementSubs(u8 param_1);
 #define EnemyMovementSubs smb1_EnemyMovementSubs
 
-void smb1_RunBowserFlame(u8 param_1);
+void smb1_RunBowserFlame(struct SMB_actor *actor);
 #define RunBowserFlame smb1_RunBowserFlame
 
-void smb1_RunFirebarObj(u8 param_1);
+void smb1_RunFirebarObj(struct SMB_actor *actor);
 #define RunFirebarObj smb1_RunFirebarObj
 
 void smb1_RunSmallPlatform(struct SMB_actor *actor);
@@ -595,7 +595,7 @@ void smb1_MoveBulletBill(u8 param_1);
 void smb1_MoveSwimmingCheepCheep(u8 param_1);
 #define MoveSwimmingCheepCheep smb1_MoveSwimmingCheepCheep
 
-void smb1_ProcFirebar(u8 param_1);
+void smb1_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb1_ProcFirebar
 
 u8 smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
@@ -634,16 +634,16 @@ void smb1_BowserGfxHandler(u8 param_1);
 u8 smb1_SetFlameTimer(void);
 #define SetFlameTimer smb1_SetFlameTimer
 
-void smb1_ProcBowserFlame(u8 param_1);
+void smb1_ProcBowserFlame(struct SMB_actor *actor);
 #define ProcBowserFlame smb1_ProcBowserFlame
 
-void smb1_RunFireworks(u8 param_1);
+void smb1_RunFireworks(struct SMB_actor *actor);
 #define RunFireworks smb1_RunFireworks
 
-void smb1_RunStarFlagObj(u8 param_1);
+void smb1_RunStarFlagObj(struct SMB_actor *actor);
 #define RunStarFlagObj smb1_RunStarFlagObj
 
-void smb1_GameTimerFireworks(u8 param_1);
+void smb1_GameTimerFireworks(struct SMB_actor *actor);
 #define GameTimerFireworks smb1_GameTimerFireworks
 
 void smb1_AwardTimerCastle(void);

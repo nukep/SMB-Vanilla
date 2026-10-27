@@ -190,3 +190,20 @@ I removed it because it'd break our pointer approach anyway:
   expect(objoff != 0x9f - 0x16);
 
 
+I wanna look at:
+
+RunFirebarObj
+  ProcFirebar
+VineObjectHandler(objoff);
+RunStarFlagObj(objoff);
+  GameTimerFireworks(objoff);
+JumpspringHandler(objoff);
+WarpZoneObject(objoff);
+RunRetainerObj(objoff);
+RunFireworks(objoff);
+RunBowserFlame(objoff);
+  ProcBowserFlame(objoff);
+
+VineObjectHandler hard-coded some accessess to Actors[5].
+Because the function assumes objoff == 5, i just replaced them to actor->...
+
