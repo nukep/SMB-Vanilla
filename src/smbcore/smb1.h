@@ -736,10 +736,10 @@ bool smb1_EnemyFacePlayer(struct SMB_actor *actor);
 void smb1_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
 #define SetupFloateyNumber smb1_SetupFloateyNumber
 
-void smb1_EnemiesCollision(u8 param_1);
+void smb1_EnemiesCollision(struct SMB_actor *actor);
 #define EnemiesCollision smb1_EnemiesCollision
 
-void smb1_ProcEnemyCollisions(u8 param_1,u8 param_2);
+void smb1_ProcEnemyCollisions(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define ProcEnemyCollisions smb1_ProcEnemyCollisions
 
 void smb1_EnemyTurnAround(struct SMB_actor *actor);

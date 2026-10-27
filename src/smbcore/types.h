@@ -341,16 +341,16 @@ static inline void actor_collideswith_player_clear(struct SMB_actor *a) {
   a->collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_PLAYER);
 }
 
-static inline bool actor_collideswith_actor(const struct SMB_actor *a, const u8 b) {
-  return (a->collision_bits & ACTOR_COLLISIONBIT_ACTOR(b)) != 0;
+static inline bool actor_collideswith_actor(const struct SMB_actor *a, const struct SMB_actor *b) {
+  return (a->collision_bits & ACTOR_COLLISIONBIT_ACTOR(b->self_idx)) != 0;
 }
 
-static inline void actor_collideswith_actor_set(struct SMB_actor *a, const u8 b) {
-  a->collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b);
+static inline void actor_collideswith_actor_set(struct SMB_actor *a, const struct SMB_actor *b) {
+  a->collision_bits |= ACTOR_COLLISIONBIT_ACTOR(b->self_idx);
 }
 
-static inline void actor_collideswith_actor_clear(struct SMB_actor *a, const u8 b) {
-  a->collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b));
+static inline void actor_collideswith_actor_clear(struct SMB_actor *a, const struct SMB_actor *b) {
+  a->collision_bits &= INVBITS_u8(ACTOR_COLLISIONBIT_ACTOR(b->self_idx));
 }
 
 // Assigns a back-reference from a duplicate actor to its original

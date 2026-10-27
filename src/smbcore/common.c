@@ -6808,7 +6808,7 @@ void RunNormalEnemies(const u8 objoff) {
   GetEnemyBoundBox(&Actors[objoff]);
 
   EnemyToBGCollisionDet(&Actors[objoff]);
-  EnemiesCollision(objoff);
+  EnemiesCollision(&Actors[objoff]);
   PlayerEnemyCollision(&Actors[objoff]);
   if (TimerControl == 0) {
     EnemyMovementSubs(&Actors[objoff]);
@@ -9328,8 +9328,8 @@ void SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor) {
 }
 
 
-static inline bool EnemiesCollision_condition(const u8 enemyoff) {
-  const u8 actor_id = actor_get_id(&Actors[enemyoff]);
+static inline bool EnemiesCollision_condition(const struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
 
   if (!is_actor_enemy(actor_id)) { return true; }
   if (actor_id == A_LAKITU) { return true; }
@@ -9339,7 +9339,7 @@ static inline bool EnemiesCollision_condition(const u8 enemyoff) {
   if (actor_id == A_PIRANHA_PLANT_SMB2J) { return true; }
 #endif
 
-  if (Actors[enemyoff].offscr_bits_masked != 0) { return true; }
+  if (actor->offscr_bits_masked != 0) { return true; }
 
   return false;
 }
@@ -9347,9 +9347,7 @@ static inline bool EnemiesCollision_condition(const u8 enemyoff) {
 // SMB:da33
 // SM2MAIN:a69c
 // Signature: [X] -> []
-void EnemiesCollision(const u8 objoff) {
-  expect_is_enemyoff(objoff);
-
+void EnemiesCollision(struct SMB_actor *actor) {
   if ((FrameCounter & 1) == 0) {
     return;
   }
@@ -9358,31 +9356,32 @@ void EnemiesCollision(const u8 objoff) {
     return;
   }
 
-  if (EnemiesCollision_condition(objoff)) {
+  if (EnemiesCollision_condition(actor)) {
     return;
   }
 
   // Inlined: GetEnemyBoundBoxOfs
 
-  for (int i = objoff - 1; i >= 0; i--) {
-    if (!actor_is_active(&Actors[i])) {
+  for (int i = actor->self_idx - 1; i >= 0; i--) {
+    struct SMB_actor *other = &Actors[i];
+
+    if (!actor_is_active(other)) {
       continue;
     }
 
-    if (EnemiesCollision_condition(i)) {
+    if (EnemiesCollision_condition(other)) {
       continue;
     }
 
-    const bool bVar2 = boundingbox_overlaps(&Actors[i].bbox,
-                                            &Actors[objoff].bbox);
+    const bool bVar2 = boundingbox_overlaps(&other->bbox, &actor->bbox);
 
     if (!bVar2) {
-      actor_collideswith_actor_clear(&Actors[i], objoff);
-    } else if (actor_state_is_kicked(&Actors[objoff]) || actor_state_is_kicked(&Actors[i])) {
-      ProcEnemyCollisions(objoff, i);
-    } else if (!actor_collideswith_actor(&Actors[i], objoff)) {
-      actor_collideswith_actor_set(&Actors[i], objoff);
-      ProcEnemyCollisions(objoff, i);
+      actor_collideswith_actor_clear(other, actor);
+    } else if (actor_state_is_kicked(actor) || actor_state_is_kicked(other)) {
+      ProcEnemyCollisions(actor, other);
+    } else if (!actor_collideswith_actor(other, actor)) {
+      actor_collideswith_actor_set(other, actor);
+      ProcEnemyCollisions(actor, other);
     }
   }
 }
@@ -9391,41 +9390,41 @@ void EnemiesCollision(const u8 objoff) {
 // SMB:dab4
 // SM2MAIN:a725
 // Signature: [X, Y+r01] -> []
-void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
-  if (actor_state_is_defeated(&Actors[objoff]) || actor_state_is_defeated(&Actors[param_2])) {
+void ProcEnemyCollisions(struct SMB_actor *actor1, struct SMB_actor *actor2) {
+  if (actor_state_is_defeated(actor1) || actor_state_is_defeated(actor2)) {
     return;
   }
 
-  if (actor_state_get_raw(&Actors[objoff]) < 6) {
-    if (actor_state_get_raw(&Actors[param_2]) < 6) {
-      EnemyTurnAround(&Actors[param_2]);
-      EnemyTurnAround(&Actors[objoff]);
+  if (actor_state_get_raw(actor1) < 6) {
+    if (actor_state_get_raw(actor2) < 6) {
+      EnemyTurnAround(actor2);
+      EnemyTurnAround(actor1);
       return;
     }
 
-    if (actor_is(&Actors[param_2], A_HAMMER_BRO)) {
+    if (actor_is(actor2, A_HAMMER_BRO)) {
       return;
     }
 
-    ShellOrBlockDefeat(&Actors[objoff]);
-    SetupFloateyNumber(Actors[param_2].shell_chain_counter + 4,
-                       &Actors[objoff]);
-    Actors[param_2].shell_chain_counter += 1;
+    ShellOrBlockDefeat(actor1);
+    SetupFloateyNumber(actor2->shell_chain_counter + 4,
+                       actor1);
+    actor2->shell_chain_counter += 1;
     return;
   }
 
-  if (actor_is(&Actors[objoff], A_HAMMER_BRO)) {
+  if (actor_is(actor1, A_HAMMER_BRO)) {
     return;
   }
 
-  if (actor_state_is_kicked(&Actors[param_2])) {
-    SetupFloateyNumber(6, &Actors[objoff]);
-    ShellOrBlockDefeat(&Actors[objoff]);
+  if (actor_state_is_kicked(actor2)) {
+    SetupFloateyNumber(6, actor1);
+    ShellOrBlockDefeat(actor1);
   }
 
-  ShellOrBlockDefeat(&Actors[param_2]);
-  SetupFloateyNumber(Actors[objoff].shell_chain_counter + 4, &Actors[param_2]);
-  Actors[objoff].shell_chain_counter += 1;
+  ShellOrBlockDefeat(actor2);
+  SetupFloateyNumber(actor1->shell_chain_counter + 4, actor2);
+  actor1->shell_chain_counter += 1;
 }
 
 

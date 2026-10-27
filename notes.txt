@@ -228,3 +228,12 @@ RunNormalEnemies(objoff);
       PlayerLakituDiff(objoff, 21, 48, 64);
     MoveFlyingCheepCheep(objoff);
 
+There's some collision logic that uses the actor offsets.
+actor_collideswith_actor_clear(&Actors[i], objoff)
+actor_collideswith_actor(&Actors[i], objoff))
+actor_collideswith_actor_set(&Actors[i], objoff)
+
+
+EnemiesCollision(objoff);
+  EnemiesCollision_condition(objoff)
+  ProcEnemyCollisions(objoff, i);
