@@ -572,6 +572,7 @@ static void clear_extra1(void) {
   }
   for (int i = 0; i < 2; i++) {
     Fireballs[i].sprdata_offset = 0;
+    Fireballs[i].sprdata_explosion_offset = 0;
   }
   for (int i = 0; i < 9; i++) {
     Miscs[i].sprdata_offset = 0;
@@ -1277,7 +1278,7 @@ void PauseRoutine(void) {
 }
 
 static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
-  if (*offset >= 0x28) {
+  if (*offset >= 10*4) {
     int new_offset = (int)*offset + (int)amount;
     if (new_offset >= 256) {
       new_offset = (new_offset % 256) + 40;
@@ -1306,6 +1307,7 @@ void SpriteShuffler(void) {
   }
   for (int i = 0; i < 2; i++) {
     sprite_shuffler_helper(&Fireballs[i].sprdata_offset, amount);
+    sprite_shuffler_helper(&Fireballs[i].sprdata_explosion_offset, amount);
   }
   for (int i = 0; i < 9; i++) {
     sprite_shuffler_helper(&Miscs[i].sprdata_offset, amount);
@@ -2390,18 +2392,20 @@ void SecondaryGameSetup(void) {
     Actors[i].sprdata_offset = (2*6 + i*6)*4;
   }
 
-  // 48
-  Actor_sprdata_offset_extra = (2*6 + 6*6)*4;
+  Actor_sprdata_offset_extra = 48*4;
 
-  for (int i = 0; i < 2; i++) {
-    // 54 58
-    Blocks[i].sprdata_offset = (9*6 + i*4)*4;
-  }
+  Blocks[0].sprdata_offset = 54*4;
+  Blocks[1].sprdata_offset = 58*4;
+
   Bubbles[0].sprdata_offset = 9*4;
   Bubbles[1].sprdata_offset = 62*4;
   Bubbles[2].sprdata_offset = 63*4;
+
   Fireballs[0].sprdata_offset = 10*4;
   Fireballs[1].sprdata_offset = 11*4;
+  // Shares same offsets as Blocks[0] and Blocks[1]
+  Fireballs[0].sprdata_explosion_offset = 54*4;
+  Fireballs[1].sprdata_explosion_offset = 58*4;
 
 #ifdef SMB1_MODE
   SPRITE_Y(0, 0)    = 24;
@@ -12005,7 +12009,7 @@ void DrawExplosion_Fireball(struct SMB_fireball *fireball) {
   fireball->state += 1;
   bVar1 = (bVar1 >> 1) & 7;
   if (bVar1 < 3) {
-    DrawExplosion_Fireworks(bVar1, Alt_SprDataOffset(objoff));
+    DrawExplosion_Fireworks(bVar1, fireball->sprdata_explosion_offset);
   } else {
     fireball->state = 0;
   }

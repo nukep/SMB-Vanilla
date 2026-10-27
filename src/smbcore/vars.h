@@ -144,6 +144,9 @@ struct SMB_fireball {
   struct SMB_boundingbox bbox;
 
   u8 sprdata_offset;
+  // Note: This is specific to this port.
+  // Original behavior has this equality: Fireballs[i].sprdata_explosion_offset = Blocks[i].sprdata_offset
+  u8 sprdata_explosion_offset;
 
   i8 x_speed;
   i8 y_speed;
