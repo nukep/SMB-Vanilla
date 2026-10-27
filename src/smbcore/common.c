@@ -5273,18 +5273,18 @@ void MoveJ_EnemyVertically(const u8 objoff) {
 // SMB:bfb4
 // SM2MAIN:8b85
 // Signature: [X] -> []
-void MovePlatformDown(const u8 objoff) {
-  const u8 bVar1 = actor_is(&Actors[objoff], A_LARGEPLATFORM_DROP) ? 9 : 5;
-  imposegravity_enemy(&Actors[objoff], 0, bVar1, 10, 3);
+void MovePlatformDown(struct SMB_actor *actor) {
+  const u8 bVar1 = actor_is(actor, A_LARGEPLATFORM_DROP) ? 9 : 5;
+  imposegravity_enemy(actor, 0, bVar1, 10, 3);
 }
 
 
 // SMB:bfb7
 // SM2MAIN:8b88
 // Signature: [X] -> []
-void MovePlatformUp(const u8 objoff) {
-  const u8 bVar1 = actor_is(&Actors[objoff], A_LARGEPLATFORM_DROP) ? 9 : 5;
-  imposegravity_enemy(&Actors[objoff], 1, bVar1, 10, 3);
+void MovePlatformUp(struct SMB_actor *actor) {
+  const u8 bVar1 = actor_is(actor, A_LARGEPLATFORM_DROP) ? 9 : 5;
+  imposegravity_enemy(actor, 1, bVar1, 10, 3);
 }
 
 
@@ -7272,8 +7272,8 @@ void ProcMoveRedPTroopa(const u8 objoff) {
 // Signature: [X] -> []
 void MoveFlyGreenPTroopa(const u8 objoff) {
   // Inlined: XMoveCntr_GreenPTroopa
-  XMoveCntr_Platform(0x13, objoff);
-  MoveWithXMCntrs(objoff);
+  XMoveCntr_Platform(0x13, &Actors[objoff]);
+  MoveWithXMCntrs(&Actors[objoff]);
   char cVar2 = 1;
   if ((FrameCounter & 3) == 0) {
     if ((FrameCounter & 0x40) == 0) {
@@ -7287,38 +7287,38 @@ void MoveFlyGreenPTroopa(const u8 objoff) {
 // SMB:cb47
 // SM2MAIN:977c
 // Signature: [A, X] -> []
-void XMoveCntr_Platform(const u8 param_1, const u8 objoff) {
+void XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor) {
   if ((FrameCounter & 3) != 0) {
     return;
   }
-  if ((Actors[objoff].xmove_primary_counter & 1) != 0) {
-    if (Actors[objoff].xmove_secondary_counter != 0) {
-      Actors[objoff].xmove_secondary_counter -= 1;
+  if ((actor->xmove_primary_counter & 1) != 0) {
+    if (actor->xmove_secondary_counter != 0) {
+      actor->xmove_secondary_counter -= 1;
       return;
     }
-  } else if (Actors[objoff].xmove_secondary_counter != param_1) {
-    Actors[objoff].xmove_secondary_counter += 1;
+  } else if (actor->xmove_secondary_counter != param_1) {
+    actor->xmove_secondary_counter += 1;
     return;
   }
-  Actors[objoff].xmove_primary_counter += 1;
+  actor->xmove_primary_counter += 1;
 }
 
 
 // SMB:cb66
 // SM2MAIN:979b
 // Signature: [X] -> [r00]
-i8 MoveWithXMCntrs(const u8 objoff) {
-  const u8 bStack0000 = Actors[objoff].xmove_secondary_counter;
+i8 MoveWithXMCntrs(struct SMB_actor *actor) {
+  const u8 bStack0000 = actor->xmove_secondary_counter;
 
-  if ((Actors[objoff].y_speed & 2) != 0) {
-    Actors[objoff].moving_dir = DIR_RIGHT;
+  if ((actor->y_speed & 2) != 0) {
+    actor->moving_dir = DIR_RIGHT;
   } else {
-    Actors[objoff].xmove_secondary_counter *= -1;
-    Actors[objoff].moving_dir = DIR_LEFT;
+    actor->xmove_secondary_counter *= -1;
+    actor->moving_dir = DIR_LEFT;
   }
 
-  const i8 sVar2 = MoveEnemyHorizontally(&Actors[objoff]);
-  Actors[objoff].xmove_secondary_counter = bStack0000;
+  const i8 sVar2 = MoveEnemyHorizontally(actor);
+  actor->xmove_secondary_counter = bStack0000;
   return sVar2;
 }
 
@@ -8397,27 +8397,27 @@ void BalancePlatform(const u8 objoff) {
 #endif
 
   if (Actors[objoff].moving_dir != 0) {
-    PlatformFall(objoff, idx);
+    PlatformFall(&Actors[objoff], &Actors[idx]);
     return;
   }
 
   if ((Actors[objoff].y & 0xff) < 0x2e) {
     if (idx != Actors[objoff].platform_collision_flag) {
       set_16_lo(&Actors[objoff].y, 0x2f);
-      StopPlatforms(objoff, idx);
+      StopPlatforms(&Actors[objoff], &Actors[idx]);
       return;
     }
-    InitPlatformFall(idx, objoff);
+    InitPlatformFall(&Actors[idx], &Actors[objoff]);
     return;
   }
 
   if ((Actors[idx].y & 0xff) < 0x2e) {
     if (objoff != Actors[objoff].platform_collision_flag) {
       set_16_lo(&Actors[idx].y, 0x2f);
-      StopPlatforms(objoff, idx);
+      StopPlatforms(&Actors[objoff], &Actors[idx]);
       return;
     }
-    InitPlatformFall(idx, objoff);
+    InitPlatformFall(&Actors[idx], &Actors[objoff]);
     return;
   }
 
@@ -8449,15 +8449,15 @@ void BalancePlatform(const u8 objoff) {
 
   switch (platform_mode) {
   case 0:
-    StopPlatforms(objoff, idx);
+    StopPlatforms(&Actors[objoff], &Actors[idx]);
     break;
 
   case 1:
-    MovePlatformUp(objoff);
+    MovePlatformUp(&Actors[objoff]);
     break;
 
   case 2:
-    MovePlatformDown(objoff);
+    MovePlatformDown(&Actors[objoff]);
     break;
   }
 
@@ -8467,7 +8467,7 @@ void BalancePlatform(const u8 objoff) {
                      (bStack0000 - (Actors[objoff].y & 0xff)));
 
   if ((Actors[objoff].platform_collision_flag & 0x80) == 0) {
-    PositionPlayerOnVPlat(Actors[objoff].platform_collision_flag);
+    PositionPlayerOnVPlat(&Actors[Actors[objoff].platform_collision_flag]);
   }
 
   const i16 yvel = LOAD_i16(Actors[objoff].y_speed,
@@ -8505,46 +8505,46 @@ void BalancePlatform(const u8 objoff) {
 // SMB:d598
 // SM2MAIN:a1d2
 // Signature: [Y, r08] -> []
-void InitPlatformFall(const u8 param_1, const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[param_1]);
+void InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2) {
+  GetEnemyOffscreenBits(actor1);
 
-  SetupFloateyNumber(6, objoff);
-  Actors[objoff].floateynum_x = Player_Rel_XPos;
-  Actors[objoff].floateynum_y = (Player.y & 0xff);
-  Actors[objoff].moving_dir = DIR_RIGHT;
+  SetupFloateyNumber(6, actor2);
+  actor2->floateynum_x = Player_Rel_XPos;
+  actor2->floateynum_y = (Player.y & 0xff);
+  actor2->moving_dir = DIR_RIGHT;
 
   // NES note: GetEnemyOffscreenBits sets Y=1. This is later used by StopPlatforms.
   // This is either a bug, or just a way to reuse the value. Either way, it's best extracted out to the caller (here).
-  StopPlatforms(objoff, 1);
+  StopPlatforms(actor2, &Actors[1]);
 }
 
 
 // SMB:d5b1
 // SM2MAIN:a1eb
 // Signature: [X, Y] -> []
-void StopPlatforms(const u8 param_1, const u8 param_2) {
+void StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2) {
   // Inlined: InitVStf
-  Actors[param_1].y_speed = 0;
-  Actors[param_1].y_speed_frac = 0;
-  Actors[param_2].y_speed = 0;
-  Actors[param_2].y_speed_frac = 0;
+  actor1->y_speed = 0;
+  actor1->y_speed_frac = 0;
+  actor2->y_speed = 0;
+  actor2->y_speed_frac = 0;
 }
 
 
 // SMB:d5bb
 // SM2MAIN:a1f5
 // Signature: [X, Y] -> []
-void PlatformFall(const u8 objoff, const u8 param_2) {
+void PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2) {
   // Inlined: MoveFallingPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(&Actors[objoff], 0, 0x20, 0, 3);
+  imposegravity_enemy(actor1, 0, 0x20, 0, 3);
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(&Actors[param_2], 0, 0x20, 0, 3);
+  imposegravity_enemy(actor2, 0, 0x20, 0, 3);
 
-  if (Actors[objoff].platform_collision_flag < 0x80) {
-    PositionPlayerOnVPlat(Actors[objoff].platform_collision_flag);
+  if (actor1->platform_collision_flag < 0x80) {
+    PositionPlayerOnVPlat(&Actors[actor1->platform_collision_flag]);
   }
 }
 
@@ -8559,26 +8559,26 @@ void YMovingPlatform(const u8 objoff) {
       if ((FrameCounter & 7) == 0) {
         add_low_wraparound(&Actors[objoff].y, 1);
       }
-      ChkYPCollision(objoff);
+      ChkYPCollision(&Actors[objoff]);
       return;
     }
   }
   if (Actors[objoff].yplatform_center_y <= (Actors[objoff].y & 0xff)) {
-    MovePlatformUp(objoff);
-    ChkYPCollision(objoff);
+    MovePlatformUp(&Actors[objoff]);
+    ChkYPCollision(&Actors[objoff]);
     return;
   }
-  MovePlatformDown(objoff);
-  ChkYPCollision(objoff);
+  MovePlatformDown(&Actors[objoff]);
+  ChkYPCollision(&Actors[objoff]);
 }
 
 
 // SMB:d5fe
 // SM2MAIN:a238
 // Signature: [X] -> []
-void ChkYPCollision(const u8 param_1) {
-  if (Actors[param_1].platform_collision_flag < 0x80) {
-    PositionPlayerOnVPlat(param_1);
+void ChkYPCollision(const struct SMB_actor *actor) {
+  if (actor->platform_collision_flag < 0x80) {
+    PositionPlayerOnVPlat(actor);
   }
 }
 
@@ -8587,10 +8587,10 @@ void ChkYPCollision(const u8 param_1) {
 // SM2MAIN:a241
 // Signature: [X] -> []
 void XMovingPlatform(const u8 objoff) {
-  XMoveCntr_Platform(0xe, objoff);
-  const i8 sVar2 = MoveWithXMCntrs(objoff);
+  XMoveCntr_Platform(0xe, &Actors[objoff]);
+  const i8 sVar2 = MoveWithXMCntrs(&Actors[objoff]);
   if (Actors[objoff].platform_collision_flag < 0x80) {
-    PositionPlayerOnHPlat(objoff, sVar2);
+    PositionPlayerOnHPlat(&Actors[objoff], sVar2);
   }
 }
 
@@ -8598,11 +8598,11 @@ void XMovingPlatform(const u8 objoff) {
 // SMB:d614
 // SM2MAIN:a24e
 // Signature: [X, r00] -> []
-void PositionPlayerOnHPlat(const u8 param_1, const i8 param_2) {
+void PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2) {
   Player.x += param_2;
 
   Platform_X_Scroll = param_2;
-  PositionPlayerOnVPlat(param_1);
+  PositionPlayerOnVPlat(actor);
 }
 
 
@@ -8618,7 +8618,7 @@ void DropPlatform(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
   imposegravity_enemy(&Actors[objoff], 0, 0x7f, 0, 2);
-  PositionPlayerOnVPlat(objoff);
+  PositionPlayerOnVPlat(&Actors[objoff]);
 }
 
 
@@ -8629,7 +8629,7 @@ void RightPlatform(const u8 objoff) {
   const i8 sVar2 = MoveEnemyHorizontally(&Actors[objoff]);
   if (Actors[objoff].platform_collision_flag < 0x80) {
     Actors[objoff].x_speed = 0x10;
-    PositionPlayerOnHPlat(objoff, sVar2);
+    PositionPlayerOnHPlat(&Actors[objoff], sVar2);
   }
 }
 
@@ -8639,7 +8639,7 @@ void RightPlatform(const u8 objoff) {
 // Signature: [X] -> []
 void MoveLargeLiftPlat(const u8 param_1) {
   MoveLiftPlatforms(&Actors[param_1]);
-  ChkYPCollision(param_1);
+  ChkYPCollision(&Actors[param_1]);
 }
 
 
@@ -8914,7 +8914,7 @@ void ShellOrBlockDefeat(const u8 param_1) {
 // SM2MAIN:a408
 // Signature: [A, X] -> []
 void EnemySmackScore(const u8 param_1, const u8 param_2) {
-  SetupFloateyNumber(param_1, param_2);
+  SetupFloateyNumber(param_1, &Actors[param_2]);
   Square1SoundQueue = SOUND_SQ1_KICK;
 }
 
@@ -8979,7 +8979,7 @@ void HandlePowerUpCollision(const u8 objoff) {
   }
 #endif
 
-  SetupFloateyNumber(6, objoff);
+  SetupFloateyNumber(6, &Actors[objoff]);
 
   Square2SoundQueue = SOUND_SQ2_POWERUP_GRAB;
 
@@ -9100,7 +9100,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       default: points = StompChainCounter + 3; break;
       }
 
-      SetupFloateyNumber(points, objoff);
+      SetupFloateyNumber(points, &Actors[objoff]);
       return;
     }
   }
@@ -9212,7 +9212,7 @@ void PlayerEnemyCollision(const u8 objoff) {
     if (cond4) {
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_STOMPED);
       StompChainCounter += 1;
-      SetupFloateyNumber(StompChainCounter + StompTimer, objoff);
+      SetupFloateyNumber(StompChainCounter + StompTimer, &Actors[objoff]);
       StompTimer += 1;
 
       Actors[objoff].interval_timer = !PrimaryHardMode ? 16 : 11;
@@ -9235,7 +9235,7 @@ void PlayerEnemyCollision(const u8 objoff) {
       actor_set_id(&Actors[objoff],
                    is_actor_even(Actors[objoff].id) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE);
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      SetupFloateyNumber(3, objoff);
+      SetupFloateyNumber(3, &Actors[objoff]);
       // Inlined: InitVStf
       Actors[objoff].y_speed = 0;
       Actors[objoff].y_speed_frac = 0;
@@ -9245,7 +9245,7 @@ void PlayerEnemyCollision(const u8 objoff) {
 #endif
     }
   } else {
-    SetupFloateyNumber(points, objoff);
+    SetupFloateyNumber(points, &Actors[objoff]);
     const u8 old_movingdir = Actors[objoff].moving_dir;
 
     // Inlined: SetStun (SMB1), NoDemote (SMB2J)
@@ -9326,11 +9326,11 @@ bool EnemyFacePlayer(const u8 objoff) {
 // SMB:da11
 // SM2MAIN:a67a
 // Signature: [A, X] -> []
-void SetupFloateyNumber(const u8 param_1, const u8 param_2) {
-  Actors[param_2].floateynum_control = param_1;
-  Actors[param_2].floateynum_timer = 0x30;
-  Actors[param_2].floateynum_y = (Actors[param_2].y & 0xff);
-  Actors[param_2].floateynum_x = Enemy_Rel_XPos;
+void SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor) {
+  actor->floateynum_control = param_1;
+  actor->floateynum_timer = 0x30;
+  actor->floateynum_y = (actor->y & 0xff);
+  actor->floateynum_x = Enemy_Rel_XPos;
 }
 
 
@@ -9414,7 +9414,8 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
     }
 
     ShellOrBlockDefeat(objoff);
-    SetupFloateyNumber(Actors[param_2].shell_chain_counter + 4, objoff);
+    SetupFloateyNumber(Actors[param_2].shell_chain_counter + 4,
+                       &Actors[objoff]);
     Actors[param_2].shell_chain_counter += 1;
     return;
   }
@@ -9424,12 +9425,12 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
   }
 
   if (actor_state_is_kicked(&Actors[param_2])) {
-    SetupFloateyNumber(6, objoff);
+    SetupFloateyNumber(6, &Actors[objoff]);
     ShellOrBlockDefeat(objoff);
   }
 
   ShellOrBlockDefeat(param_2);
-  SetupFloateyNumber(Actors[objoff].shell_chain_counter + 4, param_2);
+  SetupFloateyNumber(Actors[objoff].shell_chain_counter + 4, &Actors[param_2]);
   Actors[objoff].shell_chain_counter += 1;
 }
 
@@ -9581,12 +9582,12 @@ void PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor) {
 // SMB:dc21
 // SM2MAIN:a896
 // Signature: [X] -> []
-void PositionPlayerOnVPlat(const u8 param_1) {
+void PositionPlayerOnVPlat(const struct SMB_actor *actor) {
   if (GameEngineSubroutine == GR_UNK_11) {
     return;
   }
 
-  const i16 e = (i16) Actors[param_1].y;
+  const i16 e = (i16) actor->y;
 
   if (e >= 0x100 && e < 0x200) {
     Player.y = e - 0x20;
@@ -10251,7 +10252,7 @@ void EnemyToBGCollisionDet(const u8 objoff) {
         ShellOrBlockDefeat(objoff);
         Actors[objoff].y_speed = -4;
       }
-      SetupFloateyNumber(1, objoff);
+      SetupFloateyNumber(1, &Actors[objoff]);
     }
 
 #ifdef SMB1_MODE

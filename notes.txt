@@ -101,3 +101,29 @@ I don't want to figure all of that out right now.
 
 Okay fine. I'll add a self_idx field.
 
+Now:
+LargePlatformSubroutines
+    BalancePlatform
+    YMovingPlatform
+    MoveLargeLiftPlat
+    MoveLargeLiftPlat
+    XMovingPlatform
+    DropPlatform
+    RightPlatform
+
+BalancePlatform relies on these:
+    PlatformFall(objoff, idx);
+    StopPlatforms(objoff, idx);
+    InitPlatformFall(idx, objoff);
+      SetupFloateyNumber(6, objoff);
+    MovePlatformUp(objoff);
+    MovePlatformDown(objoff);
+
+YMovingPlatform:
+  ChkYPCollision(objoff);
+    PositionPlayerOnVPlat(param_1);
+
+XMovingPlatform:
+  XMoveCntr_Platform
+  MoveWithXMCntrs
+  PositionPlayerOnHPlat

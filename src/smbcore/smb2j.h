@@ -384,10 +384,10 @@ void smb2j_MoveEnemySlowVert(u8 param_1);
 void smb2j_MoveJ_EnemyVertically(u8 param_1);
 #define MoveJ_EnemyVertically smb2j_MoveJ_EnemyVertically
 
-void smb2j_MovePlatformDown(u8 param_1);
+void smb2j_MovePlatformDown(struct SMB_actor *actor);
 #define MovePlatformDown smb2j_MovePlatformDown
 
-void smb2j_MovePlatformUp(u8 param_1);
+void smb2j_MovePlatformUp(struct SMB_actor *actor);
 #define MovePlatformUp smb2j_MovePlatformUp
 
 void smb2j_EnemiesAndLoopsCore(u8 param_1);
@@ -573,10 +573,10 @@ void smb2j_ProcMoveRedPTroopa(u8 param_1);
 void smb2j_MoveFlyGreenPTroopa(u8 param_1);
 #define MoveFlyGreenPTroopa smb2j_MoveFlyGreenPTroopa
 
-void smb2j_XMoveCntr_Platform(u8 param_1,u8 param_2);
+void smb2j_XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor);
 #define XMoveCntr_Platform smb2j_XMoveCntr_Platform
 
-i8 smb2j_MoveWithXMCntrs(u8 objoff);
+i8 smb2j_MoveWithXMCntrs(struct SMB_actor *actor);
 #define MoveWithXMCntrs smb2j_MoveWithXMCntrs
 
 void smb2j_MoveBloober(u8 param_1,bool param_2);
@@ -657,25 +657,25 @@ void smb2j_MovePiranhaPlant(u8 param_1);
 void smb2j_BalancePlatform(u8 param_1);
 #define BalancePlatform smb2j_BalancePlatform
 
-void smb2j_InitPlatformFall(u8 param_1, u8 objoff);
+void smb2j_InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define InitPlatformFall smb2j_InitPlatformFall
 
-void smb2j_StopPlatforms(u8 param_1,u8 param_2);
+void smb2j_StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define StopPlatforms smb2j_StopPlatforms
 
-void smb2j_PlatformFall(u8 param_1,u8 param_2);
+void smb2j_PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define PlatformFall smb2j_PlatformFall
 
 void smb2j_YMovingPlatform(u8 param_1);
 #define YMovingPlatform smb2j_YMovingPlatform
 
-void smb2j_ChkYPCollision(u8 param_1);
+void smb2j_ChkYPCollision(const struct SMB_actor *actor);
 #define ChkYPCollision smb2j_ChkYPCollision
 
 void smb2j_XMovingPlatform(u8 objoff);
 #define XMovingPlatform smb2j_XMovingPlatform
 
-void smb2j_PositionPlayerOnHPlat(u8 param_1,i8 param_2);
+void smb2j_PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2);
 #define PositionPlayerOnHPlat smb2j_PositionPlayerOnHPlat
 
 void smb2j_DropPlatform(u8 param_1);
@@ -732,7 +732,7 @@ void smb2j_SetBounce(u8 param_1);
 bool smb2j_EnemyFacePlayer(u8 param_1);
 #define EnemyFacePlayer smb2j_EnemyFacePlayer
 
-void smb2j_SetupFloateyNumber(u8 param_1,u8 param_2);
+void smb2j_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
 #define SetupFloateyNumber smb2j_SetupFloateyNumber
 
 void smb2j_EnemiesCollision(u8 param_1);
@@ -756,7 +756,7 @@ void smb2j_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3,
 void smb2j_PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor);
 #define PositionPlayerOnS_Plat smb2j_PositionPlayerOnS_Plat
 
-void smb2j_PositionPlayerOnVPlat(u8 param_1);
+void smb2j_PositionPlayerOnVPlat(const struct SMB_actor *actor);
 #define PositionPlayerOnVPlat smb2j_PositionPlayerOnVPlat
 
 bool smb2j_CheckPlayerVertical(void);

@@ -388,10 +388,10 @@ void smb1_MoveEnemySlowVert(u8 param_1);
 void smb1_MoveJ_EnemyVertically(u8 param_1);
 #define MoveJ_EnemyVertically smb1_MoveJ_EnemyVertically
 
-void smb1_MovePlatformDown(u8 param_1);
+void smb1_MovePlatformDown(struct SMB_actor *actor);
 #define MovePlatformDown smb1_MovePlatformDown
 
-void smb1_MovePlatformUp(u8 param_1);
+void smb1_MovePlatformUp(struct SMB_actor *actor);
 #define MovePlatformUp smb1_MovePlatformUp
 
 void smb1_EnemiesAndLoopsCore(u8 param_1);
@@ -577,10 +577,10 @@ void smb1_ProcMoveRedPTroopa(u8 param_1);
 void smb1_MoveFlyGreenPTroopa(u8 param_1);
 #define MoveFlyGreenPTroopa smb1_MoveFlyGreenPTroopa
 
-void smb1_XMoveCntr_Platform(u8 param_1,u8 param_2);
+void smb1_XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor);
 #define XMoveCntr_Platform smb1_XMoveCntr_Platform
 
-i8 smb1_MoveWithXMCntrs(u8 objoff);
+i8 smb1_MoveWithXMCntrs(struct SMB_actor *actor);
 #define MoveWithXMCntrs smb1_MoveWithXMCntrs
 
 void smb1_MoveBloober(u8 param_1,bool param_2);
@@ -661,25 +661,25 @@ void smb1_MovePiranhaPlant(u8 param_1);
 void smb1_BalancePlatform(u8 param_1);
 #define BalancePlatform smb1_BalancePlatform
 
-void smb1_InitPlatformFall(u8 param_1, u8 objoff);
+void smb1_InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define InitPlatformFall smb1_InitPlatformFall
 
-void smb1_StopPlatforms(u8 param_1,u8 param_2);
+void smb1_StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define StopPlatforms smb1_StopPlatforms
 
-void smb1_PlatformFall(u8 param_1,u8 param_2);
+void smb1_PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define PlatformFall smb1_PlatformFall
 
 void smb1_YMovingPlatform(u8 param_1);
 #define YMovingPlatform smb1_YMovingPlatform
 
-void smb1_ChkYPCollision(u8 param_1);
+void smb1_ChkYPCollision(const struct SMB_actor *actor);
 #define ChkYPCollision smb1_ChkYPCollision
 
 void smb1_XMovingPlatform(u8 objoff);
 #define XMovingPlatform smb1_XMovingPlatform
 
-void smb1_PositionPlayerOnHPlat(u8 param_1,i8 param_2);
+void smb1_PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2);
 #define PositionPlayerOnHPlat smb1_PositionPlayerOnHPlat
 
 void smb1_DropPlatform(u8 param_1);
@@ -733,7 +733,7 @@ void smb1_ForceInjury(void);
 bool smb1_EnemyFacePlayer(u8 param_1);
 #define EnemyFacePlayer smb1_EnemyFacePlayer
 
-void smb1_SetupFloateyNumber(u8 param_1,u8 param_2);
+void smb1_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
 #define SetupFloateyNumber smb1_SetupFloateyNumber
 
 void smb1_EnemiesCollision(u8 param_1);
@@ -757,7 +757,7 @@ void smb1_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, 
 void smb1_PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor);
 #define PositionPlayerOnS_Plat smb1_PositionPlayerOnS_Plat
 
-void smb1_PositionPlayerOnVPlat(u8 param_1);
+void smb1_PositionPlayerOnVPlat(const struct SMB_actor *actor);
 #define PositionPlayerOnVPlat smb1_PositionPlayerOnVPlat
 
 bool smb1_CheckPlayerVertical(void);
