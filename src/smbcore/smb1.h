@@ -385,7 +385,7 @@ void smb1_MoveRedPTroopaUp(u8 param_1);
 void smb1_MoveEnemySlowVert(u8 param_1);
 #define MoveEnemySlowVert smb1_MoveEnemySlowVert
 
-void smb1_MoveJ_EnemyVertically(u8 param_1);
+void smb1_MoveJ_EnemyVertically(struct SMB_actor *actor);
 #define MoveJ_EnemyVertically smb1_MoveJ_EnemyVertically
 
 void smb1_MovePlatformDown(struct SMB_actor *actor);
@@ -538,10 +538,10 @@ void smb1_RunBowserFlame(u8 param_1);
 void smb1_RunFirebarObj(u8 param_1);
 #define RunFirebarObj smb1_RunFirebarObj
 
-void smb1_RunSmallPlatform(u8 param_1);
+void smb1_RunSmallPlatform(struct SMB_actor *actor);
 #define RunSmallPlatform smb1_RunSmallPlatform
 
-void smb1_RunLargePlatform(u8 param_1);
+void smb1_RunLargePlatform(struct SMB_actor *actor);
 #define RunLargePlatform smb1_RunLargePlatform
 
 void smb1_LargePlatformSubroutines(struct SMB_actor *actor);
@@ -556,19 +556,19 @@ void smb1_MovePodoboo(u8 param_1);
 void smb1_ProcHammerBro(u8 param_1);
 #define ProcHammerBro smb1_ProcHammerBro
 
-void smb1_SetHJ(u8 param_1,i8 param_2,bool param_3);
+void smb1_SetHJ(struct SMB_actor *actor, const i8 param_2, const bool param_3);
 #define SetHJ smb1_SetHJ
 
-void smb1_MoveHammerBroXDir(u8 param_1);
+void smb1_MoveHammerBroXDir(struct SMB_actor *actor);
 #define MoveHammerBroXDir smb1_MoveHammerBroXDir
 
-void smb1_MoveNormalEnemy(u8 param_1);
+void smb1_MoveNormalEnemy(struct SMB_actor *actor);
 #define MoveNormalEnemy smb1_MoveNormalEnemy
 
-void smb1_MoveDefeatedEnemy(u8 param_1);
+void smb1_MoveDefeatedEnemy(struct SMB_actor *actor);
 #define MoveDefeatedEnemy smb1_MoveDefeatedEnemy
 
-void smb1_MoveJumpingEnemy(u8 param_1);
+void smb1_MoveJumpingEnemy(struct SMB_actor *actor);
 #define MoveJumpingEnemy smb1_MoveJumpingEnemy
 
 void smb1_ProcMoveRedPTroopa(u8 param_1);
@@ -805,19 +805,19 @@ void smb1_SetStun2(u8 param_1);
 void smb1_ChkForRedKoopa(u8 param_1);
 #define ChkForRedKoopa smb1_ChkForRedKoopa
 
-void smb1_DoEnemySideCheck(u8 param_1);
+void smb1_DoEnemySideCheck(struct SMB_actor *actor);
 #define DoEnemySideCheck smb1_DoEnemySideCheck
 
-void smb1_ChkForBump_HammerBroJ(u8 param_1);
+void smb1_ChkForBump_HammerBroJ(struct SMB_actor *actor);
 #define ChkForBump_HammerBroJ smb1_ChkForBump_HammerBroJ
 
-struct_ncr00 smb1_PlayerEnemyDiff(u8 param_1);
+struct_ncr00 smb1_PlayerEnemyDiff(const struct SMB_actor *actor);
 #define PlayerEnemyDiff smb1_PlayerEnemyDiff
 
-void smb1_EnemyLanding(u8 param_1);
+void smb1_EnemyLanding(struct SMB_actor *actor);
 #define EnemyLanding smb1_EnemyLanding
 
-void smb1_EnemyJump(u8 param_1);
+void smb1_EnemyJump(struct SMB_actor *actor);
 #define EnemyJump smb1_EnemyJump
 
 void smb1_HammerBroBGColl(u8 param_1);

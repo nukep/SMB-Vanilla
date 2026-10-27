@@ -4381,7 +4381,7 @@ void BulletBillHandler(const u8 objoff) {
         return;
       }
 
-      const struct_ncr00 sVar2 = PlayerEnemyDiff(objoff);
+      const struct_ncr00 sVar2 = PlayerEnemyDiff(&Actors[objoff]);
 
       if (sVar2.n) {
         Actors[objoff].moving_dir = DIR_RIGHT;
@@ -4721,15 +4721,15 @@ void PowerUpObjHandler(const u8 objoff) {
 #endif
           // Sliding
 
-          MoveNormalEnemy(objoff);
+          MoveNormalEnemy(&Actors[objoff]);
           EnemyToBGCollisionDet(objoff);
           break;
 
         case POWERUP_STAR:
           // Bouncing
 
-          MoveJumpingEnemy(objoff);
-          EnemyJump(objoff);
+          MoveJumpingEnemy(&Actors[objoff]);
+          EnemyJump(&Actors[objoff]);
           break;
       }
     }
@@ -5263,10 +5263,10 @@ void MoveEnemySlowVert(const u8 objoff) {
 // SMB:bf92
 // SM2MAIN:8b63
 // Signature: [X] -> []
-void MoveJ_EnemyVertically(const u8 objoff) {
+void MoveJ_EnemyVertically(struct SMB_actor *actor) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(&Actors[objoff], 0, 0x1c, 0, 3);
+  imposegravity_enemy(actor, 0, 0x1c, 0, 3);
 }
 
 
@@ -6709,39 +6709,39 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 0x10) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x11) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x12) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x13) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x14) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x15) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x16) {
-    RunLargePlatform(objoff);
+    RunLargePlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x17) {
-    RunSmallPlatform(objoff);
+    RunSmallPlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x18) {
-    RunSmallPlatform(objoff);
+    RunSmallPlatform(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x19) {
@@ -6833,26 +6833,26 @@ void EnemyMovementSubs(const u8 objoff) {
   const u8 param_1 = actor_id;
 
   if (param_1 == 0) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 1) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 2) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 3) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 4) {
 #ifdef SMB2J_MODE
     MoveUpsideDownPiranhaP(objoff);
 #else
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
 #endif
     return;
   }
@@ -6861,7 +6861,7 @@ void EnemyMovementSubs(const u8 objoff) {
     return;
   }
   if (param_1 == 6) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 7) {
@@ -6892,7 +6892,7 @@ void EnemyMovementSubs(const u8 objoff) {
     return;
   }
   if (param_1 == 0xe) {
-    MoveJumpingEnemy(objoff);
+    MoveJumpingEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 0xf) {
@@ -6908,7 +6908,7 @@ void EnemyMovementSubs(const u8 objoff) {
     return;
   }
   if (param_1 == 0x12) {
-    MoveNormalEnemy(objoff);
+    MoveNormalEnemy(&Actors[objoff]);
     return;
   }
   if (param_1 == 0x13) {
@@ -6947,32 +6947,32 @@ void RunFirebarObj(const u8 objoff) {
 // SMB:c94d
 // SM2MAIN:9582
 // Signature: [X] -> []
-void RunSmallPlatform(const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  SmallPlatformBoundBox(&Actors[objoff]);
-  SmallPlatformCollision(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  DrawSmallPlatform(&Actors[objoff]);
-  MoveSmallPlatform(&Actors[objoff]);
-  OffscreenBoundsCheck(&Actors[objoff]);
+void RunSmallPlatform(struct SMB_actor *actor) {
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  SmallPlatformBoundBox(actor);
+  SmallPlatformCollision(actor);
+  RelativeEnemyPosition(actor);
+  DrawSmallPlatform(actor);
+  MoveSmallPlatform(actor);
+  OffscreenBoundsCheck(actor);
 }
 
 
 // SMB:c965
 // SM2MAIN:959a
 // Signature: [X] -> []
-void RunLargePlatform(const u8 objoff) {
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  LargePlatformBoundBox(&Actors[objoff]);
-  LargePlatformCollision(&Actors[objoff]);
+void RunLargePlatform(struct SMB_actor *actor) {
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  LargePlatformBoundBox(actor);
+  LargePlatformCollision(actor);
   if (TimerControl == 0) {
-    LargePlatformSubroutines(&Actors[objoff]);
+    LargePlatformSubroutines(actor);
   }
-  RelativeEnemyPosition(&Actors[objoff]);
-  DrawLargePlatform(&Actors[objoff]);
-  OffscreenBoundsCheck(&Actors[objoff]);
+  RelativeEnemyPosition(actor);
+  DrawLargePlatform(actor);
+  OffscreenBoundsCheck(actor);
 }
 
 
@@ -7050,7 +7050,7 @@ void MovePodoboo(const u8 objoff) {
     Actors[objoff].y_speed = -7;
   }
 
-  MoveJ_EnemyVertically(objoff);
+  MoveJ_EnemyVertically(&Actors[objoff]);
 }
 
 
@@ -7061,13 +7061,13 @@ void ProcHammerBro(const u8 objoff) {
   expect(actor_is(&Actors[objoff], A_HAMMER_BRO));
 
   if (actor_state_is_defeated(&Actors[objoff])) {
-    MoveDefeatedEnemy(objoff);
+    MoveDefeatedEnemy(&Actors[objoff]);
     return;
   }
   if (Actors[objoff].hammerbro_jump_timer != 0) {
     Actors[objoff].hammerbro_jump_timer -= 1;
     if ((Enemy_OffscreenBits & 0xc) != 0) {
-      MoveHammerBroXDir(objoff);
+      MoveHammerBroXDir(&Actors[objoff]);
       return;
     }
     if (Actors[objoff].hammer_throwing_timer == 0) {
@@ -7075,119 +7075,119 @@ void ProcHammerBro(const u8 objoff) {
       const bool sVar2 = SpawnHammerObj(objoff);
       if (sVar2) {
         actor_state_set_hammerbro_throw(&Actors[objoff]);
-        MoveHammerBroXDir(objoff);
+        MoveHammerBroXDir(&Actors[objoff]);
         return;
       }
       Actors[objoff].hammer_throwing_timer -= 1;
-      MoveHammerBroXDir(objoff);
+      MoveHammerBroXDir(&Actors[objoff]);
       return;
     }
     Actors[objoff].hammer_throwing_timer -= 1;
-    MoveHammerBroXDir(objoff);
+    MoveHammerBroXDir(&Actors[objoff]);
     return;
   }
   if (actor_state_is_hammerbro_jump(&Actors[objoff])) {
-    MoveHammerBroXDir(objoff);
+    MoveHammerBroXDir(&Actors[objoff]);
     return;
   }
   if ((Actors[objoff].y & 0xff) >= 0x80) {
-    SetHJ(objoff, -6, false);
+    SetHJ(&Actors[objoff], -6, false);
     return;
   }
   if ((Actors[objoff].y & 0xff) < 0x70) {
-    SetHJ(objoff, -3, true);
+    SetHJ(&Actors[objoff], -3, true);
     return;
   }
   if ((PseudoRandomBitReg[objoff + 1] & 1) != 0) {
-    SetHJ(objoff, -3, false);
+    SetHJ(&Actors[objoff], -3, false);
     return;
   }
-  SetHJ(objoff, -6, false);
+  SetHJ(&Actors[objoff], -6, false);
 }
 
 
 // SMB:ca37
 // SM2MAIN:966c
 // Signature: [X, Y, r00] -> []
-void SetHJ(const u8 objoff, const i8 param_2, const bool param_3) {
+void SetHJ(struct SMB_actor *actor, const i8 param_2, const bool param_3) {
   // param_3 is always 0 or 1
 
-  Actors[objoff].y_speed = param_2;
-  actor_state_set_hammerbro_jump(&Actors[objoff]);
+  actor->y_speed = param_2;
+  actor_state_set_hammerbro_jump(actor);
 
-  Actors[objoff].frame_timer = 0x20;
+  actor->frame_timer = 0x20;
 
   if (param_3 && SecondaryHardMode) {
-    if (PseudoRandomBitReg[objoff + 2] & 1) {
-      Actors[objoff].frame_timer = 0x37;
+    if (PseudoRandomBitReg[actor->self_idx + 2] & 1) {
+      actor->frame_timer = 0x37;
     }
   }
 
-  Actors[objoff].hammerbro_jump_timer = PseudoRandomBitReg[objoff + 1] | 0xc0;
-  MoveHammerBroXDir(objoff);
+  actor->hammerbro_jump_timer = PseudoRandomBitReg[actor->self_idx + 1] | 0xc0;
+  MoveHammerBroXDir(actor);
 }
 
 
 // SMB:ca58
 // SM2MAIN:968d
 // Signature: [X] -> []
-void MoveHammerBroXDir(const u8 objoff) {
-  Actors[objoff].x_speed = ((FrameCounter & 0x40) == 0) ? 4 : -4;
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(objoff);
+void MoveHammerBroXDir(struct SMB_actor *actor) {
+  actor->x_speed = ((FrameCounter & 0x40) == 0) ? 4 : -4;
+  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
   if (!sVar2.n) {
-    if (Actors[objoff].interval_timer == 0) {
-      Actors[objoff].x_speed = -8;
+    if (actor->interval_timer == 0) {
+      actor->x_speed = -8;
     }
   }
-  Actors[objoff].moving_dir = (sVar2.n) ? 1 : 2;
-  MoveNormalEnemy(objoff);
+  actor->moving_dir = (sVar2.n) ? 1 : 2;
+  MoveNormalEnemy(actor);
 }
 
 
 // SMB:ca77
 // SM2MAIN:96ac
 // Signature: [X] -> []
-void MoveNormalEnemy(const u8 objoff) {
+void MoveNormalEnemy(struct SMB_actor *actor) {
   bool fall_e = true;
 
   // Note: this reads the actor state even if the slot is deactivated
 
-  if (actor_state_is_falling_override_unchecked(&Actors[objoff])) {
+  if (actor_state_is_falling_override_unchecked(actor)) {
     fall_e = true;
-  } else if (actor_state_is_kicked_unchecked(&Actors[objoff])) {
+  } else if (actor_state_is_kicked_unchecked(actor)) {
     fall_e = false;
-  } else if (actor_state_is_defeated_unchecked(&Actors[objoff])) {
-    MoveDefeatedEnemy(objoff);
+  } else if (actor_state_is_defeated_unchecked(actor)) {
+    MoveDefeatedEnemy(actor);
     return;
   } else {
     // 000_ ____
-    const u8 bVar1 = actor_state_get_raw_unchecked(&Actors[objoff]) & 7;
+    const u8 bVar1 = actor_state_get_raw_unchecked(actor) & 7;
 
     if (bVar1 == ACTOR_STATE_NORMAL) {
       fall_e = false;
     } else if (bVar1 == ACTOR_STATE_FALLING || bVar1 == ACTOR_STATE_STUN || bVar1 == ACTOR_STATE_SPINY_EGG) {
       fall_e = true;
     } else {
-      if (Actors[objoff].interval_timer == 0) {
+      if (actor->interval_timer == 0) {
         // Koopa or buzzy beetle comes out of its shell
         // May also be spiny, but I'm unsure why. Possibly a glitch.
 
-        actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
+        actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
 
         const i8 speed = !PrimaryHardMode ? 8 : 12;
 
         if ((FrameCounter & 1) == 0) {
-          Actors[objoff].moving_dir = DIR_RIGHT;
-          Actors[objoff].x_speed = speed;
+          actor->moving_dir = DIR_RIGHT;
+          actor->x_speed = speed;
         } else {
-          Actors[objoff].moving_dir = DIR_LEFT;
-          Actors[objoff].x_speed = -speed;
+          actor->moving_dir = DIR_LEFT;
+          actor->x_speed = -speed;
         }
 
         return;
       }
-      if ((Actors[objoff].interval_timer == 0xe) && actor_is(&Actors[objoff], A_GOOMBA)) {
-        EraseEnemyObject(&Actors[objoff]);
+      if ((actor->interval_timer == 0xe) && actor_is(actor, A_GOOMBA)) {
+        EraseEnemyObject(actor);
       }
       return;
     }
@@ -7197,48 +7197,48 @@ void MoveNormalEnemy(const u8 objoff) {
 
   // FallE
   if (fall_e) {
-    MoveD_EnemyVertically(&Actors[objoff]);
+    MoveD_EnemyVertically(actor);
 
-    if (actor_state_get_raw_unchecked(&Actors[objoff]) == ACTOR_STATE_STUN) {
+    if (actor_state_get_raw_unchecked(actor) == ACTOR_STATE_STUN) {
       // MEHor
-      MoveEnemyHorizontally(&Actors[objoff]);
+      MoveEnemyHorizontally(actor);
       return;
     }
 
-    if (actor_state_is_falling_override_unchecked(&Actors[objoff]) && !actor_is(&Actors[objoff], A_POWERUP)) {
+    if (actor_state_is_falling_override_unchecked(actor) && !actor_is(actor, A_POWERUP)) {
       bVar2 = 1;
     }
   }
 
-  const i8 old_enemy_speed = Actors[objoff].x_speed;
+  const i8 old_enemy_speed = actor->x_speed;
 
   if (old_enemy_speed >= 0) {
-    Actors[objoff].x_speed -= bVar2 == 0 ? 0 : 24;
+    actor->x_speed -= bVar2 == 0 ? 0 : 24;
   } else {
-    Actors[objoff].x_speed += bVar2 == 0 ? 0 : 24;
+    actor->x_speed += bVar2 == 0 ? 0 : 24;
   }
 
-  MoveEnemyHorizontally(&Actors[objoff]);
+  MoveEnemyHorizontally(actor);
 
-  Actors[objoff].x_speed = old_enemy_speed;
+  actor->x_speed = old_enemy_speed;
 }
 
 
 // SMB:cae5
 // SM2MAIN:971a
 // Signature: [X] -> []
-void MoveDefeatedEnemy(const u8 objoff) {
-  MoveD_EnemyVertically(&Actors[objoff]);
-  MoveEnemyHorizontally(&Actors[objoff]);
+void MoveDefeatedEnemy(struct SMB_actor *actor) {
+  MoveD_EnemyVertically(actor);
+  MoveEnemyHorizontally(actor);
 }
 
 
 // SMB:caf9
 // SM2MAIN:972e
 // Signature: [X] -> []
-void MoveJumpingEnemy(const u8 objoff) {
-  MoveJ_EnemyVertically(objoff);
-  MoveEnemyHorizontally(&Actors[objoff]);
+void MoveJumpingEnemy(struct SMB_actor *actor) {
+  MoveJ_EnemyVertically(actor);
+  MoveEnemyHorizontally(actor);
 }
 
 
@@ -7341,7 +7341,7 @@ void MoveBloober(const u8 objoff, const bool param_2) {
       dir = Player.moving_dir;
       tmp2 = true;
     } else {
-      const struct_ncr00 sVar3 = PlayerEnemyDiff(objoff);
+      const struct_ncr00 sVar3 = PlayerEnemyDiff(&Actors[objoff]);
       dir = sVar3.n ? DIR_RIGHT : DIR_LEFT;
       tmp2 = sVar3.c;
     }
@@ -7402,7 +7402,7 @@ void ProcSwimmingB(const u8 param_1, const bool param_2) {
 // Signature: [X] -> []
 void MoveBulletBill(const u8 objoff) {
   if (actor_state_is_defeated(&Actors[objoff])) {
-    MoveJ_EnemyVertically(objoff);
+    MoveJ_EnemyVertically(&Actors[objoff]);
   } else {
     Actors[objoff].x_speed = -0x18;
     MoveEnemyHorizontally(&Actors[objoff]);
@@ -7634,7 +7634,7 @@ struct_r01r02r03 GetFirebarPosition(const u8 param_1, const u8 param_2) {
 void MoveFlyingCheepCheep(const u8 objoff) {
   if (actor_state_is_defeated(&Actors[objoff])) {
     Actors[objoff].sprattrib = 0;
-    MoveJ_EnemyVertically(objoff);
+    MoveJ_EnemyVertically(&Actors[objoff]);
     return;
   }
 
@@ -7702,7 +7702,7 @@ void MoveLakitu(const u8 objoff) {
 // Signature: [X, r01, r02, r03] -> [A]
 i8 PlayerLakituDiff(const u8 objoff, const u8 param_2, const u8 param_3, const u8 param_4) {
   u8 bVar2 = 0;
-  const struct_ncr00 sVar4 = PlayerEnemyDiff(objoff);
+  const struct_ncr00 sVar4 = PlayerEnemyDiff(&Actors[objoff]);
   u8 bVar1 = sVar4.r00;
   if (sVar4.n) {
     bVar2 = 1;
@@ -7857,7 +7857,7 @@ void RunBowser(const u8 objoff) {
       Actors[objoff].moving_dir = DIR_LEFT;
     }
     if ((Actors[objoff].frame_timer != 0)) {
-      sVar4 = PlayerEnemyDiff(objoff);
+      sVar4 = PlayerEnemyDiff(&Actors[objoff]);
       if (sVar4.n) {
         Actors[objoff].moving_dir = DIR_RIGHT;
         BowserMovementSpeed = 2;
@@ -8281,7 +8281,7 @@ void MovePiranhaPlant(const u8 objoff) {
   if ((actor_state_get_raw(&Actors[objoff]) == 0) && (Actors[objoff].frame_timer == 0)) {
     if (Actors[objoff].piranha_plant_move_flag == 0) {
       if (Actors[objoff].piranha_plant_y_speed >= 0) {
-        const struct_ncr00 sVar4 = PlayerEnemyDiff(objoff);
+        const struct_ncr00 sVar4 = PlayerEnemyDiff(&Actors[objoff]);
         const u8 bVar3 = sVar4.n ? -sVar4.r00 : sVar4.r00;
 
         if (bVar3 < PiranhaPlantCompareOperand) {
@@ -9318,7 +9318,7 @@ void ForceInjury(void) {
 // SM2MAIN:a66e
 // Signature: [X] -> [Y]
 bool EnemyFacePlayer(const u8 objoff) {
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(objoff);
+  const struct_ncr00 sVar2 = PlayerEnemyDiff(&Actors[objoff]);
   Actors[objoff].moving_dir = sVar2.n ? 2 : 1;
   return sVar2.n;
 }
@@ -10201,7 +10201,7 @@ void EnemyToBGCollisionDet(const u8 objoff) {
 
   switch (actor_id) {
   case A_GREEN_PARATROOPA:
-    EnemyJump(objoff);
+    EnemyJump(&Actors[objoff]);
     return;
 
   case A_HAMMER_BRO:
@@ -10281,17 +10281,17 @@ void EnemyToBGCollisionDet(const u8 objoff) {
   if (!actor_state_is_falling_override(&Actors[objoff])) {
     const u8 tmp1 = actor_state_get_raw(&Actors[objoff]);
     if (actor_state_is_kicked(&Actors[objoff])) {
-      DoEnemySideCheck(objoff);
+      DoEnemySideCheck(&Actors[objoff]);
       return;
     }
     if (tmp1 == ACTOR_STATE_NORMAL) {
-      DoEnemySideCheck(objoff);
+      DoEnemySideCheck(&Actors[objoff]);
       return;
     }
     if (tmp1 == ACTOR_STATE_STUN) {
       Actors[objoff].interval_timer = actor_is(&Actors[objoff], A_SPINY) ? 0 : 0x10;
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_UPSIDEDOWN);
-      EnemyLanding(objoff);
+      EnemyLanding(&Actors[objoff]);
       return;
     }
     if (tmp1 != ACTOR_STATE_SPINY_EGG) {
@@ -10313,17 +10313,17 @@ void EnemyToBGCollisionDet(const u8 objoff) {
     }
 
     if (cond) {
-      const struct_ncr00 sVar5 = PlayerEnemyDiff(objoff);
+      const struct_ncr00 sVar5 = PlayerEnemyDiff(&Actors[objoff]);
 
       const u8 tmp2 = sVar5.n ? DIR_LEFT : DIR_RIGHT;
 
       if (Actors[objoff].moving_dir == tmp2) {
-        ChkForBump_HammerBroJ(objoff);
+        ChkForBump_HammerBroJ(&Actors[objoff]);
       }
     }
   }
 
-  EnemyLanding(objoff);
+  EnemyLanding(&Actors[objoff]);
   if (actor_state_is_kicked(&Actors[objoff])) {
     actor_state_clear_falling_override(&Actors[objoff]);
     return;
@@ -10344,7 +10344,7 @@ void SetStun2(const u8 param_1) {
     Actors[param_1].y_speed = -3;
   }
 
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(param_1);
+  const struct_ncr00 sVar2 = PlayerEnemyDiff(&Actors[param_1]);
 
   if (!actor_is(&Actors[param_1], A_BULLET_BILL_CANNON) && !actor_is(&Actors[param_1], A_BULLET_BILL)) {
     Actors[param_1].moving_dir = sVar2.n ? 2 : 1;
@@ -10382,19 +10382,19 @@ void ChkForRedKoopa(const u8 objoff) {
     }
   }
 
-  DoEnemySideCheck(objoff);
+  DoEnemySideCheck(&Actors[objoff]);
 }
 
 
 // SMB:e0fe
 // SM2MAIN:ad94
 // Signature: [X] -> []
-void DoEnemySideCheck(const u8 objoff) {
-  if ((Actors[objoff].y & 0xff) < 0x20) {
+void DoEnemySideCheck(struct SMB_actor *actor) {
+  if ((actor->y & 0xff) < 0x20) {
     return;
   }
 
-  const u8 dir = Actors[objoff].moving_dir;
+  const u8 dir = actor->moving_dir;
 
   if (dir != 1 && dir != 2) {
     return;
@@ -10402,13 +10402,13 @@ void DoEnemySideCheck(const u8 objoff) {
 
   // Inlined: BlockBufferChk_Enemy
   const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(dir == 1 ? 23 : 22,
-                                                                            Actors[objoff].x,
-                                                                            Actors[objoff].y);
+                                                                            actor->x,
+                                                                            actor->y);
   const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a != MT_0) {
     if (!ChkForNonSolids(sVar2_a)) {
-      ChkForBump_HammerBroJ(objoff);
+      ChkForBump_HammerBroJ(actor);
       return;
     }
   }
@@ -10418,19 +10418,19 @@ void DoEnemySideCheck(const u8 objoff) {
 // SMB:e124
 // SM2MAIN:adba
 // Signature: [X] -> []
-void ChkForBump_HammerBroJ(const u8 objoff) {
-  if (objoff != 5 && actor_state_is_kicked(&Actors[objoff])) {
+void ChkForBump_HammerBroJ(struct SMB_actor *actor) {
+  if (actor->self_idx != 5 && actor_state_is_kicked(actor)) {
     Square1SoundQueue = SOUND_SQ1_BUMP;
   }
 
-  if (actor_is(&Actors[objoff], A_HAMMER_BRO)) {
-    SetHJ(objoff, -6, false);
+  if (actor_is(actor, A_HAMMER_BRO)) {
+    SetHJ(actor, -6, false);
   } else {
     // Turn the enemy around
 
     // Inlined: RXSpd
-    Actors[objoff].x_speed *= -1;
-    Actors[objoff].moving_dir ^= 3;
+    actor->x_speed *= -1;
+    actor->moving_dir ^= 3;
   }
 }
 
@@ -10438,9 +10438,9 @@ void ChkForBump_HammerBroJ(const u8 objoff) {
 // SMB:e143
 // SM2MAIN:add9
 // Signature: [X] -> [N, C, r00]
-struct_ncr00 PlayerEnemyDiff(const u8 param_1) {
+struct_ncr00 PlayerEnemyDiff(const struct SMB_actor *actor) {
   const u16 player_pos = Player.x;
-  const u16 enemy_pos  = Actors[param_1].x;
+  const u16 enemy_pos  = actor->x;
 
   const i16 diff = enemy_pos - player_pos;
 
@@ -10455,38 +10455,38 @@ struct_ncr00 PlayerEnemyDiff(const u8 param_1) {
 // SMB:e14f
 // SM2MAIN:ade5
 // Signature: [X] -> []
-void EnemyLanding(const u8 objoff) {
+void EnemyLanding(struct SMB_actor *actor) {
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
-  Actors[objoff].y &= 0xfff0;
-  Actors[objoff].y |= 8;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
+  actor->y &= 0xfff0;
+  actor->y |= 8;
 }
 
 
 // SMB:e163
 // SM2MAIN:adf9
 // Signature: [X] -> []
-void EnemyJump(const u8 objoff) {
+void EnemyJump(struct SMB_actor *actor) {
   // Inlined: SubtEnemyYPos
-  const bool bVar2 = (u8)((Actors[objoff].y & 0xff) + 0x3e) > 0x43;
+  const bool bVar2 = (u8)((actor->y & 0xff) + 0x3e) > 0x43;
 
-  if ((bVar2) && ((u8)(Actors[objoff].y_speed + 2) > 2)) {
+  if ((bVar2) && ((u8)(actor->y_speed + 2) > 2)) {
     // Inlined: ChkUnderEnemy
     const struct blockbuffer_colli_result sVar3 = BlockBufferCollision_coords(21,
-                                                                              Actors[objoff].x,
-                                                                              Actors[objoff].y);
+                                                                              actor->x,
+                                                                              actor->y);
     const u8 sVar3_a = get_metatile(sVar3.mt_x, sVar3.mt_y);
 
     if (sVar3_a != MT_0) {
       const bool bVar2 = ChkForNonSolids(sVar3_a);
       if (!bVar2) {
-        EnemyLanding(objoff);
-        Actors[objoff].y_speed = -3;
+        EnemyLanding(actor);
+        actor->y_speed = -3;
       }
     }
   }
-  DoEnemySideCheck(objoff);
+  DoEnemySideCheck(actor);
 }
 
 
@@ -10513,8 +10513,8 @@ void HammerBroBGColl(const u8 objoff) {
     actor_state_set_hammerbro_jump(&Actors[objoff]);
   } else {
     actor_state_clear_hammerbro_jump(&Actors[objoff]);
-    EnemyLanding(objoff);
-    DoEnemySideCheck(objoff);
+    EnemyLanding(&Actors[objoff]);
+    DoEnemySideCheck(&Actors[objoff]);
   }
 }
 

@@ -128,3 +128,29 @@ XMovingPlatform:
   XMoveCntr_Platform
   MoveWithXMCntrs
   PositionPlayerOnHPlat
+
+
+Onto:
+RunLargePlatform
+RunSmallPlatform
+
+looked at PowerUpObjHandler:
+  EnemyToBGCollisionDet(objoff);
+    HammerBroBGColl(objoff);
+    ChkForRedKoopa(objoff);
+    ShellOrBlockDefeat(objoff);
+    ChkToStunEnemies(actor_id, objoff);
+    ChkToStunEnemies(objoff);
+
+I tacked these leaf functions used by the above:
+MoveNormalEnemy(objoff);
+  MoveDefeatedEnemy(objoff);
+MoveJumpingEnemy(objoff);
+  MoveJ_EnemyVertically(objoff);
+EnemyLanding(objoff);
+PlayerEnemyDiff
+MoveHammerBroXDir
+SetHJ
+ChkForBump_HammerBroJ
+DoEnemySideCheck(objoff);
+EnemyJump(objoff);
