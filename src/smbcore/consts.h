@@ -1,10 +1,6 @@
 #ifndef SMBCORE_CONSTS_H
 #define SMBCORE_CONSTS_H
 
-// The term "enemy" is too specific.
-// Something like "actor" is more general for this case.
-// TODO: consider updating this concept across the codebase
-
 enum actor_id {
   A_GREEN_KOOPA=0,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges
@@ -62,48 +58,6 @@ enum actor_id {
   A_RETAINER,
   A_UNK_0x36,
 };
-
-static inline bool is_actor_valid(const u8 id) {
-  return id <= 0x3f;
-}
-
-static inline bool is_actor_enemy(const u8 id) {
-  return id <= A_FLYING_CHEEPCHEEP;
-}
-
-static inline bool is_actor_unknown_class(const u8 id) {
-  // I'm not sure what this is
-  return id >= 0x18;
-}
-
-static inline bool is_actor_groupenemy(const u8 id) {
-  return id >= 0x37 && id <= 0x3e;
-}
-
-static inline u8 actor_groupenemy(const u8 id) {
-  return id - 0x37;
-}
-
-static inline bool is_actor_even(const u8 id) {
-  return (id & 1) == 0;
-}
-
-static inline bool is_actor_firebar(const u8 id) {
-  return id >= A_FIREBAR_1 && id <= A_FIREBAR_8;
-}
-
-static inline bool is_actor_firebar_short(const u8 id) {
-  return id >= A_FIREBAR_1 && id <= A_FIREBAR_4;
-}
-
-static inline bool is_actor_firebar_long(const u8 id) {
-  return id >= A_FIREBAR_5 && id <= A_FIREBAR_8;
-}
-
-static inline bool is_actor_platform_large(const u8 id) {
-  return id >= A_LARGEPLATFORM_BALANCE && id <= A_LARGEPLATFORM_RIGHT;
-}
-
 
 enum gfx_table_offsets {
   TOFF_BUZZY_BEETLE_1=0x00,

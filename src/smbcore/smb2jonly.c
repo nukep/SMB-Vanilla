@@ -419,10 +419,10 @@ void PoisonMushBlock(const struct SMB_block *block) {
 
 // SM2MAIN:a64e
 // Signature: [X] -> []
-void SetBounce(const u8 param_1) {
+void SetBounce(const struct SMB_actor *actor) {
   Player.y_speed = -6;
-  const u8 actor_id = actor_get_id(param_1);
-  if ((actor_id == A_RED_PARATROOPA) || (actor_id == A_GREEN_PARATROOPA_HORIZONTAL)) {
+
+  if ((actor->id == A_RED_PARATROOPA) || (actor->id == A_GREEN_PARATROOPA_HORIZONTAL)) {
     Player.y_speed = -8;
   }
 }
@@ -430,33 +430,31 @@ void SetBounce(const u8 param_1) {
 
 // SM2MAIN:aca3
 // Signature: [X] -> []
-void ChkToStunEnemies(const u8 param_1) {
+void ChkToStunEnemies(struct SMB_actor *actor) {
   // The port inlines NoDemote, because it more clearly reveals what's actually going on here.
   // The NES implementation did a bunch of compares to hoan in on the object types,
   // but it's more obvious to just do the comparisons directly.
 
-  const u8 actor_id = actor_get_id(param_1);
-
-  if (actor_id == A_GOOMBA || actor_id == A_POWERUP) {
-    SetStun2(param_1);
+  if (actor->id == A_GOOMBA || actor->id == A_POWERUP) {
+    SetStun2(actor);
     return;
   }
 
   // Turn these enemies into koopas
-  switch (actor_id) {
+  switch (actor->id) {
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
-    actor_set_id(param_1, A_RED_KOOPA_GREENLIKE);
+    actor->id = A_RED_KOOPA_GREENLIKE;
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor_set_id(param_1, A_GREEN_KOOPA);
+    actor->id = A_GREEN_KOOPA;
     break;
   }
 
-  actor_state_set_raw(param_1, ACTOR_STATE_STUN);
-  SetStun2(param_1);
+  actor_state_set_raw(actor, ACTOR_STATE_STUN);
+  SetStun2(actor);
 }
 
 
@@ -893,27 +891,27 @@ void PatchPlayerNamePal(void) {
 
 // SM2DATA2+SM2DATA4:c4c0
 // Signature: [X] -> []
-void MoveUpsideDownPiranhaP(const u8 param_1) {
-  if (actor_state_get_raw(param_1) != 0) { return; }
-  if (Actors[param_1].frame_timer != 0) { return; }
+void MoveUpsideDownPiranhaP(struct SMB_actor *actor) {
+  if (actor_state_get_raw(actor) != 0) { return; }
+  if (actor->frame_timer != 0) { return; }
 
-  if (Actors[param_1].piranha_plant_move_flag == 0) {
-    Actors[param_1].piranha_plant_y_speed *= -1;
-    Actors[param_1].piranha_plant_move_flag += 1;
+  if (actor->piranha_plant_move_flag == 0) {
+    actor->piranha_plant_y_speed *= -1;
+    actor->piranha_plant_move_flag += 1;
   }
 
   if (TimerControl == 0) {
-    u8 bVar3 = Actors[param_1].piranha_plant_up_y;
-    if (Actors[param_1].piranha_plant_y_speed < 0) {
-      bVar3 = Actors[param_1].piranha_plant_down_y;
+    u8 bVar3 = actor->piranha_plant_up_y;
+    if (actor->piranha_plant_y_speed < 0) {
+      bVar3 = actor->piranha_plant_down_y;
     }
 
-    add_low_wraparound(&Actors[param_1].y,
-                       Actors[param_1].piranha_plant_y_speed);
+    add_low_wraparound(&actor->y,
+                       actor->piranha_plant_y_speed);
 
-    if ((Actors[param_1].y & 0xff) == bVar3) {
-      Actors[param_1].piranha_plant_move_flag = 0;
-      Actors[param_1].frame_timer = 0x20;
+    if ((actor->y & 0xff) == bVar3) {
+      actor->piranha_plant_move_flag = 0;
+      actor->frame_timer = 0x20;
     }
   }
 }
@@ -1293,11 +1291,11 @@ void MushroomRetainersForW8(void) {
 
     if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
       Actors[0].sprdata_offset = MRSpriteDataOfs[BlueColorOfs];
-      actor_set_id(0, A_RETAINER);
+      (&Actors[0])->id = A_RETAINER;
       set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
-      EnemyGfxHandler(0);
+      EnemyGfxHandler(&Actors[0]);
     }
   } while (BlueColorOfs -= 1, BlueColorOfs != 0);
   BlueColorOfs = bVar1;

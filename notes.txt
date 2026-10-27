@@ -5,7 +5,10 @@ To do this, I'm using a ton of Vim macros.
 I have to be mindful of callers, because it's too easy to overlook errors if I just rely on the compiler.
 e.g. SetupVine(5, 0) still compiled, because 0 is a pointer.
 
-register z = const struct SMB_misc *misc
+register z = struct SMB_actor *actor
+
+function name is "x" register
+parameter name is the "y" register
 
 reserved scratch space:
 a, b, c, d
@@ -16,4 +19,89 @@ uses temporary registers a,b
 name: a
 params: b
 return type and name: d
+
+macro t: update signature. cursor is on parameter.
+updates "x" with function name.
+updates "y" with param name.
+"yyiwbbc3wz0f(b"xyiw@s$V%
+
+macro u: replace contents of last selection:
+  Actors[param].  -> actor->
+gv:s/\<Actors\[y\]\./actor->/g
+
+macro v: replace:
+  &Actors[param] -> actor
+gv:s/&Actors\[y\]/actor/g
+
+macro w: make coccinelle patch. depends on window layout.
+5'ajVGdo- x(actor)kb+ x(&Actors[actor]):wp
+
+---
+
+Actor notes:
+
+maybe inline actor_get_id
+
+The collision_bits field is semantically a set.
+
+ProcLPlatCollisions sets the index of "i" (actor1) to platform_collision_flag.
+Is it ever read as an offset?
+It's compared with an offset in other functions, such as BalancePlatform.
+I don't want to figure all of that out right now.
+
+I added a self_idx field to accomodate functions that use the index explicitly
+(such as for RNG, and for select cases where it iterates the Actors collection)
+
+There was an old check for objoff in PlayerEnemyCollision.
+I removed it because it'd break our pointer approach anyway:
+  // NES note: SetBounce could overwrite the enemy id if it misbehaves
+  // I'm not sure if this is achievable
+  expect(objoff != 0x9f - 0x16);
+
+VineObjectHandler hard-coded some accessess to Actors[5].
+Because the function assumes objoff == 5, i just replaced them to actor->...
+
+There's some collision logic that uses the actor offsets.
+actor_collideswith_actor_clear(&Actors[i], objoff)
+actor_collideswith_actor(&Actors[i], objoff))
+actor_collideswith_actor_set(&Actors[i], objoff)
+
+Updated actor_get_duplicate_backref to write to an SMB_actor
+- HandleEnemyFBallCol itself isn't ported, uses self_idx workaround. todo.
+
+Look into what sets DuplicateObj_Offset and BowserFront_Offset
+-
+
+Look into some other helpers:
+      FindEmptyEnemySlot();
+
+Weak references:
+- hammer_enemy_offset
+- actor_state_get_raw() for BalancePlatform, A_LARGEPLATFORM_BALANCE
+- platform_collision_flag
+- VineObjOffset[...]
+  VineObjOffset[VineFlagOffset] = actor->self_idx;
+  Set in Setup_Vine. The only place that sets it aside from memory clearing.
+  Offset in it controlled by VineFlagOffset.
+  - Set in two places:
+      Setup_Vine: VineFlagOffset += 1;
+      VineObjectHandler: VineFlagOffset = 0;
+
+... does this become an issue?
+Miscs[0].hammerenemy_offset = MT_MUSHROOMLEDGE_STEM_UNDER;
+I should probably guard against that.
+
+
+InitLongFirebar, InitBowser
+- is the beginning just FindEmptyEnemySlot?
+- seems so, but without bounds-checking. look into this later.
+
+maybe rewrite to const-qualify with
+struct SMB_actor *const actor;
+
+
+rewrite some helpers:
+is_actor_valid. should take reference
+is_actor_groupenemy. same.
+is_actor_enemy. same.
 

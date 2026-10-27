@@ -79,7 +79,7 @@ void smb1_PrintVictoryMessages(void);
 void smb1_PlayerEndWorld(void);
 #define PlayerEndWorld smb1_PlayerEndWorld
 
-void smb1_FloateyNumbersRoutine(u8 param_1);
+void smb1_FloateyNumbersRoutine(struct SMB_actor *actor);
 #define FloateyNumbersRoutine smb1_FloateyNumbersRoutine
 
 void smb1_ScreenRoutines(void);
@@ -280,7 +280,7 @@ void smb1_SetupBubble_buggy(u8 param_1,u8 param_2);
 void smb1_RunGameTimer(void);
 #define RunGameTimer smb1_RunGameTimer
 
-void smb1_WarpZoneObject(u8 param_1);
+void smb1_WarpZoneObject(struct SMB_actor *actor);
 #define WarpZoneObject smb1_WarpZoneObject
 
 void smb1_ProcessWhirlpools(void);
@@ -289,22 +289,22 @@ void smb1_ProcessWhirlpools(void);
 void smb1_FlagpoleRoutine(void);
 #define FlagpoleRoutine smb1_FlagpoleRoutine
 
-void smb1_JumpspringHandler(u8 param_1);
+void smb1_JumpspringHandler(struct SMB_actor *actor);
 #define JumpspringHandler smb1_JumpspringHandler
 
-void smb1_Setup_Vine(const u8 param_1, const struct SMB_block *block);
+void smb1_Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block);
 #define Setup_Vine smb1_Setup_Vine
 
-void smb1_VineObjectHandler(u8 param_1);
+void smb1_VineObjectHandler(struct SMB_actor *actor);
 #define VineObjectHandler smb1_VineObjectHandler
 
 void smb1_ProcessCannons(void);
 #define ProcessCannons smb1_ProcessCannons
 
-void smb1_BulletBillHandler(u8 param_1);
+void smb1_BulletBillHandler(struct SMB_actor *actor);
 #define BulletBillHandler smb1_BulletBillHandler
 
-bool smb1_SpawnHammerObj(u8 objoff);
+bool smb1_SpawnHammerObj(const struct SMB_actor *actor);
 #define SpawnHammerObj smb1_SpawnHammerObj
 
 void smb1_CoinBlock(const struct SMB_block *block);
@@ -328,7 +328,7 @@ void smb1_SetupPowerUp(const struct SMB_block *block);
 void smb1_PwrUpJmp(void);
 #define PwrUpJmp smb1_PwrUpJmp
 
-void smb1_PowerUpObjHandler(u8 objoff);
+void smb1_PowerUpObjHandler(struct SMB_actor *actor);
 #define PowerUpObjHandler smb1_PowerUpObjHandler
 
 void smb1_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
@@ -364,7 +364,7 @@ void smb1_BlockObjectsCore(struct SMB_block *block);
 void smb1_BlockObjMT_Updater(void);
 #define BlockObjMT_Updater smb1_BlockObjMT_Updater
 
-i8 smb1_MoveEnemyHorizontally(u8 param_1);
+i8 smb1_MoveEnemyHorizontally(struct SMB_actor *actor);
 #define MoveEnemyHorizontally smb1_MoveEnemyHorizontally
 
 i8 smb1_MovePlayerHorizontally(void);
@@ -373,229 +373,223 @@ i8 smb1_MovePlayerHorizontally(void);
 void smb1_MovePlayerVertically(void);
 #define MovePlayerVertically smb1_MovePlayerVertically
 
-void smb1_MoveD_EnemyVertically(u8 param_1);
+void smb1_MoveD_EnemyVertically(struct SMB_actor *actor);
 #define MoveD_EnemyVertically smb1_MoveD_EnemyVertically
 
-void smb1_MoveRedPTroopaDown(u8 param_1);
-#define MoveRedPTroopaDown smb1_MoveRedPTroopaDown
-
-void smb1_MoveRedPTroopaUp(u8 param_1);
-#define MoveRedPTroopaUp smb1_MoveRedPTroopaUp
-
-void smb1_MoveEnemySlowVert(u8 param_1);
+void smb1_MoveEnemySlowVert(struct SMB_actor *actor);
 #define MoveEnemySlowVert smb1_MoveEnemySlowVert
 
-void smb1_MoveJ_EnemyVertically(u8 param_1);
+void smb1_MoveJ_EnemyVertically(struct SMB_actor *actor);
 #define MoveJ_EnemyVertically smb1_MoveJ_EnemyVertically
 
-void smb1_MovePlatformDown(u8 param_1);
+void smb1_MovePlatformDown(struct SMB_actor *actor);
 #define MovePlatformDown smb1_MovePlatformDown
 
-void smb1_MovePlatformUp(u8 param_1);
+void smb1_MovePlatformUp(struct SMB_actor *actor);
 #define MovePlatformUp smb1_MovePlatformUp
 
-void smb1_EnemiesAndLoopsCore(u8 param_1);
+void smb1_EnemiesAndLoopsCore(struct SMB_actor *actor);
 #define EnemiesAndLoopsCore smb1_EnemiesAndLoopsCore
 
 void smb1_ExecGameLoopback(u8 param_1);
 #define ExecGameLoopback smb1_ExecGameLoopback
 
-void smb1_ProcLoopCommand(u8 param_1);
+void smb1_ProcLoopCommand(struct SMB_actor *actor);
 #define ProcLoopCommand smb1_ProcLoopCommand
 
 void smb1_CheckThreeBytes(void);
 #define CheckThreeBytes smb1_CheckThreeBytes
 
-void smb1_CheckpointEnemyID(u8 param_1);
+void smb1_CheckpointEnemyID(struct SMB_actor *actor);
 #define CheckpointEnemyID smb1_CheckpointEnemyID
 
-void smb1_InitGoomba(u8 param_1);
+void smb1_InitGoomba(struct SMB_actor *actor);
 #define InitGoomba smb1_InitGoomba
 
-void smb1_InitPodoboo(u8 param_1);
+void smb1_InitPodoboo(struct SMB_actor *actor);
 #define InitPodoboo smb1_InitPodoboo
 
-void smb1_InitRetainerObj(u8 param_1);
+void smb1_InitRetainerObj(struct SMB_actor *actor);
 #define InitRetainerObj smb1_InitRetainerObj
 
-void smb1_InitNormalEnemy(u8 param_1);
+void smb1_InitNormalEnemy(struct SMB_actor *actor);
 #define InitNormalEnemy smb1_InitNormalEnemy
 
-void smb1_InitRedKoopa(u8 param_1);
+void smb1_InitRedKoopa(struct SMB_actor *actor);
 #define InitRedKoopa smb1_InitRedKoopa
 
-void smb1_InitHammerBro(u8 param_1);
+void smb1_InitHammerBro(struct SMB_actor *actor);
 #define InitHammerBro smb1_InitHammerBro
 
-void smb1_InitHorizFlySwimEnemy(u8 param_1);
+void smb1_InitHorizFlySwimEnemy(struct SMB_actor *actor);
 #define InitHorizFlySwimEnemy smb1_InitHorizFlySwimEnemy
 
-void smb1_InitBloober(u8 param_1);
+void smb1_InitBloober(struct SMB_actor *actor);
 #define InitBloober smb1_InitBloober
 
-void smb1_SmallBBox(u8 param_1);
+void smb1_SmallBBox(struct SMB_actor *actor);
 #define SmallBBox smb1_SmallBBox
 
-void smb1_InitRedPTroopa(u8 param_1);
+void smb1_InitRedPTroopa(struct SMB_actor *actor);
 #define InitRedPTroopa smb1_InitRedPTroopa
 
-void smb1_InitBulletBill(u8 param_1);
+void smb1_InitBulletBill(struct SMB_actor *actor);
 #define InitBulletBill smb1_InitBulletBill
 
-void smb1_InitCheepCheep(u8 param_1);
+void smb1_InitCheepCheep(struct SMB_actor *actor);
 #define InitCheepCheep smb1_InitCheepCheep
 
-void smb1_InitLakitu(u8 param_1);
+void smb1_InitLakitu(struct SMB_actor *actor);
 #define InitLakitu smb1_InitLakitu
 
-void smb1_SetupLakitu(u8 param_1);
+void smb1_SetupLakitu(struct SMB_actor *actor);
 #define SetupLakitu smb1_SetupLakitu
 
-void smb1_LakituAndSpinyHandler(u8 param_1);
+void smb1_LakituAndSpinyHandler(struct SMB_actor *actor);
 #define LakituAndSpinyHandler smb1_LakituAndSpinyHandler
 
-void smb1_InitLongFirebar(u8 param_1);
+void smb1_InitLongFirebar(struct SMB_actor *actor);
 #define InitLongFirebar smb1_InitLongFirebar
 
-void smb1_InitShortFirebar(u8 param_1);
+void smb1_InitShortFirebar(struct SMB_actor *actor);
 #define InitShortFirebar smb1_InitShortFirebar
 
-void smb1_InitFlyingCheepCheep(u8 param_1);
+void smb1_InitFlyingCheepCheep(struct SMB_actor *actor);
 #define InitFlyingCheepCheep smb1_InitFlyingCheepCheep
 
-void smb1_InitBowser(u8 param_1);
+void smb1_InitBowser(struct SMB_actor *actor);
 #define InitBowser smb1_InitBowser
 
-void smb1_InitBowserFlame(u8 param_1);
+void smb1_InitBowserFlame(struct SMB_actor *actor);
 #define InitBowserFlame smb1_InitBowserFlame
 
-void smb1_PutAtRightExtent(u8 param_1,u8 param_2);
+void smb1_PutAtRightExtent(const u8 param_1, struct SMB_actor *actor);
 #define PutAtRightExtent smb1_PutAtRightExtent
 
-void smb1_InitFireworks(u8 param_1);
+void smb1_InitFireworks(struct SMB_actor *actor);
 #define InitFireworks smb1_InitFireworks
 
-void smb1_BulletBillCheepCheep(u8 param_1);
+void smb1_BulletBillCheepCheep(struct SMB_actor *actor);
 #define BulletBillCheepCheep smb1_BulletBillCheepCheep
 
 void smb1_HandleGroupEnemies(u8 param_1);
 #define HandleGroupEnemies smb1_HandleGroupEnemies
 
-void smb1_InitPiranhaPlant(u8 param_1);
+void smb1_InitPiranhaPlant(struct SMB_actor *actor);
 #define InitPiranhaPlant smb1_InitPiranhaPlant
 
-void smb1_InitEnemyFrenzy(u8 param_1);
+void smb1_InitEnemyFrenzy(struct SMB_actor *actor);
 #define InitEnemyFrenzy smb1_InitEnemyFrenzy
 
-void smb1_EndFrenzy(u8 param_1);
+void smb1_EndFrenzy(struct SMB_actor *actor);
 #define EndFrenzy smb1_EndFrenzy
 
-void smb1_InitJumpGPTroopa(u8 param_1);
+void smb1_InitJumpGPTroopa(struct SMB_actor *actor);
 #define InitJumpGPTroopa smb1_InitJumpGPTroopa
 
-void smb1_InitBalPlatform(u8 param_1);
+void smb1_InitBalPlatform(struct SMB_actor *actor);
 #define InitBalPlatform smb1_InitBalPlatform
 
-void smb1_InitDropPlatform(u8 param_1);
+void smb1_InitDropPlatform(struct SMB_actor *actor);
 #define InitDropPlatform smb1_InitDropPlatform
 
-void smb1_InitHoriPlatform(u8 param_1);
+void smb1_InitHoriPlatform(struct SMB_actor *actor);
 #define InitHoriPlatform smb1_InitHoriPlatform
 
-void smb1_InitVertPlatform(u8 param_1);
+void smb1_InitVertPlatform(struct SMB_actor *actor);
 #define InitVertPlatform smb1_InitVertPlatform
 
-void smb1_LargeLiftUp(u8 param_1);
+void smb1_LargeLiftUp(struct SMB_actor *actor);
 #define LargeLiftUp smb1_LargeLiftUp
 
-void smb1_LargeLiftDown(u8 param_1);
+void smb1_LargeLiftDown(struct SMB_actor *actor);
 #define LargeLiftDown smb1_LargeLiftDown
 
-void smb1_PlatLiftUp(u8 param_1);
+void smb1_PlatLiftUp(struct SMB_actor *actor);
 #define PlatLiftUp smb1_PlatLiftUp
 
-void smb1_PlatLiftDown(u8 param_1);
+void smb1_PlatLiftDown(struct SMB_actor *actor);
 #define PlatLiftDown smb1_PlatLiftDown
 
-void smb1_PosPlatform(u8 param_1,u8 param_2);
+void smb1_PosPlatform(struct SMB_actor *actor, const u8 param_2);
 #define PosPlatform smb1_PosPlatform
 
-void smb1_RunEnemyObjectsCore(u8 objoff);
+void smb1_RunEnemyObjectsCore(struct SMB_actor *actor);
 #define RunEnemyObjectsCore smb1_RunEnemyObjectsCore
 
-void smb1_RunRetainerObj(u8 param_1);
+void smb1_RunRetainerObj(struct SMB_actor *actor);
 #define RunRetainerObj smb1_RunRetainerObj
 
-void smb1_RunNormalEnemies(u8 param_1);
+void smb1_RunNormalEnemies(struct SMB_actor *actor);
 #define RunNormalEnemies smb1_RunNormalEnemies
 
-void smb1_EnemyMovementSubs(u8 param_1);
+void smb1_EnemyMovementSubs(struct SMB_actor *actor);
 #define EnemyMovementSubs smb1_EnemyMovementSubs
 
-void smb1_RunBowserFlame(u8 param_1);
+void smb1_RunBowserFlame(struct SMB_actor *actor);
 #define RunBowserFlame smb1_RunBowserFlame
 
-void smb1_RunFirebarObj(u8 param_1);
+void smb1_RunFirebarObj(struct SMB_actor *actor);
 #define RunFirebarObj smb1_RunFirebarObj
 
-void smb1_RunSmallPlatform(u8 param_1);
+void smb1_RunSmallPlatform(struct SMB_actor *actor);
 #define RunSmallPlatform smb1_RunSmallPlatform
 
-void smb1_RunLargePlatform(u8 param_1);
+void smb1_RunLargePlatform(struct SMB_actor *actor);
 #define RunLargePlatform smb1_RunLargePlatform
 
-void smb1_LargePlatformSubroutines(u8 param_1);
+void smb1_LargePlatformSubroutines(struct SMB_actor *actor);
 #define LargePlatformSubroutines smb1_LargePlatformSubroutines
 
-void smb1_EraseEnemyObject(u8 param_1);
+void smb1_EraseEnemyObject(struct SMB_actor *actor);
 #define EraseEnemyObject smb1_EraseEnemyObject
 
-void smb1_MovePodoboo(u8 param_1);
+void smb1_MovePodoboo(struct SMB_actor *actor);
 #define MovePodoboo smb1_MovePodoboo
 
-void smb1_ProcHammerBro(u8 param_1);
+void smb1_ProcHammerBro(struct SMB_actor *actor);
 #define ProcHammerBro smb1_ProcHammerBro
 
-void smb1_SetHJ(u8 param_1,i8 param_2,bool param_3);
+void smb1_SetHJ(struct SMB_actor *actor, const i8 param_2, const bool param_3);
 #define SetHJ smb1_SetHJ
 
-void smb1_MoveHammerBroXDir(u8 param_1);
+void smb1_MoveHammerBroXDir(struct SMB_actor *actor);
 #define MoveHammerBroXDir smb1_MoveHammerBroXDir
 
-void smb1_MoveNormalEnemy(u8 param_1);
+void smb1_MoveNormalEnemy(struct SMB_actor *actor);
 #define MoveNormalEnemy smb1_MoveNormalEnemy
 
-void smb1_MoveDefeatedEnemy(u8 param_1);
+void smb1_MoveDefeatedEnemy(struct SMB_actor *actor);
 #define MoveDefeatedEnemy smb1_MoveDefeatedEnemy
 
-void smb1_MoveJumpingEnemy(u8 param_1);
+void smb1_MoveJumpingEnemy(struct SMB_actor *actor);
 #define MoveJumpingEnemy smb1_MoveJumpingEnemy
 
-void smb1_ProcMoveRedPTroopa(u8 param_1);
+void smb1_ProcMoveRedPTroopa(struct SMB_actor *actor);
 #define ProcMoveRedPTroopa smb1_ProcMoveRedPTroopa
 
-void smb1_MoveFlyGreenPTroopa(u8 param_1);
+void smb1_MoveFlyGreenPTroopa(struct SMB_actor *actor);
 #define MoveFlyGreenPTroopa smb1_MoveFlyGreenPTroopa
 
-void smb1_XMoveCntr_Platform(u8 param_1,u8 param_2);
+void smb1_XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor);
 #define XMoveCntr_Platform smb1_XMoveCntr_Platform
 
-i8 smb1_MoveWithXMCntrs(u8 objoff);
+i8 smb1_MoveWithXMCntrs(struct SMB_actor *actor);
 #define MoveWithXMCntrs smb1_MoveWithXMCntrs
 
-void smb1_MoveBloober(u8 param_1,bool param_2);
+void smb1_MoveBloober(struct SMB_actor *actor, const bool param_2);
 #define MoveBloober smb1_MoveBloober
 
-void smb1_ProcSwimmingB(u8 param_1,bool param_2);
+void smb1_ProcSwimmingB(struct SMB_actor *actor, const bool param_2);
 #define ProcSwimmingB smb1_ProcSwimmingB
 
-void smb1_MoveBulletBill(u8 param_1);
+void smb1_MoveBulletBill(struct SMB_actor *actor);
 #define MoveBulletBill smb1_MoveBulletBill
 
-void smb1_MoveSwimmingCheepCheep(u8 param_1);
+void smb1_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 #define MoveSwimmingCheepCheep smb1_MoveSwimmingCheepCheep
 
-void smb1_ProcFirebar(u8 param_1);
+void smb1_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb1_ProcFirebar
 
 u8 smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
@@ -607,43 +601,43 @@ u8 smb1_FirebarCollision(u8 param_1,u8 param_3,u8 param_4);
 struct_r01r02r03 smb1_GetFirebarPosition(u8 param_1,u8 param_2);
 #define GetFirebarPosition smb1_GetFirebarPosition
 
-void smb1_MoveFlyingCheepCheep(u8 param_1);
+void smb1_MoveFlyingCheepCheep(struct SMB_actor *actor);
 #define MoveFlyingCheepCheep smb1_MoveFlyingCheepCheep
 
-void smb1_MoveLakitu(u8 param_1);
+void smb1_MoveLakitu(struct SMB_actor *actor);
 #define MoveLakitu smb1_MoveLakitu
 
-i8 smb1_PlayerLakituDiff(u8 param_1,u8 param_2,u8 param_3,u8 param_4);
+i8 smb1_PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 param_3, const u8 param_4);
 #define PlayerLakituDiff smb1_PlayerLakituDiff
 
 void smb1_BridgeCollapse(void);
 #define BridgeCollapse smb1_BridgeCollapse
 
-void smb1_MoveD_Bowser(u8 param_1);
+void smb1_MoveD_Bowser(struct SMB_actor *actor);
 #define MoveD_Bowser smb1_MoveD_Bowser
 
-void smb1_RunBowser(u8 param_1);
+void smb1_RunBowser(struct SMB_actor *actor);
 #define RunBowser smb1_RunBowser
 
 void smb1_KillAllEnemies(void);
 #define KillAllEnemies smb1_KillAllEnemies
 
-void smb1_BowserGfxHandler(u8 param_1);
+void smb1_BowserGfxHandler(struct SMB_actor *actor);
 #define BowserGfxHandler smb1_BowserGfxHandler
 
 u8 smb1_SetFlameTimer(void);
 #define SetFlameTimer smb1_SetFlameTimer
 
-void smb1_ProcBowserFlame(u8 param_1);
+void smb1_ProcBowserFlame(struct SMB_actor *actor);
 #define ProcBowserFlame smb1_ProcBowserFlame
 
-void smb1_RunFireworks(u8 param_1);
+void smb1_RunFireworks(struct SMB_actor *actor);
 #define RunFireworks smb1_RunFireworks
 
-void smb1_RunStarFlagObj(u8 param_1);
+void smb1_RunStarFlagObj(struct SMB_actor *actor);
 #define RunStarFlagObj smb1_RunStarFlagObj
 
-void smb1_GameTimerFireworks(u8 param_1);
+void smb1_GameTimerFireworks(struct SMB_actor *actor);
 #define GameTimerFireworks smb1_GameTimerFireworks
 
 void smb1_AwardTimerCastle(void);
@@ -652,76 +646,76 @@ void smb1_AwardTimerCastle(void);
 void smb1_EndAreaPoints(i32 amount);
 #define EndAreaPoints smb1_EndAreaPoints
 
-void smb1_DrawStarFlag(u8 param_1);
+void smb1_DrawStarFlag(const struct SMB_actor *actor);
 #define DrawStarFlag smb1_DrawStarFlag
 
-void smb1_MovePiranhaPlant(u8 param_1);
+void smb1_MovePiranhaPlant(struct SMB_actor *actor);
 #define MovePiranhaPlant smb1_MovePiranhaPlant
 
-void smb1_BalancePlatform(u8 param_1);
+void smb1_BalancePlatform(struct SMB_actor *actor);
 #define BalancePlatform smb1_BalancePlatform
 
-void smb1_InitPlatformFall(u8 param_1, u8 objoff);
+void smb1_InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define InitPlatformFall smb1_InitPlatformFall
 
-void smb1_StopPlatforms(u8 param_1,u8 param_2);
+void smb1_StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define StopPlatforms smb1_StopPlatforms
 
-void smb1_PlatformFall(u8 param_1,u8 param_2);
+void smb1_PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define PlatformFall smb1_PlatformFall
 
-void smb1_YMovingPlatform(u8 param_1);
+void smb1_YMovingPlatform(struct SMB_actor *actor);
 #define YMovingPlatform smb1_YMovingPlatform
 
-void smb1_ChkYPCollision(u8 param_1);
+void smb1_ChkYPCollision(const struct SMB_actor *actor);
 #define ChkYPCollision smb1_ChkYPCollision
 
-void smb1_XMovingPlatform(u8 objoff);
+void smb1_XMovingPlatform(struct SMB_actor *actor);
 #define XMovingPlatform smb1_XMovingPlatform
 
-void smb1_PositionPlayerOnHPlat(u8 param_1,i8 param_2);
+void smb1_PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2);
 #define PositionPlayerOnHPlat smb1_PositionPlayerOnHPlat
 
-void smb1_DropPlatform(u8 param_1);
+void smb1_DropPlatform(struct SMB_actor *actor);
 #define DropPlatform smb1_DropPlatform
 
-void smb1_RightPlatform(u8 objoff);
+void smb1_RightPlatform(struct SMB_actor *actor);
 #define RightPlatform smb1_RightPlatform
 
-void smb1_MoveLargeLiftPlat(u8 param_1);
+void smb1_MoveLargeLiftPlat(struct SMB_actor *actor);
 #define MoveLargeLiftPlat smb1_MoveLargeLiftPlat
 
-void smb1_MoveSmallPlatform(u8 param_1);
+void smb1_MoveSmallPlatform(struct SMB_actor *actor);
 #define MoveSmallPlatform smb1_MoveSmallPlatform
 
-void smb1_MoveLiftPlatforms(u8 param_1);
+void smb1_MoveLiftPlatforms(struct SMB_actor *actor);
 #define MoveLiftPlatforms smb1_MoveLiftPlatforms
 
-void smb1_ChkSmallPlatCollision(u8 param_1);
+void smb1_ChkSmallPlatCollision(const struct SMB_actor *actor);
 #define ChkSmallPlatCollision smb1_ChkSmallPlatCollision
 
-void smb1_OffscreenBoundsCheck(u8 param_1);
+void smb1_OffscreenBoundsCheck(struct SMB_actor *actor);
 #define OffscreenBoundsCheck smb1_OffscreenBoundsCheck
 
 void smb1_FireballEnemyCollision(struct SMB_fireball *fireball);
 #define FireballEnemyCollision smb1_FireballEnemyCollision
 
-void smb1_HandleEnemyFBallCol(u8 param_1);
+void smb1_HandleEnemyFBallCol(struct SMB_actor *actor);
 #define HandleEnemyFBallCol smb1_HandleEnemyFBallCol
 
-void smb1_ShellOrBlockDefeat(u8 param_1);
+void smb1_ShellOrBlockDefeat(struct SMB_actor *actor);
 #define ShellOrBlockDefeat smb1_ShellOrBlockDefeat
 
-void smb1_EnemySmackScore(u8 param_1,u8 param_2);
+void smb1_EnemySmackScore(const u8 param_1, struct SMB_actor *actor);
 #define EnemySmackScore smb1_EnemySmackScore
 
 void smb1_PlayerHammerCollision(struct SMB_misc *misc);
 #define PlayerHammerCollision smb1_PlayerHammerCollision
 
-void smb1_HandlePowerUpCollision(u8 param_1);
+void smb1_HandlePowerUpCollision(struct SMB_actor *actor);
 #define HandlePowerUpCollision smb1_HandlePowerUpCollision
 
-void smb1_PlayerEnemyCollision(u8 param_1);
+void smb1_PlayerEnemyCollision(struct SMB_actor *actor);
 #define PlayerEnemyCollision smb1_PlayerEnemyCollision
 
 void smb1_InjurePlayer(void);
@@ -730,34 +724,34 @@ void smb1_InjurePlayer(void);
 void smb1_ForceInjury(void);
 #define ForceInjury smb1_ForceInjury
 
-bool smb1_EnemyFacePlayer(u8 param_1);
+bool smb1_EnemyFacePlayer(struct SMB_actor *actor);
 #define EnemyFacePlayer smb1_EnemyFacePlayer
 
-void smb1_SetupFloateyNumber(u8 param_1,u8 param_2);
+void smb1_SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor);
 #define SetupFloateyNumber smb1_SetupFloateyNumber
 
-void smb1_EnemiesCollision(u8 param_1);
+void smb1_EnemiesCollision(struct SMB_actor *actor);
 #define EnemiesCollision smb1_EnemiesCollision
 
-void smb1_ProcEnemyCollisions(u8 param_1,u8 param_2);
+void smb1_ProcEnemyCollisions(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define ProcEnemyCollisions smb1_ProcEnemyCollisions
 
-void smb1_EnemyTurnAround(u8 param_1);
+void smb1_EnemyTurnAround(struct SMB_actor *actor);
 #define EnemyTurnAround smb1_EnemyTurnAround
 
-void smb1_LargePlatformCollision(u8 param_1);
+void smb1_LargePlatformCollision(struct SMB_actor *actor);
 #define LargePlatformCollision smb1_LargePlatformCollision
 
-void smb1_SmallPlatformCollision(u8 param_1);
+void smb1_SmallPlatformCollision(struct SMB_actor *actor);
 #define SmallPlatformCollision smb1_SmallPlatformCollision
 
-void smb1_ProcLPlatCollisions(u8 param_1,u8 param_3, u8 objoff);
+void smb1_ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struct SMB_actor *actor2);
 #define ProcLPlatCollisions smb1_ProcLPlatCollisions
 
-void smb1_PositionPlayerOnS_Plat(u8 param_1,u8 param_2);
+void smb1_PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor);
 #define PositionPlayerOnS_Plat smb1_PositionPlayerOnS_Plat
 
-void smb1_PositionPlayerOnVPlat(u8 param_1);
+void smb1_PositionPlayerOnVPlat(const struct SMB_actor *actor);
 #define PositionPlayerOnVPlat smb1_PositionPlayerOnVPlat
 
 bool smb1_CheckPlayerVertical(void);
@@ -793,34 +787,34 @@ bool smb1_CheckForClimbMTiles(u8 param_1);
 bool smb1_CheckForCoinMTiles(u8 param_1);
 #define CheckForCoinMTiles smb1_CheckForCoinMTiles
 
-void smb1_EnemyToBGCollisionDet(u8 param_1);
+void smb1_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb1_EnemyToBGCollisionDet
 
-void smb1_ChkToStunEnemies(u8 param_1,u8 param_2);
+void smb1_ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor);
 #define ChkToStunEnemies smb1_ChkToStunEnemies
 
-void smb1_SetStun2(u8 param_1);
+void smb1_SetStun2(struct SMB_actor *actor);
 #define SetStun2 smb1_SetStun2
 
-void smb1_ChkForRedKoopa(u8 param_1);
+void smb1_ChkForRedKoopa(struct SMB_actor *actor);
 #define ChkForRedKoopa smb1_ChkForRedKoopa
 
-void smb1_DoEnemySideCheck(u8 param_1);
+void smb1_DoEnemySideCheck(struct SMB_actor *actor);
 #define DoEnemySideCheck smb1_DoEnemySideCheck
 
-void smb1_ChkForBump_HammerBroJ(u8 param_1);
+void smb1_ChkForBump_HammerBroJ(struct SMB_actor *actor);
 #define ChkForBump_HammerBroJ smb1_ChkForBump_HammerBroJ
 
-struct_ncr00 smb1_PlayerEnemyDiff(u8 param_1);
+struct_ncr00 smb1_PlayerEnemyDiff(const struct SMB_actor *actor);
 #define PlayerEnemyDiff smb1_PlayerEnemyDiff
 
-void smb1_EnemyLanding(u8 param_1);
+void smb1_EnemyLanding(struct SMB_actor *actor);
 #define EnemyLanding smb1_EnemyLanding
 
-void smb1_EnemyJump(u8 param_1);
+void smb1_EnemyJump(struct SMB_actor *actor);
 #define EnemyJump smb1_EnemyJump
 
-void smb1_HammerBroBGColl(u8 param_1);
+void smb1_HammerBroBGColl(struct SMB_actor *actor);
 #define HammerBroBGColl smb1_HammerBroBGColl
 
 bool smb1_ChkForNonSolids(u8 param_1);
@@ -835,22 +829,22 @@ void smb1_GetFireballBoundBox(struct SMB_fireball *fireball);
 void smb1_GetMiscBoundBox(struct SMB_misc *misc);
 #define GetMiscBoundBox smb1_GetMiscBoundBox
 
-void smb1_GetEnemyBoundBox(u8 param_1);
+void smb1_GetEnemyBoundBox(struct SMB_actor *actor);
 #define GetEnemyBoundBox smb1_GetEnemyBoundBox
 
-void smb1_SmallPlatformBoundBox(u8 param_1);
+void smb1_SmallPlatformBoundBox(struct SMB_actor *actor);
 #define SmallPlatformBoundBox smb1_SmallPlatformBoundBox
 
-void smb1_GetMaskedOffScrBits(u8 param_1,u8 param_2,u8 param_3);
+void smb1_GetMaskedOffScrBits(struct SMB_actor *actor, const u8 param_2, const u8 param_3);
 #define GetMaskedOffScrBits smb1_GetMaskedOffScrBits
 
-void smb1_LargePlatformBoundBox(u8 param_1);
+void smb1_LargePlatformBoundBox(struct SMB_actor *actor);
 #define LargePlatformBoundBox smb1_LargePlatformBoundBox
 
-void smb1_SetupEOffsetFBBox(u8 param_1);
+void smb1_SetupEOffsetFBBox(struct SMB_actor *actor);
 #define SetupEOffsetFBBox smb1_SetupEOffsetFBBox
 
-void smb1_MoveBoundBoxOffscreen(u8 param_1);
+void smb1_MoveBoundBoxOffscreen(struct SMB_actor *actor);
 #define MoveBoundBoxOffscreen smb1_MoveBoundBoxOffscreen
 
 struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
@@ -862,22 +856,22 @@ void smb1_DrawVine(u8 param_1);
 void smb1_DrawHammer(struct SMB_misc *misc);
 #define DrawHammer smb1_DrawHammer
 
-void smb1_FlagpoleGfxHandler(u8 param_1);
+void smb1_FlagpoleGfxHandler(const struct SMB_actor *actor);
 #define FlagpoleGfxHandler smb1_FlagpoleGfxHandler
 
-void smb1_DrawLargePlatform(u8 param_1);
+void smb1_DrawLargePlatform(const struct SMB_actor *actor);
 #define DrawLargePlatform smb1_DrawLargePlatform
 
 void smb1_JCoinGfxHandler(struct SMB_misc *misc);
 #define JCoinGfxHandler smb1_JCoinGfxHandler
 
-void smb1_DrawPowerUp(u8 objoff);
+void smb1_DrawPowerUp(struct SMB_actor *actor);
 #define DrawPowerUp smb1_DrawPowerUp
 
-void smb1_EnemyGfxHandler(u8 param_1);
+void smb1_EnemyGfxHandler(struct SMB_actor *actor);
 #define EnemyGfxHandler smb1_EnemyGfxHandler
 
-void smb1_SprObjectOffscrChk(u8 objoff);
+void smb1_SprObjectOffscrChk(struct SMB_actor *actor);
 #define SprObjectOffscrChk smb1_SprObjectOffscrChk
 
 void smb1_DrawBlock(const struct SMB_block *block);
@@ -898,7 +892,7 @@ void smb1_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 void smb1_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
 #define DrawExplosion_Fireworks smb1_DrawExplosion_Fireworks
 
-void smb1_DrawSmallPlatform(u8 param_1);
+void smb1_DrawSmallPlatform(const struct SMB_actor *actor);
 #define DrawSmallPlatform smb1_DrawSmallPlatform
 
 void smb1_DrawBubble(const struct SMB_bubble *bubble);
@@ -922,7 +916,7 @@ void smb1_RelativeFireballPosition(const struct SMB_fireball *fireball);
 void smb1_RelativeMiscPosition(const struct SMB_misc *misc);
 #define RelativeMiscPosition smb1_RelativeMiscPosition
 
-void smb1_RelativeEnemyPosition(u8 param_1);
+void smb1_RelativeEnemyPosition(const struct SMB_actor *actor);
 #define RelativeEnemyPosition smb1_RelativeEnemyPosition
 
 void smb1_RelativeBlockPosition(const struct SMB_block *block);
@@ -940,7 +934,7 @@ void smb1_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
 void smb1_GetMiscOffscreenBits(const struct SMB_misc *misc);
 #define GetMiscOffscreenBits smb1_GetMiscOffscreenBits
 
-void smb1_GetEnemyOffscreenBits(u8 param_1);
+void smb1_GetEnemyOffscreenBits(const struct SMB_actor *actor);
 #define GetEnemyOffscreenBits smb1_GetEnemyOffscreenBits
 
 void smb1_GetBlockOffscreenBits(const struct SMB_block *block);

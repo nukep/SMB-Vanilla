@@ -130,6 +130,10 @@ struct SMB_actor {
   };
 
   u8 interval_timer;
+
+  // The index to refer to this object, i.e. Actors[self_idx].
+  // Used to support anything that relies on the offset within that table.
+  u8 self_idx;
 };
 
 struct SMB_fireball {
