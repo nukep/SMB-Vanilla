@@ -516,13 +516,13 @@ void smb2j_PlatLiftDown(u8 param_1);
 void smb2j_PosPlatform(u8 param_1,u8 param_2);
 #define PosPlatform smb2j_PosPlatform
 
-void smb2j_RunEnemyObjectsCore(u8 objoff);
+void smb2j_RunEnemyObjectsCore(struct SMB_actor *actor);
 #define RunEnemyObjectsCore smb2j_RunEnemyObjectsCore
 
 void smb2j_RunRetainerObj(struct SMB_actor *actor);
 #define RunRetainerObj smb2j_RunRetainerObj
 
-void smb2j_RunNormalEnemies(u8 param_1);
+void smb2j_RunNormalEnemies(struct SMB_actor *actor);
 #define RunNormalEnemies smb2j_RunNormalEnemies
 
 void smb2j_EnemyMovementSubs(struct SMB_actor *actor);
@@ -615,16 +615,16 @@ i8 smb2j_PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 pa
 void smb2j_BridgeCollapse(void);
 #define BridgeCollapse smb2j_BridgeCollapse
 
-void smb2j_MoveD_Bowser(u8 param_1);
+void smb2j_MoveD_Bowser(struct SMB_actor *actor);
 #define MoveD_Bowser smb2j_MoveD_Bowser
 
-void smb2j_RunBowser(u8 param_1);
+void smb2j_RunBowser(struct SMB_actor *actor);
 #define RunBowser smb2j_RunBowser
 
 void smb2j_KillAllEnemies(void);
 #define KillAllEnemies smb2j_KillAllEnemies
 
-void smb2j_BowserGfxHandler(u8 param_1);
+void smb2j_BowserGfxHandler(struct SMB_actor *actor);
 #define BowserGfxHandler smb2j_BowserGfxHandler
 
 u8 smb2j_SetFlameTimer(void);

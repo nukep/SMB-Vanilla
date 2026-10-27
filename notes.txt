@@ -237,3 +237,11 @@ actor_collideswith_actor_set(&Actors[i], objoff)
 EnemiesCollision(objoff);
   EnemiesCollision_condition(objoff)
   ProcEnemyCollisions(objoff, i);
+
+RunEnemyObjectsCore
+  RunNormalEnemies(objoff);
+  RunBowser(objoff);
+    MoveD_Bowser(objoff);
+    BowserGfxHandler(objoff);
+      EnemyGfxHandler_bowser(objoff, 1);
+

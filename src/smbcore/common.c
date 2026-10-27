@@ -5293,10 +5293,12 @@ void EnemiesAndLoopsCore(const u8 objoff) {
       actor_deactivate(&Actors[objoff]);
     }
     return;
-  } 
+  }
 
   if (actor_is_active(&Actors[objoff])) {
-    RunEnemyObjectsCore(objoff);
+    // Note: This check might not be needed. Here because EnemyGfxHandler and EnemyGfxHandler_bowser assume it's true.
+    expect(objoff < 0xeb - 0xcf);
+    RunEnemyObjectsCore(&Actors[objoff]);
     return;
   }
 
@@ -6631,8 +6633,8 @@ void PosPlatform(const u8 objoff, const u8 param_2) {
 // SMB:c882
 // SM2MAIN:94b7
 // Signature: [r08] -> []
-void RunEnemyObjectsCore(const u8 objoff) {
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+void RunEnemyObjectsCore(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
 
   u8 bVar1;
 
@@ -6644,15 +6646,15 @@ void RunEnemyObjectsCore(const u8 objoff) {
   const u8 param_1 = bVar1;
 
   if (param_1 == 0) {
-    RunNormalEnemies(objoff);
+    RunNormalEnemies(actor);
     return;
   }
   if (param_1 == 1) {
-    RunBowserFlame(&Actors[objoff]);
+    RunBowserFlame(actor);
     return;
   }
   if (param_1 == 2) {
-    RunFireworks(&Actors[objoff]);
+    RunFireworks(actor);
     return;
   }
   if (param_1 == 3) {
@@ -6668,90 +6670,90 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 7) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 8) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 9) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 10) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 0xb) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 0xc) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 0xd) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 0xe) {
-    RunFirebarObj(&Actors[objoff]);
+    RunFirebarObj(actor);
     return;
   }
   if (param_1 == 0xf) {
     return;
   }
   if (param_1 == 0x10) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x11) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x12) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x13) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x14) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x15) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x16) {
-    RunLargePlatform(&Actors[objoff]);
+    RunLargePlatform(actor);
     return;
   }
   if (param_1 == 0x17) {
-    RunSmallPlatform(&Actors[objoff]);
+    RunSmallPlatform(actor);
     return;
   }
   if (param_1 == 0x18) {
-    RunSmallPlatform(&Actors[objoff]);
+    RunSmallPlatform(actor);
     return;
   }
   if (param_1 == 0x19) {
-    RunBowser(objoff);
+    RunBowser(actor);
     return;
   }
   if (param_1 == 0x1a) {
     // NES note: Power ups are always set to index 5.
     // The original makes this assumption in PowerUpObjHandler
-    expect_is_powerupoff(objoff);
-    PowerUpObjHandler(&Actors[objoff]);
+    expect_is_powerupoff(actor->self_idx);
+    PowerUpObjHandler(actor);
     return;
   }
   if (param_1 == 0x1b) {
-    if (objoff == 5) {
-      VineObjectHandler(&Actors[objoff]);
+    if (actor->self_idx == 5) {
+      VineObjectHandler(actor);
     }
     return;
   }
@@ -6759,26 +6761,22 @@ void RunEnemyObjectsCore(const u8 objoff) {
     return;
   }
   if (param_1 == 0x1d) {
-    RunStarFlagObj(&Actors[objoff]);
+    RunStarFlagObj(actor);
     return;
   }
   if (param_1 == 0x1e) {
-    // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
-    expect(objoff < 0xeb - 0xcf);
-    JumpspringHandler(&Actors[objoff]);
+    JumpspringHandler(actor);
     return;
   }
   if (param_1 == 0x1f) {
     return;
   }
   if (param_1 == 0x20) {
-    WarpZoneObject(&Actors[objoff]);
+    WarpZoneObject(actor);
     return;
   }
   if (param_1 == 0x21) {
-    // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
-    expect(objoff < 0xeb - 0xcf);
-    RunRetainerObj(&Actors[objoff]);
+    RunRetainerObj(actor);
     return;
   }
   jmpengine_overflow(param_1);
@@ -6798,22 +6796,20 @@ void RunRetainerObj(struct SMB_actor *actor) {
 // SMB:c8e0
 // SM2MAIN:9515
 // Signature: [X] -> []
-void RunNormalEnemies(const u8 objoff) {
-  Actors[objoff].sprattrib = 0;
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
-  expect(objoff < 0xeb - 0xcf);
-  EnemyGfxHandler(&Actors[objoff]);
-  GetEnemyBoundBox(&Actors[objoff]);
+void RunNormalEnemies(struct SMB_actor *actor) {
+  actor->sprattrib = 0;
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  EnemyGfxHandler(actor);
+  GetEnemyBoundBox(actor);
 
-  EnemyToBGCollisionDet(&Actors[objoff]);
-  EnemiesCollision(&Actors[objoff]);
-  PlayerEnemyCollision(&Actors[objoff]);
+  EnemyToBGCollisionDet(actor);
+  EnemiesCollision(actor);
+  PlayerEnemyCollision(actor);
   if (TimerControl == 0) {
-    EnemyMovementSubs(&Actors[objoff]);
+    EnemyMovementSubs(actor);
   }
-  OffscreenBoundsCheck(&Actors[objoff]);
+  OffscreenBoundsCheck(actor);
 }
 
 
@@ -7799,11 +7795,15 @@ void BridgeCollapse(void) {
           Square2SoundQueue = SOUND_SQ2_BOWSERFALL;
         }
       }
-      BowserGfxHandler(objoff);
+      // Note: this is probably not needed. Assumed by EnemyGfxHandler_bowser
+      expect(objoff < 0xeb - 0xcf);
+      BowserGfxHandler(&Actors[objoff]);
       return;
     }
     if (actor_state_is_falling_override(&Actors[objoff]) && ((Actors[objoff].y & 0xff) < 0xe0)) {
-      MoveD_Bowser(objoff);
+      // Note: this is probably not needed. Assumed by EnemyGfxHandler_bowser
+      expect(objoff < 0xeb - 0xcf);
+      MoveD_Bowser(&Actors[objoff]);
       return;
     }
   }
@@ -7818,27 +7818,27 @@ void BridgeCollapse(void) {
 // SMB:d00f
 // SM2MAIN:9c44
 // Signature: [X] -> []
-void MoveD_Bowser(const u8 objoff) {
-  MoveEnemySlowVert(&Actors[objoff]);
-  BowserGfxHandler(objoff);
+void MoveD_Bowser(struct SMB_actor *actor) {
+  MoveEnemySlowVert(actor);
+  BowserGfxHandler(actor);
 }
 
 
 // SMB:d065
 // SM2MAIN:9c9a
 // Signature: [X] -> []
-void RunBowser(const u8 objoff) {
+void RunBowser(struct SMB_actor *actor) {
   u8 bVar1;
   struct_ncr00 sVar4;
 
   static const u8 random_lookup[4] = { 0x21, 0x41, 0x11, 0x31 };
 
-  if (actor_state_is_defeated(&Actors[objoff])) {
-    if ((Actors[objoff].y & 0xff) >= 0xe0) {
+  if (actor_state_is_defeated(actor)) {
+    if ((actor->y & 0xff) >= 0xe0) {
       KillAllEnemies();
       return;
     }
-    MoveD_Bowser(objoff);
+    MoveD_Bowser(actor);
     return;
   }
   EnemyFrenzyBuffer = 0;
@@ -7852,27 +7852,27 @@ void RunBowser(const u8 objoff) {
       BowserBodyControls ^= 1;
     }
     if ((FrameCounter & 0xf) == 0) {
-      Actors[objoff].moving_dir = DIR_LEFT;
+      actor->moving_dir = DIR_LEFT;
     }
-    if ((Actors[objoff].frame_timer != 0)) {
-      sVar4 = PlayerEnemyDiff(&Actors[objoff]);
+    if ((actor->frame_timer != 0)) {
+      sVar4 = PlayerEnemyDiff(actor);
       if (sVar4.n) {
-        Actors[objoff].moving_dir = DIR_RIGHT;
+        actor->moving_dir = DIR_RIGHT;
         BowserMovementSpeed = 2;
-        Actors[objoff].frame_timer = 0x20;
+        actor->frame_timer = 0x20;
         BowserFireBreathTimer = 0x20;
-        if ((Actors[objoff].x & 0xff) >= 0xc8) {
+        if ((actor->x & 0xff) >= 0xc8) {
           goto HammerChk;
         }
       }
     }
     if ((FrameCounter & 3) == 0) {
-      if ((Actors[objoff].x & 0xff) == BowserOrigXPos) {
-        MaxRangeFromOrigin = random_lookup[PseudoRandomBitReg[objoff] & 3];
+      if ((actor->x & 0xff) == BowserOrigXPos) {
+        MaxRangeFromOrigin = random_lookup[PseudoRandomBitReg[actor->self_idx] & 3];
       }
-      bVar1 = (Actors[objoff].x & 0xff) + BowserMovementSpeed;
-      set_16_lo(&Actors[objoff].x, bVar1);
-      if (Actors[objoff].moving_dir != 1) {
+      bVar1 = (actor->x & 0xff) + BowserMovementSpeed;
+      set_16_lo(&actor->x, bVar1);
+      if (actor->moving_dir != 1) {
         i8 bVar2;
         bVar2 = -1;
         bVar1 -= BowserOrigXPos;
@@ -7887,35 +7887,35 @@ void RunBowser(const u8 objoff) {
     }
   }
 HammerChk:
-  if (Actors[objoff].frame_timer == 0) {
-    MoveEnemySlowVert(&Actors[objoff]);
+  if (actor->frame_timer == 0) {
+    MoveEnemySlowVert(actor);
     if ((WorldNumber >= 5) && ((FrameCounter & 3) == 0)) {
-      SpawnHammerObj(&Actors[objoff]);
+      SpawnHammerObj(actor);
     }
-    if ((Actors[objoff].y & 0xff) >= 0x80) {
-      Actors[objoff].frame_timer = random_lookup[PseudoRandomBitReg[objoff] & 3];
+    if ((actor->y & 0xff) >= 0x80) {
+      actor->frame_timer = random_lookup[PseudoRandomBitReg[actor->self_idx] & 3];
     }
-  } else if (Actors[objoff].frame_timer == 1) {
-    sub_low_wraparound(&Actors[objoff].y, 1);
+  } else if (actor->frame_timer == 1) {
+    sub_low_wraparound(&actor->y, 1);
     // Inlined: InitVStf
-    Actors[objoff].y_speed_frac = 0;
-    Actors[objoff].y_speed = -2;
+    actor->y_speed_frac = 0;
+    actor->y_speed = -2;
   }
 ChkFireB:
 
   if ((WorldNumber != 7) && (WorldNumber >= 5)) {
-    BowserGfxHandler(objoff);
+    BowserGfxHandler(actor);
     return;
   }
   if (BowserFireBreathTimer != 0) {
-    BowserGfxHandler(objoff);
+    BowserGfxHandler(actor);
     return;
   }
   BowserFireBreathTimer = 0x20;
   BowserBodyControls ^= 0x80;
 
   if ((BowserBodyControls & 0x80) == 0) {
-    BowserGfxHandler(objoff);
+    BowserGfxHandler(actor);
     return;
   }
 
@@ -7925,7 +7925,7 @@ ChkFireB:
     BowserFireBreathTimer -= 0x10;
   }
   EnemyFrenzyBuffer = A_BOWSER_FLAME;
-  BowserGfxHandler(objoff);
+  BowserGfxHandler(actor);
 }
 
 
@@ -7941,14 +7941,14 @@ void KillAllEnemies(void) {
 }
 
 
-static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag);
+static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_flag);
 
 
 // SMB:d17b
 // SM2MAIN:9db0
 // Signature: [X] -> []
-void BowserGfxHandler(const u8 objoff) {
-  expect(actor_is(&Actors[objoff], A_BOWSER));
+void BowserGfxHandler(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_BOWSER));
 
   expect(BowserGfxFlag == 0);
 
@@ -7960,30 +7960,32 @@ void BowserGfxHandler(const u8 objoff) {
   // Inlined: RunRetainerObj
 
   // Inlined: RunRetainerObj
-  GetEnemyOffscreenBits(&Actors[objoff]);
-  RelativeEnemyPosition(&Actors[objoff]);
-  EnemyGfxHandler_bowser(objoff, 1);
+  GetEnemyOffscreenBits(actor);
+  RelativeEnemyPosition(actor);
+  EnemyGfxHandler_bowser(actor, 1);
 
-  if (actor_state_is_bowser_normal(&Actors[objoff])) {
-    Actors[objoff].bbox_ctrl = 10;
-    GetEnemyBoundBox(&Actors[objoff]);
-    PlayerEnemyCollision(&Actors[objoff]);
+  if (actor_state_is_bowser_normal(actor)) {
+    actor->bbox_ctrl = 10;
+    GetEnemyBoundBox(actor);
+    PlayerEnemyCollision(actor);
   }
 
   const u8 dup_objoff = DuplicateObj_Offset;
 
-  const i8 cVar3 = ((Actors[objoff].moving_dir & 1) != 0) ? -0x10 : 0x10;
-  set_16_lo(&Actors[dup_objoff].x, Actors[objoff].x + cVar3);
-  set_16_lo(&Actors[dup_objoff].y, Actors[objoff].y + 8);
+  const i8 cVar3 = ((actor->moving_dir & 1) != 0) ? -0x10 : 0x10;
+  set_16_lo(&Actors[dup_objoff].x, actor->x + cVar3);
+  set_16_lo(&Actors[dup_objoff].y, actor->y + 8);
   actor_state_set_raw(&Actors[dup_objoff],
-                      actor_state_get_raw(&Actors[objoff]));
-  Actors[dup_objoff].moving_dir = Actors[objoff].moving_dir;
+                      actor_state_get_raw(actor));
+  Actors[dup_objoff].moving_dir = actor->moving_dir;
 
   actor_set_id(&Actors[dup_objoff], A_BOWSER);
 
   GetEnemyOffscreenBits(&Actors[dup_objoff]);
   RelativeEnemyPosition(&Actors[dup_objoff]);
-  EnemyGfxHandler_bowser(dup_objoff, 2);
+  // Note: this is probably not needed. Assumed by EnemyGfxHandler_bowser
+  expect(dup_objoff < 0xeb - 0xcf);
+  EnemyGfxHandler_bowser(&Actors[dup_objoff], 2);
 
   if (actor_state_is_bowser_normal(&Actors[dup_objoff])) {
     Actors[dup_objoff].bbox_ctrl = 10;
@@ -11730,13 +11732,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   SprObjectOffscrChk(actor);
 }
 
-static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
-  // right before any array reads could access writes we optimized away
-  expect(objoff < 0xeb - 0xcf);
+static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_flag) {
+  expect(actor_is(actor, A_BOWSER));
 
-  expect(actor_is(&Actors[objoff], A_BOWSER));
-
-  expect_weak(Actors[objoff].sprattrib == 0);
+  expect_weak(actor->sprattrib == 0);
 
   const u8 xpos = Enemy_Rel_XPos;
   const bool tall = true;
@@ -11744,17 +11743,17 @@ static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
   const u8 palette = 1;
   const bool draw_behind = false;
 
-  u8 ypos = (Actors[objoff].y & 0xff);
+  u8 ypos = (actor->y & 0xff);
 
   // sproff @ $eb
-  const u8 sproff = Actors[objoff].sprdata_offset;
+  const u8 sproff = actor->sprdata_offset;
 
-  const bool is_defeated = actor_state_is_defeated(&Actors[objoff]);
+  const bool is_defeated = actor_state_is_defeated(actor);
 
   // Bowser can turn upside down in World 8-4
   const bool flip_vert = is_defeated;
 
-  const bool flip_horz = (Actors[objoff].moving_dir & DIR_LEFT) != 0;
+  const bool flip_horz = (actor->moving_dir & DIR_LEFT) != 0;
 
   u8 tableoff;
 
@@ -11781,7 +11780,7 @@ static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
 
   draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
 
-  SprObjectOffscrChk(&Actors[objoff]);
+  SprObjectOffscrChk(actor);
 }
 
 

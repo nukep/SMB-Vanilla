@@ -520,13 +520,13 @@ void smb1_PlatLiftDown(u8 param_1);
 void smb1_PosPlatform(u8 param_1,u8 param_2);
 #define PosPlatform smb1_PosPlatform
 
-void smb1_RunEnemyObjectsCore(u8 objoff);
+void smb1_RunEnemyObjectsCore(struct SMB_actor *actor);
 #define RunEnemyObjectsCore smb1_RunEnemyObjectsCore
 
 void smb1_RunRetainerObj(struct SMB_actor *actor);
 #define RunRetainerObj smb1_RunRetainerObj
 
-void smb1_RunNormalEnemies(u8 param_1);
+void smb1_RunNormalEnemies(struct SMB_actor *actor);
 #define RunNormalEnemies smb1_RunNormalEnemies
 
 void smb1_EnemyMovementSubs(struct SMB_actor *actor);
@@ -619,16 +619,16 @@ i8 smb1_PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 par
 void smb1_BridgeCollapse(void);
 #define BridgeCollapse smb1_BridgeCollapse
 
-void smb1_MoveD_Bowser(u8 param_1);
+void smb1_MoveD_Bowser(struct SMB_actor *actor);
 #define MoveD_Bowser smb1_MoveD_Bowser
 
-void smb1_RunBowser(u8 param_1);
+void smb1_RunBowser(struct SMB_actor *actor);
 #define RunBowser smb1_RunBowser
 
 void smb1_KillAllEnemies(void);
 #define KillAllEnemies smb1_KillAllEnemies
 
-void smb1_BowserGfxHandler(u8 param_1);
+void smb1_BowserGfxHandler(struct SMB_actor *actor);
 #define BowserGfxHandler smb1_BowserGfxHandler
 
 u8 smb1_SetFlameTimer(void);
