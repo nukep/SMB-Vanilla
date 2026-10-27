@@ -285,7 +285,7 @@ void smb2j_FlagpoleRoutine(void);
 void smb2j_JumpspringHandler(struct SMB_actor *actor);
 #define JumpspringHandler smb2j_JumpspringHandler
 
-void smb2j_Setup_Vine(const u8 param_1, const struct SMB_block *block);
+void smb2j_Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block);
 #define Setup_Vine smb2j_Setup_Vine
 
 void smb2j_VineObjectHandler(struct SMB_actor *actor);
@@ -402,118 +402,118 @@ void smb2j_ProcLoopCommand(u8 param_1);
 void smb2j_CheckThreeBytes(void);
 #define CheckThreeBytes smb2j_CheckThreeBytes
 
-void smb2j_CheckpointEnemyID(u8 param_1);
+void smb2j_CheckpointEnemyID(struct SMB_actor *actor);
 #define CheckpointEnemyID smb2j_CheckpointEnemyID
 
-void smb2j_InitGoomba(u8 param_1);
+void smb2j_InitGoomba(struct SMB_actor *actor);
 #define InitGoomba smb2j_InitGoomba
 
 void smb2j_InitPodoboo(struct SMB_actor *actor);
 #define InitPodoboo smb2j_InitPodoboo
 
-void smb2j_InitRetainerObj(u8 param_1);
+void smb2j_InitRetainerObj(struct SMB_actor *actor);
 #define InitRetainerObj smb2j_InitRetainerObj
 
-void smb2j_InitNormalEnemy(u8 param_1);
+void smb2j_InitNormalEnemy(struct SMB_actor *actor);
 #define InitNormalEnemy smb2j_InitNormalEnemy
 
-void smb2j_InitRedKoopa(u8 param_1);
+void smb2j_InitRedKoopa(struct SMB_actor *actor);
 #define InitRedKoopa smb2j_InitRedKoopa
 
-void smb2j_InitHammerBro(u8 param_1);
+void smb2j_InitHammerBro(struct SMB_actor *actor);
 #define InitHammerBro smb2j_InitHammerBro
 
-void smb2j_InitHorizFlySwimEnemy(u8 param_1);
+void smb2j_InitHorizFlySwimEnemy(struct SMB_actor *actor);
 #define InitHorizFlySwimEnemy smb2j_InitHorizFlySwimEnemy
 
-void smb2j_InitBloober(u8 param_1);
+void smb2j_InitBloober(struct SMB_actor *actor);
 #define InitBloober smb2j_InitBloober
 
 void smb2j_SmallBBox(struct SMB_actor *actor);
 #define SmallBBox smb2j_SmallBBox
 
-void smb2j_InitRedPTroopa(u8 param_1);
+void smb2j_InitRedPTroopa(struct SMB_actor *actor);
 #define InitRedPTroopa smb2j_InitRedPTroopa
 
-void smb2j_InitBulletBill(u8 param_1);
+void smb2j_InitBulletBill(struct SMB_actor *actor);
 #define InitBulletBill smb2j_InitBulletBill
 
-void smb2j_InitCheepCheep(u8 param_1);
+void smb2j_InitCheepCheep(struct SMB_actor *actor);
 #define InitCheepCheep smb2j_InitCheepCheep
 
-void smb2j_InitLakitu(u8 param_1);
+void smb2j_InitLakitu(struct SMB_actor *actor);
 #define InitLakitu smb2j_InitLakitu
 
-void smb2j_SetupLakitu(u8 param_1);
+void smb2j_SetupLakitu(struct SMB_actor *actor);
 #define SetupLakitu smb2j_SetupLakitu
 
-void smb2j_LakituAndSpinyHandler(u8 param_1);
+void smb2j_LakituAndSpinyHandler(struct SMB_actor *actor);
 #define LakituAndSpinyHandler smb2j_LakituAndSpinyHandler
 
-void smb2j_InitLongFirebar(u8 param_1);
+void smb2j_InitLongFirebar(struct SMB_actor *actor);
 #define InitLongFirebar smb2j_InitLongFirebar
 
-void smb2j_InitShortFirebar(u8 param_1);
+void smb2j_InitShortFirebar(struct SMB_actor *actor);
 #define InitShortFirebar smb2j_InitShortFirebar
 
-void smb2j_InitFlyingCheepCheep(u8 param_1);
+void smb2j_InitFlyingCheepCheep(struct SMB_actor *actor);
 #define InitFlyingCheepCheep smb2j_InitFlyingCheepCheep
 
-void smb2j_InitBowser(u8 param_1);
+void smb2j_InitBowser(struct SMB_actor *actor);
 #define InitBowser smb2j_InitBowser
 
-void smb2j_InitBowserFlame(u8 param_1);
+void smb2j_InitBowserFlame(struct SMB_actor *actor);
 #define InitBowserFlame smb2j_InitBowserFlame
 
-void smb2j_PutAtRightExtent(u8 param_1,u8 param_2);
+void smb2j_PutAtRightExtent(const u8 param_1, struct SMB_actor *actor);
 #define PutAtRightExtent smb2j_PutAtRightExtent
 
-void smb2j_InitFireworks(u8 param_1);
+void smb2j_InitFireworks(struct SMB_actor *actor);
 #define InitFireworks smb2j_InitFireworks
 
-void smb2j_BulletBillCheepCheep(u8 param_1);
+void smb2j_BulletBillCheepCheep(struct SMB_actor *actor);
 #define BulletBillCheepCheep smb2j_BulletBillCheepCheep
 
 void smb2j_HandleGroupEnemies(u8 param_1);
 #define HandleGroupEnemies smb2j_HandleGroupEnemies
 
-void smb2j_InitPiranhaPlant(u8 param_1);
+void smb2j_InitPiranhaPlant(struct SMB_actor *actor);
 #define InitPiranhaPlant smb2j_InitPiranhaPlant
 
-void smb2j_InitEnemyFrenzy(u8 param_1);
+void smb2j_InitEnemyFrenzy(struct SMB_actor *actor);
 #define InitEnemyFrenzy smb2j_InitEnemyFrenzy
 
-void smb2j_EndFrenzy(u8 param_1);
+void smb2j_EndFrenzy(struct SMB_actor *actor);
 #define EndFrenzy smb2j_EndFrenzy
 
-void smb2j_InitJumpGPTroopa(u8 param_1);
+void smb2j_InitJumpGPTroopa(struct SMB_actor *actor);
 #define InitJumpGPTroopa smb2j_InitJumpGPTroopa
 
-void smb2j_InitBalPlatform(u8 param_1);
+void smb2j_InitBalPlatform(struct SMB_actor *actor);
 #define InitBalPlatform smb2j_InitBalPlatform
 
-void smb2j_InitDropPlatform(u8 param_1);
+void smb2j_InitDropPlatform(struct SMB_actor *actor);
 #define InitDropPlatform smb2j_InitDropPlatform
 
-void smb2j_InitHoriPlatform(u8 param_1);
+void smb2j_InitHoriPlatform(struct SMB_actor *actor);
 #define InitHoriPlatform smb2j_InitHoriPlatform
 
-void smb2j_InitVertPlatform(u8 param_1);
+void smb2j_InitVertPlatform(struct SMB_actor *actor);
 #define InitVertPlatform smb2j_InitVertPlatform
 
-void smb2j_LargeLiftUp(u8 param_1);
+void smb2j_LargeLiftUp(struct SMB_actor *actor);
 #define LargeLiftUp smb2j_LargeLiftUp
 
-void smb2j_LargeLiftDown(u8 param_1);
+void smb2j_LargeLiftDown(struct SMB_actor *actor);
 #define LargeLiftDown smb2j_LargeLiftDown
 
-void smb2j_PlatLiftUp(u8 param_1);
+void smb2j_PlatLiftUp(struct SMB_actor *actor);
 #define PlatLiftUp smb2j_PlatLiftUp
 
-void smb2j_PlatLiftDown(u8 param_1);
+void smb2j_PlatLiftDown(struct SMB_actor *actor);
 #define PlatLiftDown smb2j_PlatLiftDown
 
-void smb2j_PosPlatform(u8 param_1,u8 param_2);
+void smb2j_PosPlatform(struct SMB_actor *actor, const u8 param_2);
 #define PosPlatform smb2j_PosPlatform
 
 void smb2j_RunEnemyObjectsCore(struct SMB_actor *actor);

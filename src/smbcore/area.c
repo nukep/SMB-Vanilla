@@ -1376,7 +1376,7 @@ void SetupPiranhaPlant(const u8 actor_id, const u8 param_2, const u8 param_3) {
 
   actor_activate(&Actors[param_2], actor_id);
 
-  InitPiranhaPlant(param_2);
+  InitPiranhaPlant(&Actors[param_2]);
 }
 
 

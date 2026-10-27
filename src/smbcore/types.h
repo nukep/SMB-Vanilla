@@ -354,7 +354,8 @@ static inline void actor_collideswith_actor_clear(struct SMB_actor *a, const str
 }
 
 // Assigns a back-reference from a duplicate actor to its original
-static inline void actor_set_duplicate_backref(struct SMB_actor *actor_dup, const u8 idx_original) {
+static inline void actor_set_duplicate_backref(struct SMB_actor *actor_dup, struct SMB_actor *actor_original) {
+  const u8 idx_original = actor_original->self_idx;
   expect((idx_original & 0xf0) == 0);
   actor_dup->flag = 0x80 | (idx_original & 0xf);
 }

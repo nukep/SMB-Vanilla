@@ -2547,7 +2547,7 @@ void Entrance_GameTimerSetup(void) {
     block->pageloc2 = (Blocks[0].x >> 8);
     block->y = (Player.y & 0xff00) + 0xf0;
 
-    Setup_Vine(5, block);
+    Setup_Vine(&Actors[5], block);
 
     // The X register was set to 5 as an argument to Setup_Vine. It becomes the new buggy argument.
     // I'm unsure if this could ever be used, unless a modded ROM has Mario climbing a vine underwater or something.
@@ -4209,32 +4209,30 @@ void JumpspringHandler(struct SMB_actor *actor) {
 // SMB:b91e
 // SM2MAIN:84aa
 // Signature: [X, Y] -> []
-void Setup_Vine(const u8 param_1, const struct SMB_block *block) {
+void Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block) {
   // NES note: Y=0x60 is passed by CheckpointEnemyID. This is a bug.
   const bool bug = block == NULL;
 
-  expect_is_enemyoff(param_1);
-
-  actor_activate(&Actors[param_1], A_VINE);
+  actor_activate(actor, A_VINE);
 
   if (!bug) {
     // Normal behavaior
-    Actors[param_1].x = block->x;
-    Actors[param_1].y &= 0xff00;
-    Actors[param_1].y |= block->y & 0xff;
+    actor->x = block->x;
+    actor->y &= 0xff00;
+    actor->y |= block->y & 0xff;
   } else {
     // The workaround is to resolve as the variables that would be accessed in the original game.
     // If Y == 0x60, then Block_X_Position[param_2] accesses address $EF,
     // which we've designated as a temporary register used the Gfx subroutines.
-    Actors[param_1].x = ((Fireballs[1].y & 0xff) << 8) + rEF;
-    Actors[param_1].y &= 0xff00;   // The low byte of y is set to DigitModifier[3] in the original, which is always 0 unless preparing it for DigitsMathRoutine
+    actor->x = ((Fireballs[1].y & 0xff) << 8) + rEF;
+    actor->y &= 0xff00;   // The low byte of y is set to DigitModifier[3] in the original, which is always 0 unless preparing it for DigitsMathRoutine
   }
 
   if (VineFlagOffset == 0) {
-    VineStart_Y_Position = (Actors[param_1].y & 0xff);
+    VineStart_Y_Position = (actor->y & 0xff);
   }
 
-  VineObjOffset[VineFlagOffset] = param_1;
+  VineObjOffset[VineFlagOffset] = actor->self_idx;
   VineFlagOffset += 1;
   Square2SoundQueue = SOUND_SQ2_VINE;
 }
@@ -4942,7 +4940,7 @@ void ExtraLifeMushBlock(const struct SMB_block *block) {
 // SM2MAIN:89ab
 // Signature: [] -> []
 void VineBlock(void) {
-  Setup_Vine(5, &Blocks[BlockOffsetToggle]);
+  Setup_Vine(&Actors[5], &Blocks[BlockOffsetToggle]);
 }
 
 
@@ -5382,7 +5380,7 @@ void ProcLoopCommand(const u8 objoff) {
       EnemyFrenzyQueue = 0;
       // Inlined: InitEnemyObject
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(objoff);
+      CheckpointEnemyID(&Actors[objoff]);
       return;
     }
 
@@ -5398,7 +5396,7 @@ void ProcLoopCommand(const u8 objoff) {
       actor_set_id(&Actors[objoff], bVar4);
       // Inlined: InitEnemyObject
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(objoff);
+      CheckpointEnemyID(&Actors[objoff]);
       return;
     }
 
@@ -5435,7 +5433,7 @@ void ProcLoopCommand(const u8 objoff) {
           actor_set_id(&Actors[objoff], bVar4);
           // Inlined: InitEnemyObject
           actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-          CheckpointEnemyID(objoff);
+          CheckpointEnemyID(&Actors[objoff]);
           return;
         }
 
@@ -5458,7 +5456,7 @@ void ProcLoopCommand(const u8 objoff) {
           actor_activate(&Actors[objoff], bVar4);
           // Inlined: InitEnemyObject
           actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-          CheckpointEnemyID(objoff);
+          CheckpointEnemyID(&Actors[objoff]);
           if (!actor_is_active(&Actors[objoff])) {
             return;
           }
@@ -5510,120 +5508,119 @@ void CheckThreeBytes(void) {
 // SMB:c26c
 // SM2MAIN:8e50
 // Signature: [X] -> []
-void CheckpointEnemyID(const u8 param_1) {
-  const u8 actor_id = actor_get_id(&Actors[param_1]);
+void CheckpointEnemyID(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
 
   expect(is_actor_valid(actor_id));
   expect(!is_actor_groupenemy(actor_id));
 
   if (is_actor_enemy(actor_id)) {
-    add_low_wraparound(&Actors[param_1].y, 8);
-    Actors[param_1].offscr_bits_masked = 1;
+    add_low_wraparound(&actor->y, 8);
+    actor->offscr_bits_masked = 1;
   }
 
   // For most of these, param_1 = objoff ($08)
   // exceptions may be:
   // id = 0,2,6 (HandleGroupEnemies)
-  const u8 objoff = param_1;
 
   if (actor_id == 0) {
-    InitNormalEnemy(objoff);
+    InitNormalEnemy(actor);
     return;
   }
   if (actor_id == 1) {
-    InitNormalEnemy(objoff);
+    InitNormalEnemy(actor);
     return;
   }
   if (actor_id == 2) {
-    InitNormalEnemy(objoff);
+    InitNormalEnemy(actor);
     return;
   }
   if (actor_id == 3) {
-    InitRedKoopa(objoff);
+    InitRedKoopa(actor);
     return;
   }
   if (actor_id == 4) {
 #ifdef SMB2J_MODE
-    InitPiranhaPlant(objoff);
+    InitPiranhaPlant(actor);
 #endif
     return;
   }
   if (actor_id == 5) {
-    InitHammerBro(objoff);
+    InitHammerBro(actor);
     return;
   }
   if (actor_id == 6) {
-    InitGoomba(objoff);
+    InitGoomba(actor);
     return;
   }
   if (actor_id == 7) {
-    InitBloober(objoff);
+    InitBloober(actor);
     return;
   }
   if (actor_id == 8) {
-    InitBulletBill(objoff);
+    InitBulletBill(actor);
     return;
   }
   if (actor_id == 9) {
     return;
   }
   if (actor_id == 10) {
-    InitCheepCheep(objoff);
+    InitCheepCheep(actor);
     return;
   }
   if (actor_id == 0xb) {
-    InitCheepCheep(objoff);
+    InitCheepCheep(actor);
     return;
   }
   if (actor_id == 0xc) {
-    InitPodoboo(&Actors[objoff]);
+    InitPodoboo(actor);
     return;
   }
   if (actor_id == 0xd) {
-    InitPiranhaPlant(objoff);
+    InitPiranhaPlant(actor);
     return;
   }
   if (actor_id == 0xe) {
-    InitJumpGPTroopa(objoff);
+    InitJumpGPTroopa(actor);
     return;
   }
   if (actor_id == 0xf) {
-    InitRedPTroopa(objoff);
+    InitRedPTroopa(actor);
     return;
   }
   if (actor_id == 0x10) {
-    InitHorizFlySwimEnemy(objoff);
+    InitHorizFlySwimEnemy(actor);
     return;
   }
   if (actor_id == 0x11) {
-    InitLakitu(objoff);
+    InitLakitu(actor);
     return;
   }
   if (actor_id == 0x12) {
-    InitEnemyFrenzy(objoff);
+    InitEnemyFrenzy(actor);
     return;
   }
   if (actor_id == 0x13) {
     return;
   }
   if (actor_id == 0x14) {
-    InitEnemyFrenzy(objoff);
+    InitEnemyFrenzy(actor);
     return;
   }
   if (actor_id == 0x15) {
-    InitEnemyFrenzy(objoff);
+    InitEnemyFrenzy(actor);
     return;
   }
   if (actor_id == 0x16) {
-    InitEnemyFrenzy(objoff);
+    InitEnemyFrenzy(actor);
     return;
   }
   if (actor_id == 0x17) {
-    InitEnemyFrenzy(objoff);
+    InitEnemyFrenzy(actor);
     return;
   }
   if (actor_id == 0x18) {
-    EndFrenzy(objoff);
+    EndFrenzy(actor);
     return;
   }
   if (actor_id == 0x19) {
@@ -5633,23 +5630,23 @@ void CheckpointEnemyID(const u8 param_1) {
     return;
   }
   if (actor_id == 0x1b) {
-    InitShortFirebar(objoff);
+    InitShortFirebar(actor);
     return;
   }
   if (actor_id == 0x1c) {
-    InitShortFirebar(objoff);
+    InitShortFirebar(actor);
     return;
   }
   if (actor_id == 0x1d) {
-    InitShortFirebar(objoff);
+    InitShortFirebar(actor);
     return;
   }
   if (actor_id == 0x1e) {
-    InitShortFirebar(objoff);
+    InitShortFirebar(actor);
     return;
   }
   if (actor_id == 0x1f) {
-    InitLongFirebar(objoff);
+    InitLongFirebar(actor);
     return;
   }
   if (actor_id == 0x20) {
@@ -5665,43 +5662,43 @@ void CheckpointEnemyID(const u8 param_1) {
     return;
   }
   if (actor_id == 0x24) {
-    InitBalPlatform(objoff);
+    InitBalPlatform(actor);
     return;
   }
   if (actor_id == 0x25) {
-    InitVertPlatform(objoff);
+    InitVertPlatform(actor);
     return;
   }
   if (actor_id == 0x26) {
-    LargeLiftUp(objoff);
+    LargeLiftUp(actor);
     return;
   }
   if (actor_id == 0x27) {
-    LargeLiftDown(objoff);
+    LargeLiftDown(actor);
     return;
   }
   if (actor_id == 0x28) {
-    InitHoriPlatform(objoff);
+    InitHoriPlatform(actor);
     return;
   }
   if (actor_id == 0x29) {
-    InitDropPlatform(objoff);
+    InitDropPlatform(actor);
     return;
   }
   if (actor_id == 0x2a) {
-    InitHoriPlatform(objoff);
+    InitHoriPlatform(actor);
     return;
   }
   if (actor_id == 0x2b) {
-    PlatLiftUp(objoff);
+    PlatLiftUp(actor);
     return;
   }
   if (actor_id == 0x2c) {
-    PlatLiftDown(objoff);
+    PlatLiftDown(actor);
     return;
   }
   if (actor_id == 0x2d) {
-    InitBowser(objoff);
+    InitBowser(actor);
     return;
   }
   if (actor_id == 0x2e) {
@@ -5712,7 +5709,7 @@ void CheckpointEnemyID(const u8 param_1) {
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
     // This port indicates the bug with a null pointer.
-    Setup_Vine(objoff, NULL);
+    Setup_Vine(actor, NULL);
     return;
   }
   if (actor_id == 0x30) {
@@ -5731,7 +5728,7 @@ void CheckpointEnemyID(const u8 param_1) {
     return;
   }
   if (actor_id == 0x35) {
-    InitRetainerObj(objoff);
+    InitRetainerObj(actor);
     return;
   }
   if (actor_id == 0x36) {
@@ -5745,9 +5742,9 @@ void CheckpointEnemyID(const u8 param_1) {
 // SMB:c2f1
 // SM2MAIN:8ed5
 // Signature: [X] -> []
-void InitGoomba(const u8 param_1) {
-  InitNormalEnemy(param_1);
-  SmallBBox(&Actors[param_1]);
+void InitGoomba(struct SMB_actor *actor) {
+  InitNormalEnemy(actor);
+  SmallBBox(actor);
 }
 
 
@@ -5765,39 +5762,39 @@ void InitPodoboo(struct SMB_actor *actor) {
 // SMB:c307
 // SM2MAIN:8eeb
 // Signature: [X] -> []
-void InitRetainerObj(const u8 param_1) {
-  set_16_lo(&Actors[param_1].y, 0xb8);
+void InitRetainerObj(struct SMB_actor *actor) {
+  set_16_lo(&actor->y, 0xb8);
 }
 
 
 // SMB:c30e
 // SM2MAIN:8ef2
 // Signature: [X] -> []
-void InitNormalEnemy(const u8 param_1) {
-  Actors[param_1].x_speed = PrimaryHardMode ? -12 : -8;
-  Actors[param_1].bbox_ctrl = 3;
-  Actors[param_1].moving_dir = DIR_LEFT;
+void InitNormalEnemy(struct SMB_actor *actor) {
+  actor->x_speed = PrimaryHardMode ? -12 : -8;
+  actor->bbox_ctrl = 3;
+  actor->moving_dir = DIR_LEFT;
   // Inlined: InitVStf
-  Actors[param_1].y_speed = 0;
-  Actors[param_1].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
 }
 
 
 // SMB:c31e
 // SM2MAIN:8f02
 // Signature: [X] -> []
-void InitRedKoopa(const u8 objoff) {
-  InitNormalEnemy(objoff);
-  actor_state_set_raw(&Actors[objoff], ACTOR_STATE_FALLING);
+void InitRedKoopa(struct SMB_actor *actor) {
+  InitNormalEnemy(actor);
+  actor_state_set_raw(actor, ACTOR_STATE_FALLING);
 }
 
 
 // SMB:c328
 // SM2MAIN:8f0c
 // Signature: [X] -> []
-void InitHammerBro(const u8 objoff) {
-  Actors[objoff].hammer_throwing_timer = 0;
-  Actors[objoff].x_speed = 0;
+void InitHammerBro(struct SMB_actor *actor) {
+  actor->hammer_throwing_timer = 0;
+  actor->x_speed = 0;
 
   bool set_timer = true;
 
@@ -5806,36 +5803,36 @@ void InitHammerBro(const u8 objoff) {
 #endif
 
   if (set_timer) {
-    Actors[objoff].interval_timer = !SecondaryHardMode ? 0x80 : 0x50;
+    actor->interval_timer = !SecondaryHardMode ? 0x80 : 0x50;
   }
 
-  Actors[objoff].bbox_ctrl = 0xb;
-  Actors[objoff].moving_dir = DIR_LEFT;
+  actor->bbox_ctrl = 0xb;
+  actor->moving_dir = DIR_LEFT;
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
 }
 
 
 // SMB:c33d
 // SM2MAIN:8f28
 // Signature: [X] -> []
-void InitHorizFlySwimEnemy(const u8 param_1) {
-  Actors[param_1].x_speed = 0;
-  Actors[param_1].bbox_ctrl = 3;
-  Actors[param_1].moving_dir = DIR_LEFT;
+void InitHorizFlySwimEnemy(struct SMB_actor *actor) {
+  actor->x_speed = 0;
+  actor->bbox_ctrl = 3;
+  actor->moving_dir = DIR_LEFT;
   // Inlined: InitVStf
-  Actors[param_1].y_speed = 0;
-  Actors[param_1].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
 }
 
 
 // SMB:c342
 // SM2MAIN:8f2d
 // Signature: [X] -> []
-void InitBloober(const u8 objoff) {
-  Actors[objoff].bloober_move_speed = 0;
-  SmallBBox(&Actors[objoff]);
+void InitBloober(struct SMB_actor *actor) {
+  actor->bloober_move_speed = 0;
+  SmallBBox(actor);
 }
 
 
@@ -5856,51 +5853,51 @@ void SmallBBox(struct SMB_actor *actor) {
 // SMB:c34a
 // SM2MAIN:8f35
 // Signature: [X] -> []
-void InitRedPTroopa(const u8 objoff) {
+void InitRedPTroopa(struct SMB_actor *actor) {
   char cVar1 = 0x30;
-  Actors[objoff].redptroopa_orig_x = (Actors[objoff].y & 0xff);
-  if ((Actors[objoff].y & 0xff) >= 0x80) {
+  actor->redptroopa_orig_x = (actor->y & 0xff);
+  if ((actor->y & 0xff) >= 0x80) {
     cVar1 = -0x20;
   }
 
   // NES note: Carry flag is set to 0 by the caller. ADC without carry is here.
-  Actors[objoff].redptroopa_center_y = cVar1 + (Actors[objoff].y & 0xff);
+  actor->redptroopa_center_y = cVar1 + (actor->y & 0xff);
 
-  Actors[objoff].bbox_ctrl = 3;
-  Actors[objoff].moving_dir = DIR_LEFT;
+  actor->bbox_ctrl = 3;
+  actor->moving_dir = DIR_LEFT;
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
 }
 
 
 // SMB:c36b
 // SM2MAIN:8f56
 // Signature: [X] -> []
-void InitBulletBill(const u8 objoff) {
-  Actors[objoff].moving_dir = DIR_LEFT;
-  Actors[objoff].bbox_ctrl = 9;
+void InitBulletBill(struct SMB_actor *actor) {
+  actor->moving_dir = DIR_LEFT;
+  actor->bbox_ctrl = 9;
 }
 
 
 // SMB:c375
 // SM2MAIN:8f60
 // Signature: [X] -> []
-void InitCheepCheep(const u8 objoff) {
-  SmallBBox(&Actors[objoff]);
-  Actors[objoff].cheepcheep_move_mflag = PseudoRandomBitReg[objoff] & 0x10;
-  Actors[objoff].cheepcheep_orig_y = (Actors[objoff].y & 0xff);
+void InitCheepCheep(struct SMB_actor *actor) {
+  SmallBBox(actor);
+  actor->cheepcheep_move_mflag = PseudoRandomBitReg[actor->self_idx] & 0x10;
+  actor->cheepcheep_orig_y = (actor->y & 0xff);
 }
 
 
 // SMB:c385
 // SM2MAIN:8f70
 // Signature: [X] -> []
-void InitLakitu(const u8 objoff) {
+void InitLakitu(struct SMB_actor *actor) {
   if (EnemyFrenzyBuffer == 0) {
-    SetupLakitu(objoff);
+    SetupLakitu(actor);
   } else {
-    EraseEnemyObject(&Actors[objoff]);
+    EraseEnemyObject(actor);
   }
 }
 
@@ -5908,24 +5905,24 @@ void InitLakitu(const u8 objoff) {
 // SMB:c38a
 // SM2MAIN:8f75
 // Signature: [X] -> []
-void SetupLakitu(const u8 param_1) {
+void SetupLakitu(struct SMB_actor *actor) {
   // param_1 is not necessarily objoff
 
   LakituReappearTimer = 0;
-  InitHorizFlySwimEnemy(param_1);
-  Actors[param_1].bbox_ctrl = 3;
+  InitHorizFlySwimEnemy(actor);
+  actor->bbox_ctrl = 3;
 }
 
 
 // SMB:c3a4
 // SM2MAIN:8f8f
 // Signature: [X] -> []
-void LakituAndSpinyHandler(const u8 objoff) {
+void LakituAndSpinyHandler(struct SMB_actor *actor) {
   if (FrenzyEnemyTimer != 0) {
     return;
   }
 
-  if (objoff >= 5) {
+  if (actor->self_idx >= 5) {
     return;
   }
 
@@ -5946,23 +5943,23 @@ void LakituAndSpinyHandler(const u8 objoff) {
         return;
       }
 
-      Actors[objoff].x = Actors[i].x;
-      Actors[objoff].y = 0x0100 + ((Actors[i].y - 8) & 0xff);
+      actor->x = Actors[i].x;
+      actor->y = 0x0100 + ((Actors[i].y - 8) & 0xff);
 
-      const u8 rng = PseudoRandomBitReg[objoff] & 3;
+      const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
 
-      PlayerLakituDiff(&Actors[objoff],
+      PlayerLakituDiff(actor,
                        diff_adjust[0][rng],
                        diff_adjust[1][rng],
                        diff_adjust[2][rng]);
 
-      SmallBBox(&Actors[objoff]);
-      Actors[objoff].x_speed = 0;
-      Actors[objoff].moving_dir = DIR_RIGHT;
-      Actors[objoff].y_speed = -3;
-      expect(actor_is(&Actors[objoff], A_SPINY));
-      actor_activate(&Actors[objoff], A_SPINY);
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_SPINY_EGG);
+      SmallBBox(actor);
+      actor->x_speed = 0;
+      actor->moving_dir = DIR_RIGHT;
+      actor->y_speed = -3;
+      expect(actor_is(actor, A_SPINY));
+      actor_activate(actor, A_SPINY);
+      actor_state_set_raw(actor, ACTOR_STATE_SPINY_EGG);
       return;
     }
   }
@@ -5973,7 +5970,7 @@ void LakituAndSpinyHandler(const u8 objoff) {
       if (!actor_is_active(&Actors[i])) {
         actor_state_set_raw(&Actors[i], ACTOR_STATE_NORMAL);
         actor_set_id(&Actors[i], A_LAKITU);
-        SetupLakitu(i);
+        SetupLakitu(&Actors[i]);
         u8 bVar1 = 0x20;
 
 #ifdef SMB2J_MODE
@@ -5982,7 +5979,7 @@ void LakituAndSpinyHandler(const u8 objoff) {
         }
 #endif
 
-        PutAtRightExtent(bVar1, i);
+        PutAtRightExtent(bVar1, &Actors[i]);
         expect(actor_is(&Actors[i], A_LAKITU));
         actor_activate(&Actors[i], A_LAKITU);
         return;
@@ -5995,7 +5992,7 @@ void LakituAndSpinyHandler(const u8 objoff) {
 // SMB:c459
 // SM2MAIN:9052
 // Signature: [X] -> []
-void InitLongFirebar(const u8 objoff) {
+void InitLongFirebar(struct SMB_actor *actor) {
   // Inlined: DuplicateEnemyObj
 
   int i;
@@ -6006,23 +6003,23 @@ void InitLongFirebar(const u8 objoff) {
 
   DuplicateObj_Offset = i;
 
-  actor_set_duplicate_backref(&Actors[i], objoff);
+  actor_set_duplicate_backref(&Actors[i], actor);
 
-  Actors[i].x = Actors[objoff].x;
-  Actors[i].y = 0x0100 + (Actors[objoff].y & 0xff);
+  Actors[i].x = actor->x;
+  Actors[i].y = 0x0100 + (actor->y & 0xff);
 
-  expect(actor_is(&Actors[objoff], A_FIREBAR_5));
-  actor_activate(&Actors[objoff], A_FIREBAR_5);
+  expect(actor_is(actor, A_FIREBAR_5));
+  actor_activate(actor, A_FIREBAR_5);
 
-  InitShortFirebar(objoff);
+  InitShortFirebar(actor);
 }
 
 
 // SMB:c45c
 // SM2MAIN:9055
 // Signature: [X] -> []
-void InitShortFirebar(const u8 objoff) {
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+void InitShortFirebar(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
 
   i8 speed;
   u8 dir;
@@ -6036,21 +6033,21 @@ void InitShortFirebar(const u8 objoff) {
   default: unreachable(); break;
   }
 
-  Actors[objoff].firebar_spin_state_low = 0;
-  Actors[objoff].firebar_spin_speed = speed;
-  Actors[objoff].firebar_spin_direction = dir;
-  add_low_wraparound(&Actors[objoff].y, 4);
+  actor->firebar_spin_state_low = 0;
+  actor->firebar_spin_speed = speed;
+  actor->firebar_spin_direction = dir;
+  add_low_wraparound(&actor->y, 4);
 
-  Actors[objoff].x += 4;
+  actor->x += 4;
 
-  Actors[objoff].bbox_ctrl = 3;
+  actor->bbox_ctrl = 3;
 }
 
 
 // SMB:c4a8
 // SM2MAIN:90a1
 // Signature: [X] -> []
-void InitFlyingCheepCheep(const u8 objoff) {
+void InitFlyingCheepCheep(struct SMB_actor *actor) {
   static const u8 position_lookup[4][4] = {
     { 0x80, 0x30, 0x40, 0x80, },
     { 0x30, 0x50, 0x50, 0x70, },
@@ -6072,23 +6069,21 @@ void InitFlyingCheepCheep(const u8 objoff) {
     return;
   }
 
-  expect(objoff <= 5);
+  const u8 rng0 = PseudoRandomBitReg[actor->self_idx];
+  const u8 rng1 = PseudoRandomBitReg[actor->self_idx + 1];
 
-  const u8 rng0 = PseudoRandomBitReg[objoff];
-  const u8 rng1 = PseudoRandomBitReg[objoff + 1];
-
-  SmallBBox(&Actors[objoff]);
+  SmallBBox(actor);
 
   FrenzyEnemyTimer = timer_lookup[rng1 & 3];
 
-  if (objoff >= (SecondaryHardMode ? 4 : 3)) {
+  if (actor->self_idx >= (SecondaryHardMode ? 4 : 3)) {
     return;
   }
 
   // This access would be out of bounds if defined earlier
-  const u8 rng2 = PseudoRandomBitReg[objoff + 2];
+  const u8 rng2 = PseudoRandomBitReg[actor->self_idx + 2];
 
-  Actors[objoff].y_speed = -5;
+  actor->y_speed = -5;
 
   u8 currng = rng0 & 3;
   u8 idx = 0;
@@ -6101,8 +6096,8 @@ void InitFlyingCheepCheep(const u8 objoff) {
     idx = 2;
   }
 
-  Actors[objoff].x_speed = speed_lookup[idx][currng];
-  Actors[objoff].moving_dir = DIR_RIGHT;
+  actor->x_speed = speed_lookup[idx][currng];
+  actor->moving_dir = DIR_RIGHT;
 
   if (Player.x_speed == 0) {
     if ((rng1 & 3) != 0) {
@@ -6111,39 +6106,41 @@ void InitFlyingCheepCheep(const u8 objoff) {
     }
 
     if (currng >= 2) {
-      Actors[objoff].x_speed *= -1;
-      Actors[objoff].moving_dir += 1;
+      actor->x_speed *= -1;
+      actor->moving_dir += 1;
     }
   }
 
-  Actors[objoff].x = Player.x;
+  actor->x = Player.x;
 
   if (currng < 2) {
-    Actors[objoff].x -= position_lookup[idx][currng];
+    actor->x -= position_lookup[idx][currng];
   } else {
-    Actors[objoff].x += position_lookup[idx][currng];
+    actor->x += position_lookup[idx][currng];
   }
 
-  expect(actor_is(&Actors[objoff], A_FLYING_CHEEPCHEEP));
-  actor_activate(&Actors[objoff], A_FLYING_CHEEPCHEEP);
+  expect(actor_is(actor, A_FLYING_CHEEPCHEEP));
+  actor_activate(actor, A_FLYING_CHEEPCHEEP);
 
-  Actors[objoff].y = 0x0100 + SPRITE_Y_OFFSCREEN;
+  actor->y = 0x0100 + SPRITE_Y_OFFSCREEN;
 }
 
 
 // SMB:c549
 // SM2MAIN:9142
 // Signature: [X] -> []
-void InitBowser(const u8 objoff) {
+void InitBowser(struct SMB_actor *actor) {
 
 #ifdef SMB2J_MODE
   for (int i = 0; i < 5; i++) {
-    if (i == objoff) {
+    struct SMB_actor *other = &Actors[i];
+
+    if (i == actor->self_idx) {
       continue;
     }
-    if (actor_is(&Actors[i], A_BOWSER)) {
-      actor_set_id(&Actors[i], A_GREEN_KOOPA);
-      actor_deactivate(&Actors[i]);
+    if (actor_is(other, A_BOWSER)) {
+      actor_set_id(other, A_GREEN_KOOPA);
+      actor_deactivate(other);
     }
   }
 #endif
@@ -6158,22 +6155,22 @@ void InitBowser(const u8 objoff) {
 
   DuplicateObj_Offset = i;
 
-  actor_set_duplicate_backref(&Actors[i], objoff);
+  actor_set_duplicate_backref(&Actors[i], actor);
 
-  Actors[i].x = Actors[objoff].x;
-  Actors[i].y = 0x0100 + (Actors[objoff].y & 0xff);
+  Actors[i].x = actor->x;
+  Actors[i].y = 0x0100 + (actor->y & 0xff);
 
-  expect(actor_is(&Actors[objoff], A_BOWSER));
-  actor_activate(&Actors[objoff], A_BOWSER);
+  expect(actor_is(actor, A_BOWSER));
+  actor_activate(actor, A_BOWSER);
 
   BowserBodyControls = 0;
   BridgeCollapseOffset = 0;
-  BowserOrigXPos = Actors[objoff].x & 0xff;
+  BowserOrigXPos = actor->x & 0xff;
   BowserFireBreathTimer = 0xdf;
-  BowserFront_Offset = objoff;
-  Actors[objoff].moving_dir = 0xdf;
+  BowserFront_Offset = actor->self_idx;
+  actor->moving_dir = 0xdf;
   BowserFeetCounter = 0x20;
-  Actors[objoff].frame_timer = 0x20;
+  actor->frame_timer = 0x20;
   BowserHitPoints = 5;
   BowserMovementSpeed = 2;
 }
@@ -6182,11 +6179,11 @@ void InitBowser(const u8 objoff) {
 // SMB:c5a3
 // SM2MAIN:91b4
 // Signature: [X] -> []
-void InitBowserFlame(const u8 objoff) {
+void InitBowserFlame(struct SMB_actor *actor) {
   if (FrenzyEnemyTimer != 0) {
     return;
   }
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed_frac = 0;
   NoiseSoundQueue |= SOUND_NOISE_BOWSERFLAME;
   if (!actor_is(&Actors[BowserFront_Offset], A_BOWSER)) {
     const u8 bVar1 = SetFlameTimer();
@@ -6195,45 +6192,45 @@ void InitBowserFlame(const u8 objoff) {
       FrenzyEnemyTimer = bVar1 + 0x10;
     }
 
-    const u8 rng = PseudoRandomBitReg[objoff] & 3;
-    Actors[objoff].bowser_flame_rng = rng;
-    PutAtRightExtent(FlameYPosData[rng], objoff);
-    expect(actor_is(&Actors[objoff], A_BOWSER_FLAME));
-    actor_activate(&Actors[objoff], A_BOWSER_FLAME);
+    const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
+    actor->bowser_flame_rng = rng;
+    PutAtRightExtent(FlameYPosData[rng], actor);
+    expect(actor_is(actor, A_BOWSER_FLAME));
+    actor_activate(actor, A_BOWSER_FLAME);
     return;
   }
-  const u8 rng = PseudoRandomBitReg[objoff] & 3;
+  const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
 
-  Actors[objoff].x = Actors[BowserFront_Offset].x;
-  sub_low_wraparound(&Actors[objoff].x, 0xe);
+  actor->x = Actors[BowserFront_Offset].x;
+  sub_low_wraparound(&actor->x, 0xe);
 
-  Actors[objoff].y = 0x0100 + ((Actors[BowserFront_Offset].y + 8) & 0xff);
-  Actors[objoff].bowser_flame_rng = rng;
-  Actors[objoff].y_speed_frac = (Actors[objoff].y & 0xff) <= FlameYPosData[rng] ? 1 : -1;
+  actor->y = 0x0100 + ((Actors[BowserFront_Offset].y + 8) & 0xff);
+  actor->bowser_flame_rng = rng;
+  actor->y_speed_frac = (actor->y & 0xff) <= FlameYPosData[rng] ? 1 : -1;
   EnemyFrenzyBuffer = 0;
-  Actors[objoff].bbox_ctrl = 8;
-  actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-  expect(actor_is(&Actors[objoff], A_BOWSER_FLAME));
-  actor_activate(&Actors[objoff], A_BOWSER_FLAME);
-  Actors[objoff].x_frac = 0;
+  actor->bbox_ctrl = 8;
+  actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+  expect(actor_is(actor, A_BOWSER_FLAME));
+  actor_activate(actor, A_BOWSER_FLAME);
+  actor->x_frac = 0;
 }
 
 
 // SMB:c5d8
 // SM2MAIN:91e9
 // Signature: [A, X] -> []
-void PutAtRightExtent(const u8 param_1, const u8 param_2) {
+void PutAtRightExtent(const u8 param_1, struct SMB_actor *actor) {
   u16 xpos = ScreenRight;
   xpos += 0x20;
 
-  Actors[param_2].x = xpos;
+  actor->x = xpos;
 
-  Actors[param_2].y = 0x0100 + param_1;
+  actor->y = 0x0100 + param_1;
 
-  Actors[param_2].bbox_ctrl = 8;
+  actor->bbox_ctrl = 8;
 
-  Actors[param_2].x_frac = 0;
-  actor_state_set_raw(&Actors[param_2], ACTOR_STATE_NORMAL);
+  actor->x_frac = 0;
+  actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
 
   // NES note: The "A" register is set to 0 here. Used by BulletBillCheepCheep
 
@@ -6244,7 +6241,7 @@ void PutAtRightExtent(const u8 param_1, const u8 param_2) {
 // SMB:c63d
 // SM2MAIN:924e
 // Signature: [X] -> []
-void InitFireworks(const u8 objoff) {
+void InitFireworks(struct SMB_actor *actor) {
   if (FrenzyEnemyTimer != 0) {
     return;
   }
@@ -6277,14 +6274,14 @@ void InitFireworks(const u8 objoff) {
   x -= 0x30;
   x += xpos_lookup[j];
 
-  Actors[objoff].x = x;
-  Actors[objoff].y = ypos_lookup[j];
+  actor->x = x;
+  actor->y = ypos_lookup[j];
 
-  expect(actor_is(&Actors[objoff], A_FIREWORKS));
-  actor_activate(&Actors[objoff], A_FIREWORKS);
+  expect(actor_is(actor, A_FIREWORKS));
+  actor_activate(actor, A_FIREWORKS);
 
-  Actors[objoff].explosion_gfx_counter = 0;
-  Actors[objoff].explosion_timer_counter = 8;
+  actor->explosion_gfx_counter = 0;
+  actor->explosion_timer_counter = 8;
 }
 
 
@@ -6316,7 +6313,7 @@ static inline u8 random_from_bag(const u8 seed, u8 * const set) {
 // SMB:c69c
 // SM2MAIN:92ad
 // Signature: [X] -> []
-void BulletBillCheepCheep(const u8 objoff) {
+void BulletBillCheepCheep(struct SMB_actor *actor) {
   if (FrenzyEnemyTimer != 0) {
     return;
   }
@@ -6326,13 +6323,13 @@ void BulletBillCheepCheep(const u8 objoff) {
   if (AreaType == AREA_WATER) {
     // Auto-appearing cheep cheeps (in SMB1 2-2 and 7-2)
 
-    if (objoff >= 3) {
+    if (actor->self_idx >= 3) {
       return;
     }
 
     // Spawn a random cheep-cheep
 
-    bool red_cheepcheep = PseudoRandomBitReg[objoff] >= 0xaa;
+    bool red_cheepcheep = PseudoRandomBitReg[actor->self_idx] >= 0xaa;
 
     if (WorldNumber != 1) {
       red_cheepcheep = !red_cheepcheep;
@@ -6356,19 +6353,19 @@ void BulletBillCheepCheep(const u8 objoff) {
     actor_id = A_BULLET_BILL;
   }
 
-  const u8 rng_bag = random_from_bag(PseudoRandomBitReg[objoff], &BitMFilter);
+  const u8 rng_bag = random_from_bag(PseudoRandomBitReg[actor->self_idx], &BitMFilter);
 
   // Inlining Enemy17YPosData, because it's only used in this subroutine
   static const u8 ypos_lookup[8] = {
     0x40, 0x30, 0x90, 0x50, 0x20, 0x60, 0xa0, 0x70
   };
 
-  PutAtRightExtent(ypos_lookup[rng_bag], objoff);
-  actor_activate(&Actors[objoff], actor_id);
-  Actors[objoff].y_frac = 0;
+  PutAtRightExtent(ypos_lookup[rng_bag], actor);
+  actor_activate(actor, actor_id);
+  actor->y_frac = 0;
 
   FrenzyEnemyTimer = 0x20;
-  CheckpointEnemyID(objoff);
+  CheckpointEnemyID(actor);
 }
 
 
@@ -6414,7 +6411,7 @@ void HandleGroupEnemies(const u8 param_1) {
     Actors[k].y = ypos;
 
     actor_activate(&Actors[k], id);
-    CheckpointEnemyID(k);
+    CheckpointEnemyID(&Actors[k]);
 
     xpos += 0x18;
   } while (NumberofGroupEnemies -= 1, NumberofGroupEnemies != 0);
@@ -6427,7 +6424,7 @@ void HandleGroupEnemies(const u8 param_1) {
 // SMB:c787
 // SM2MAIN:9398
 // Signature: [X] -> []
-void InitPiranhaPlant(const u8 objoff) {
+void InitPiranhaPlant(struct SMB_actor *actor) {
   // NES note: SMB2J sets EnemyAttributeData[13] to give the plants a different color on hard worlds,
   // but this port moves the logic into EnemyGfxHandler
 
@@ -6437,45 +6434,45 @@ void InitPiranhaPlant(const u8 objoff) {
       PiranhaPlantCompareOperand = 0x21;
     }
   #endif
-  Actors[objoff].x_speed = 1;
-  actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
-  Actors[objoff].piranha_plant_move_flag = 0;
-  Actors[objoff].piranha_plant_down_y = (Actors[objoff].y & 0xff);
-  Actors[objoff].piranha_plant_up_y = (Actors[objoff].y & 0xff) - 0x18;
-  Actors[objoff].bbox_ctrl = 9;
+  actor->x_speed = 1;
+  actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+  actor->piranha_plant_move_flag = 0;
+  actor->piranha_plant_down_y = (actor->y & 0xff);
+  actor->piranha_plant_up_y = (actor->y & 0xff) - 0x18;
+  actor->bbox_ctrl = 9;
 }
 
 
 // SMB:c7a0
 // SM2MAIN:93d5
 // Signature: [X] -> []
-void InitEnemyFrenzy(const u8 objoff) {
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+void InitEnemyFrenzy(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
   EnemyFrenzyBuffer = actor_id;
 
   const u8 param_1 = actor_id - A_SPINY;
 
   if (actor_id == A_SPINY) {
-    LakituAndSpinyHandler(objoff);
+    LakituAndSpinyHandler(actor);
     return;
   }
   if (actor_id == A_UNK_0x13) {
     return;
   }
   if (actor_id == A_FLYING_CHEEPCHEEP) {
-    InitFlyingCheepCheep(objoff);
+    InitFlyingCheepCheep(actor);
     return;
   }
   if (actor_id == A_BOWSER_FLAME) {
-    InitBowserFlame(objoff);
+    InitBowserFlame(actor);
     return;
   }
   if (actor_id == A_FIREWORKS) {
-    InitFireworks(objoff);
+    InitFireworks(actor);
     return;
   }
   if (actor_id == A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY) {
-    BulletBillCheepCheep(objoff);
+    BulletBillCheepCheep(actor);
     return;
   }
   jmpengine_overflow(param_1);
@@ -6485,7 +6482,7 @@ void InitEnemyFrenzy(const u8 objoff) {
 // SMB:c7b8
 // SM2MAIN:93ed
 // Signature: [X] -> []
-void EndFrenzy(const u8 objoff) {
+void EndFrenzy(struct SMB_actor *actor) {
   for (int i = 0; i < 6; i++) {
     if (actor_is(&Actors[i], A_LAKITU)) {
       actor_state_set_lakitu_leaving(&Actors[i]);
@@ -6493,140 +6490,140 @@ void EndFrenzy(const u8 objoff) {
   }
 
   EnemyFrenzyBuffer = 0;
-  actor_deactivate(&Actors[objoff]);
+  actor_deactivate(actor);
 }
 
 
 // SMB:c7d1
 // SM2MAIN:9406
 // Signature: [X] -> []
-void InitJumpGPTroopa(const u8 objoff) {
-  Actors[objoff].moving_dir = DIR_LEFT;
-  Actors[objoff].x_speed = ssw(-8, -12);
-  Actors[objoff].bbox_ctrl = 3;
+void InitJumpGPTroopa(struct SMB_actor *actor) {
+  actor->moving_dir = DIR_LEFT;
+  actor->x_speed = ssw(-8, -12);
+  actor->bbox_ctrl = 3;
 }
 
 
 // SMB:c7df
 // SM2MAIN:9414
 // Signature: [X] -> []
-void InitBalPlatform(const u8 objoff) {
-  sub_low_wraparound(&Actors[objoff].y, 2);
+void InitBalPlatform(struct SMB_actor *actor) {
+  sub_low_wraparound(&actor->y, 2);
   if (!SecondaryHardMode) {
-    PosPlatform(objoff, 2);
+    PosPlatform(actor, 2);
   }
 
-  actor_state_set_raw(&Actors[objoff], (u8)BalPlatformAlignment);
+  actor_state_set_raw(actor, (u8)BalPlatformAlignment);
 
   if (BalPlatformAlignment < 0) {
-    BalPlatformAlignment = (i8)objoff;
+    BalPlatformAlignment = (i8)actor->self_idx;
   } else {
     BalPlatformAlignment = -1;
   }
 
-  Actors[objoff].moving_dir = 0;
-  PosPlatform(objoff, 0);
-  InitDropPlatform(objoff);
+  actor->moving_dir = 0;
+  PosPlatform(actor, 0);
+  InitDropPlatform(actor);
 }
 
 
 // SMB:c803
 // SM2MAIN:9438
 // Signature: [X] -> []
-void InitDropPlatform(const u8 objoff) {
-  Actors[objoff].platform_collision_flag = 0xff;
+void InitDropPlatform(struct SMB_actor *actor) {
+  actor->platform_collision_flag = 0xff;
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
   // Inlined: SPBBox
-  Actors[objoff].bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
+  actor->bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
 }
 
 
 // SMB:c80b
 // SM2MAIN:9440
 // Signature: [X] -> []
-void InitHoriPlatform(const u8 objoff) {
-  Actors[objoff].xmove_secondary_counter = 0;
+void InitHoriPlatform(struct SMB_actor *actor) {
+  actor->xmove_secondary_counter = 0;
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
   // Inlined: SPBBox
-  Actors[objoff].bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
+  actor->bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
 }
 
 
 // SMB:c812
 // SM2MAIN:9447
 // Signature: [X] -> []
-void InitVertPlatform(const u8 objoff) {
-  i8 bVar1 = (i8)(Actors[objoff].y & 0xff);
+void InitVertPlatform(struct SMB_actor *actor) {
+  i8 bVar1 = (i8)(actor->y & 0xff);
   if (bVar1 >= 0) {
-    Actors[objoff].yplatform_top_y = (u8)bVar1;
-    Actors[objoff].yplatform_center_y = (Actors[objoff].y & 0xff) + 0x40;
+    actor->yplatform_top_y = (u8)bVar1;
+    actor->yplatform_center_y = (actor->y & 0xff) + 0x40;
   } else {
-    Actors[objoff].yplatform_top_y = (u8)-bVar1;
-    Actors[objoff].yplatform_center_y = (Actors[objoff].y & 0xff) - 0x40;
+    actor->yplatform_top_y = (u8)-bVar1;
+    actor->yplatform_center_y = (actor->y & 0xff) - 0x40;
   }
   // Inlined: InitVStf
-  Actors[objoff].y_speed = 0;
-  Actors[objoff].y_speed_frac = 0;
+  actor->y_speed = 0;
+  actor->y_speed_frac = 0;
   // Inlined: SPBBox
-  Actors[objoff].bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
+  actor->bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
 }
 
 
 // SMB:c83f
 // SM2MAIN:9474
 // Signature: [X] -> []
-void LargeLiftUp(const u8 objoff) {
-  PlatLiftUp(objoff);
+void LargeLiftUp(struct SMB_actor *actor) {
+  PlatLiftUp(actor);
   // Inlined: SPBBox
-  Actors[objoff].bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
+  actor->bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
 }
 
 
 // SMB:c845
 // SM2MAIN:947a
 // Signature: [X] -> []
-void LargeLiftDown(const u8 objoff) {
-  PlatLiftDown(objoff);
+void LargeLiftDown(struct SMB_actor *actor) {
+  PlatLiftDown(actor);
   // Inlined: SPBBox
-  Actors[objoff].bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
+  actor->bbox_ctrl = (AreaType != AREA_CASTLE && !SecondaryHardMode) ? 6 : 5;
 }
 
 
 // SMB:c84b
 // SM2MAIN:9480
 // Signature: [X] -> []
-void PlatLiftUp(const u8 objoff) {
-  Actors[objoff].y_speed_frac = 0x10;
-  Actors[objoff].y_speed = -1;
-  PosPlatform(objoff, 1);
-  Actors[objoff].bbox_ctrl = 4;
+void PlatLiftUp(struct SMB_actor *actor) {
+  actor->y_speed_frac = 0x10;
+  actor->y_speed = -1;
+  PosPlatform(actor, 1);
+  actor->bbox_ctrl = 4;
 }
 
 
 // SMB:c857
 // SM2MAIN:948c
 // Signature: [X] -> []
-void PlatLiftDown(const u8 objoff) {
-  Actors[objoff].y_speed_frac = -0x10;
-  Actors[objoff].y_speed = 0;
-  PosPlatform(objoff, 1);
-  Actors[objoff].bbox_ctrl = 4;
+void PlatLiftDown(struct SMB_actor *actor) {
+  actor->y_speed_frac = -0x10;
+  actor->y_speed = 0;
+  PosPlatform(actor, 1);
+  actor->bbox_ctrl = 4;
 }
 
 
 // SMB:c871
 // SM2MAIN:94a6
 // Signature: [X, Y] -> []
-void PosPlatform(const u8 objoff, const u8 param_2) {
+void PosPlatform(struct SMB_actor *actor, const u8 param_2) {
   static const i16 pos_lookup[3] = {8, 12, -8 };
 
   const i16 pos = pos_lookup[param_2];
 
-  Actors[objoff].x += pos;
+  actor->x += pos;
 }
 
 

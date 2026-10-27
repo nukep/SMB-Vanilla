@@ -292,7 +292,7 @@ void smb1_FlagpoleRoutine(void);
 void smb1_JumpspringHandler(struct SMB_actor *actor);
 #define JumpspringHandler smb1_JumpspringHandler
 
-void smb1_Setup_Vine(const u8 param_1, const struct SMB_block *block);
+void smb1_Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block);
 #define Setup_Vine smb1_Setup_Vine
 
 void smb1_VineObjectHandler(struct SMB_actor *actor);
@@ -406,118 +406,118 @@ void smb1_ProcLoopCommand(u8 param_1);
 void smb1_CheckThreeBytes(void);
 #define CheckThreeBytes smb1_CheckThreeBytes
 
-void smb1_CheckpointEnemyID(u8 param_1);
+void smb1_CheckpointEnemyID(struct SMB_actor *actor);
 #define CheckpointEnemyID smb1_CheckpointEnemyID
 
-void smb1_InitGoomba(u8 param_1);
+void smb1_InitGoomba(struct SMB_actor *actor);
 #define InitGoomba smb1_InitGoomba
 
 void smb1_InitPodoboo(struct SMB_actor *actor);
 #define InitPodoboo smb1_InitPodoboo
 
-void smb1_InitRetainerObj(u8 param_1);
+void smb1_InitRetainerObj(struct SMB_actor *actor);
 #define InitRetainerObj smb1_InitRetainerObj
 
-void smb1_InitNormalEnemy(u8 param_1);
+void smb1_InitNormalEnemy(struct SMB_actor *actor);
 #define InitNormalEnemy smb1_InitNormalEnemy
 
-void smb1_InitRedKoopa(u8 param_1);
+void smb1_InitRedKoopa(struct SMB_actor *actor);
 #define InitRedKoopa smb1_InitRedKoopa
 
-void smb1_InitHammerBro(u8 param_1);
+void smb1_InitHammerBro(struct SMB_actor *actor);
 #define InitHammerBro smb1_InitHammerBro
 
-void smb1_InitHorizFlySwimEnemy(u8 param_1);
+void smb1_InitHorizFlySwimEnemy(struct SMB_actor *actor);
 #define InitHorizFlySwimEnemy smb1_InitHorizFlySwimEnemy
 
-void smb1_InitBloober(u8 param_1);
+void smb1_InitBloober(struct SMB_actor *actor);
 #define InitBloober smb1_InitBloober
 
 void smb1_SmallBBox(struct SMB_actor *actor);
 #define SmallBBox smb1_SmallBBox
 
-void smb1_InitRedPTroopa(u8 param_1);
+void smb1_InitRedPTroopa(struct SMB_actor *actor);
 #define InitRedPTroopa smb1_InitRedPTroopa
 
-void smb1_InitBulletBill(u8 param_1);
+void smb1_InitBulletBill(struct SMB_actor *actor);
 #define InitBulletBill smb1_InitBulletBill
 
-void smb1_InitCheepCheep(u8 param_1);
+void smb1_InitCheepCheep(struct SMB_actor *actor);
 #define InitCheepCheep smb1_InitCheepCheep
 
-void smb1_InitLakitu(u8 param_1);
+void smb1_InitLakitu(struct SMB_actor *actor);
 #define InitLakitu smb1_InitLakitu
 
-void smb1_SetupLakitu(u8 param_1);
+void smb1_SetupLakitu(struct SMB_actor *actor);
 #define SetupLakitu smb1_SetupLakitu
 
-void smb1_LakituAndSpinyHandler(u8 param_1);
+void smb1_LakituAndSpinyHandler(struct SMB_actor *actor);
 #define LakituAndSpinyHandler smb1_LakituAndSpinyHandler
 
-void smb1_InitLongFirebar(u8 param_1);
+void smb1_InitLongFirebar(struct SMB_actor *actor);
 #define InitLongFirebar smb1_InitLongFirebar
 
-void smb1_InitShortFirebar(u8 param_1);
+void smb1_InitShortFirebar(struct SMB_actor *actor);
 #define InitShortFirebar smb1_InitShortFirebar
 
-void smb1_InitFlyingCheepCheep(u8 param_1);
+void smb1_InitFlyingCheepCheep(struct SMB_actor *actor);
 #define InitFlyingCheepCheep smb1_InitFlyingCheepCheep
 
-void smb1_InitBowser(u8 param_1);
+void smb1_InitBowser(struct SMB_actor *actor);
 #define InitBowser smb1_InitBowser
 
-void smb1_InitBowserFlame(u8 param_1);
+void smb1_InitBowserFlame(struct SMB_actor *actor);
 #define InitBowserFlame smb1_InitBowserFlame
 
-void smb1_PutAtRightExtent(u8 param_1,u8 param_2);
+void smb1_PutAtRightExtent(const u8 param_1, struct SMB_actor *actor);
 #define PutAtRightExtent smb1_PutAtRightExtent
 
-void smb1_InitFireworks(u8 param_1);
+void smb1_InitFireworks(struct SMB_actor *actor);
 #define InitFireworks smb1_InitFireworks
 
-void smb1_BulletBillCheepCheep(u8 param_1);
+void smb1_BulletBillCheepCheep(struct SMB_actor *actor);
 #define BulletBillCheepCheep smb1_BulletBillCheepCheep
 
 void smb1_HandleGroupEnemies(u8 param_1);
 #define HandleGroupEnemies smb1_HandleGroupEnemies
 
-void smb1_InitPiranhaPlant(u8 param_1);
+void smb1_InitPiranhaPlant(struct SMB_actor *actor);
 #define InitPiranhaPlant smb1_InitPiranhaPlant
 
-void smb1_InitEnemyFrenzy(u8 param_1);
+void smb1_InitEnemyFrenzy(struct SMB_actor *actor);
 #define InitEnemyFrenzy smb1_InitEnemyFrenzy
 
-void smb1_EndFrenzy(u8 param_1);
+void smb1_EndFrenzy(struct SMB_actor *actor);
 #define EndFrenzy smb1_EndFrenzy
 
-void smb1_InitJumpGPTroopa(u8 param_1);
+void smb1_InitJumpGPTroopa(struct SMB_actor *actor);
 #define InitJumpGPTroopa smb1_InitJumpGPTroopa
 
-void smb1_InitBalPlatform(u8 param_1);
+void smb1_InitBalPlatform(struct SMB_actor *actor);
 #define InitBalPlatform smb1_InitBalPlatform
 
-void smb1_InitDropPlatform(u8 param_1);
+void smb1_InitDropPlatform(struct SMB_actor *actor);
 #define InitDropPlatform smb1_InitDropPlatform
 
-void smb1_InitHoriPlatform(u8 param_1);
+void smb1_InitHoriPlatform(struct SMB_actor *actor);
 #define InitHoriPlatform smb1_InitHoriPlatform
 
-void smb1_InitVertPlatform(u8 param_1);
+void smb1_InitVertPlatform(struct SMB_actor *actor);
 #define InitVertPlatform smb1_InitVertPlatform
 
-void smb1_LargeLiftUp(u8 param_1);
+void smb1_LargeLiftUp(struct SMB_actor *actor);
 #define LargeLiftUp smb1_LargeLiftUp
 
-void smb1_LargeLiftDown(u8 param_1);
+void smb1_LargeLiftDown(struct SMB_actor *actor);
 #define LargeLiftDown smb1_LargeLiftDown
 
-void smb1_PlatLiftUp(u8 param_1);
+void smb1_PlatLiftUp(struct SMB_actor *actor);
 #define PlatLiftUp smb1_PlatLiftUp
 
-void smb1_PlatLiftDown(u8 param_1);
+void smb1_PlatLiftDown(struct SMB_actor *actor);
 #define PlatLiftDown smb1_PlatLiftDown
 
-void smb1_PosPlatform(u8 param_1,u8 param_2);
+void smb1_PosPlatform(struct SMB_actor *actor, const u8 param_2);
 #define PosPlatform smb1_PosPlatform
 
 void smb1_RunEnemyObjectsCore(struct SMB_actor *actor);

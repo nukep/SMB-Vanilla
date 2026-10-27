@@ -5,7 +5,10 @@ To do this, I'm using a ton of Vim macros.
 I have to be mindful of callers, because it's too easy to overlook errors if I just rely on the compiler.
 e.g. SetupVine(5, 0) still compiled, because 0 is a pointer.
 
-register z = const struct SMB_actor *actor
+register z = struct SMB_actor *actor
+
+function name is "x" register
+parameter name is the "y" register
 
 reserved scratch space:
 a, b, c, d
@@ -17,44 +20,10 @@ name: a
 params: b
 return type and name: d
 
-
----
-
-Actor notes:
-
-maybe inline actor_get_id
-
-The actor_collisionbit logic might rely on the actor index.
-The collision_bits field is semantically a set.
-
-Converting the actor offsets is a bit more heavy handed.
-So I'll create a `self_idx` field in SMB_actor, to gradually port stuff over as it's tested.
-... or actually I'll hold off on that for now.
-
-I'll start from the "leaf" functions first.
-
-EraseEnemyObject(objoff);
-RelativeEnemyPosition(objoff);
-GetEnemyBoundBox(objoff);
-    GetMaskedOffScrBits
-    MoveBoundBoxOffscreen
-    SetupEOffsetFBBox
-GetEnemyOffscreenBits(objoff);
-
-
-There are many functions that just take a single argument.
-These should be easy to tackle systematically.
-
-
-More macros
-
-function name is "x" register
-parameter name is the "y" register
-
 macro t: update signature. cursor is on parameter.
 updates "x" with function name.
 updates "y" with param name.
-"yyiwbbc3wconst struct SMB_actor *actor0f(ý5b"xyiw@sý5ý5ý5ý5ý5ý5ý5$V%
+"yyiwbbc3wz0f(b"xyiw@s$V%
 
 macro u: replace contents of last selection:
   Actors[param].  -> actor->
@@ -67,121 +36,21 @@ gv:s/&Actors\[y\]/actor/g
 macro w: make coccinelle patch. depends on window layout.
 5'ajVGdo- x(actor)kb+ x(&Actors[actor]):wp
 
+---
 
-Next ones:
+Actor notes:
 
-imposegravity_enemy
-MoveD_EnemyVertically(objoff);
-MoveEnemyHorizontally(objoff);
-EnemyGfxHandler(objoff);
-  SprObjectOffscrChk
+maybe inline actor_get_id
 
-Next up:
-
-DrawStarFlag
-DrawLargePlatform
-DrawPowerUp
-DrawSmallPlatform
-
-OffscreenBoundsCheck(objoff);
-    offscreenboundscheck_condition
-SmallPlatformCollision(objoff);
-    ProcLPlatCollisions
-MoveSmallPlatform(objoff);
-  MoveLiftPlatforms(param_1);
-  ChkSmallPlatCollision(param_1);
-    PositionPlayerOnS_Plat
-LargePlatformCollision(objoff);
-  ChkForPlayerC_LargeP(actor_state_get_raw(&Actors[objoff]), objoff);
+The collision_bits field is semantically a set.
 
 ProcLPlatCollisions sets the index of "i" (actor1) to platform_collision_flag.
 Is it ever read as an offset?
 It's compared with an offset in other functions, such as BalancePlatform.
 I don't want to figure all of that out right now.
 
-Okay fine. I'll add a self_idx field.
-
-Now:
-LargePlatformSubroutines
-    BalancePlatform
-    YMovingPlatform
-    MoveLargeLiftPlat
-    MoveLargeLiftPlat
-    XMovingPlatform
-    DropPlatform
-    RightPlatform
-
-BalancePlatform relies on these:
-    PlatformFall(objoff, idx);
-    StopPlatforms(objoff, idx);
-    InitPlatformFall(idx, objoff);
-      SetupFloateyNumber(6, objoff);
-    MovePlatformUp(objoff);
-    MovePlatformDown(objoff);
-    SetupPlatformRope
-
-YMovingPlatform:
-  ChkYPCollision(objoff);
-    PositionPlayerOnVPlat(param_1);
-
-XMovingPlatform:
-  XMoveCntr_Platform
-  MoveWithXMCntrs
-  PositionPlayerOnHPlat
-
-
-Onto:
-RunLargePlatform
-RunSmallPlatform
-
-looked at PowerUpObjHandler:
-  EnemyToBGCollisionDet(objoff);
-    HammerBroBGColl(objoff);
-    ChkForRedKoopa(objoff);
-    ShellOrBlockDefeat(objoff);
-    ChkToStunEnemies(actor_id, objoff);
-    ChkToStunEnemies(objoff);
-
-I tacked these leaf functions used by the above:
-MoveNormalEnemy(objoff);
-  MoveDefeatedEnemy(objoff);
-MoveJumpingEnemy(objoff);
-  MoveJ_EnemyVertically(objoff);
-EnemyLanding(objoff);
-PlayerEnemyDiff
-MoveHammerBroXDir
-SetHJ
-ChkForBump_HammerBroJ
-DoEnemySideCheck(objoff);
-EnemyJump(objoff);
-
-Let's look at these again:
-
-EnemyToBGCollisionDet(objoff);
-HammerBroBGColl(objoff);
-  ShellOrBlockDefeat(objoff);
-    ChkToStunEnemies(actor_id, param_1);
-    EnemySmackScore(1, param_1);
-ChkForRedKoopa(objoff);
-ShellOrBlockDefeat(objoff);
-ChkToStunEnemies(actor_id, objoff);
-ChkToStunEnemies(objoff);
-
-ChkToStunEnemies (two variants, for smb1 and smb2j).
-
-the macro will screw this up.
-
-smb1:  void ChkToStunEnemies(const u8 actor_id, const u8 param_2)
-smb2j: void ChkToStunEnemies(const u8 param_1)
-
-
-Look at this again:
-PowerUpObjHandler
-  PlayerEnemyCollision(objoff);
-    HandlePowerUpCollision(objoff);
-    EnemyFacePlayer(objoff)
-    EnemyTurnAround(objoff);
-    SetBounce(objoff);
+I added a self_idx field to accomodate functions that use the index explicitly
+(such as for RNG, and for select cases where it iterates the Actors collection)
 
 There was an old check for objoff in PlayerEnemyCollision.
 I removed it because it'd break our pointer approach anyway:
@@ -189,59 +58,66 @@ I removed it because it'd break our pointer approach anyway:
   // I'm not sure if this is achievable
   expect(objoff != 0x9f - 0x16);
 
-
-I wanna look at:
-
-RunFirebarObj
-  ProcFirebar
-VineObjectHandler(objoff);
-RunStarFlagObj(objoff);
-  GameTimerFireworks(objoff);
-JumpspringHandler(objoff);
-WarpZoneObject(objoff);
-RunRetainerObj(objoff);
-RunFireworks(objoff);
-RunBowserFlame(objoff);
-  ProcBowserFlame(objoff);
-
 VineObjectHandler hard-coded some accessess to Actors[5].
 Because the function assumes objoff == 5, i just replaced them to actor->...
-
-
-RunNormalEnemies(objoff);
-  EnemyMovementSubs(objoff);
-    MoveUpsideDownPiranhaP(objoff);
-    ProcHammerBro(objoff);
-      SpawnHammerObj(objoff);
-    MoveBloober(objoff, false);
-      MoveEnemySlowVert(objoff);
-      ProcSwimmingB(objoff, tmp2);
-    MoveBulletBill(objoff);
-    MoveSwimmingCheepCheep(objoff);
-    MovePodoboo(objoff);
-      InitPodoboo(objoff);
-        SmallBBox(objoff);
-    MovePiranhaPlant(objoff);
-    ProcMoveRedPTroopa(objoff);
-    MoveFlyGreenPTroopa(objoff);
-    MoveLakitu(objoff);
-      PlayerLakituDiff(objoff, 21, 48, 64);
-    MoveFlyingCheepCheep(objoff);
 
 There's some collision logic that uses the actor offsets.
 actor_collideswith_actor_clear(&Actors[i], objoff)
 actor_collideswith_actor(&Actors[i], objoff))
 actor_collideswith_actor_set(&Actors[i], objoff)
 
+EnemiesAndLoopsCore
+  ProcLoopCommand(objoff);
+    CheckpointEnemyID(objoff);
 
-EnemiesCollision(objoff);
-  EnemiesCollision_condition(objoff)
-  ProcEnemyCollisions(objoff, i);
 
-RunEnemyObjectsCore
-  RunNormalEnemies(objoff);
-  RunBowser(objoff);
-    MoveD_Bowser(objoff);
-    BowserGfxHandler(objoff);
-      EnemyGfxHandler_bowser(objoff, 1);
+    EndFrenzy(objoff);
+    InitBalPlatform(objoff);
+      PosPlatform(objoff, 2);
+      InitDropPlatform(objoff);
+    InitBloober(objoff);
+    InitBowser(objoff);
+      actor_set_duplicate_backref(&Actors[i], objoff);
+    InitBulletBill(objoff);
+    InitCheepCheep(objoff);
+    InitDropPlatform(objoff);
+    InitHammerBro(objoff);
+    InitHoriPlatform(objoff);
+    InitHorizFlySwimEnemy(objoff);
+    InitJumpGPTroopa(objoff);
+    InitLongFirebar(objoff);
+    InitShortFirebar(objoff);
+
+    InitNormalEnemy(objoff);
+    InitGoomba(objoff);
+    InitPiranhaPlant(objoff);
+    InitPodoboo(&Actors[objoff]);
+    InitRedKoopa(objoff);
+    InitRedPTroopa(objoff);
+    InitRetainerObj(objoff);
+    InitShortFirebar(objoff);
+    InitVertPlatform(objoff);
+    LargeLiftDown(objoff);
+      PlatLiftDown(objoff);
+    LargeLiftUp(objoff);
+      PlatLiftUp(objoff);
+    PlatLiftDown(objoff);
+    PlatLiftUp(objoff);
+    Setup_Vine(objoff, NULL);
+    InitLakitu(objoff);
+      SetupLakitu(objoff);
+
+InitEnemyFrenzy(objoff);
+  LakituAndSpinyHandler(objoff);
+  InitFlyingCheepCheep(objoff);
+  InitBowserFlame(objoff);
+    PutAtRightExtent(FlameYPosData[rng], objoff);
+  InitFireworks(objoff);
+  BulletBillCheepCheep(objoff);
+    CheckpointEnemyID(objoff);
+
+BulletBillCheepCheep calls CheckpointEnemyID, which is recursive.
+Fudge it by passing the self_idx, then make sure to replace it with a pointer later on.
+
+
 
