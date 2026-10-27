@@ -16,6 +16,26 @@
 #define expect_is_bubbleoff(x) expect((x) < 3)
 #define expect_is_powerupoff(x) expect((x) == 5)
 
+static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
+  for (int i = 0; i < 5; i++) {
+    if (!actor_is_active(&Actors[i])) {
+      return &Actors[i];
+    }
+  }
+
+  return NULL;
+}
+
+static inline struct SMB_actor *actors_get_first_empty_slot(void) {
+  for (int i = 0; i < 6; i++) {
+    if (!actor_is_active(&Actors[i])) {
+      return &Actors[i];
+    }
+  }
+
+  return NULL;
+}
+
 static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {
   // Digits are in big-endian order
   // (i.e. order of reading, so 246 is [2, 4, 6])

@@ -1,7 +1,7 @@
 #include "ctx.h"
+#include "util.h"
+#include "vars.h"
 
-
-#define NO_AVAIL_ENEMY_SLOT 5
 
 static void RenderAreaGraphics(const bool left_side);
 static void RenderAttributeTables(void);
@@ -21,7 +21,6 @@ static void IntroPipe(u8 param_1);
 static void ExitPipe(u8 param_1);
 static void VerticalPipe(u8 param_1, bool decorative);
 static struct_yr06r07 GetPipeHeight(u8 param_1);
-static u8 FindEmptyEnemySlot(void);
 static void Hole_Water(u8 param_1);
 static void QuestionBlockRow_High(u8 param_1);
 static void QuestionBlockRow_Low(u8 param_1);
@@ -1275,13 +1274,13 @@ void CastleObject(const u8 objoff) {
 
       MetatileBuffer[10] = MT_BRICK;
     } else if (j == 2) {
-      const u8 i = FindEmptyEnemySlot();
+      struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
-      expect(i != NO_AVAIL_ENEMY_SLOT);
+      expect(actor);
 
-      Actors[i].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
-      Actors[i].y = 0x0190;
-      actor_activate(&Actors[i], A_STARFLAG);
+      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      actor->y = 0x0190;
+      actor_activate(actor, A_STARFLAG);
     }
   }
 }
@@ -1385,10 +1384,9 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
 #endif
 
   if (check) {
-    const u8 i = FindEmptyEnemySlot();
-    if (i != NO_AVAIL_ENEMY_SLOT) {
-      struct SMB_actor *actor = &Actors[i];
+    struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
+    if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
       actor->y = 0x0100 + GetAreaObjYPosition(bVar2);
@@ -1422,22 +1420,6 @@ struct_yr06r07 GetPipeHeight(const u8 param_1) {
   res.r06 = sVar1.y & 0x7;
   res.r07 = sVar1.r07;
   return res;
-}
-
-
-// SMB:994a
-// SM2MAIN:7791
-u8 FindEmptyEnemySlot(void) {
-  // Old signature: [] -> [X, C]
-  // Rewritten to return a sentinel value if one is not found
-
-  for (int i = 0; i < 5; i++) {
-    if (!actor_is_active(&Actors[i])) {
-      return i;
-    }
-  }
-
-  return NO_AVAIL_ENEMY_SLOT;
 }
 
 
@@ -1666,15 +1648,16 @@ void StaircaseObject(const u8 param_1) {
 void Jumpspring(const u8 param_1) {
   const struct_yr07 sVar4 = GetLrgObjAttrib(param_1);
   const u8 bVar1 = sVar4.r07;
-  const u8 i = FindEmptyEnemySlot();
+
+  struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
   
 #ifdef SMB2J_MODE
-  if (i == NO_AVAIL_ENEMY_SLOT) {
+  if (!jumpspring) {
     return;
   }
 #endif
 
-  struct SMB_actor *jumpspring = &Actors[i];
+  expect(jumpspring);
 
   jumpspring->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
@@ -2159,10 +2142,9 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
   const u8 bVar3 = sVar6.r06;
 
   if (AreaObjectLength[objoff] != 0) {
-    const u8 bVar4 = FindEmptyEnemySlot();
-    if (bVar4 != NO_AVAIL_ENEMY_SLOT) {
-      struct SMB_actor *actor = &Actors[bVar4];
+    struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
+    if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
       actor->y = 0x0100 + GetAreaObjYPosition(val);

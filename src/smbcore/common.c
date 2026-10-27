@@ -5982,18 +5982,21 @@ void LakituAndSpinyHandler(struct SMB_actor *actor) {
 void InitLongFirebar(struct SMB_actor *actor) {
   // Inlined: DuplicateEnemyObj
 
-  int i;
-  for (i = 0; actor_is_active(&Actors[i]); i++) {
-  }
+  struct SMB_actor *dup_actor = actors_get_first_empty_slot();
 
-  // i = first non-active actor index
+  // NES note: The original does not bounds-check the empty slot.
+  // If all slots are non-empty, it attempts to access the out-of-bounds Actors[6].
+  // Actors[6].flags (address $15) is initially 0 (empty) in the original.
+  // This function would then write fields in Actors[6].
+  // I'm unsure what the effects of this are, so don't allow it.
+  expect(dup_actor);
 
-  DuplicateObj_Offset = i;
+  DuplicateObj_Offset = dup_actor->self_idx;
 
-  actor_set_duplicate_backref(&Actors[i], actor);
+  actor_set_duplicate_backref(dup_actor, actor);
 
-  Actors[i].x = actor->x;
-  Actors[i].y = 0x0100 + (actor->y & 0xff);
+  dup_actor->x = actor->x;
+  dup_actor->y = 0x0100 + (actor->y & 0xff);
 
   expect(actor_is(actor, A_FIREBAR_5));
   actor_activate(actor, A_FIREBAR_5);
@@ -6132,18 +6135,21 @@ void InitBowser(struct SMB_actor *actor) {
 
   // Inlined: DuplicateEnemyObj
 
-  int i;
-  for (i = 0; actor_is_active(&Actors[i]); i++) {
-  }
+  struct SMB_actor *dup_actor = actors_get_first_empty_slot();
 
-  // i = first non-active actor index
+  // NES note: The original does not bounds-check the empty slot.
+  // If all slots are non-empty, it attempts to access the out-of-bounds Actors[6].
+  // Actors[6].flags (address $15) is initially 0 (empty) in the original.
+  // This function would then write fields in Actors[6].
+  // I'm unsure what the effects of this are, so don't allow it.
+  expect(dup_actor);
 
-  DuplicateObj_Offset = i;
+  DuplicateObj_Offset = dup_actor->self_idx;
 
-  actor_set_duplicate_backref(&Actors[i], actor);
+  actor_set_duplicate_backref(dup_actor, actor);
 
-  Actors[i].x = actor->x;
-  Actors[i].y = 0x0100 + (actor->y & 0xff);
+  dup_actor->x = actor->x;
+  dup_actor->y = 0x0100 + (actor->y & 0xff);
 
   expect(actor_is(actor, A_BOWSER));
   actor_activate(actor, A_BOWSER);
