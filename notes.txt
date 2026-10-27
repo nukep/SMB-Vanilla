@@ -154,3 +154,24 @@ SetHJ
 ChkForBump_HammerBroJ
 DoEnemySideCheck(objoff);
 EnemyJump(objoff);
+
+Let's look at these again:
+
+EnemyToBGCollisionDet(objoff);
+HammerBroBGColl(objoff);
+  ShellOrBlockDefeat(objoff);
+    ChkToStunEnemies(actor_id, param_1);
+    EnemySmackScore(1, param_1);
+ChkForRedKoopa(objoff);
+ShellOrBlockDefeat(objoff);
+ChkToStunEnemies(actor_id, objoff);
+ChkToStunEnemies(objoff);
+
+ChkToStunEnemies (two variants, for smb1 and smb2j).
+
+the macro will screw this up.
+
+smb1:  void ChkToStunEnemies(const u8 actor_id, const u8 param_2)
+smb2j: void ChkToStunEnemies(const u8 param_1)
+
+

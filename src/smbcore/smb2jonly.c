@@ -430,15 +430,15 @@ void SetBounce(const u8 param_1) {
 
 // SM2MAIN:aca3
 // Signature: [X] -> []
-void ChkToStunEnemies(const u8 param_1) {
+void ChkToStunEnemies(struct SMB_actor *actor) {
   // The port inlines NoDemote, because it more clearly reveals what's actually going on here.
   // The NES implementation did a bunch of compares to hoan in on the object types,
   // but it's more obvious to just do the comparisons directly.
 
-  const u8 actor_id = actor_get_id(&Actors[param_1]);
+  const u8 actor_id = actor_get_id(actor);
 
   if (actor_id == A_GOOMBA || actor_id == A_POWERUP) {
-    SetStun2(param_1);
+    SetStun2(actor);
     return;
   }
 
@@ -446,17 +446,17 @@ void ChkToStunEnemies(const u8 param_1) {
   switch (actor_id) {
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
-    actor_set_id(&Actors[param_1], A_RED_KOOPA_GREENLIKE);
+    actor_set_id(actor, A_RED_KOOPA_GREENLIKE);
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor_set_id(&Actors[param_1], A_GREEN_KOOPA);
+    actor_set_id(actor, A_GREEN_KOOPA);
     break;
   }
 
-  actor_state_set_raw(&Actors[param_1], ACTOR_STATE_STUN);
-  SetStun2(param_1);
+  actor_state_set_raw(actor, ACTOR_STATE_STUN);
+  SetStun2(actor);
 }
 
 

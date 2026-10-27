@@ -709,10 +709,10 @@ void smb1_FireballEnemyCollision(struct SMB_fireball *fireball);
 void smb1_HandleEnemyFBallCol(u8 param_1);
 #define HandleEnemyFBallCol smb1_HandleEnemyFBallCol
 
-void smb1_ShellOrBlockDefeat(u8 param_1);
+void smb1_ShellOrBlockDefeat(struct SMB_actor *actor);
 #define ShellOrBlockDefeat smb1_ShellOrBlockDefeat
 
-void smb1_EnemySmackScore(u8 param_1,u8 param_2);
+void smb1_EnemySmackScore(const u8 param_1, struct SMB_actor *actor);
 #define EnemySmackScore smb1_EnemySmackScore
 
 void smb1_PlayerHammerCollision(struct SMB_misc *misc);
@@ -793,16 +793,16 @@ bool smb1_CheckForClimbMTiles(u8 param_1);
 bool smb1_CheckForCoinMTiles(u8 param_1);
 #define CheckForCoinMTiles smb1_CheckForCoinMTiles
 
-void smb1_EnemyToBGCollisionDet(u8 param_1);
+void smb1_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb1_EnemyToBGCollisionDet
 
-void smb1_ChkToStunEnemies(u8 param_1,u8 param_2);
+void smb1_ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor);
 #define ChkToStunEnemies smb1_ChkToStunEnemies
 
-void smb1_SetStun2(u8 param_1);
+void smb1_SetStun2(struct SMB_actor *actor);
 #define SetStun2 smb1_SetStun2
 
-void smb1_ChkForRedKoopa(u8 param_1);
+void smb1_ChkForRedKoopa(struct SMB_actor *actor);
 #define ChkForRedKoopa smb1_ChkForRedKoopa
 
 void smb1_DoEnemySideCheck(struct SMB_actor *actor);
@@ -820,7 +820,7 @@ void smb1_EnemyLanding(struct SMB_actor *actor);
 void smb1_EnemyJump(struct SMB_actor *actor);
 #define EnemyJump smb1_EnemyJump
 
-void smb1_HammerBroBGColl(u8 param_1);
+void smb1_HammerBroBGColl(struct SMB_actor *actor);
 #define HammerBroBGColl smb1_HammerBroBGColl
 
 bool smb1_ChkForNonSolids(u8 param_1);

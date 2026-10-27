@@ -4722,7 +4722,7 @@ void PowerUpObjHandler(const u8 objoff) {
           // Sliding
 
           MoveNormalEnemy(&Actors[objoff]);
-          EnemyToBGCollisionDet(objoff);
+          EnemyToBGCollisionDet(&Actors[objoff]);
           break;
 
         case POWERUP_STAR:
@@ -6809,7 +6809,7 @@ void RunNormalEnemies(const u8 objoff) {
   EnemyGfxHandler(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
 
-  EnemyToBGCollisionDet(objoff);
+  EnemyToBGCollisionDet(&Actors[objoff]);
   EnemiesCollision(objoff);
   PlayerEnemyCollision(objoff);
   if (TimerControl == 0) {
@@ -8828,7 +8828,7 @@ static void bowser_hit_fireball(const u8 idx, const u8 floatey_idx) {
   actor_state_set_defeated(&Actors[idx]);
 
   Square2SoundQueue = SOUND_SQ2_BOWSERFALL;
-  EnemySmackScore(9, floatey_idx);
+  EnemySmackScore(9, &Actors[floatey_idx]);
 }
 
 // SMB:d73e
@@ -8860,7 +8860,7 @@ void HandleEnemyFBallCol(const u8 idx) {
   }
 
   if (is_actor_enemy(actor_get_id(&Actors[idx]))) {
-    ShellOrBlockDefeat(idx);
+    ShellOrBlockDefeat(&Actors[idx]);
   }
 }
 
@@ -8868,45 +8868,45 @@ void HandleEnemyFBallCol(const u8 idx) {
 // SMB:d795
 // SM2MAIN:a3d6
 // Signature: [X] -> []
-void ShellOrBlockDefeat(const u8 param_1) {
-  u8 actor_id = actor_get_id(&Actors[param_1]);
+void ShellOrBlockDefeat(struct SMB_actor *actor) {
+  u8 actor_id = actor_get_id(actor);
 
 #ifdef SMB2J_MODE
   if (actor_id == A_PIRANHA_PLANT_SMB2J) {
     // +1 is possible oversight in original game, didn't clc before adc
-    add_low_wraparound(&Actors[param_1].y, 0x18 + 1 - 0x31);
+    add_low_wraparound(&actor->y, 0x18 + 1 - 0x31);
   }
 #endif
 
   if (actor_id == A_PIRANHA_PLANT) {
     // +1 is possible oversight in original game, didn't clc before adc
-    add_low_wraparound(&Actors[param_1].y, 0x18 + 1);
+    add_low_wraparound(&actor->y, 0x18 + 1);
   }
 
 #ifdef SMB1_MODE
   if (actor_id == A_PIRANHA_PLANT) {
     // this reimplements a bug in SMB1
     // NES note: The "A" register is overwritten by the Piranha plant case
-    actor_id = (Actors[param_1].y & 0xff);
+    actor_id = (actor->y & 0xff);
   }
 
-  ChkToStunEnemies(actor_id, param_1);
+  ChkToStunEnemies(actor_id, actor);
 #endif
 
 #ifdef SMB2J_MODE
-  ChkToStunEnemies(param_1);
+  ChkToStunEnemies(actor);
 #endif
 
-  actor_state_clear_kicked(&Actors[param_1]);
-  actor_state_clear_falling_override(&Actors[param_1]);
-  actor_state_set_defeated(&Actors[param_1]);
+  actor_state_clear_kicked(actor);
+  actor_state_clear_falling_override(actor);
+  actor_state_set_defeated(actor);
 
-  if (actor_is(&Actors[param_1], A_GOOMBA)) {
-    EnemySmackScore(1, param_1);
-  } else if (actor_is(&Actors[param_1], A_HAMMER_BRO)) {
-    EnemySmackScore(6, param_1);
+  if (actor_is(actor, A_GOOMBA)) {
+    EnemySmackScore(1, actor);
+  } else if (actor_is(actor, A_HAMMER_BRO)) {
+    EnemySmackScore(6, actor);
   } else {
-    EnemySmackScore(2, param_1);
+    EnemySmackScore(2, actor);
   }
 }
 
@@ -8914,8 +8914,8 @@ void ShellOrBlockDefeat(const u8 param_1) {
 // SMB:d7bc
 // SM2MAIN:a408
 // Signature: [A, X] -> []
-void EnemySmackScore(const u8 param_1, const u8 param_2) {
-  SetupFloateyNumber(param_1, &Actors[param_2]);
+void EnemySmackScore(const u8 param_1, struct SMB_actor *actor) {
+  SetupFloateyNumber(param_1, actor);
   Square1SoundQueue = SOUND_SQ1_KICK;
 }
 
@@ -9045,7 +9045,7 @@ void PlayerEnemyCollision(const u8 objoff) {
   }
 
   if (StarInvincibleTimer != 0) {
-    ShellOrBlockDefeat(objoff);
+    ShellOrBlockDefeat(&Actors[objoff]);
     return;
   }
 
@@ -9252,7 +9252,7 @@ void PlayerEnemyCollision(const u8 objoff) {
     // Inlined: SetStun (SMB1), NoDemote (SMB2J)
     // Note: removing an Actors.state assignment here because it's not read until it's written to again
 
-    SetStun2(objoff);
+    SetStun2(&Actors[objoff]);
     Actors[objoff].moving_dir = old_movingdir;
     actor_state_set_raw(&Actors[objoff], 0);
     actor_state_set_defeated(&Actors[objoff]);
@@ -9414,7 +9414,7 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
       return;
     }
 
-    ShellOrBlockDefeat(objoff);
+    ShellOrBlockDefeat(&Actors[objoff]);
     SetupFloateyNumber(Actors[param_2].shell_chain_counter + 4,
                        &Actors[objoff]);
     Actors[param_2].shell_chain_counter += 1;
@@ -9427,10 +9427,10 @@ void ProcEnemyCollisions(const u8 objoff, const u8 param_2) {
 
   if (actor_state_is_kicked(&Actors[param_2])) {
     SetupFloateyNumber(6, &Actors[objoff]);
-    ShellOrBlockDefeat(objoff);
+    ShellOrBlockDefeat(&Actors[objoff]);
   }
 
-  ShellOrBlockDefeat(param_2);
+  ShellOrBlockDefeat(&Actors[param_2]);
   SetupFloateyNumber(Actors[objoff].shell_chain_counter + 4, &Actors[param_2]);
   Actors[objoff].shell_chain_counter += 1;
 }
@@ -10184,32 +10184,32 @@ bool CheckForCoinMTiles(const u8 param_1) {
 // SMB:dfc1
 // SM2MAIN:ac4a
 // Signature: [X] -> []
-void EnemyToBGCollisionDet(const u8 objoff) {
+void EnemyToBGCollisionDet(struct SMB_actor *actor) {
   // Note: this reads the actor state even if the slot is deactivated
 
-  if (actor_state_is_defeated_unchecked(&Actors[objoff])) {
+  if (actor_state_is_defeated_unchecked(actor)) {
     return;
   }
 
   // Inlined: SubtEnemyYPos
-  const bool bVarDD = (u8)((Actors[objoff].y & 0xff) + 0x3e) > 0x43;
+  const bool bVarDD = (u8)((actor->y & 0xff) + 0x3e) > 0x43;
   if (!bVarDD) {
     return;
   }
 
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+  const u8 actor_id = actor_get_id(actor);
 
   switch (actor_id) {
   case A_GREEN_PARATROOPA:
-    EnemyJump(&Actors[objoff]);
+    EnemyJump(actor);
     return;
 
   case A_HAMMER_BRO:
-    HammerBroBGColl(objoff);
+    HammerBroBGColl(actor);
     return;
 
   case A_SPINY:
-    if ((Actors[objoff].y & 0xff) < 0x25) {
+    if ((actor->y & 0xff) < 0x25) {
       return;
     }
     break;
@@ -10232,13 +10232,13 @@ void EnemyToBGCollisionDet(const u8 objoff) {
 
   // Inlined: ChkUnderEnemy
   const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(21,
-                                                                            Actors[objoff].x,
-                                                                            Actors[objoff].y);
+                                                                            actor->x,
+                                                                            actor->y);
   const u8 sVar6_a = get_metatile(sVar6.mt_x, sVar6.mt_y);
-  const u8 y_lower = (Actors[objoff].y & 0xff) & 0xf;
+  const u8 y_lower = (actor->y & 0xff) & 0xf;
 
   if (sVar6_a == MT_0 || ChkForNonSolids(sVar6_a)) {
-    ChkForRedKoopa(objoff);
+    ChkForRedKoopa(actor);
     return;
   }
 
@@ -10250,10 +10250,10 @@ void EnemyToBGCollisionDet(const u8 objoff) {
     if (is_actor_enemy(actor_id)) {
       if (actor_id == A_GOOMBA) {
         // Inlined: KillEnemyAboveBlock
-        ShellOrBlockDefeat(objoff);
-        Actors[objoff].y_speed = -4;
+        ShellOrBlockDefeat(actor);
+        actor->y_speed = -4;
       }
-      SetupFloateyNumber(1, &Actors[objoff]);
+      SetupFloateyNumber(1, actor);
     }
 
 #ifdef SMB1_MODE
@@ -10261,37 +10261,37 @@ void EnemyToBGCollisionDet(const u8 objoff) {
       // this reimplements a bug in SMB1
       // NES note: The "A" register is overwritten by the call to SetupFloateyNumber.
       // The value happens to be Enemy_Rel_XPos
-      ChkToStunEnemies(Enemy_Rel_XPos, objoff);
+      ChkToStunEnemies(Enemy_Rel_XPos, actor);
     } else {
-      ChkToStunEnemies(actor_id, objoff);
+      ChkToStunEnemies(actor_id, actor);
     }
 #endif
 
 #ifdef SMB2J_MODE
-    ChkToStunEnemies(objoff);
+    ChkToStunEnemies(actor);
 #endif
 
     return;
   }
 
   if ((u8)(y_lower - 8) > 4) {
-    ChkForRedKoopa(objoff);
+    ChkForRedKoopa(actor);
     return;
   }
-  if (!actor_state_is_falling_override(&Actors[objoff])) {
-    const u8 tmp1 = actor_state_get_raw(&Actors[objoff]);
-    if (actor_state_is_kicked(&Actors[objoff])) {
-      DoEnemySideCheck(&Actors[objoff]);
+  if (!actor_state_is_falling_override(actor)) {
+    const u8 tmp1 = actor_state_get_raw(actor);
+    if (actor_state_is_kicked(actor)) {
+      DoEnemySideCheck(actor);
       return;
     }
     if (tmp1 == ACTOR_STATE_NORMAL) {
-      DoEnemySideCheck(&Actors[objoff]);
+      DoEnemySideCheck(actor);
       return;
     }
     if (tmp1 == ACTOR_STATE_STUN) {
-      Actors[objoff].interval_timer = actor_is(&Actors[objoff], A_SPINY) ? 0 : 0x10;
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_UPSIDEDOWN);
-      EnemyLanding(&Actors[objoff]);
+      actor->interval_timer = actor_is(actor, A_SPINY) ? 0 : 0x10;
+      actor_state_set_raw(actor, ACTOR_STATE_UPSIDEDOWN);
+      EnemyLanding(actor);
       return;
     }
     if (tmp1 != ACTOR_STATE_SPINY_EGG) {
@@ -10303,8 +10303,8 @@ void EnemyToBGCollisionDet(const u8 objoff) {
     bool cond = true;
 
     if (actor_id == A_SPINY) {
-      Actors[objoff].moving_dir = DIR_RIGHT;
-      Actors[objoff].x_speed = 8;
+      actor->moving_dir = DIR_RIGHT;
+      actor->x_speed = 8;
       cond = (FrameCounter & 7) != 0;
     }
 
@@ -10313,76 +10313,76 @@ void EnemyToBGCollisionDet(const u8 objoff) {
     }
 
     if (cond) {
-      const struct_ncr00 sVar5 = PlayerEnemyDiff(&Actors[objoff]);
+      const struct_ncr00 sVar5 = PlayerEnemyDiff(actor);
 
       const u8 tmp2 = sVar5.n ? DIR_LEFT : DIR_RIGHT;
 
-      if (Actors[objoff].moving_dir == tmp2) {
-        ChkForBump_HammerBroJ(&Actors[objoff]);
+      if (actor->moving_dir == tmp2) {
+        ChkForBump_HammerBroJ(actor);
       }
     }
   }
 
-  EnemyLanding(&Actors[objoff]);
-  if (actor_state_is_kicked(&Actors[objoff])) {
-    actor_state_clear_falling_override(&Actors[objoff]);
+  EnemyLanding(actor);
+  if (actor_state_is_kicked(actor)) {
+    actor_state_clear_falling_override(actor);
     return;
   }
-  actor_state_set_raw(&Actors[objoff], ACTOR_STATE_NORMAL);
+  actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
 }
 
 
 // SMB:e037
 // SM2MAIN:accd
 // Signature: [X] -> []
-void SetStun2(const u8 param_1) {
-  sub_low_wraparound(&Actors[param_1].y, 2);
+void SetStun2(struct SMB_actor *actor) {
+  sub_low_wraparound(&actor->y, 2);
 
-  if (actor_is(&Actors[param_1], A_BLOOBER) || (AreaType == AREA_WATER)) {
-    Actors[param_1].y_speed = -1;
+  if (actor_is(actor, A_BLOOBER) || (AreaType == AREA_WATER)) {
+    actor->y_speed = -1;
   } else {
-    Actors[param_1].y_speed = -3;
+    actor->y_speed = -3;
   }
 
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(&Actors[param_1]);
+  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
 
-  if (!actor_is(&Actors[param_1], A_BULLET_BILL_CANNON) && !actor_is(&Actors[param_1], A_BULLET_BILL)) {
-    Actors[param_1].moving_dir = sVar2.n ? 2 : 1;
+  if (!actor_is(actor, A_BULLET_BILL_CANNON) && !actor_is(actor, A_BULLET_BILL)) {
+    actor->moving_dir = sVar2.n ? 2 : 1;
   }
-  Actors[param_1].x_speed = sVar2.n ? -16 : 16;
+  actor->x_speed = sVar2.n ? -16 : 16;
 }
 
 
 // SMB:e0e2
 // SM2MAIN:ad78
 // Signature: [X] -> []
-void ChkForRedKoopa(const u8 objoff) {
-  if (actor_is(&Actors[objoff], A_RED_KOOPA) && (actor_state_get_raw(&Actors[objoff]) == 0)) {
+void ChkForRedKoopa(struct SMB_actor *actor) {
+  if (actor_is(actor, A_RED_KOOPA) && (actor_state_get_raw(actor) == 0)) {
     // Inlined: ChkForBump_HammerBroJ
 
     // Turn the enemy around
-    Actors[objoff].x_speed *= -1;
-    Actors[objoff].moving_dir ^= 3;
+    actor->x_speed *= -1;
+    actor->moving_dir ^= 3;
     return;
   }
 
-  if (actor_state_is_kicked(&Actors[objoff])) {
-    actor_state_set_falling_override(&Actors[objoff]);
+  if (actor_state_is_kicked(actor)) {
+    actor_state_set_falling_override(actor);
   } else {
-    expect(actor_state_get_raw(&Actors[objoff]) < 6);
+    expect(actor_state_get_raw(actor) < 6);
 
-    if (actor_state_get_raw(&Actors[objoff]) == ACTOR_STATE_NORMAL) {
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_FALLING);
+    if (actor_state_get_raw(actor) == ACTOR_STATE_NORMAL) {
+      actor_state_set_raw(actor, ACTOR_STATE_FALLING);
     }
-    if (actor_state_get_raw(&Actors[objoff]) == ACTOR_STATE_UPSIDEDOWN) {
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_STUN);
+    if (actor_state_get_raw(actor) == ACTOR_STATE_UPSIDEDOWN) {
+      actor_state_set_raw(actor, ACTOR_STATE_STUN);
     }
-    if (actor_state_get_raw(&Actors[objoff]) == ACTOR_STATE_STOMPED) {
-      actor_state_set_raw(&Actors[objoff], ACTOR_STATE_STUN);
+    if (actor_state_get_raw(actor) == ACTOR_STATE_STOMPED) {
+      actor_state_set_raw(actor, ACTOR_STATE_STUN);
     }
   }
 
-  DoEnemySideCheck(&Actors[objoff]);
+  DoEnemySideCheck(actor);
 }
 
 
@@ -10493,28 +10493,28 @@ void EnemyJump(struct SMB_actor *actor) {
 // SMB:e185
 // SM2MAIN:ae1b
 // Signature: [X] -> []
-void HammerBroBGColl(const u8 objoff) {
-  expect(actor_is(&Actors[objoff], A_HAMMER_BRO));
+void HammerBroBGColl(struct SMB_actor *actor) {
+  expect(actor_is(actor, A_HAMMER_BRO));
 
   // Inlined: ChkUnderEnemy
   const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(21,
-                                                                            Actors[objoff].x,
-                                                                            Actors[objoff].y);
+                                                                            actor->x,
+                                                                            actor->y);
   const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a == MT_SPECIAL_BLOCKHIT) {
     // Inlined: KillEnemyAboveBlock
-    ShellOrBlockDefeat(objoff);
-    Actors[objoff].y_speed = -4;
+    ShellOrBlockDefeat(actor);
+    actor->y_speed = -4;
     return;
   }
 
-  if (sVar2_a == MT_0 || Actors[objoff].frame_timer != 0) {
-    actor_state_set_hammerbro_jump(&Actors[objoff]);
+  if (sVar2_a == MT_0 || actor->frame_timer != 0) {
+    actor_state_set_hammerbro_jump(actor);
   } else {
-    actor_state_clear_hammerbro_jump(&Actors[objoff]);
-    EnemyLanding(&Actors[objoff]);
-    DoEnemySideCheck(&Actors[objoff]);
+    actor_state_clear_hammerbro_jump(actor);
+    EnemyLanding(actor);
+    DoEnemySideCheck(actor);
   }
 }
 
