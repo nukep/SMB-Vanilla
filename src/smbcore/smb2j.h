@@ -297,7 +297,7 @@ void smb2j_ProcessCannons(void);
 void smb2j_BulletBillHandler(u8 param_1);
 #define BulletBillHandler smb2j_BulletBillHandler
 
-bool smb2j_SpawnHammerObj(u8 objoff);
+bool smb2j_SpawnHammerObj(const struct SMB_actor *actor);
 #define SpawnHammerObj smb2j_SpawnHammerObj
 
 void smb2j_CoinBlock(const struct SMB_block *block);
@@ -378,7 +378,7 @@ void smb2j_MoveRedPTroopaDown(u8 param_1);
 void smb2j_MoveRedPTroopaUp(u8 param_1);
 #define MoveRedPTroopaUp smb2j_MoveRedPTroopaUp
 
-void smb2j_MoveEnemySlowVert(u8 param_1);
+void smb2j_MoveEnemySlowVert(struct SMB_actor *actor);
 #define MoveEnemySlowVert smb2j_MoveEnemySlowVert
 
 void smb2j_MoveJ_EnemyVertically(struct SMB_actor *actor);
@@ -408,7 +408,7 @@ void smb2j_CheckpointEnemyID(u8 param_1);
 void smb2j_InitGoomba(u8 param_1);
 #define InitGoomba smb2j_InitGoomba
 
-void smb2j_InitPodoboo(u8 param_1);
+void smb2j_InitPodoboo(struct SMB_actor *actor);
 #define InitPodoboo smb2j_InitPodoboo
 
 void smb2j_InitRetainerObj(u8 param_1);
@@ -429,7 +429,7 @@ void smb2j_InitHorizFlySwimEnemy(u8 param_1);
 void smb2j_InitBloober(u8 param_1);
 #define InitBloober smb2j_InitBloober
 
-void smb2j_SmallBBox(u8 param_1);
+void smb2j_SmallBBox(struct SMB_actor *actor);
 #define SmallBBox smb2j_SmallBBox
 
 void smb2j_InitRedPTroopa(u8 param_1);
@@ -525,7 +525,7 @@ void smb2j_RunRetainerObj(struct SMB_actor *actor);
 void smb2j_RunNormalEnemies(u8 param_1);
 #define RunNormalEnemies smb2j_RunNormalEnemies
 
-void smb2j_EnemyMovementSubs(u8 param_1);
+void smb2j_EnemyMovementSubs(struct SMB_actor *actor);
 #define EnemyMovementSubs smb2j_EnemyMovementSubs
 
 void smb2j_RunBowserFlame(struct SMB_actor *actor);
@@ -546,10 +546,10 @@ void smb2j_LargePlatformSubroutines(struct SMB_actor *actor);
 void smb2j_EraseEnemyObject(struct SMB_actor *actor);
 #define EraseEnemyObject smb2j_EraseEnemyObject
 
-void smb2j_MovePodoboo(u8 param_1);
+void smb2j_MovePodoboo(struct SMB_actor *actor);
 #define MovePodoboo smb2j_MovePodoboo
 
-void smb2j_ProcHammerBro(u8 param_1);
+void smb2j_ProcHammerBro(struct SMB_actor *actor);
 #define ProcHammerBro smb2j_ProcHammerBro
 
 void smb2j_SetHJ(struct SMB_actor *actor, const i8 param_2, const bool param_3);
@@ -567,10 +567,10 @@ void smb2j_MoveDefeatedEnemy(struct SMB_actor *actor);
 void smb2j_MoveJumpingEnemy(struct SMB_actor *actor);
 #define MoveJumpingEnemy smb2j_MoveJumpingEnemy
 
-void smb2j_ProcMoveRedPTroopa(u8 param_1);
+void smb2j_ProcMoveRedPTroopa(struct SMB_actor *actor);
 #define ProcMoveRedPTroopa smb2j_ProcMoveRedPTroopa
 
-void smb2j_MoveFlyGreenPTroopa(u8 param_1);
+void smb2j_MoveFlyGreenPTroopa(struct SMB_actor *actor);
 #define MoveFlyGreenPTroopa smb2j_MoveFlyGreenPTroopa
 
 void smb2j_XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor);
@@ -579,16 +579,16 @@ void smb2j_XMoveCntr_Platform(const u8 param_1, struct SMB_actor *actor);
 i8 smb2j_MoveWithXMCntrs(struct SMB_actor *actor);
 #define MoveWithXMCntrs smb2j_MoveWithXMCntrs
 
-void smb2j_MoveBloober(u8 param_1,bool param_2);
+void smb2j_MoveBloober(struct SMB_actor *actor, const bool param_2);
 #define MoveBloober smb2j_MoveBloober
 
-void smb2j_ProcSwimmingB(u8 param_1,bool param_2);
+void smb2j_ProcSwimmingB(struct SMB_actor *actor, const bool param_2);
 #define ProcSwimmingB smb2j_ProcSwimmingB
 
-void smb2j_MoveBulletBill(u8 param_1);
+void smb2j_MoveBulletBill(struct SMB_actor *actor);
 #define MoveBulletBill smb2j_MoveBulletBill
 
-void smb2j_MoveSwimmingCheepCheep(u8 param_1);
+void smb2j_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 #define MoveSwimmingCheepCheep smb2j_MoveSwimmingCheepCheep
 
 void smb2j_ProcFirebar(struct SMB_actor *actor);
@@ -603,13 +603,13 @@ u8 smb2j_FirebarCollision(u8 param_1,u8 param_3,u8 param_4);
 struct_r01r02r03 smb2j_GetFirebarPosition(u8 param_1,u8 param_2);
 #define GetFirebarPosition smb2j_GetFirebarPosition
 
-void smb2j_MoveFlyingCheepCheep(u8 param_1);
+void smb2j_MoveFlyingCheepCheep(struct SMB_actor *actor);
 #define MoveFlyingCheepCheep smb2j_MoveFlyingCheepCheep
 
-void smb2j_MoveLakitu(u8 param_1);
+void smb2j_MoveLakitu(struct SMB_actor *actor);
 #define MoveLakitu smb2j_MoveLakitu
 
-i8 smb2j_PlayerLakituDiff(u8 param_1,u8 param_2,u8 param_3,u8 param_4);
+i8 smb2j_PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 param_3, const u8 param_4);
 #define PlayerLakituDiff smb2j_PlayerLakituDiff
 
 void smb2j_BridgeCollapse(void);
@@ -651,7 +651,7 @@ void smb2j_EndAreaPoints(i32 amount);
 void smb2j_DrawStarFlag(const struct SMB_actor *actor);
 #define DrawStarFlag smb2j_DrawStarFlag
 
-void smb2j_MovePiranhaPlant(u8 param_1);
+void smb2j_MovePiranhaPlant(struct SMB_actor *actor);
 #define MovePiranhaPlant smb2j_MovePiranhaPlant
 
 void smb2j_BalancePlatform(struct SMB_actor *actor);
@@ -1026,7 +1026,7 @@ void smb2j_PrimaryGameSetup(void);
 void smb2j_PatchPlayerNamePal(void);
 #define PatchPlayerNamePal smb2j_PatchPlayerNamePal
 
-void smb2j_MoveUpsideDownPiranhaP(u8 param_1);
+void smb2j_MoveUpsideDownPiranhaP(struct SMB_actor *actor);
 #define MoveUpsideDownPiranhaP smb2j_MoveUpsideDownPiranhaP
 
 void smb2j_BlowPlayerAround(void);

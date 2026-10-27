@@ -207,3 +207,24 @@ RunBowserFlame(objoff);
 VineObjectHandler hard-coded some accessess to Actors[5].
 Because the function assumes objoff == 5, i just replaced them to actor->...
 
+
+RunNormalEnemies(objoff);
+  EnemyMovementSubs(objoff);
+    MoveUpsideDownPiranhaP(objoff);
+    ProcHammerBro(objoff);
+      SpawnHammerObj(objoff);
+    MoveBloober(objoff, false);
+      MoveEnemySlowVert(objoff);
+      ProcSwimmingB(objoff, tmp2);
+    MoveBulletBill(objoff);
+    MoveSwimmingCheepCheep(objoff);
+    MovePodoboo(objoff);
+      InitPodoboo(objoff);
+        SmallBBox(objoff);
+    MovePiranhaPlant(objoff);
+    ProcMoveRedPTroopa(objoff);
+    MoveFlyGreenPTroopa(objoff);
+    MoveLakitu(objoff);
+      PlayerLakituDiff(objoff, 21, 48, 64);
+    MoveFlyingCheepCheep(objoff);
+

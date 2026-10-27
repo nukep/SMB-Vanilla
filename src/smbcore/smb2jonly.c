@@ -893,27 +893,27 @@ void PatchPlayerNamePal(void) {
 
 // SM2DATA2+SM2DATA4:c4c0
 // Signature: [X] -> []
-void MoveUpsideDownPiranhaP(const u8 param_1) {
-  if (actor_state_get_raw(&Actors[param_1]) != 0) { return; }
-  if (Actors[param_1].frame_timer != 0) { return; }
+void MoveUpsideDownPiranhaP(struct SMB_actor *actor) {
+  if (actor_state_get_raw(actor) != 0) { return; }
+  if (actor->frame_timer != 0) { return; }
 
-  if (Actors[param_1].piranha_plant_move_flag == 0) {
-    Actors[param_1].piranha_plant_y_speed *= -1;
-    Actors[param_1].piranha_plant_move_flag += 1;
+  if (actor->piranha_plant_move_flag == 0) {
+    actor->piranha_plant_y_speed *= -1;
+    actor->piranha_plant_move_flag += 1;
   }
 
   if (TimerControl == 0) {
-    u8 bVar3 = Actors[param_1].piranha_plant_up_y;
-    if (Actors[param_1].piranha_plant_y_speed < 0) {
-      bVar3 = Actors[param_1].piranha_plant_down_y;
+    u8 bVar3 = actor->piranha_plant_up_y;
+    if (actor->piranha_plant_y_speed < 0) {
+      bVar3 = actor->piranha_plant_down_y;
     }
 
-    add_low_wraparound(&Actors[param_1].y,
-                       Actors[param_1].piranha_plant_y_speed);
+    add_low_wraparound(&actor->y,
+                       actor->piranha_plant_y_speed);
 
-    if ((Actors[param_1].y & 0xff) == bVar3) {
-      Actors[param_1].piranha_plant_move_flag = 0;
-      Actors[param_1].frame_timer = 0x20;
+    if ((actor->y & 0xff) == bVar3) {
+      actor->piranha_plant_move_flag = 0;
+      actor->frame_timer = 0x20;
     }
   }
 }
