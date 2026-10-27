@@ -320,6 +320,40 @@ static inline void player_collides_left_clear(void) {
   Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
+static inline bool actor_is_valid(const struct SMB_actor *actor) {
+  return actor->id <= 0x3f;
+}
+
+static inline bool actor_is_enemy(const struct SMB_actor *actor) {
+  return actor->id <= A_FLYING_CHEEPCHEEP;
+}
+
+static inline bool actor_is_unknown_class(const struct SMB_actor *actor) {
+  // I'm not sure what this is
+  return actor->id >= 0x18;
+}
+
+static inline bool actor_is_even(const struct SMB_actor *actor) {
+  return (actor->id & 1) == 0;
+}
+
+static inline bool actor_is_firebar(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_8;
+}
+
+static inline bool actor_is_firebar_short(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_4;
+}
+
+static inline bool actor_is_firebar_long(const struct SMB_actor *actor) {
+  return actor->id >= A_FIREBAR_5 && actor->id <= A_FIREBAR_8;
+}
+
+static inline bool actor_is_platform_large(const struct SMB_actor *actor) {
+  return actor->id >= A_LARGEPLATFORM_BALANCE && actor->id <= A_LARGEPLATFORM_RIGHT;
+}
+
+
 
 #define ACTOR_COLLISIONBIT_PLAYER 1
 

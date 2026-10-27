@@ -5437,8 +5437,9 @@ void ProcLoopCommand(struct SMB_actor *actor) {
             return;
           }
           bVar4 = EnemyData[bVar5] & 0x3f;
-          if (is_actor_groupenemy(bVar4)) {
-            HandleGroupEnemies(bVar4);
+          if (bVar4 >= 0x37 && bVar4 <= 0x3e) {
+            // 0..7 inclusive
+            HandleGroupEnemies(bVar4 - 0x37);
             return;
           }
           if (bVar4 == A_GOOMBA && PrimaryHardMode) {
@@ -5500,10 +5501,9 @@ void CheckThreeBytes(void) {
 // SM2MAIN:8e50
 // Signature: [X] -> []
 void CheckpointEnemyID(struct SMB_actor *actor) {
-  expect(is_actor_valid(actor->id));
-  expect(!is_actor_groupenemy(actor->id));
+  expect(actor_is_valid(actor));
 
-  if (is_actor_enemy(actor->id)) {
+  if (actor_is_enemy(actor)) {
     add_low_wraparound(&actor->y, 8);
     actor->offscr_bits_masked = 1;
   }
@@ -6359,9 +6359,10 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
 
 // SMB:c71b
 // SM2MAIN:932c
-// Signature: [A] -> []
-void HandleGroupEnemies(const u8 param_1) {
-  const u8 groupenemy_data = actor_groupenemy(param_1);
+// Original signature: [A] -> []
+void HandleGroupEnemies(const u8 groupenemy_data) {
+  // Note: the groupenemy_data parameter is adjusted by the caller,
+  // instead of in this call like the original.
   u8 id;
 
   if ((groupenemy_data & 4) != 0) {
@@ -6799,7 +6800,7 @@ void RunNormalEnemies(struct SMB_actor *actor) {
 // SM2MAIN:953a
 // Signature: [X] -> []
 void EnemyMovementSubs(struct SMB_actor *actor) {
-  if (!is_actor_enemy(actor->id)) {
+  if (!actor_is_enemy(actor)) {
     jmpengine_overflow(actor->id);
     return;
   }
@@ -7453,9 +7454,9 @@ void ProcFirebar(struct SMB_actor *actor) {
 
   u8 tmp1 = actor->firebar_spin_state_high;
 
-  expect(is_actor_firebar(actor->id));
+  expect(actor_is_firebar(actor));
 
-  if (is_actor_firebar_long(actor->id)) {
+  if (actor_is_firebar_long(actor)) {
     if (tmp1 == 8 || tmp1 == 0x18) {
       tmp1 += 1;
       actor->firebar_spin_state_high = tmp1;
@@ -7473,9 +7474,9 @@ void ProcFirebar(struct SMB_actor *actor) {
 
   u8 bVar2 = FirebarCollision(sproff, Enemy_Rel_XPos, Enemy_Rel_YPos);
 
-  expect(is_actor_firebar(actor->id));
+  expect(actor_is_firebar(actor));
 
-  const u8 tmpred = is_actor_firebar_long(actor->id) ? 11 : 5;
+  const u8 tmpred = actor_is_firebar_long(actor) ? 11 : 5;
 
   for (int i = 0; i < tmpred; i++) {
     struct_r01r02r03 sVar6;
@@ -8773,7 +8774,7 @@ void FireballEnemyCollision(struct SMB_fireball *fireball) {
 
     if (!actor_is_active(other)) { continue; }
     if (actor_state_is_defeated(other)) { continue; }
-    if (is_actor_platform_large(other->id)) { continue; }
+    if (actor_is_platform_large(other)) { continue; }
     if (other->id == A_GOOMBA && actor_state_get_raw(other) >= 2) { continue; }
     if (other->offscr_bits_masked != 0) { continue; }
 
@@ -8834,7 +8835,7 @@ void HandleEnemyFBallCol(struct SMB_actor *actor) {
     return;
   }
 
-  if (is_actor_enemy(actor->id)) {
+  if (actor_is_enemy(actor)) {
     ShellOrBlockDefeat(actor);
   }
 }
@@ -9042,7 +9043,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
 #endif
 
   if ((actor->id != A_SPINY) && (actor->id != A_BULLET_BILL_CANNON)) {
-    if (!is_actor_enemy(actor->id)) {
+    if (!actor_is_enemy(actor)) {
       InjurePlayer();
       return;
     }
@@ -9076,7 +9077,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     }
   }
 
-  expect(is_actor_enemy(actor->id) || actor->id == A_BULLET_BILL_CANNON);
+  expect(actor_is_enemy(actor) || actor->id == A_BULLET_BILL_CANNON);
 
   if (StompTimer == 0) {
     bool cond1 = false;
@@ -9199,7 +9200,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
       SetBounce(actor);
 #endif
 
-      actor->id = is_actor_even(actor->id) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE;
+      actor->id = actor_is_even(actor) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE;
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       SetupFloateyNumber(3, actor);
       // Inlined: InitVStf
@@ -9301,7 +9302,7 @@ void SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor) {
 
 
 static inline bool EnemiesCollision_condition(const struct SMB_actor *actor) {
-  if (!is_actor_enemy(actor->id)) { return true; }
+  if (!actor_is_enemy(actor)) { return true; }
   if (actor->id == A_LAKITU) { return true; }
   if (actor->id == A_PIRANHA_PLANT) { return true; }
 
@@ -10202,7 +10203,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     set_metatile(sVar6.mt_x, sVar6.mt_y, MT_0);
 #endif
 
-    const bool is_enemy = is_actor_enemy(actor->id);
+    const bool is_enemy = actor_is_enemy(actor);
 
     if (is_enemy) {
       if (actor->id == A_GOOMBA) {
@@ -11140,7 +11141,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   expect(BowserGfxFlag == 0);
 
-  expect(is_actor_enemy(actor->id) || actor->id == A_JUMPSPRING || actor->id == A_BULLET_BILL_CANNON || actor->id == A_RETAINER);
+  expect(actor_is_enemy(actor) || actor->id == A_JUMPSPRING || actor->id == A_BULLET_BILL_CANNON || actor->id == A_RETAINER);
 
   // Note: actor->sprattrib is always 0 for EnemyGfxHandler.
   // RunNormalEnemies sets this to 0 right before calling EnemyGfxHandler. The other non-enemy actor types never assign it to non-zero.
