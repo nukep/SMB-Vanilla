@@ -173,10 +173,10 @@ static void imposegravity_player(const bool do_subtract, const u8 add_by, const 
   );
 }
 
-static void imposegravity_enemy(const u8 idx, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
+static void imposegravity_enemy(struct SMB_actor *actor, const bool do_subtract, const u8 add_by, const u8 sub_by, const i8 q) {
   add_gravity_helper(
-    &Actors[idx].y, &Actors[idx].y_frac,
-    &Actors[idx].y_speed, &Actors[idx].y_speed_frac,
+    &actor->y, &actor->y_frac,
+    &actor->y_speed, &actor->y_speed_frac,
     do_subtract, add_by, sub_by, q
   );
 }
@@ -4197,7 +4197,9 @@ void JumpspringHandler(const u8 objoff) {
   }
 
   RelativeEnemyPosition(&Actors[objoff]);
-  EnemyGfxHandler(objoff);
+  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+  expect(objoff < 0xeb - 0xcf);
+  EnemyGfxHandler(&Actors[objoff]);
   OffscreenBoundsCheck(objoff);
   if ((JumpspringAnimCtrl != 0) && (JumpspringTimer == 0)) {
     JumpspringTimer = 4;
@@ -4398,15 +4400,17 @@ void BulletBillHandler(const u8 objoff) {
       Square2SoundQueue = SOUND_SQ2_KABOOM;
     }
     if (actor_state_is_defeated(&Actors[objoff])) {
-      MoveD_EnemyVertically(objoff);
+      MoveD_EnemyVertically(&Actors[objoff]);
     }
-    MoveEnemyHorizontally(objoff);
+    MoveEnemyHorizontally(&Actors[objoff]);
   }
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
-  EnemyGfxHandler(objoff);
+  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+  expect(objoff < 0xeb - 0xcf);
+  EnemyGfxHandler(&Actors[objoff]);
 }
 
 
@@ -5163,17 +5167,17 @@ void BlockObjMT_Updater(void) {
 // SMB:bf02
 // SM2MAIN:8ad3
 // Signature: [X] -> [A]
-i8 MoveEnemyHorizontally(const u8 param_1) {
+i8 MoveEnemyHorizontally(struct SMB_actor *actor) {
   // Inlined: MoveObjectHorizontally
 
-  const u8 old_x = Actors[param_1].x & 0xff;
+  const u8 old_x = actor->x & 0xff;
 
-  const i32 speed_16 = Actors[param_1].x_speed * 16;
+  const i32 speed_16 = actor->x_speed * 16;
 
-  add_16_8_frac_2(&Actors[param_1].x, &Actors[param_1].x_frac,
+  add_16_8_frac_2(&actor->x, &actor->x_frac,
                   speed_16);
 
-  return (Actors[param_1].x & 0xff) - old_x;
+  return (actor->x & 0xff) - old_x;
 }
 
 
@@ -5212,19 +5216,19 @@ void MovePlayerVertically(void) {
 // SMB:bf63
 // SM2MAIN:8b34
 // Signature: [X] -> []
-void MoveD_EnemyVertically(const u8 objoff) {
-  if (actor_state_get_raw(&Actors[objoff]) == ACTOR_STATE_SPINY_EGG) {
-    expect_weak(actor_is(&Actors[objoff], A_SPINY));
+void MoveD_EnemyVertically(struct SMB_actor *actor) {
+  if (actor_state_get_raw(actor) == ACTOR_STATE_SPINY_EGG) {
+    expect_weak(actor_is(actor, A_SPINY));
 
     // Inlined: SetXMoveAmt
-    // Inlined: ImposeGravitySprObj
-    imposegravity_enemy(objoff, 0, 0x20, 0, 3);
+    // Inlined: ImposeGravitSprObj
+    imposegravity_enemy(actor, 0, 0x20, 0, 3);
     return;
   }
 
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0x3d, 0, 3);
+  imposegravity_enemy(actor, 0, 0x3d, 0, 3);
 }
 
 
@@ -5232,7 +5236,7 @@ void MoveD_EnemyVertically(const u8 objoff) {
 // SM2MAIN:8b41
 // Signature: [X] -> []
 void MoveRedPTroopaDown(const u8 objoff) {
-  imposegravity_enemy(objoff, 0, 3, 6, 2);
+  imposegravity_enemy(&Actors[objoff], 0, 3, 6, 2);
 }
 
 
@@ -5240,7 +5244,7 @@ void MoveRedPTroopaDown(const u8 objoff) {
 // SM2MAIN:8b46
 // Signature: [X] -> []
 void MoveRedPTroopaUp(const u8 objoff) {
-  imposegravity_enemy(objoff, 1, 3, 6, 2);
+  imposegravity_enemy(&Actors[objoff], 1, 3, 6, 2);
 }
 
 
@@ -5250,7 +5254,7 @@ void MoveRedPTroopaUp(const u8 objoff) {
 void MoveEnemySlowVert(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0xf, 0, 2);
+  imposegravity_enemy(&Actors[objoff], 0, 0xf, 0, 2);
 }
 
 
@@ -5260,7 +5264,7 @@ void MoveEnemySlowVert(const u8 objoff) {
 void MoveJ_EnemyVertically(const u8 objoff) {
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0x1c, 0, 3);
+  imposegravity_enemy(&Actors[objoff], 0, 0x1c, 0, 3);
 }
 
 
@@ -5269,7 +5273,7 @@ void MoveJ_EnemyVertically(const u8 objoff) {
 // Signature: [X] -> []
 void MovePlatformDown(const u8 objoff) {
   const u8 bVar1 = actor_is(&Actors[objoff], A_LARGEPLATFORM_DROP) ? 9 : 5;
-  imposegravity_enemy(objoff, 0, bVar1, 10, 3);
+  imposegravity_enemy(&Actors[objoff], 0, bVar1, 10, 3);
 }
 
 
@@ -5278,7 +5282,7 @@ void MovePlatformDown(const u8 objoff) {
 // Signature: [X] -> []
 void MovePlatformUp(const u8 objoff) {
   const u8 bVar1 = actor_is(&Actors[objoff], A_LARGEPLATFORM_DROP) ? 9 : 5;
-  imposegravity_enemy(objoff, 1, bVar1, 10, 3);
+  imposegravity_enemy(&Actors[objoff], 1, bVar1, 10, 3);
 }
 
 
@@ -6785,7 +6789,9 @@ void RunEnemyObjectsCore(const u8 objoff) {
 void RunRetainerObj(const u8 objoff) {
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  EnemyGfxHandler(objoff);
+  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+  expect(objoff < 0xeb - 0xcf);
+  EnemyGfxHandler(&Actors[objoff]);
 }
 
 
@@ -6796,7 +6802,9 @@ void RunNormalEnemies(const u8 objoff) {
   Actors[objoff].sprattrib = 0;
   GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  EnemyGfxHandler(objoff);
+  // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+  expect(objoff < 0xeb - 0xcf);
+  EnemyGfxHandler(&Actors[objoff]);
   GetEnemyBoundBox(&Actors[objoff]);
 
   EnemyToBGCollisionDet(objoff);
@@ -7188,11 +7196,11 @@ void MoveNormalEnemy(const u8 objoff) {
 
   // FallE
   if (fall_e) {
-    MoveD_EnemyVertically(objoff);
+    MoveD_EnemyVertically(&Actors[objoff]);
 
     if (actor_state_get_raw_unchecked(&Actors[objoff]) == ACTOR_STATE_STUN) {
       // MEHor
-      MoveEnemyHorizontally(objoff);
+      MoveEnemyHorizontally(&Actors[objoff]);
       return;
     }
 
@@ -7209,7 +7217,7 @@ void MoveNormalEnemy(const u8 objoff) {
     Actors[objoff].x_speed += bVar2 == 0 ? 0 : 24;
   }
 
-  MoveEnemyHorizontally(objoff);
+  MoveEnemyHorizontally(&Actors[objoff]);
 
   Actors[objoff].x_speed = old_enemy_speed;
 }
@@ -7219,8 +7227,8 @@ void MoveNormalEnemy(const u8 objoff) {
 // SM2MAIN:971a
 // Signature: [X] -> []
 void MoveDefeatedEnemy(const u8 objoff) {
-  MoveD_EnemyVertically(objoff);
-  MoveEnemyHorizontally(objoff);
+  MoveD_EnemyVertically(&Actors[objoff]);
+  MoveEnemyHorizontally(&Actors[objoff]);
 }
 
 
@@ -7229,7 +7237,7 @@ void MoveDefeatedEnemy(const u8 objoff) {
 // Signature: [X] -> []
 void MoveJumpingEnemy(const u8 objoff) {
   MoveJ_EnemyVertically(objoff);
-  MoveEnemyHorizontally(objoff);
+  MoveEnemyHorizontally(&Actors[objoff]);
 }
 
 
@@ -7249,10 +7257,10 @@ void ProcMoveRedPTroopa(const u8 objoff) {
 
   if (Actors[objoff].redptroopa_center_y <= (Actors[objoff].y & 0xff)) {
     // Move up
-    imposegravity_enemy(objoff, 1, 3, 6, 2);
+    imposegravity_enemy(&Actors[objoff], 1, 3, 6, 2);
   } else {
     // Move down
-    imposegravity_enemy(objoff, 0, 3, 6, 2);
+    imposegravity_enemy(&Actors[objoff], 0, 3, 6, 2);
   }
 }
 
@@ -7307,7 +7315,7 @@ i8 MoveWithXMCntrs(const u8 objoff) {
     Actors[objoff].moving_dir = DIR_LEFT;
   }
 
-  const i8 sVar2 = MoveEnemyHorizontally(objoff);
+  const i8 sVar2 = MoveEnemyHorizontally(&Actors[objoff]);
   Actors[objoff].xmove_secondary_counter = bStack0000;
   return sVar2;
 }
@@ -7396,7 +7404,7 @@ void MoveBulletBill(const u8 objoff) {
     MoveJ_EnemyVertically(objoff);
   } else {
     Actors[objoff].x_speed = -0x18;
-    MoveEnemyHorizontally(objoff);
+    MoveEnemyHorizontally(&Actors[objoff]);
   }
 }
 
@@ -7633,10 +7641,10 @@ void MoveFlyingCheepCheep(const u8 objoff) {
     -8, -96, 112, -67, 0, 32, 32, 32, 0, 0, -75, 30, 41, 32, -16, 8
   };
 
-  MoveEnemyHorizontally(objoff);
+  MoveEnemyHorizontally(&Actors[objoff]);
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0xd, 0, 5);
+  imposegravity_enemy(&Actors[objoff], 0, 0xd, 0, 5);
   u8 bVar3 = ((u8) Actors[objoff].y_speed_frac >> 4) & 0xf;
 
   i8 bVar1 = (Actors[objoff].y & 0xff) - ypos_sub_lookup[bVar3];
@@ -7662,7 +7670,7 @@ void MoveFlyingCheepCheep(const u8 objoff) {
 // Signature: [X] -> []
 void MoveLakitu(const u8 objoff) {
   if (actor_state_is_defeated(&Actors[objoff])) {
-    MoveD_EnemyVertically(objoff);
+    MoveD_EnemyVertically(&Actors[objoff]);
     return;
   }
 
@@ -7684,7 +7692,7 @@ void MoveLakitu(const u8 objoff) {
     Actors[objoff].moving_dir = DIR_LEFT;
   }
 
-  MoveEnemyHorizontally(objoff);
+  MoveEnemyHorizontally(&Actors[objoff]);
 }
 
 
@@ -8528,10 +8536,10 @@ void PlatformFall(const u8 objoff, const u8 param_2) {
   // Inlined: MoveFallingPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0x20, 0, 3);
+  imposegravity_enemy(&Actors[objoff], 0, 0x20, 0, 3);
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(param_2, 0, 0x20, 0, 3);
+  imposegravity_enemy(&Actors[param_2], 0, 0x20, 0, 3);
 
   if (Actors[objoff].platform_collision_flag < 0x80) {
     PositionPlayerOnVPlat(Actors[objoff].platform_collision_flag);
@@ -8607,7 +8615,7 @@ void DropPlatform(const u8 objoff) {
   // Inlined: MoveDropPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(objoff, 0, 0x7f, 0, 2);
+  imposegravity_enemy(&Actors[objoff], 0, 0x7f, 0, 2);
   PositionPlayerOnVPlat(objoff);
 }
 
@@ -8616,7 +8624,7 @@ void DropPlatform(const u8 objoff) {
 // SM2MAIN:a277
 // Signature: [X] -> []
 void RightPlatform(const u8 objoff) {
-  const i8 sVar2 = MoveEnemyHorizontally(objoff);
+  const i8 sVar2 = MoveEnemyHorizontally(&Actors[objoff]);
   if (Actors[objoff].platform_collision_flag < 0x80) {
     Actors[objoff].x_speed = 0x10;
     PositionPlayerOnHPlat(objoff, sVar2);
@@ -11093,7 +11101,7 @@ void DrawPowerUp(const u8 objoff) {
     SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
   }
 
-  SprObjectOffscrChk(objoff);
+  SprObjectOffscrChk(&Actors[objoff]);
 }
 
 
@@ -11166,7 +11174,7 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
 // SMB:e87d
 // SM2MAIN:b52c
 // Signature: [X] -> []
-void EnemyGfxHandler(const u8 objoff) {
+void EnemyGfxHandler(struct SMB_actor *actor) {
   // Renders the actor to tiles.
   // This is heavily refactored and doesn't closely resemble the original machine code.
   //
@@ -11177,21 +11185,18 @@ void EnemyGfxHandler(const u8 objoff) {
 
   expect(BowserGfxFlag == 0);
 
-  // right before any array reads could access writes we optimized away
-  expect(objoff < 0xeb - 0xcf);
-
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+  const u8 actor_id = actor_get_id(actor);
 
   expect(is_actor_enemy(actor_id) || actor_id == A_JUMPSPRING || actor_id == A_BULLET_BILL_CANNON || actor_id == A_RETAINER);
 
-  // Note: Actors[objoff].sprattrib is always 0 for EnemyGfxHandler.
+  // Note: actor->sprattrib is always 0 for EnemyGfxHandler.
   // RunNormalEnemies sets this to 0 right before calling EnemyGfxHandler. The other non-enemy actor types never assign it to non-zero.
   // The intent of this variable is to draw sprites behind nametable tiles (with an attribute value of 0x20).
   // The use of this array is mostly residual, and is only meaningfully used in DrawPowerUp.
-  expect_weak(Actors[objoff].sprattrib == 0);
+  expect_weak(actor->sprattrib == 0);
 
   if (actor_id == A_PIRANHA_PLANT) {
-    if ((Actors[objoff].piranha_plant_y_speed >= 0) && (Actors[objoff].frame_timer != 0)) {
+    if ((actor->piranha_plant_y_speed >= 0) && (actor->frame_timer != 0)) {
       return;
     }
   }
@@ -11200,19 +11205,19 @@ void EnemyGfxHandler(const u8 objoff) {
   rEF = actor_id;
 
   const u8 xpos = Enemy_Rel_XPos;
-  u8 ypos = (Actors[objoff].y & 0xff);
+  u8 ypos = (actor->y & 0xff);
 
-  const u8 sproff = Actors[objoff].sprdata_offset;
-  const u8 interval_timer = Actors[objoff].interval_timer;
-  const u8 enemy_state = actor_state_get_raw(&Actors[objoff]);
+  const u8 sproff = actor->sprdata_offset;
+  const u8 interval_timer = actor->interval_timer;
+  const u8 enemy_state = actor_state_get_raw(actor);
   const u8 st = enemy_state & 0x1f;
 
   const bool st_normallike = st == ACTOR_STATE_NORMAL || st == ACTOR_STATE_FALLING;
 
-  const bool is_defeated = actor_state_is_defeated(&Actors[objoff]);
-  const bool is_kicked = actor_state_is_kicked(&Actors[objoff]);
+  const bool is_defeated = actor_state_is_defeated(actor);
+  const bool is_kicked = actor_state_is_kicked(actor);
 
-  bool flip_horz = (Actors[objoff].moving_dir & 2) != 0;
+  bool flip_horz = (actor->moving_dir & 2) != 0;
 
   bool draw_behind = false;
 
@@ -11454,12 +11459,12 @@ void EnemyGfxHandler(const u8 objoff) {
 
     expect_weak(st != ACTOR_STATE_STOMPED);
 
-    if (actor_state_is_hammerbro_throw(&Actors[objoff])) {
+    if (actor_state_is_hammerbro_throw(actor)) {
         tableoff = TOFF_HAMMER_BRO_3;
         next_tableoff = TOFF_HAMMER_BRO_4;
     }
 
-    if (enemy_state == 0 || actor_state_is_hammerbro_throw(&Actors[objoff])) {
+    if (enemy_state == 0 || actor_state_is_hammerbro_throw(actor)) {
       if (cond1) {
         if ((FrameCounter & 0x8) == 0) {
           tableoff = next_tableoff;
@@ -11525,7 +11530,7 @@ void EnemyGfxHandler(const u8 objoff) {
     tableoff = TOFF_BULLET_BILL;
 
     ypos -= 1;
-    draw_behind = Actors[objoff].frame_timer != 0;
+    draw_behind = actor->frame_timer != 0;
 
     flip_vert = false;
 
@@ -11554,7 +11559,7 @@ void EnemyGfxHandler(const u8 objoff) {
 
     mirror_horz = true;
 
-    if (Actors[objoff].y_speed >= 0) {
+    if (actor->y_speed >= 0) {
       flip_vert = true;
     }
 
@@ -11730,7 +11735,7 @@ void EnemyGfxHandler(const u8 objoff) {
     break;
   }
 
-  SprObjectOffscrChk(objoff);
+  SprObjectOffscrChk(actor);
 }
 
 static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
@@ -11784,19 +11789,19 @@ static void EnemyGfxHandler_bowser(const u8 objoff, const u8 bowser_gfx_flag) {
 
   draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
 
-  SprObjectOffscrChk(objoff);
+  SprObjectOffscrChk(&Actors[objoff]);
 }
 
 
 // SMB:eb64
 // SM2MAIN:b83f
 // Signature: [r08] -> []
-void SprObjectOffscrChk(const u8 objoff) {
+void SprObjectOffscrChk(struct SMB_actor *actor) {
   const u8 original_bits = Enemy_OffscreenBits;
 
   if ((original_bits & 4) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 1);
+    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 1);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
@@ -11804,7 +11809,7 @@ void SprObjectOffscrChk(const u8 objoff) {
 
   if ((original_bits & 8) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = Actors[objoff].sprdata_offset;
+    const u8 offset = actor->sprdata_offset;
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
@@ -11812,26 +11817,26 @@ void SprObjectOffscrChk(const u8 objoff) {
 
   if ((original_bits & 0x20) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 4);
+    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 4);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x40) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(Actors[objoff].sprdata_offset, 2);
+    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 2);
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x80) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = Actors[objoff].sprdata_offset;
+    const u8 offset = actor->sprdata_offset;
     SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
 
-    if (!actor_is(&Actors[objoff], A_PODOBOO) && ((Actors[objoff].y >> 8) == 2)) {
-      EraseEnemyObject(&Actors[objoff]);
+    if (!actor_is(actor, A_PODOBOO) && ((actor->y >> 8) == 2)) {
+      EraseEnemyObject(actor);
     }
   }
 }

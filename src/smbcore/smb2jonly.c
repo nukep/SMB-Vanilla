@@ -1297,7 +1297,9 @@ void MushroomRetainersForW8(void) {
       set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
       Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
       WorldNumber = 0;
-      EnemyGfxHandler(0);
+      // Note: This check might not be needed. Here because EnemyGfxHandler assumes it's true.
+      expect(0 < 0xeb - 0xcf);
+      EnemyGfxHandler(&Actors[0]);
     }
   } while (BlueColorOfs -= 1, BlueColorOfs != 0);
   BlueColorOfs = bVar1;

@@ -364,7 +364,7 @@ void smb1_BlockObjectsCore(struct SMB_block *block);
 void smb1_BlockObjMT_Updater(void);
 #define BlockObjMT_Updater smb1_BlockObjMT_Updater
 
-i8 smb1_MoveEnemyHorizontally(u8 param_1);
+i8 smb1_MoveEnemyHorizontally(struct SMB_actor *actor);
 #define MoveEnemyHorizontally smb1_MoveEnemyHorizontally
 
 i8 smb1_MovePlayerHorizontally(void);
@@ -373,7 +373,7 @@ i8 smb1_MovePlayerHorizontally(void);
 void smb1_MovePlayerVertically(void);
 #define MovePlayerVertically smb1_MovePlayerVertically
 
-void smb1_MoveD_EnemyVertically(u8 param_1);
+void smb1_MoveD_EnemyVertically(struct SMB_actor *actor);
 #define MoveD_EnemyVertically smb1_MoveD_EnemyVertically
 
 void smb1_MoveRedPTroopaDown(u8 param_1);
@@ -874,10 +874,10 @@ void smb1_JCoinGfxHandler(struct SMB_misc *misc);
 void smb1_DrawPowerUp(u8 objoff);
 #define DrawPowerUp smb1_DrawPowerUp
 
-void smb1_EnemyGfxHandler(u8 param_1);
+void smb1_EnemyGfxHandler(struct SMB_actor *actor);
 #define EnemyGfxHandler smb1_EnemyGfxHandler
 
-void smb1_SprObjectOffscrChk(u8 objoff);
+void smb1_SprObjectOffscrChk(struct SMB_actor *actor);
 #define SprObjectOffscrChk smb1_SprObjectOffscrChk
 
 void smb1_DrawBlock(const struct SMB_block *block);

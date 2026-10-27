@@ -360,7 +360,7 @@ void smb2j_BlockObjectsCore(struct SMB_block *block);
 void smb2j_BlockObjMT_Updater(void);
 #define BlockObjMT_Updater smb2j_BlockObjMT_Updater
 
-i8 smb2j_MoveEnemyHorizontally(u8 param_1);
+i8 smb2j_MoveEnemyHorizontally(struct SMB_actor *actor);
 #define MoveEnemyHorizontally smb2j_MoveEnemyHorizontally
 
 i8 smb2j_MovePlayerHorizontally(void);
@@ -369,7 +369,7 @@ i8 smb2j_MovePlayerHorizontally(void);
 void smb2j_MovePlayerVertically(void);
 #define MovePlayerVertically smb2j_MovePlayerVertically
 
-void smb2j_MoveD_EnemyVertically(u8 param_1);
+void smb2j_MoveD_EnemyVertically(struct SMB_actor *actor);
 #define MoveD_EnemyVertically smb2j_MoveD_EnemyVertically
 
 void smb2j_MoveRedPTroopaDown(u8 param_1);
@@ -873,10 +873,10 @@ void smb2j_JCoinGfxHandler(struct SMB_misc *misc);
 void smb2j_DrawPowerUp(u8 objoff);
 #define DrawPowerUp smb2j_DrawPowerUp
 
-void smb2j_EnemyGfxHandler(u8 param_1);
+void smb2j_EnemyGfxHandler(struct SMB_actor *actor);
 #define EnemyGfxHandler smb2j_EnemyGfxHandler
 
-void smb2j_SprObjectOffscrChk(u8 objoff);
+void smb2j_SprObjectOffscrChk(struct SMB_actor *actor);
 #define SprObjectOffscrChk smb2j_SprObjectOffscrChk
 
 void smb2j_DrawBlock(const struct SMB_block *block);

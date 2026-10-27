@@ -67,3 +67,11 @@ gv:s/&Actors\[y\]/actor/g
 macro w: make coccinelle patch. depends on window layout.
 5'ajVGdo- x(actor)kb+ x(&Actors[actor]):wp
 
+
+Next ones:
+
+imposegravity_enemy
+MoveD_EnemyVertically(objoff);
+MoveEnemyHorizontally(objoff);
+EnemyGfxHandler(objoff);
+  SprObjectOffscrChk
