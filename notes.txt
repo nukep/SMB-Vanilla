@@ -27,3 +27,13 @@ maybe inline actor_get_id
 The actor_collisionbit logic might rely on the actor index.
 The collision_bits field is semantically a set.
 
+Converting the actor offsets is a bit more heavy handed.
+So I'll create a `self_idx` field in SMB_actor, to gradually port stuff over as it's tested.
+... or actually I'll hold off on that for now.
+
+I'll start from the "leaf" functions first.
+
+EraseEnemyObject(objoff);
+RelativeEnemyPosition(objoff);
+GetEnemyBoundBox(objoff);
+GetEnemyOffscreenBits(objoff);

@@ -543,7 +543,7 @@ void smb2j_RunLargePlatform(u8 param_1);
 void smb2j_LargePlatformSubroutines(u8 param_1);
 #define LargePlatformSubroutines smb2j_LargePlatformSubroutines
 
-void smb2j_EraseEnemyObject(u8 param_1);
+void smb2j_EraseEnemyObject(struct SMB_actor *actor);
 #define EraseEnemyObject smb2j_EraseEnemyObject
 
 void smb2j_MovePodoboo(u8 param_1);
@@ -921,7 +921,7 @@ void smb2j_RelativeFireballPosition(const struct SMB_fireball *fireball);
 void smb2j_RelativeMiscPosition(const struct SMB_misc *misc);
 #define RelativeMiscPosition smb2j_RelativeMiscPosition
 
-void smb2j_RelativeEnemyPosition(u8 param_1);
+void smb2j_RelativeEnemyPosition(const struct SMB_actor *actor);
 #define RelativeEnemyPosition smb2j_RelativeEnemyPosition
 
 void smb2j_RelativeBlockPosition(const struct SMB_block *block);

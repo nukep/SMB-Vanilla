@@ -547,7 +547,7 @@ void smb1_RunLargePlatform(u8 param_1);
 void smb1_LargePlatformSubroutines(u8 param_1);
 #define LargePlatformSubroutines smb1_LargePlatformSubroutines
 
-void smb1_EraseEnemyObject(u8 param_1);
+void smb1_EraseEnemyObject(struct SMB_actor *actor);
 #define EraseEnemyObject smb1_EraseEnemyObject
 
 void smb1_MovePodoboo(u8 param_1);
@@ -922,7 +922,7 @@ void smb1_RelativeFireballPosition(const struct SMB_fireball *fireball);
 void smb1_RelativeMiscPosition(const struct SMB_misc *misc);
 #define RelativeMiscPosition smb1_RelativeMiscPosition
 
-void smb1_RelativeEnemyPosition(u8 param_1);
+void smb1_RelativeEnemyPosition(const struct SMB_actor *actor);
 #define RelativeEnemyPosition smb1_RelativeEnemyPosition
 
 void smb1_RelativeBlockPosition(const struct SMB_block *block);

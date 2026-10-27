@@ -4055,7 +4055,7 @@ void WarpZoneObject(const u8 objoff) {
 #endif
 
   ScrollLock = 0;
-  EraseEnemyObject(objoff);
+  EraseEnemyObject(&Actors[objoff]);
 }
 
 
@@ -4153,7 +4153,7 @@ void FlagpoleRoutine(void) {
     }
   }
   GetEnemyOffscreenBits(5);
-  RelativeEnemyPosition(5);
+  RelativeEnemyPosition(&Actors[5]);
   FlagpoleGfxHandler(5);
 }
 
@@ -4196,7 +4196,7 @@ void JumpspringHandler(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler(objoff);
   OffscreenBoundsCheck(objoff);
   if ((JumpspringAnimCtrl != 0) && (JumpspringTimer == 0)) {
@@ -4262,7 +4262,7 @@ void VineObjectHandler(const u8 objoff) {
   }
 
   if (VineHeight >= 8) {
-    RelativeEnemyPosition(5);
+    RelativeEnemyPosition(&Actors[5]);
     GetEnemyOffscreenBits(objoff);
 
     DrawVine(0);
@@ -4272,9 +4272,9 @@ void VineObjectHandler(const u8 objoff) {
 
     if ((Enemy_OffscreenBits & 0xc) != 0) {
       if (VineFlagOffset == 2) {
-        EraseEnemyObject(VineObjOffset[1]);
+        EraseEnemyObject(&Actors[VineObjOffset[1]]);
       }
-      EraseEnemyObject(VineObjOffset[0]);
+      EraseEnemyObject(&Actors[VineObjOffset[0]]);
 
       // NES note: these are set to 0 because EraseEnemyObject always set the A register to 0
       VineHeight = 0;
@@ -4375,7 +4375,7 @@ void BulletBillHandler(const u8 objoff) {
   if (TimerControl == 0) {
     if (actor_state_get_raw(&Actors[objoff]) == ACTOR_STATE_NORMAL) {
       if ((Enemy_OffscreenBits & 0xc) == 0xc) {
-        EraseEnemyObject(objoff);
+        EraseEnemyObject(&Actors[objoff]);
         return;
       }
 
@@ -4390,7 +4390,7 @@ void BulletBillHandler(const u8 objoff) {
       }
 
       if ((u8)(sVar2.r00 + 0x28 + sVar2.c) < 0x50) {
-        EraseEnemyObject(objoff);
+        EraseEnemyObject(&Actors[objoff]);
         return;
       }
       actor_state_set_raw(&Actors[objoff], ACTOR_STATE_BULLETBILL_FIRING);
@@ -4403,7 +4403,7 @@ void BulletBillHandler(const u8 objoff) {
     MoveEnemyHorizontally(objoff);
   }
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(objoff);
   PlayerEnemyCollision(objoff);
   EnemyGfxHandler(objoff);
@@ -4750,7 +4750,7 @@ void PowerUpObjHandler(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyOffscreenBits(objoff);
   GetEnemyBoundBox(objoff);
   DrawPowerUp(objoff);
@@ -5898,7 +5898,7 @@ void InitLakitu(const u8 objoff) {
   if (EnemyFrenzyBuffer == 0) {
     SetupLakitu(objoff);
   } else {
-    EraseEnemyObject(objoff);
+    EraseEnemyObject(&Actors[objoff]);
   }
 }
 
@@ -6784,7 +6784,7 @@ void RunEnemyObjectsCore(const u8 objoff) {
 // Signature: [X] -> []
 void RunRetainerObj(const u8 objoff) {
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler(objoff);
 }
 
@@ -6795,7 +6795,7 @@ void RunRetainerObj(const u8 objoff) {
 void RunNormalEnemies(const u8 objoff) {
   Actors[objoff].sprattrib = 0;
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler(objoff);
   GetEnemyBoundBox(objoff);
 
@@ -6918,7 +6918,7 @@ void EnemyMovementSubs(const u8 objoff) {
 void RunBowserFlame(const u8 objoff) {
   ProcBowserFlame(objoff);
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   GetEnemyBoundBox(objoff);
   PlayerEnemyCollision(objoff);
   OffscreenBoundsCheck(objoff);
@@ -6939,10 +6939,10 @@ void RunFirebarObj(const u8 objoff) {
 // Signature: [X] -> []
 void RunSmallPlatform(const u8 objoff) {
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   SmallPlatformBoundBox(objoff);
   SmallPlatformCollision(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   DrawSmallPlatform(objoff);
   MoveSmallPlatform(objoff);
   OffscreenBoundsCheck(objoff);
@@ -6954,13 +6954,13 @@ void RunSmallPlatform(const u8 objoff) {
 // Signature: [X] -> []
 void RunLargePlatform(const u8 objoff) {
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   LargePlatformBoundBox(objoff);
   LargePlatformCollision(objoff);
   if (TimerControl == 0) {
     LargePlatformSubroutines(objoff);
   }
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   DrawLargePlatform(objoff);
   OffscreenBoundsCheck(objoff);
 }
@@ -7009,15 +7009,15 @@ void LargePlatformSubroutines(const u8 objoff) {
 // SMB:c998
 // SM2MAIN:95cd
 // Signature: [X] -> []
-void EraseEnemyObject(const u8 param_1) {
-  actor_set_id(&Actors[param_1], A_GREEN_KOOPA);
-  actor_deactivate(&Actors[param_1]);
-  actor_state_set_raw(&Actors[param_1], 0);
-  Actors[param_1].floateynum_control = 0;
-  Actors[param_1].interval_timer = 0;
-  Actors[param_1].shell_chain_counter = 0;
-  Actors[param_1].sprattrib = 0;
-  Actors[param_1].frame_timer = 0;
+void EraseEnemyObject(struct SMB_actor *actor) {
+  actor_set_id(actor, A_GREEN_KOOPA);
+  actor_deactivate(actor);
+  actor_state_set_raw(actor, 0);
+  actor->floateynum_control = 0;
+  actor->interval_timer = 0;
+  actor->shell_chain_counter = 0;
+  actor->sprattrib = 0;
+  actor->frame_timer = 0;
 
   // NES note: the A register is set to 0 here.
   // VineObjectHandler uses it
@@ -7178,7 +7178,7 @@ void MoveNormalEnemy(const u8 objoff) {
         return;
       }
       if ((Actors[objoff].interval_timer == 0xe) && actor_is(&Actors[objoff], A_GOOMBA)) {
-        EraseEnemyObject(objoff);
+        EraseEnemyObject(&Actors[objoff]);
       }
       return;
     }
@@ -7480,7 +7480,7 @@ void ProcFirebar(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   // NES note: There's normally a call to GetFirebarPosition right after RelativeEnemyPosition,
   // but it does nothing. The results are unused.
   // This port omits it.
@@ -7927,7 +7927,7 @@ ChkFireB:
 // Signature: [] -> []
 void KillAllEnemies(void) {
   for (int i = 0; i < 5; i++) {
-    EraseEnemyObject(i);
+    EraseEnemyObject(&Actors[i]);
   }
 
   EnemyFrenzyBuffer = 0;
@@ -7954,7 +7954,7 @@ void BowserGfxHandler(const u8 objoff) {
 
   // Inlined: RunRetainerObj
   GetEnemyOffscreenBits(objoff);
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler_bowser(objoff, 1);
 
   if (actor_state_is_bowser_normal(&Actors[objoff])) {
@@ -7975,7 +7975,7 @@ void BowserGfxHandler(const u8 objoff) {
   actor_set_id(&Actors[dup_objoff], A_BOWSER);
 
   GetEnemyOffscreenBits(dup_objoff);
-  RelativeEnemyPosition(dup_objoff);
+  RelativeEnemyPosition(&Actors[dup_objoff]);
   EnemyGfxHandler_bowser(dup_objoff, 2);
 
   if (actor_state_is_bowser_normal(&Actors[dup_objoff])) {
@@ -8019,7 +8019,7 @@ void ProcBowserFlame(const u8 objoff) {
     }
   }
 
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
 
   if (actor_state_get_raw(&Actors[objoff]) != 0) {
     return;
@@ -8074,7 +8074,7 @@ void RunFireworks(const u8 objoff) {
       return;
     }
   }
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   Fireball_Rel_YPos = Enemy_Rel_YPos;
   Fireball_Rel_XPos = Enemy_Rel_XPos;
   DrawExplosion_Fireworks(Actors[objoff].explosion_gfx_counter,
@@ -8253,7 +8253,7 @@ void DrawStarFlag(const u8 objoff) {
   static const u8 ypos_lookup[4] = { 0, 0, 8, 8 };
   static const u8 tile_lookup[4] = { STILE_FLAG_TL, STILE_FLAG_TR, STILE_FLAG_BL, STILE_FLAG_BR };
 
-  RelativeEnemyPosition(objoff);
+  RelativeEnemyPosition(&Actors[objoff]);
   const u8 bVar2 = Actors[objoff].sprdata_offset;
 
   for (int i = 0; i < 4; i++) {
@@ -8368,7 +8368,7 @@ static inline u16 SetupPlatformRope(const bool cond1, const u8 objoff) {
 // Signature: [X] -> []
 void BalancePlatform(const u8 objoff) {
   if ((Actors[objoff].y >> 8) == 3) {
-    EraseEnemyObject(objoff);
+    EraseEnemyObject(&Actors[objoff]);
     return;
   }
 
@@ -8766,7 +8766,7 @@ static inline bool offscreenboundscheck_condition(const u8 idx) {
 // Signature: [X] -> []
 void OffscreenBoundsCheck(const u8 param_1) {
   if (offscreenboundscheck_condition(param_1)) {
-    EraseEnemyObject(param_1);
+    EraseEnemyObject(&Actors[param_1]);
   }
 }
 
@@ -8824,7 +8824,7 @@ static void bowser_hit_fireball(const u8 idx, const u8 floatey_idx) {
 // SM2MAIN:a37f
 // Signature: [X+r01] -> []
 void HandleEnemyFBallCol(const u8 idx) {
-  RelativeEnemyPosition(idx);
+  RelativeEnemyPosition(&Actors[idx]);
 
   u8 idx_original;
 
@@ -8958,7 +8958,7 @@ void HandlePowerUpCollision(const u8 objoff) {
 
   // note: the caller always set X to r08
 
-  EraseEnemyObject(objoff);
+  EraseEnemyObject(&Actors[objoff]);
 
   expect(is_powerup_valid(Actors[objoff].powerup_type));
 
@@ -11835,7 +11835,7 @@ void SprObjectOffscrChk(const u8 objoff) {
     SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
 
     if (!actor_is(&Actors[objoff], A_PODOBOO) && ((Actors[objoff].y >> 8) == 2)) {
-      EraseEnemyObject(objoff);
+      EraseEnemyObject(&Actors[objoff]);
     }
   }
 }
@@ -12523,10 +12523,10 @@ void RelativeMiscPosition(const struct SMB_misc *misc) {
 // SMB:f152
 // SM2MAIN:be37
 // Signature: [X] -> []
-void RelativeEnemyPosition(const u8 param_1) {
+void RelativeEnemyPosition(const struct SMB_actor *actor) {
   // Inlined: GetObjRelativePosition
-  Enemy_Rel_YPos = (Actors[param_1].y & 0xff);
-  Enemy_Rel_XPos = (Actors[param_1].x & 0xff) - (ScreenLeft & 0xff);
+  Enemy_Rel_YPos = (actor->y & 0xff);
+  Enemy_Rel_XPos = (actor->x & 0xff) - (ScreenLeft & 0xff);
 }
 
 
