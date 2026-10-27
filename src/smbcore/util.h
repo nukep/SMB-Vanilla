@@ -16,6 +16,20 @@
 #define expect_is_bubbleoff(x) expect((x) < 3)
 #define expect_is_powerupoff(x) expect((x) == 5)
 
+static inline bool is_opermodetask_valid(void) {
+  switch (OperMode) {
+  case OM_UNK_0: return OperMode_Task < _OMT_0_NUM;
+  case OM_UNK_1: return OperMode_Task < _OMT_1_NUM;
+  case OM_UNK_2:
+#ifdef SMB2J_MODE
+    if (WorldNumber == 7) { return OperMode_Task < _OMT_2_W8SMB2J_NUM; }
+#endif
+    return OperMode_Task < _OMT_2_NUM;
+  case OM_UNK_3: return OperMode_Task < _OMT_3_NUM;
+  default: return false;
+  }
+}
+
 static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
   for (int i = 0; i < 5; i++) {
     if (!actor_is_active(&Actors[i])) {
