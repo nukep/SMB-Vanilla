@@ -6968,7 +6968,7 @@ void RunLargePlatform(const u8 objoff) {
   LargePlatformBoundBox(&Actors[objoff]);
   LargePlatformCollision(&Actors[objoff]);
   if (TimerControl == 0) {
-    LargePlatformSubroutines(objoff);
+    LargePlatformSubroutines(&Actors[objoff]);
   }
   RelativeEnemyPosition(&Actors[objoff]);
   DrawLargePlatform(&Actors[objoff]);
@@ -6979,37 +6979,36 @@ void RunLargePlatform(const u8 objoff) {
 // SMB:c982
 // SM2MAIN:95b7
 // Signature: [X] -> []
-void LargePlatformSubroutines(const u8 objoff) {
-  const u8 actor_id = actor_get_id(&Actors[objoff]);
+void LargePlatformSubroutines(struct SMB_actor *actor) {
+  const u8 actor_id = actor_get_id(actor);
   const u8 param_1 = actor_id - 0x24;
-  const u8 param_2 = objoff;
 
   if (param_1 == 0) {
-    BalancePlatform(param_2);
+    BalancePlatform(actor);
     return;
   }
   if (param_1 == 1) {
-    YMovingPlatform(param_2);
+    YMovingPlatform(actor);
     return;
   }
   if (param_1 == 2) {
-    MoveLargeLiftPlat(param_2);
+    MoveLargeLiftPlat(actor);
     return;
   }
   if (param_1 == 3) {
-    MoveLargeLiftPlat(param_2);
+    MoveLargeLiftPlat(actor);
     return;
   }
   if (param_1 == 4) {
-    XMovingPlatform(param_2);
+    XMovingPlatform(actor);
     return;
   }
   if (param_1 == 5) {
-    DropPlatform(param_2);
+    DropPlatform(actor);
     return;
   }
   if (param_1 == 6) {
-    RightPlatform(param_2);
+    RightPlatform(actor);
     return;
   }
   jmpengine_overflow(param_1);
@@ -8329,13 +8328,13 @@ void MovePiranhaPlant(const u8 objoff) {
 
 // SMB:d541
 // SM2MAIN:a17b
-static inline u16 SetupPlatformRope(const bool cond1, const u8 objoff) {
+static inline u16 SetupPlatformRope(const bool cond1, const struct SMB_actor *actor) {
   // Note: Reworked just to return a PPU address
   // Original Signature: [A, Y] -> [X, r00, r01]
 
-  const u8 ypos = (Actors[objoff].y & 0xff) + (cond1 ? 0 : 8);
+  const u8 ypos = (actor->y & 0xff) + (cond1 ? 0 : 8);
 
-  u16 xpos = Actors[objoff].x;
+  u16 xpos = actor->x;
 
   if (!SecondaryHardMode) {
     // NES note: There's a carry bug here.
@@ -8363,7 +8362,7 @@ static inline u16 SetupPlatformRope(const bool cond1, const u8 objoff) {
   //                     ^ bits 7-3 of y
   //                    ^ nametable if x is on odd page
 
-  if ((Actors[objoff].y & 0xff) >= 0xe8) {
+  if ((actor->y & 0xff) >= 0xe8) {
     // Turn off bit 6
     // Probably to prevent the address from going into the attribute table
     addr &= (u16)(~0x0040);
@@ -8376,14 +8375,16 @@ static inline u16 SetupPlatformRope(const bool cond1, const u8 objoff) {
 // SMB:d432
 // SM2MAIN:a065
 // Signature: [X] -> []
-void BalancePlatform(const u8 objoff) {
-  if ((Actors[objoff].y >> 8) == 3) {
-    EraseEnemyObject(&Actors[objoff]);
+void BalancePlatform(struct SMB_actor *actor) {
+  const u8 objoff = actor->self_idx;
+
+  if ((actor->y >> 8) == 3) {
+    EraseEnemyObject(actor);
     return;
   }
 
   // The actor state is the index of the other platform
-  const u8 idx = actor_state_get_raw(&Actors[objoff]);
+  const u8 idx = actor_state_get_raw(actor);
 
   if ((i8)idx < 0) {
     // No other platform is defined
@@ -8396,28 +8397,28 @@ void BalancePlatform(const u8 objoff) {
   }
 #endif
 
-  if (Actors[objoff].moving_dir != 0) {
-    PlatformFall(&Actors[objoff], &Actors[idx]);
+  if (actor->moving_dir != 0) {
+    PlatformFall(actor, &Actors[idx]);
     return;
   }
 
-  if ((Actors[objoff].y & 0xff) < 0x2e) {
-    if (idx != Actors[objoff].platform_collision_flag) {
-      set_16_lo(&Actors[objoff].y, 0x2f);
-      StopPlatforms(&Actors[objoff], &Actors[idx]);
+  if ((actor->y & 0xff) < 0x2e) {
+    if (idx != actor->platform_collision_flag) {
+      set_16_lo(&actor->y, 0x2f);
+      StopPlatforms(actor, &Actors[idx]);
       return;
     }
-    InitPlatformFall(&Actors[idx], &Actors[objoff]);
+    InitPlatformFall(&Actors[idx], actor);
     return;
   }
 
   if ((Actors[idx].y & 0xff) < 0x2e) {
-    if (objoff != Actors[objoff].platform_collision_flag) {
+    if (objoff != actor->platform_collision_flag) {
       set_16_lo(&Actors[idx].y, 0x2f);
-      StopPlatforms(&Actors[objoff], &Actors[idx]);
+      StopPlatforms(actor, &Actors[idx]);
       return;
     }
-    InitPlatformFall(&Actors[idx], &Actors[objoff]);
+    InitPlatformFall(&Actors[idx], actor);
     return;
   }
 
@@ -8426,15 +8427,15 @@ void BalancePlatform(const u8 objoff) {
   // 2 = down
   int platform_mode = 1;
 
-  const u8 bVar2 = Actors[objoff].platform_collision_flag;
+  const u8 bVar2 = actor->platform_collision_flag;
 
   if ((bVar2 & 0x80) == 0) {
     if (bVar2 == objoff) {
       platform_mode = 2;
     }
   } else {
-    i16 yvel = LOAD_i16(Actors[objoff].y_speed,
-                        Actors[objoff].y_speed_frac);
+    i16 yvel = LOAD_i16(actor->y_speed,
+                        actor->y_speed_frac);
     yvel += 5;
 
     if (yvel < 0) {
@@ -8445,34 +8446,34 @@ void BalancePlatform(const u8 objoff) {
     }
   }
 
-  const u8 bStack0000 = (Actors[objoff].y & 0xff);
+  const u8 bStack0000 = (actor->y & 0xff);
 
   switch (platform_mode) {
   case 0:
-    StopPlatforms(&Actors[objoff], &Actors[idx]);
+    StopPlatforms(actor, &Actors[idx]);
     break;
 
   case 1:
-    MovePlatformUp(&Actors[objoff]);
+    MovePlatformUp(actor);
     break;
 
   case 2:
-    MovePlatformDown(&Actors[objoff]);
+    MovePlatformDown(actor);
     break;
   }
 
-  expect(actor_state_get_raw(&Actors[objoff]) == idx);
+  expect(actor_state_get_raw(actor) == idx);
 
   add_low_wraparound(&Actors[idx].y,
-                     (bStack0000 - (Actors[objoff].y & 0xff)));
+                     (bStack0000 - (actor->y & 0xff)));
 
-  if ((Actors[objoff].platform_collision_flag & 0x80) == 0) {
-    PositionPlayerOnVPlat(&Actors[Actors[objoff].platform_collision_flag]);
+  if ((actor->platform_collision_flag & 0x80) == 0) {
+    PositionPlayerOnVPlat(&Actors[actor->platform_collision_flag]);
   }
 
-  const i16 yvel = LOAD_i16(Actors[objoff].y_speed,
-                            Actors[objoff].y_speed_frac);
-  const i8 yspd = Actors[objoff].y_speed;
+  const i16 yvel = LOAD_i16(actor->y_speed,
+                            actor->y_speed_frac);
+  const i8 yspd = actor->y_speed;
 
   if ((yvel != 0) && (VRAM_Buffer1_Offset < 32)) {
     // Draw or erase both ends of the platform ropes
@@ -8485,7 +8486,7 @@ void BalancePlatform(const u8 objoff) {
 
     // Right hand side
 
-    const u16 ppuaddr_1 = SetupPlatformRope(cond, objoff);
+    const u16 ppuaddr_1 = SetupPlatformRope(cond, actor);
 
     VRAM1_DRAW(ppuaddr_1,
                cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
@@ -8493,7 +8494,7 @@ void BalancePlatform(const u8 objoff) {
 
     // Left hand side
 
-    const u16 ppuaddr_2 = SetupPlatformRope(!cond, idx);
+    const u16 ppuaddr_2 = SetupPlatformRope(!cond, &Actors[idx]);
 
     VRAM1_DRAW(ppuaddr_2,
                !cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
@@ -8552,24 +8553,24 @@ void PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2) {
 // SMB:d5d3
 // SM2MAIN:a20d
 // Signature: [X] -> []
-void YMovingPlatform(const u8 objoff) {
-  if (Actors[objoff].y_speed == 0 && Actors[objoff].y_speed_frac == 0) {
-    Actors[objoff].y_frac = 0;
-    if ((Actors[objoff].y & 0xff) < Actors[objoff].yplatform_top_y) {
+void YMovingPlatform(struct SMB_actor *actor) {
+  if (actor->y_speed == 0 && actor->y_speed_frac == 0) {
+    actor->y_frac = 0;
+    if ((actor->y & 0xff) < actor->yplatform_top_y) {
       if ((FrameCounter & 7) == 0) {
-        add_low_wraparound(&Actors[objoff].y, 1);
+        add_low_wraparound(&actor->y, 1);
       }
-      ChkYPCollision(&Actors[objoff]);
+      ChkYPCollision(actor);
       return;
     }
   }
-  if (Actors[objoff].yplatform_center_y <= (Actors[objoff].y & 0xff)) {
-    MovePlatformUp(&Actors[objoff]);
-    ChkYPCollision(&Actors[objoff]);
+  if (actor->yplatform_center_y <= (actor->y & 0xff)) {
+    MovePlatformUp(actor);
+    ChkYPCollision(actor);
     return;
   }
-  MovePlatformDown(&Actors[objoff]);
-  ChkYPCollision(&Actors[objoff]);
+  MovePlatformDown(actor);
+  ChkYPCollision(actor);
 }
 
 
@@ -8586,11 +8587,11 @@ void ChkYPCollision(const struct SMB_actor *actor) {
 // SMB:d607
 // SM2MAIN:a241
 // Signature: [X] -> []
-void XMovingPlatform(const u8 objoff) {
-  XMoveCntr_Platform(0xe, &Actors[objoff]);
-  const i8 sVar2 = MoveWithXMCntrs(&Actors[objoff]);
-  if (Actors[objoff].platform_collision_flag < 0x80) {
-    PositionPlayerOnHPlat(&Actors[objoff], sVar2);
+void XMovingPlatform(struct SMB_actor *actor) {
+  XMoveCntr_Platform(0xe, actor);
+  const i8 sVar2 = MoveWithXMCntrs(actor);
+  if (actor->platform_collision_flag < 0x80) {
+    PositionPlayerOnHPlat(actor, sVar2);
   }
 }
 
@@ -8609,27 +8610,27 @@ void PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2) {
 // SMB:d631
 // SM2MAIN:a26b
 // Signature: [X] -> []
-void DropPlatform(const u8 objoff) {
-  if (Actors[objoff].platform_collision_flag >= 0x80) {
+void DropPlatform(struct SMB_actor *actor) {
+  if (actor->platform_collision_flag >= 0x80) {
     return;
   }
 
   // Inlined: MoveDropPlatform
   // Inlined: SetXMoveAmt
   // Inlined: ImposeGravitySprObj
-  imposegravity_enemy(&Actors[objoff], 0, 0x7f, 0, 2);
-  PositionPlayerOnVPlat(&Actors[objoff]);
+  imposegravity_enemy(actor, 0, 0x7f, 0, 2);
+  PositionPlayerOnVPlat(actor);
 }
 
 
 // SMB:d63d
 // SM2MAIN:a277
 // Signature: [X] -> []
-void RightPlatform(const u8 objoff) {
-  const i8 sVar2 = MoveEnemyHorizontally(&Actors[objoff]);
-  if (Actors[objoff].platform_collision_flag < 0x80) {
-    Actors[objoff].x_speed = 0x10;
-    PositionPlayerOnHPlat(&Actors[objoff], sVar2);
+void RightPlatform(struct SMB_actor *actor) {
+  const i8 sVar2 = MoveEnemyHorizontally(actor);
+  if (actor->platform_collision_flag < 0x80) {
+    actor->x_speed = 0x10;
+    PositionPlayerOnHPlat(actor, sVar2);
   }
 }
 
@@ -8637,9 +8638,9 @@ void RightPlatform(const u8 objoff) {
 // SMB:d64f
 // SM2MAIN:a289
 // Signature: [X] -> []
-void MoveLargeLiftPlat(const u8 param_1) {
-  MoveLiftPlatforms(&Actors[param_1]);
-  ChkYPCollision(&Actors[param_1]);
+void MoveLargeLiftPlat(struct SMB_actor *actor) {
+  MoveLiftPlatforms(actor);
+  ChkYPCollision(actor);
 }
 
 

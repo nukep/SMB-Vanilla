@@ -118,6 +118,7 @@ BalancePlatform relies on these:
       SetupFloateyNumber(6, objoff);
     MovePlatformUp(objoff);
     MovePlatformDown(objoff);
+    SetupPlatformRope
 
 YMovingPlatform:
   ChkYPCollision(objoff);

@@ -540,7 +540,7 @@ void smb2j_RunSmallPlatform(u8 param_1);
 void smb2j_RunLargePlatform(u8 param_1);
 #define RunLargePlatform smb2j_RunLargePlatform
 
-void smb2j_LargePlatformSubroutines(u8 param_1);
+void smb2j_LargePlatformSubroutines(struct SMB_actor *actor);
 #define LargePlatformSubroutines smb2j_LargePlatformSubroutines
 
 void smb2j_EraseEnemyObject(struct SMB_actor *actor);
@@ -654,7 +654,7 @@ void smb2j_DrawStarFlag(const struct SMB_actor *actor);
 void smb2j_MovePiranhaPlant(u8 param_1);
 #define MovePiranhaPlant smb2j_MovePiranhaPlant
 
-void smb2j_BalancePlatform(u8 param_1);
+void smb2j_BalancePlatform(struct SMB_actor *actor);
 #define BalancePlatform smb2j_BalancePlatform
 
 void smb2j_InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2);
@@ -666,25 +666,25 @@ void smb2j_StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2);
 void smb2j_PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define PlatformFall smb2j_PlatformFall
 
-void smb2j_YMovingPlatform(u8 param_1);
+void smb2j_YMovingPlatform(struct SMB_actor *actor);
 #define YMovingPlatform smb2j_YMovingPlatform
 
 void smb2j_ChkYPCollision(const struct SMB_actor *actor);
 #define ChkYPCollision smb2j_ChkYPCollision
 
-void smb2j_XMovingPlatform(u8 objoff);
+void smb2j_XMovingPlatform(struct SMB_actor *actor);
 #define XMovingPlatform smb2j_XMovingPlatform
 
 void smb2j_PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2);
 #define PositionPlayerOnHPlat smb2j_PositionPlayerOnHPlat
 
-void smb2j_DropPlatform(u8 param_1);
+void smb2j_DropPlatform(struct SMB_actor *actor);
 #define DropPlatform smb2j_DropPlatform
 
-void smb2j_RightPlatform(u8 objoff);
+void smb2j_RightPlatform(struct SMB_actor *actor);
 #define RightPlatform smb2j_RightPlatform
 
-void smb2j_MoveLargeLiftPlat(u8 param_1);
+void smb2j_MoveLargeLiftPlat(struct SMB_actor *actor);
 #define MoveLargeLiftPlat smb2j_MoveLargeLiftPlat
 
 void smb2j_MoveSmallPlatform(struct SMB_actor *actor);

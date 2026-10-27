@@ -544,7 +544,7 @@ void smb1_RunSmallPlatform(u8 param_1);
 void smb1_RunLargePlatform(u8 param_1);
 #define RunLargePlatform smb1_RunLargePlatform
 
-void smb1_LargePlatformSubroutines(u8 param_1);
+void smb1_LargePlatformSubroutines(struct SMB_actor *actor);
 #define LargePlatformSubroutines smb1_LargePlatformSubroutines
 
 void smb1_EraseEnemyObject(struct SMB_actor *actor);
@@ -658,7 +658,7 @@ void smb1_DrawStarFlag(const struct SMB_actor *actor);
 void smb1_MovePiranhaPlant(u8 param_1);
 #define MovePiranhaPlant smb1_MovePiranhaPlant
 
-void smb1_BalancePlatform(u8 param_1);
+void smb1_BalancePlatform(struct SMB_actor *actor);
 #define BalancePlatform smb1_BalancePlatform
 
 void smb1_InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2);
@@ -670,25 +670,25 @@ void smb1_StopPlatforms(struct SMB_actor *actor1, struct SMB_actor *actor2);
 void smb1_PlatformFall(struct SMB_actor *actor1, struct SMB_actor *actor2);
 #define PlatformFall smb1_PlatformFall
 
-void smb1_YMovingPlatform(u8 param_1);
+void smb1_YMovingPlatform(struct SMB_actor *actor);
 #define YMovingPlatform smb1_YMovingPlatform
 
 void smb1_ChkYPCollision(const struct SMB_actor *actor);
 #define ChkYPCollision smb1_ChkYPCollision
 
-void smb1_XMovingPlatform(u8 objoff);
+void smb1_XMovingPlatform(struct SMB_actor *actor);
 #define XMovingPlatform smb1_XMovingPlatform
 
 void smb1_PositionPlayerOnHPlat(const struct SMB_actor *actor, const i8 param_2);
 #define PositionPlayerOnHPlat smb1_PositionPlayerOnHPlat
 
-void smb1_DropPlatform(u8 param_1);
+void smb1_DropPlatform(struct SMB_actor *actor);
 #define DropPlatform smb1_DropPlatform
 
-void smb1_RightPlatform(u8 objoff);
+void smb1_RightPlatform(struct SMB_actor *actor);
 #define RightPlatform smb1_RightPlatform
 
-void smb1_MoveLargeLiftPlat(u8 param_1);
+void smb1_MoveLargeLiftPlat(struct SMB_actor *actor);
 #define MoveLargeLiftPlat smb1_MoveLargeLiftPlat
 
 void smb1_MoveSmallPlatform(struct SMB_actor *actor);
