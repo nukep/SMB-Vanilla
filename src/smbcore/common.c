@@ -10594,12 +10594,12 @@ void GetMiscBoundBox(struct SMB_misc *misc) {
   u16 x_quirk;
 
   // NES note: This is a likely oversight in the original
-  if (objoff < 2) {
-    x_quirk = Blocks[objoff].x;
-  } else if (objoff < 4) {
-    x_quirk = Blocks[objoff - 2].x_2;
+  if (misc->self_idx < 2) {
+    x_quirk = Blocks[misc->self_idx].x;
+  } else if (misc->self_idx < 4) {
+    x_quirk = Blocks[misc->self_idx - 2].x_2;
   } else {
-    x_quirk = Miscs[objoff - 4].x;
+    x_quirk = Miscs[misc->self_idx - 4].x;
   }
 
   set_entity_boundingbox_helper(bbox, x, y, &BBOX_LOOKUP[ctrl], x_quirk);

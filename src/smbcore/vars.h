@@ -205,6 +205,10 @@ struct SMB_misc {
 
   u8 hammerenemy_offset;
   bool collision_flag;
+
+  // The index to refer to this object, i.e. Miscs[self_idx].
+  // Used to support the quirk in GetMiscBoundBox().
+  u8 self_idx;
 };
 
 struct SMB_bubble {
