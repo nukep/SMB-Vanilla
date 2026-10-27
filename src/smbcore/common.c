@@ -4152,7 +4152,7 @@ void FlagpoleRoutine(void) {
       Actors[5].y_frac = bVar1;
     }
   }
-  GetEnemyOffscreenBits(5);
+  GetEnemyOffscreenBits(&Actors[5]);
   RelativeEnemyPosition(&Actors[5]);
   FlagpoleGfxHandler(5);
 }
@@ -4162,7 +4162,7 @@ void FlagpoleRoutine(void) {
 // SM2MAIN:8431
 // Signature: [X] -> []
 void JumpspringHandler(const u8 objoff) {
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
 
   const u8 animctrl = JumpspringAnimCtrl;
 
@@ -4263,7 +4263,7 @@ void VineObjectHandler(const u8 objoff) {
 
   if (VineHeight >= 8) {
     RelativeEnemyPosition(&Actors[5]);
-    GetEnemyOffscreenBits(objoff);
+    GetEnemyOffscreenBits(&Actors[objoff]);
 
     DrawVine(0);
     if (VineFlagOffset == 2) {
@@ -4358,7 +4358,7 @@ void ProcessCannons(void) {
       if (actor_is(&Actors[i], A_BULLET_BILL_CANNON)) {
         OffscreenBoundsCheck(i);
         if (actor_is_active(&Actors[i])) {
-          GetEnemyOffscreenBits(i);
+          GetEnemyOffscreenBits(&Actors[i]);
 
           BulletBillHandler(i);
         }
@@ -4402,9 +4402,9 @@ void BulletBillHandler(const u8 objoff) {
     }
     MoveEnemyHorizontally(objoff);
   }
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  GetEnemyBoundBox(objoff);
+  GetEnemyBoundBox(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
   EnemyGfxHandler(objoff);
 }
@@ -4751,8 +4751,8 @@ void PowerUpObjHandler(const u8 objoff) {
   }
 
   RelativeEnemyPosition(&Actors[objoff]);
-  GetEnemyOffscreenBits(objoff);
-  GetEnemyBoundBox(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
+  GetEnemyBoundBox(&Actors[objoff]);
   DrawPowerUp(objoff);
   PlayerEnemyCollision(objoff);
   OffscreenBoundsCheck(objoff);
@@ -6783,7 +6783,7 @@ void RunEnemyObjectsCore(const u8 objoff) {
 // SM2MAIN:950c
 // Signature: [X] -> []
 void RunRetainerObj(const u8 objoff) {
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler(objoff);
 }
@@ -6794,10 +6794,10 @@ void RunRetainerObj(const u8 objoff) {
 // Signature: [X] -> []
 void RunNormalEnemies(const u8 objoff) {
   Actors[objoff].sprattrib = 0;
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler(objoff);
-  GetEnemyBoundBox(objoff);
+  GetEnemyBoundBox(&Actors[objoff]);
 
   EnemyToBGCollisionDet(objoff);
   EnemiesCollision(objoff);
@@ -6917,9 +6917,9 @@ void EnemyMovementSubs(const u8 objoff) {
 // Signature: [X] -> []
 void RunBowserFlame(const u8 objoff) {
   ProcBowserFlame(objoff);
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  GetEnemyBoundBox(objoff);
+  GetEnemyBoundBox(&Actors[objoff]);
   PlayerEnemyCollision(objoff);
   OffscreenBoundsCheck(objoff);
 }
@@ -6938,9 +6938,9 @@ void RunFirebarObj(const u8 objoff) {
 // SM2MAIN:9582
 // Signature: [X] -> []
 void RunSmallPlatform(const u8 objoff) {
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  SmallPlatformBoundBox(objoff);
+  SmallPlatformBoundBox(&Actors[objoff]);
   SmallPlatformCollision(objoff);
   RelativeEnemyPosition(&Actors[objoff]);
   DrawSmallPlatform(objoff);
@@ -6953,9 +6953,9 @@ void RunSmallPlatform(const u8 objoff) {
 // SM2MAIN:959a
 // Signature: [X] -> []
 void RunLargePlatform(const u8 objoff) {
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
-  LargePlatformBoundBox(objoff);
+  LargePlatformBoundBox(&Actors[objoff]);
   LargePlatformCollision(objoff);
   if (TimerControl == 0) {
     LargePlatformSubroutines(objoff);
@@ -7442,7 +7442,7 @@ void MoveSwimmingCheepCheep(const u8 objoff) {
 // SM2MAIN:9971
 // Signature: [X] -> []
 void ProcFirebar(const u8 objoff) {
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
 
   if ((Enemy_OffscreenBits & 8) != 0) {
     return;
@@ -7953,13 +7953,13 @@ void BowserGfxHandler(const u8 objoff) {
   // Inlined: RunRetainerObj
 
   // Inlined: RunRetainerObj
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   RelativeEnemyPosition(&Actors[objoff]);
   EnemyGfxHandler_bowser(objoff, 1);
 
   if (actor_state_is_bowser_normal(&Actors[objoff])) {
     Actors[objoff].bbox_ctrl = 10;
-    GetEnemyBoundBox(objoff);
+    GetEnemyBoundBox(&Actors[objoff]);
     PlayerEnemyCollision(objoff);
   }
 
@@ -7974,13 +7974,13 @@ void BowserGfxHandler(const u8 objoff) {
 
   actor_set_id(&Actors[dup_objoff], A_BOWSER);
 
-  GetEnemyOffscreenBits(dup_objoff);
+  GetEnemyOffscreenBits(&Actors[dup_objoff]);
   RelativeEnemyPosition(&Actors[dup_objoff]);
   EnemyGfxHandler_bowser(dup_objoff, 2);
 
   if (actor_state_is_bowser_normal(&Actors[dup_objoff])) {
     Actors[dup_objoff].bbox_ctrl = 10;
-    GetEnemyBoundBox(dup_objoff);
+    GetEnemyBoundBox(&Actors[dup_objoff]);
     PlayerEnemyCollision(dup_objoff);
   }
 }
@@ -8038,7 +8038,7 @@ void ProcBowserFlame(const u8 objoff) {
     Enemy_Rel_XPos += 8;
   }
 
-  GetEnemyOffscreenBits(objoff);
+  GetEnemyOffscreenBits(&Actors[objoff]);
   const u8 bVar3 = Actors[objoff].sprdata_offset;
 
   const u8 bits = Enemy_OffscreenBits;
@@ -8496,7 +8496,7 @@ void BalancePlatform(const u8 objoff) {
 // SM2MAIN:a1d2
 // Signature: [Y, r08] -> []
 void InitPlatformFall(const u8 param_1, const u8 objoff) {
-  GetEnemyOffscreenBits(param_1);
+  GetEnemyOffscreenBits(&Actors[param_1]);
 
   SetupFloateyNumber(6, objoff);
   Actors[objoff].floateynum_x = Player_Rel_XPos;
@@ -10610,24 +10610,24 @@ void GetMiscBoundBox(struct SMB_misc *misc) {
 // SMB:e243
 // SM2MAIN:aee1
 // Signature: [X] -> []
-void GetEnemyBoundBox(const u8 objoff) {
-  GetMaskedOffScrBits(objoff, 0x44, 0x48);
+void GetEnemyBoundBox(struct SMB_actor *actor) {
+  GetMaskedOffScrBits(actor, 0x44, 0x48);
 }
 
 
 // SMB:e24c
 // SM2MAIN:aeea
 // Signature: [X] -> []
-void SmallPlatformBoundBox(const u8 objoff) {
-  GetMaskedOffScrBits(objoff, 4, 8);
+void SmallPlatformBoundBox(struct SMB_actor *actor) {
+  GetMaskedOffScrBits(actor, 4, 8);
 }
 
 
 // SMB:e252
 // SM2MAIN:aef0
 // Signature: [X, Y, r00] -> []
-void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
-  const i16 e = (i16) Actors[objoff].x;
+void GetMaskedOffScrBits(struct SMB_actor *actor, const u8 param_2, const u8 param_3) {
+  const i16 e = (i16) actor->x;
   const i16 sl = (i16)ScreenLeft;
 
   u8 bits = Enemy_OffscreenBits;
@@ -10638,12 +10638,12 @@ void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
     bits &= param_2;
   }
 
-  Actors[objoff].offscr_bits_masked = bits;
+  actor->offscr_bits_masked = bits;
 
   if (bits != 0) {
-    MoveBoundBoxOffscreen(objoff);
+    MoveBoundBoxOffscreen(actor);
   } else {
-    SetupEOffsetFBBox(objoff);
+    SetupEOffsetFBBox(actor);
   }
 }
 
@@ -10651,12 +10651,12 @@ void GetMaskedOffScrBits(const u8 objoff, const u8 param_2, const u8 param_3) {
 // SMB:e273
 // SM2MAIN:af11
 // Signature: [X] -> []
-void LargePlatformBoundBox(const u8 objoff) {
-  const u8 bVar1 = GetXOffscreenBits(Actors[objoff].x);
+void LargePlatformBoundBox(struct SMB_actor *actor) {
+  const u8 bVar1 = GetXOffscreenBits(actor->x);
   if (bVar1 >= 0xfe) {
-    MoveBoundBoxOffscreen(objoff);
+    MoveBoundBoxOffscreen(actor);
   } else {
-    SetupEOffsetFBBox(objoff);
+    SetupEOffsetFBBox(actor);
   }
 }
 
@@ -10664,14 +10664,12 @@ void LargePlatformBoundBox(const u8 objoff) {
 // SMB:e27c
 // SM2MAIN:af1a
 // Signature: [X] -> []
-void SetupEOffsetFBBox(const u8 objoff) {
-  expect_is_enemyoff(objoff);
-
+void SetupEOffsetFBBox(struct SMB_actor *actor) {
   // Inlined: BoundingBoxCore
-  const u8 ctrl = Actors[objoff].bbox_ctrl;
-  struct SMB_boundingbox *bbox = &Actors[objoff].bbox;
-  const u16 x = Actors[objoff].x;
-  const u16 y = Actors[objoff].y;
+  const u8 ctrl = actor->bbox_ctrl;
+  struct SMB_boundingbox *bbox = &actor->bbox;
+  const u16 x = actor->x;
+  const u16 y = actor->y;
 
   // Every caller sets these values
   expect(Enemy_Rel_XPos == ((x - ScreenLeft) & 0xff));
@@ -10684,13 +10682,11 @@ void SetupEOffsetFBBox(const u8 objoff) {
 // SMB:e289
 // SM2MAIN:af27
 // Signature: [X] -> []
-void MoveBoundBoxOffscreen(const u8 objoff) {
-  expect_is_enemyoff(objoff);
-
-  Actors[objoff].bbox.tl_x = 0xff;
-  Actors[objoff].bbox.tl_y = 0xff;
-  Actors[objoff].bbox.br_x = 0xff;
-  Actors[objoff].bbox.br_y = 0xff;
+void MoveBoundBoxOffscreen(struct SMB_actor *actor) {
+  actor->bbox.tl_x = 0xff;
+  actor->bbox.tl_y = 0xff;
+  actor->bbox.br_x = 0xff;
+  actor->bbox.br_y = 0xff;
 }
 
 
@@ -12592,11 +12588,11 @@ void GetMiscOffscreenBits(const struct SMB_misc *misc) {
 // SMB:f1af
 // SM2MAIN:be94
 // Signature: [X] -> []
-void GetEnemyOffscreenBits(const u8 param_1) {
+void GetEnemyOffscreenBits(const struct SMB_actor *actor) {
   // NES note: GetEnemyOffscreenBits sets Y=1. Used by InitPlatformFall.
   // Inlined: GetOffScreenBitsSet
-  const u8 xbits = GetXOffscreenBits(Actors[param_1].x);
-  const u8 ybits = GetYOffscreenBits(Actors[param_1].y);
+  const u8 xbits = GetXOffscreenBits(actor->x);
+  const u8 ybits = GetYOffscreenBits(actor->y);
   Enemy_OffscreenBits = (ybits << 4) | (xbits >> 4);
 }
 

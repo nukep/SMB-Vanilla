@@ -835,22 +835,22 @@ void smb1_GetFireballBoundBox(struct SMB_fireball *fireball);
 void smb1_GetMiscBoundBox(struct SMB_misc *misc);
 #define GetMiscBoundBox smb1_GetMiscBoundBox
 
-void smb1_GetEnemyBoundBox(u8 param_1);
+void smb1_GetEnemyBoundBox(struct SMB_actor *actor);
 #define GetEnemyBoundBox smb1_GetEnemyBoundBox
 
-void smb1_SmallPlatformBoundBox(u8 param_1);
+void smb1_SmallPlatformBoundBox(struct SMB_actor *actor);
 #define SmallPlatformBoundBox smb1_SmallPlatformBoundBox
 
-void smb1_GetMaskedOffScrBits(u8 param_1,u8 param_2,u8 param_3);
+void smb1_GetMaskedOffScrBits(struct SMB_actor *actor, const u8 param_2, const u8 param_3);
 #define GetMaskedOffScrBits smb1_GetMaskedOffScrBits
 
-void smb1_LargePlatformBoundBox(u8 param_1);
+void smb1_LargePlatformBoundBox(struct SMB_actor *actor);
 #define LargePlatformBoundBox smb1_LargePlatformBoundBox
 
-void smb1_SetupEOffsetFBBox(u8 param_1);
+void smb1_SetupEOffsetFBBox(struct SMB_actor *actor);
 #define SetupEOffsetFBBox smb1_SetupEOffsetFBBox
 
-void smb1_MoveBoundBoxOffscreen(u8 param_1);
+void smb1_MoveBoundBoxOffscreen(struct SMB_actor *actor);
 #define MoveBoundBoxOffscreen smb1_MoveBoundBoxOffscreen
 
 struct blockbuffer_colli_result smb1_BlockBufferCollision_coords(u8 param_3, u16 xpos, u16 ypos);
@@ -940,7 +940,7 @@ void smb1_GetBubbleOffscreenBits(const struct SMB_bubble *bubble);
 void smb1_GetMiscOffscreenBits(const struct SMB_misc *misc);
 #define GetMiscOffscreenBits smb1_GetMiscOffscreenBits
 
-void smb1_GetEnemyOffscreenBits(u8 param_1);
+void smb1_GetEnemyOffscreenBits(const struct SMB_actor *actor);
 #define GetEnemyOffscreenBits smb1_GetEnemyOffscreenBits
 
 void smb1_GetBlockOffscreenBits(const struct SMB_block *block);

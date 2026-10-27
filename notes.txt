@@ -36,4 +36,34 @@ I'll start from the "leaf" functions first.
 EraseEnemyObject(objoff);
 RelativeEnemyPosition(objoff);
 GetEnemyBoundBox(objoff);
+    GetMaskedOffScrBits
+    MoveBoundBoxOffscreen
+    SetupEOffsetFBBox
 GetEnemyOffscreenBits(objoff);
+
+
+There are many functions that just take a single argument.
+These should be easy to tackle systematically.
+
+
+More macros
+
+function name is "x" register
+parameter name is the "y" register
+
+macro t: update signature. cursor is on parameter.
+updates "x" with function name.
+updates "y" with param name.
+"yyiwbbc3wconst struct SMB_actor *actor0f(ý5b"xyiw@sý5ý5ý5ý5ý5ý5ý5$V%
+
+macro u: replace contents of last selection:
+  Actors[param].  -> actor->
+gv:s/\<Actors\[y\]\./actor->/g
+
+macro v: replace:
+  &Actors[param] -> actor
+gv:s/&Actors\[y\]/actor/g
+
+macro w: make coccinelle patch. depends on window layout.
+5'ajVGdo- x(actor)kb+ x(&Actors[actor]):wp
+
