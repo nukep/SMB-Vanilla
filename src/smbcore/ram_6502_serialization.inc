@@ -69,7 +69,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
 
   V_soa_u8        (0x03E4, orig_y)
   V_soa_u8        (0x03E6, bbuf_low)
-  V_soa_u8        (0x03E8, metatile)
+  V_soa_u8_enum   (0x03E8, metatile, enum SMB_metatile)
   V_soa_u8        (0x03EA, pageloc2)
   V_soa_u8        (0x03EC, rep_flag)
   V_soa_u8        (0x03F1, orig_x)
@@ -218,10 +218,10 @@ V_u8        (0x0490, Player.collision_bits)
 
 V_u8        (0x0499, Player.bbox_ctrl)
 
-V_u8_array  (0x0500, 0x1A0, Block_Buffers)
+V_u8_enum_array  (0x0500, 0x1A0, Block_Buffers, enum SMB_metatile)
 
 V_u8        (0x06A0, BlockBufferColumnPos)
-V_u8_array  (0x06A1, 13, MetatileBuffer)
+V_u8_enum_array  (0x06A1, 13, MetatileBuffer, enum SMB_metatile)
 V_u8        (0x06B7, JumpCoinMiscOffset)
 V_bool      (0x06BC, BrickCoinTimerFlag)
 V_u8_array  (0x06C7, 4, Unused_0x6C7)

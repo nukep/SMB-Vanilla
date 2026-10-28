@@ -14,7 +14,7 @@ static void decode_area_data_dispatch(const u8 objoff, const u8 idx);
 static void AlterAreaAttributes(u8 param_1);
 static void ScrollLockObject_Warp(void);
 static void TreeLedge(u8 param_1);
-static void NoUnder(u8 param_1, u8 param_2);
+static void NoUnder(const enum SMB_metatile mt, const u8 param_2);
 static void PulleyRopeObject(u8 param_1);
 static void CastleObject(u8 param_1);
 static void WaterPipe(u8 param_1);
@@ -42,7 +42,7 @@ static void BulletBillCannon(u8 param_1);
 static void StaircaseObject(u8 param_1);
 static void Jumpspring(u8 param_1);
 static void Hole_Empty(u8 param_1);
-static void RenderUnderPart(u8 param_1, u8 param_2, u8 param_3);
+static void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3);
 static struct_ycr07 ChkLrgObjLength(u8 param_1);
 static void ChkLrgObjFixedLength(u8 param_1, u8 param_2);
 static struct_yr07 GetLrgObjAttrib(u8 param_1);
@@ -376,7 +376,7 @@ void AreaParserCore(void) {
     }
   };
 
-  static const u8 backscenery_metatiles[][3] = {
+  static const enum SMB_metatile backscenery_metatiles[][3] = {
     // Cloud
     { MT_CLOUD_TL, MT_CLOUD_BL, MT_0 },
     { MT_CLOUD_TM, MT_CLOUD_BM, MT_0 },
@@ -435,7 +435,7 @@ void AreaParserCore(void) {
     }
   }
 
-  static const u8 forescenery_metatiles[3][13] = {
+  static const enum SMB_metatile forescenery_metatiles[3][13] = {
     // in water
     { MT_WATER_TOP,
       MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK, MT_WATER_BLANK,
@@ -452,14 +452,14 @@ void AreaParserCore(void) {
 
   if (ForegroundScenery != 0) {
     for (int i = 0; i < 13; i++) {
-      const u8 metatile = forescenery_metatiles[ForegroundScenery - 1][i];
-      if (metatile != 0) {
+      const enum SMB_metatile metatile = forescenery_metatiles[ForegroundScenery - 1][i];
+      if (metatile != MT_0) {
         MetatileBuffer[i] = metatile;
       }
     }
   }
 
-  static const u8 terrain_metatiles[4] = {
+  static const enum SMB_metatile terrain_metatiles[4] = {
     MT_UNDERWATER_GROUND, MT_STONE, MT_BRICK, MT_CASTLE_INSIDE_WALL
   };
 
@@ -467,7 +467,7 @@ void AreaParserCore(void) {
 
   // RendTerr
   {
-    u8 mt = terrain_metatiles[AreaType];
+    enum SMB_metatile mt = terrain_metatiles[AreaType];
 
     if (CloudTypeOverride) {
       mt = MT_CLOUD_BLOCK;
@@ -528,7 +528,7 @@ void AreaParserCore(void) {
   const u16 mt_x = BlockBufferColumnPos;
 
   for (int i = 0; i < 13; i++) {
-    const u8 mt = MetatileBuffer[i];
+    const enum SMB_metatile mt = MetatileBuffer[i];
 
     // Note: simplified lookup of BlockBuffLowBounds
 
@@ -952,7 +952,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     if (Hidden1UpFlag) {
       Hidden1UpFlag = false;
       // NES note: SMB2J indeed selects a star block for non-ground areas. Likely an oversight. Ultimately unused in official ROMs, though.
-      const u8 mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : ssw(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : ssw(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -979,7 +979,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
   if (idx == DECODEAREADATA_UNK_26) {
     // Inlined: BrickWithItem
     {
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -989,7 +989,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
   if (idx == DECODEAREADATA_UNK_52) {
     // Inlined: BrickWithItem
     {
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -999,7 +999,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
   if (idx == DECODEAREADATA_UNK_27) {
     // Inlined: BrickWithItem
     {
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -1008,7 +1008,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
   if (idx == DECODEAREADATA_UNK_28) {
     // Inlined: BrickWithItem
     {
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -1018,7 +1018,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // Inlined: BrickWithCoins
     {
       BrickCoinTimerFlag = false;
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -1027,7 +1027,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
   if (idx == DECODEAREADATA_UNK_30) {
     // Inlined: BrickWithItem
     {
-      const u8 mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -1191,8 +1191,8 @@ void TreeLedge(const u8 param_1) {
 // SMB:97b0
 // SM2MAIN:75fc
 // Signature: [A, r07] -> []
-void NoUnder(const u8 param_1, const u8 param_2) {
-  RenderUnderPart(param_1, param_2, 0);
+void NoUnder(const enum SMB_metatile mt, const u8 param_2) {
+  RenderUnderPart(mt, param_2, 0);
 }
 
 
@@ -1240,7 +1240,7 @@ void CastleObject(const u8 objoff) {
 #define R MT_CASTLE_WINDOW_R
 
   // Tiles are right-to-left
-  static const u8 castle_metatiles[11][5] = {
+  static const enum SMB_metatile castle_metatiles[11][5] = {
     { _, T, T, T, _ },
     { _, R, x, L, _ },
     { T, N, N, N, T },
@@ -1315,8 +1315,8 @@ void IntroPipe(const u8 objoff) {
   const bool left_side = (bVar2 % 2) != 0;
 
   if (bVar2 < 2) {
-    const u8 top_metatile = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
-    const u8 under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
+    const enum SMB_metatile top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
+    const enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
 
     RenderUnderPart(under_metatile, 0, 8);
     for (int i = 0; i < 7; i++) {
@@ -1353,7 +1353,7 @@ void ExitPipe(const u8 objoff) {
   const bool left_side = (bVar2 % 2) != 0;
 
   if (bVar2 < 2) {
-    const u8 under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
+    const enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
     RenderUnderPart(under_metatile, 0, sVar1.y - 2);
     MetatileBuffer[sVar1.y - 1] = left_side ? MT_PIPE_CONNECTED_T : MT_PIPE_VERT_UNDER_R;
     MetatileBuffer[sVar1.y - 0] = left_side ? MT_PIPE_CONNECTED_B : MT_PIPE_VERT_UNDER_R;
@@ -1396,8 +1396,8 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
     }
   }
 
-  u8 top_metatile = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
-  u8 under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
+  enum SMB_metatile top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
+  enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
 
   if (decorative) {
     // This pipe doesn't go somewhere
@@ -1537,9 +1537,9 @@ void BalancePlatRope(const u8 param_1) {
 // SM2MAIN:7839
 // Signature: [X] -> []
 void RowOfCoins(const u8 param_1) {
-  const u8 metatile = AreaType != AREA_WATER ? MT_COIN : MT_COIN_UNDERWATER;
+  const enum SMB_metatile mt = AreaType != AREA_WATER ? MT_COIN : MT_COIN_UNDERWATER;
   const struct_ycr07 sVar1 = ChkLrgObjLength(param_1);
-  RenderUnderPart(metatile, sVar1.r07, 0);
+  RenderUnderPart(mt, sVar1.r07, 0);
 }
 
 
@@ -1561,8 +1561,8 @@ void RowOfBricks(const u8 param_1) {
   if (CloudTypeOverride) {
     bVar1 = 4;
   }
-  static const u8 metatiles[5] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK, MT_CLOUD_BLOCK };
-  const u8 mt = metatiles[bVar1];
+  static const enum SMB_metatile metatiles[5] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK, MT_CLOUD_BLOCK };
+  const enum SMB_metatile mt = metatiles[bVar1];
   const struct_ycr07 sVar2 = ChkLrgObjLength(param_1);
   RenderUnderPart(mt, sVar2.r07, 0);
 }
@@ -1573,8 +1573,8 @@ void RowOfBricks(const u8 param_1) {
 // Signature: [X] -> []
 void RowOfSolidBlocks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
-  static const u8 metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
-  const u8 mt = metatiles[AreaType];
+  static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
+  const enum SMB_metatile mt = metatiles[AreaType];
   const struct_ycr07 sVar1 = ChkLrgObjLength(param_1);
   RenderUnderPart(mt, sVar1.r07, 0);
 }
@@ -1585,8 +1585,8 @@ void RowOfSolidBlocks(const u8 param_1) {
 // Signature: [X] -> []
 void ColumnOfBricks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
-  static const u8 metatiles[4] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK };
-  const u8 mt = metatiles[AreaType];
+  static const enum SMB_metatile metatiles[4] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK };
+  const enum SMB_metatile mt = metatiles[AreaType];
   const struct_yr07 sVar1 = GetLrgObjAttrib(param_1);
   RenderUnderPart(mt, sVar1.r07, sVar1.y);
 }
@@ -1597,8 +1597,8 @@ void ColumnOfBricks(const u8 param_1) {
 // Signature: [X] -> []
 void ColumnOfSolidBlocks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
-  static const u8 metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
-  const u8 mt = metatiles[AreaType];
+  static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
+  const enum SMB_metatile mt = metatiles[AreaType];
   const struct_yr07 sVar1 = GetLrgObjAttrib(param_1);
   RenderUnderPart(mt, sVar1.r07, sVar1.y);
 }
@@ -1695,7 +1695,7 @@ void Hole_Empty(const u8 param_1) {
     }
   }
 
-  const u8 metatile = AreaType != AREA_WATER ? MT_0 : MT_WATER_BLANK;
+  const enum SMB_metatile metatile = AreaType != AREA_WATER ? MT_0 : MT_WATER_BLANK;
 
   RenderUnderPart(metatile, 8, 0xf);
 }
@@ -1704,7 +1704,7 @@ void Hole_Empty(const u8 param_1) {
 // SMB:9b7d
 // SM2MAIN:79c6
 // Signature: [A, X, Y] -> []
-void RenderUnderPart(const u8 mt, const u8 mt_y, const u8 param_3) {
+void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3) {
   // Note: Removed AreaObjectHeight global variable ($0735).
   // It's only ever used in this subroutine.
   //
@@ -2168,8 +2168,8 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
 
   const bool left_side = sVar6.y % 2 != 0;
 
-  const u8 top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
-  const u8 under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
+  const enum SMB_metatile top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
+  const enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
 
   RenderUnderPart(under_metatile, val, bVar3 - 1);
   if (bVar3 > 0) {

@@ -23,6 +23,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 #define   V_i16_array(addr_hi, addr_lo, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (i16)((buf[addr_hi + i] << 8) | (buf[addr_lo + i])); }
 #define V_bool_array(addr, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (buf[addr + i] != 0); }
 #define         V_u8_enum(addr, name, type) vars->name = (type)buf[addr];
+#define   V_u8_enum_array(addr, len, name, type) for (int i = 0; i < (len); i++) { vars->name[i] = (type)buf[addr + i]; }
 
   // struct of arrays (SoA) fields
 

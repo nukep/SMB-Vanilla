@@ -2,6 +2,17 @@
 #define SMBCORE_TYPES_H
 
 #include "vars.h"
+
+static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
+  // just a simple cast
+  return (enum SMB_actor_id)value;
+}
+
+static inline enum SMB_metatile metatile_deserialize(const u8 value) {
+  // just a simple cast
+  return (enum SMB_metatile)value;
+}
+
 #define BUTTON_A 0x80
 #define BUTTON_B 0x40
 #define BUTTON_SELECT 0x20
@@ -215,7 +226,7 @@ static inline u16 R06_TO_MTX_lossy(const u8 r06) {
   }
 }
 
-static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
+static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
   const u16 blockoff = MTX_MTY_TO_BLOCKOFF(mt_x, mt_y);
 
   if (blockoff >= 0x1a0) {
@@ -226,11 +237,11 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
     // cannot be >= 0x1d0
     expect(blockoff < 0x1d0);
 
-#define X(addr, var) if (blockoff == (addr)-0x500) { return var; }
-#define XARRAY(addr, var) if (blockoff >= (addr)-0x500) { return var[blockoff - ((addr) - 0x500)]; }
+#define X(addr, var) if (blockoff == (addr)-0x500) { return metatile_deserialize(var); }
+#define XARRAY(addr, var) if (blockoff >= (addr)-0x500) { return metatile_deserialize(var[blockoff - ((addr) - 0x500)]); }
 
 // struct-of-arrays access
-#define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return sname[blockoff - ((addr) - 0x500)].var; }
+#define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return metatile_deserialize(sname[blockoff - ((addr) - 0x500)].var); }
 
     // mt_y = 15
 
@@ -261,12 +272,13 @@ static inline u8 get_metatile(const u16 mt_x, const u16 mt_y) {
   return Block_Buffers[blockoff];
 }
 
-static inline void set_metatile(const u16 mt_x, const u16 mt_y, const u8 metatile) {
+static inline void set_metatile(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
   const u16 blockoff = MTX_MTY_TO_BLOCKOFF(mt_x, mt_y);
   if (blockoff >= 0x1a0) {
-    warning("SET METATILE OVERFLOW: (%d,%d) <- 0x%02X\n", mt_x, mt_y, metatile);
+    warning("SET METATILE OVERFLOW: (%d,%d) <- 0x%02X\n", mt_x, mt_y, mt);
+    return;
   }
-  Block_Buffers[blockoff] = metatile;
+  Block_Buffers[blockoff] = mt;
 }
 
 
@@ -318,11 +330,6 @@ static inline void player_collides_right_clear(void) {
 }
 static inline void player_collides_left_clear(void) {
   Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
-}
-
-static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
-  // just a simple cast
-  return (enum SMB_actor_id)value;
 }
 
 static inline bool actor_is_valid(const struct SMB_actor *actor) {

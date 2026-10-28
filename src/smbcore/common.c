@@ -407,7 +407,7 @@ static void clear_vram_page(void) {
   for (int i = 0; i < 2; i++) {
     Blocks[i].orig_y = 0;
     Blocks[i].bbuf_low  = 0;
-    Blocks[i].metatile  = 0;
+    Blocks[i].metatile  = MT_0;
     Blocks[i].pageloc2  = 0;
     Blocks[i].rep_flag   = 0;
     Blocks[i].orig_x = 0;
@@ -526,7 +526,7 @@ static void clear_blockbuffers(void) {
 static void clear_extra1(void) {
   BlockBufferColumnPos = 0;
   for (int i = 0; i < 13; i++) {
-    MetatileBuffer[i] = 0;
+    MetatileBuffer[i] = MT_0;
   }
   for (int i = 0; i < 9; i++) {
     Miscs[i].hammerenemy_offset = 0;
@@ -4781,7 +4781,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   block->orig_y = mt_y * 16;
   block->bbuf_low = MTX_TO_R06(mt_x);
 
-  const u8 mt = get_metatile(mt_x, mt_y);
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
   // Inlined: BlockBumpedChk
 
@@ -5128,7 +5128,7 @@ void BlockObjMT_Updater(void) {
     // These are only written from PlayerHeadCollision.
     const u8 bbuf_lo = Blocks[i].bbuf_low;
     const u8 ypos = Blocks[i].orig_y;
-    const u8 mt = Blocks[i].metatile;
+    const enum SMB_metatile mt = Blocks[i].metatile;
 
     const u16 mt_x = R06_TO_MTX_lossy(bbuf_lo);
     const u16 mt_y = ypos / 16;

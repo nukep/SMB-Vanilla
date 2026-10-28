@@ -3,7 +3,7 @@
 
 #include "base.h"
 
-enum metatiles {
+enum SMB_metatile {
   MT_0 = 0,
   MT_BLACK,
 
@@ -199,7 +199,7 @@ enum metatiles {
   MT_unk20
 };
 
-static inline bool metatile_is_itemblock(const u8 mt) {
+static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {
   switch (mt) {
   case MT_QUESTIONBLOCK_POWERUP:
   case MT_QUESTIONBLOCK_COIN:

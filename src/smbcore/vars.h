@@ -186,7 +186,7 @@ struct SMB_block {
   u8 orig_x;
   u8 orig_y;
   u8 bbuf_low;
-  u8 metatile;
+  enum SMB_metatile metatile;
   u8 pageloc2;
   u8 rep_flag;
 };
@@ -346,10 +346,10 @@ struct SMB_vars {
   u8 StompChainCounter;
 
 
-  u8 Block_Buffers[0x1A0];
+  enum SMB_metatile Block_Buffers[0x1A0];
 
   u8 BlockBufferColumnPos;
-  u8 MetatileBuffer[13];         // note: this overflows rarely. but MetatileBuffer[13] is accessed in World 4-3 in this TAS: https://tasvideos.org/6913S
+  enum SMB_metatile MetatileBuffer[13];         // note: this overflows rarely. but MetatileBuffer[13] is accessed in World 4-3 in this TAS: https://tasvideos.org/6913S
   u8 JumpCoinMiscOffset;
   bool BrickCoinTimerFlag;
   u8 Unused_0x6C7[4];            // exists as an array to handle the get_metatile() overflow case
