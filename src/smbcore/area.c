@@ -1,5 +1,6 @@
 #include "consts.h"
 #include "ctx.h"
+#include "tiles.h"
 #include "types.h"
 #include "util.h"
 #include "vars.h"
@@ -531,9 +532,7 @@ void AreaParserCore(void) {
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
 
-    // Note: simplified lookup of BlockBuffLowBounds
-
-    if (mt < MT_PIPE_VERT_WARP_TL || (mt >= MT_ROPE_VERT && mt < MT_BRICK_2) || (mt >= MT_CLOUD_TL && mt < MT_CLOUD_BLOCK)) {
+    if (metatile_is_decorative(mt)) {
       set_metatile(mt_x, i, MT_0);
     } else {
       set_metatile(mt_x, i, mt);
@@ -1746,8 +1745,27 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
     }
 #endif
 
-    if (existing_mt > 0xc0) {
+    if (existing_mt >= MT_QUESTIONBLOCK_POWERUP) {
         draw_metatile = false;
+    }
+
+    // Note: implements `existing_mt > 0xc0`
+    switch (existing_mt) {
+    case MT_QUESTIONBLOCK_POWERUP:
+#ifdef SMB2J_MODE
+    case MT_QUESTIONBLOCK_POISONSHROOM:
+#endif
+    case MT_COIN:
+    case MT_COIN_UNDERWATER:
+    case MT_BLOCK_EMPTY:
+    case MT_AXE:
+      draw_metatile = false;
+
+    default: break;
+    }
+
+    if (metatile_is_invalid_after_0xc0(existing_mt)) {
+      draw_metatile = false;
     }
 
     if (draw_metatile) {

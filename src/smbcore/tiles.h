@@ -65,6 +65,8 @@ enum SMB_metatile {
 
   MT_SPECIAL_VINE,
 
+#define METATILE_LAST_BEFORE_0x40 MT_SPECIAL_VINE
+
   // no metatiles from here until 0x40
 
   MT_ROPE_VERT = 0x40,        // |
@@ -158,6 +160,8 @@ enum SMB_metatile {
   // 6d/6f. Might be residual code
   MT_FLAGBALL,
 
+#define METATILE_LAST_BEFORE_0x80 MT_FLAGBALL
+
   // no metatiles from here until 0x80
 
   MT_CLOUD_TL=0x80,
@@ -173,14 +177,16 @@ enum SMB_metatile {
   MT_CLOUD_BLOCK,
   MT_BOWSERBRIDGE_BLOCK,
 
+#define METATILE_LAST_BEFORE_0xC0 MT_BOWSERBRIDGE_BLOCK
+
 #ifdef SMB2J_MODE
   MT_CLOUDLEDGE_L,
   MT_CLOUDLEDGE_M,
   MT_CLOUDLEDGE_R,
-#endif
 
-  // 8a/8d
-  MT_unk21,
+#  undef METATILE_LAST_BEFORE_0xC0
+#  define METATILE_LAST_BEFORE_0xC0 MT_CLOUDLEDGE_R
+#endif
 
   // no metatiles from here until 0xc0
 
@@ -196,8 +202,22 @@ enum SMB_metatile {
   MT_COIN_UNDERWATER,
   MT_BLOCK_EMPTY,   // appears as a used coin block
   MT_AXE,
-  MT_unk20
+
+#define METATILE_LAST MT_AXE
 };
+
+static inline bool metatile_is_valid(const enum SMB_metatile mt) {
+  if (mt >= 0x00 && mt <= METATILE_LAST_BEFORE_0x40) { return true; }
+  if (mt >= 0x40 && mt <= METATILE_LAST_BEFORE_0x80) { return true; }
+  if (mt >= 0x80 && mt <= METATILE_LAST_BEFORE_0xC0) { return true; }
+  if (mt >= 0xC0 && mt <= METATILE_LAST) { return true; }
+
+  return false;
+}
+
+static inline bool metatile_is_invalid_after_0xc0(const enum SMB_metatile mt) {
+  return mt > METATILE_LAST;
+}
 
 static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {
   switch (mt) {
@@ -229,6 +249,215 @@ static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {
   default:
     return false;
   }
+}
+
+// Returns true if this is a decorative metatile.
+// Such tiles are not interactable by players or actors.
+static inline bool metatile_is_decorative(const enum SMB_metatile mt) {
+  // Note: from the area parsing logic - simplified lookup of BlockBuffLowBounds
+  // The original game checks for ranges of metatiles by their index.
+  // Original ranges:
+  // [0x00, 0x10)
+  // [0x40, 0x51/0x4f)
+  // [0x80, 0x88)
+  // [0xc0, 0xc0)
+
+  switch (mt) {
+  case MT_0:
+  case MT_BLACK:
+  case MT_BUSH_L:
+  case MT_BUSH_M:
+  case MT_BUSH_R:
+  case MT_MOUNTAIN_L:
+  case MT_MOUNTAIN_DOTS_1:
+  case MT_MOUNTAIN_TOP:
+  case MT_MOUNTAIN_R:
+  case MT_MOUNTAIN_DOTS_2:
+  case MT_MOUNTAIN_GREEN:
+  case MT_BRIDGE_RAILING:
+  case MT_BOWSERBRIDGE_CHAIN:
+  case MT_TREE_TALL_1:
+  case MT_TREE_SHORT:
+  case MT_TREE_TALL_2:
+
+  case MT_ROPE_VERT:
+  case MT_PULLEY_ROPE_HORZ:
+  case MT_PULLEY_ROPE_TL:
+  case MT_PULLEY_ROPE_TR:
+  case MT_ROPE_NONE:
+  case MT_CASTLE_TOP:
+  case MT_CASTLE_WINDOW_L:
+  case MT_CASTLE_BRICK:
+  case MT_CASTLE_WINDOW_R:
+  case MT_CASTLE_NOTCH:
+  case MT_CASTLE_DOOR_T:
+  case MT_CASTLE_DOOR_B:
+  case MT_TREELEDGE_TRUNK:
+  case MT_FENCE:
+  case MT_TREE_TRUNK:
+#ifdef SMB1_MODE
+  case MT_MUSHROOMLEDGE_STEM_T:
+  case MT_MUSHROOMLEDGE_STEM_UNDER:
+#endif
+
+  case MT_CLOUD_TL:
+  case MT_CLOUD_TM:
+  case MT_CLOUD_TR:
+  case MT_CLOUD_BL:
+  case MT_CLOUD_BM:
+  case MT_CLOUD_BR:
+  case MT_WATER_TOP:
+  case MT_WATER_BLANK:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+// SMB:e1b5
+// SM2MAIN:ae4b
+// Also known as: ChkForNonSolids
+// Note: negated from the original
+static inline bool metatile_is_solid_for_actor(const enum SMB_metatile mt) {
+  switch (mt) {
+  case MT_SPECIAL_VINE:
+  case MT_HIDDEN_1COIN:
+  case MT_HIDDEN_1UP:
+  case MT_COIN:
+  case MT_COIN_UNDERWATER:
+#ifdef SMB2J_MODE
+  case MT_HIDDEN_POISONSHROOM:
+  case MT_HIDDEN_POWERUP:
+#endif
+    return false;
+
+  default:
+    return true;
+  }
+}
+
+// Returns true if the metatile can be bumped or broken by the player.
+//
+// SMB:df8f
+// SM2MAIN:ac18
+// Also known as: CheckForSolidMTiles
+// Note: negated from the original
+static inline bool metatile_is_bumpable_for_player(const enum SMB_metatile mt) {
+  // The original game checks for ranges of metatiles by their index.
+  // The ranges overlap with decorative ranges.
+  //
+  // Original ranges:
+  // [0x00, 0x10)
+  // [0x40, 0x61/0x62)
+  // [0x80, 0x88)
+  // [0xC0, 0xC4/0xC5)
+
+  expect_weak(!metatile_is_decorative(mt));
+
+  if (metatile_is_decorative(mt)) {
+    return true;
+  }
+
+  switch (mt) {
+  case MT_BRICK_2:
+  case MT_BRICK:
+  case MT_BRICK_UNUSED:
+#ifdef SMB1_MODE
+  case MT_STONE:
+#endif
+  case MT_BRICK_2_POWERUP:
+#ifdef SMB2J_MODE
+  case MT_BRICK_2_POISONSHROOM:
+#endif
+  case MT_BRICK_2_VINE:
+  case MT_BRICK_2_STAR:
+  case MT_BRICK_2_COINS:
+  case MT_BRICK_2_1UP:
+  case MT_BRICK_POWERUP:
+#ifdef SMB2J_MODE
+  case MT_BRICK_POISONSHROOM:
+#endif
+  case MT_BRICK_VINE:
+  case MT_BRICK_STAR:
+  case MT_BRICK_COINS:
+  case MT_BRICK_1UP:
+  case MT_HIDDEN_1COIN:
+  case MT_HIDDEN_1UP:
+#ifdef SMB2J_MODE
+  case MT_HIDDEN_POISONSHROOM:
+  case MT_HIDDEN_POWERUP:
+#endif
+
+  case MT_QUESTIONBLOCK_COIN:
+  case MT_QUESTIONBLOCK_POWERUP:
+#ifdef SMB2J_MODE
+  case MT_QUESTIONBLOCK_POISONSHROOM:
+#endif
+  // Note: the coins are "bumpable", but this is never reached in practice.
+  case MT_COIN:
+  case MT_COIN_UNDERWATER:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+
+// SMB:df9a
+// SM2MAIN:ac23
+// Also known as: CheckForClimbMTiles
+static inline bool metatile_is_climbable(const enum SMB_metatile mt) {
+  // The original game checks for ranges of metatiles by their index.
+  // It returns false for non-climbable metatiles, and true for the remainder (including unused).
+  // This port explicitly checks known climbable metatiles,
+  // and just like the original, returns true on remaining _invalid_ metatiles.
+  //
+  // Original ranges       = Effective ranges, excluding invalid metatiles
+  //
+  // [0x24/0x21, 0x40)     = [0x24/0x21, 0x26/0x23]
+  // [0x6d/0x6f, 0x80)     = [0x6d/0x6f]
+  // [0x8a/0x8d, 0xc0)     = []
+  // [0xc6/0xc7, 0x100)    = []
+
+  switch (mt) {
+  case MT_FLAGPOLE_T:
+  case MT_FLAGPOLE_M:
+  case MT_SPECIAL_VINE:
+  case MT_FLAGBALL:
+    return true;
+
+  default:
+    // Invalid metatiles are treated as climbable
+    return !metatile_is_valid(mt);
+  }
+}
+
+// SMB:debd
+// SM2MAIN:ab40
+// Signature: [A] -> [Z]
+// Also known as: ChkInvisibleMTiles
+static inline bool metatile_is_hidden(const enum SMB_metatile mt) {
+  if (mt == MT_HIDDEN_1COIN || mt == MT_HIDDEN_1UP) {
+    return true;
+  }
+
+#ifdef SMB2J_MODE
+  if (mt == MT_HIDDEN_POISONSHROOM || mt == MT_HIDDEN_POWERUP) {
+    return true;
+  }
+#endif
+
+  return false;
+}
+
+// SMB:dedd
+// SM2MAIN:ab6b
+// Signature: [A] -> [C]
+// Also known as: ChkJumpspringMetatiles
+static inline bool metatile_is_jumpspring(const enum SMB_metatile mt) {
+  return mt == MT_JUMPSPRING_T || mt == MT_JUMPSPRING_B;
 }
 
 enum bgtiles {

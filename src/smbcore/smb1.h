@@ -763,26 +763,14 @@ void smb1_PlayerBGCollision(void);
 void smb1_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
 #define HandleClimbing smb1_HandleClimbing
 
-bool smb1_ChkInvisibleMTiles(const enum SMB_metatile mt);
-#define ChkInvisibleMTiles smb1_ChkInvisibleMTiles
-
 void smb1_ChkForLandJumpSpring(const enum SMB_metatile mt);
 #define ChkForLandJumpSpring smb1_ChkForLandJumpSpring
-
-bool smb1_ChkJumpspringMetatiles(const enum SMB_metatile mt);
-#define ChkJumpspringMetatiles smb1_ChkJumpspringMetatiles
 
 void smb1_HandlePipeEntry(u8 param_1,u8 param_2);
 #define HandlePipeEntry smb1_HandlePipeEntry
 
 void smb1_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb1_ImpedePlayerMove
-
-bool smb1_CheckForSolidMTiles(const enum SMB_metatile mt);
-#define CheckForSolidMTiles smb1_CheckForSolidMTiles
-
-bool smb1_CheckForClimbMTiles(const enum SMB_metatile mt);
-#define CheckForClimbMTiles smb1_CheckForClimbMTiles
 
 bool smb1_CheckForCoinMTiles(const enum SMB_metatile mt);
 #define CheckForCoinMTiles smb1_CheckForCoinMTiles
@@ -816,9 +804,6 @@ void smb1_EnemyJump(struct SMB_actor *actor);
 
 void smb1_HammerBroBGColl(struct SMB_actor *actor);
 #define HammerBroBGColl smb1_HammerBroBGColl
-
-bool smb1_ChkForNonSolids(u8 param_1);
-#define ChkForNonSolids smb1_ChkForNonSolids
 
 void smb1_FireballBGCollision(struct SMB_fireball *fireball);
 #define FireballBGCollision smb1_FireballBGCollision

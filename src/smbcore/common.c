@@ -9648,7 +9648,6 @@ static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 b
 // SM2MAIN:a8d2
 // Signature: [] -> []
 void PlayerBGCollision(void) {
-  bool bVar8;
   struct blockbuffer_colli_result sVar11;
 
   if (DisableCollisionDet) {
@@ -9718,19 +9717,19 @@ void PlayerBGCollision(void) {
         return;
       }
       if ((Player.y_speed < 0) && (bVar1 >= 4)) {
-        bVar8 = CheckForSolidMTiles(sVar9_a);
-
         bool myspd = true;
 
-        if (bVar8) {
+        if (metatile_is_bumpable_for_player(sVar9_a)) {
+          if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
+            const u16 mt_x = sVar9.mt_x;
+            const u16 mt_y = sVar9.mt_y;
+            PlayerHeadCollision(mt_x, mt_y);
+            myspd = false;
+          }
+        } else {
           if (sVar9_a != MT_SPECIAL_VINE) {
             Square1SoundQueue = SOUND_SQ1_BUMP;
           }
-        } else if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
-          const u16 mt_x = sVar9.mt_x;
-          const u16 mt_y = sVar9.mt_y;
-          PlayerHeadCollision(mt_x, mt_y);
-          myspd = false;
         }
 
         if (myspd) {
@@ -9769,14 +9768,12 @@ void PlayerBGCollision(void) {
         }
         bVar7 = bVar2;
       }
-      bVar8 = CheckForClimbMTiles(bVar7);
-      if ((!bVar8) && (Player.y_speed >= 0)) {
+      if ((!metatile_is_climbable(bVar7)) && (Player.y_speed >= 0)) {
         if (bVar7 == MT_AXE) {
           HandleAxeMetatile(sVar11.mt_x, sVar11.mt_y);
           return;
         }
-        bVar8 = ChkInvisibleMTiles(bVar7);
-        if (!bVar8) {
+        if (!metatile_is_hidden(bVar7)) {
           if (JumpspringAnimCtrl == 0) {
             if (bVar5 >= 5) {
               ImpedePlayerMove(Player.moving_dir);
@@ -9807,7 +9804,7 @@ void PlayerBGCollision(void) {
       const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
-      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
+      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
       if (!cond) {
         CheckSideMTiles(DIR_LEFT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
         return;
@@ -9839,7 +9836,7 @@ void PlayerBGCollision(void) {
       const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
-      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
+      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
       if (!cond) {
         CheckSideMTiles(DIR_RIGHT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
         return;
@@ -9868,11 +9865,11 @@ void PlayerBGCollision(void) {
 // SMB:dd9c
 // SM2MAIN:aa0a
 static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 bVar2, const u16 mt_x, const u16 mt_y) {
-  if (ChkInvisibleMTiles(mt)) {
+  if (metatile_is_hidden(mt)) {
     return;
   }
 
-  if (CheckForClimbMTiles(mt)) {
+  if (metatile_is_climbable(mt)) {
     HandleClimbing(mt, bVar2, mt_x);
     return;
   }
@@ -9882,7 +9879,7 @@ static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 b
     return;
   }
 
-  if (ChkJumpspringMetatiles(mt)) {
+  if (metatile_is_jumpspring(mt)) {
     if (JumpspringAnimCtrl != 0) {
       return;
     }
@@ -9993,30 +9990,11 @@ void HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x
 }
 
 
-// SMB:debd
-// SM2MAIN:ab40
-// Signature: [A] -> [Z]
-bool ChkInvisibleMTiles(const enum SMB_metatile mt) {
-  if (mt == MT_HIDDEN_1COIN || mt == MT_HIDDEN_1UP) {
-    return true;
-  }
-
-#ifdef SMB2J_MODE
-  if (mt == MT_HIDDEN_POISONSHROOM || mt == MT_HIDDEN_POWERUP) {
-    return true;
-  }
-#endif
-
-  return false;
-}
-
-
 // SMB:dec4
 // SM2MAIN:ab4f
 // Signature: [A] -> []
 void ChkForLandJumpSpring(const enum SMB_metatile mt) {
-  const bool bVar1 = ChkJumpspringMetatiles(mt);
-  if (bVar1) {
+  if (metatile_is_jumpspring(mt)) {
     VerticalForce = 0x70;
 
 #ifdef SMB2J_MODE
@@ -10027,18 +10005,6 @@ void ChkForLandJumpSpring(const enum SMB_metatile mt) {
     JumpspringTimer = 3;
     JumpspringAnimCtrl = 1;
   }
-}
-
-
-// SMB:dedd
-// SM2MAIN:ab6b
-// Signature: [A] -> [C]
-bool ChkJumpspringMetatiles(const enum SMB_metatile mt) {
-  if (mt == MT_JUMPSPRING_T || mt == MT_JUMPSPRING_B) {
-    return true;
-  }
-
-  return false;
 }
 
 
@@ -10116,44 +10082,6 @@ void ImpedePlayerMove(const u8 dir) {
 }
 
 
-// SMB:df8f
-// SM2MAIN:ac18
-// Signature: [A] -> [C]
-bool CheckForSolidMTiles(const enum SMB_metatile mt) {
-  // Note: expanded to explicit comparisons.
-  // TODO: identify the classses of metatiles below
-
-  if (mt >= MT_PIPE_VERT_WARP_TL && mt < 0x40) { return true; }
-
-  if (mt >= MT_STAIR_BLOCK && mt < 0x80) { return true; }
-
-  if (mt >= MT_CLOUD_BLOCK && mt < 0xc0) { return true; }
-
-  if (mt >= MT_BLOCK_EMPTY) { return true; }
-
-  return false;
-}
-
-
-// SMB:df9a
-// SM2MAIN:ac23
-// Signature: [A] -> [C]
-bool CheckForClimbMTiles(const enum SMB_metatile mt) {
-  // Note: expanded to explicit comparisons.
-  // TODO: identify the classses of metatiles below
-
-  if (mt >= MT_FLAGPOLE_T && mt < 0x40) { return true; }
-
-  if (mt >= MT_FLAGBALL && mt < 0x80) { return true; }
-
-  if (mt >= MT_unk21 && mt < 0xc0) { return true; }
-
-  if (mt >= MT_unk20) { return true; }
-
-  return false;
-}
-
-
 // SMB:dfa1
 // SM2MAIN:ac2a
 // Signature: [A] -> [C]
@@ -10219,7 +10147,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
   const enum SMB_metatile sVar6_a = get_metatile(sVar6.mt_x, sVar6.mt_y);
   const u8 y_lower = actor->y & 0xf;
 
-  if (sVar6_a == MT_0 || ChkForNonSolids(sVar6_a)) {
+  if (sVar6_a == MT_0 || !metatile_is_solid_for_actor(sVar6_a)) {
     ChkForRedKoopa(actor);
     return;
   }
@@ -10391,7 +10319,7 @@ void DoEnemySideCheck(struct SMB_actor *actor) {
   const enum SMB_metatile sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a != MT_0) {
-    if (!ChkForNonSolids(sVar2_a)) {
+    if (metatile_is_solid_for_actor(sVar2_a)) {
       ChkForBump_HammerBroJ(actor);
       return;
     }
@@ -10463,8 +10391,7 @@ void EnemyJump(struct SMB_actor *actor) {
     const enum SMB_metatile sVar3_a = get_metatile(sVar3.mt_x, sVar3.mt_y);
 
     if (sVar3_a != MT_0) {
-      const bool bVar2 = ChkForNonSolids(sVar3_a);
-      if (!bVar2) {
+      if (metatile_is_solid_for_actor(sVar3_a)) {
         EnemyLanding(actor);
         actor->y_speed = -3;
       }
@@ -10503,20 +10430,6 @@ void HammerBroBGColl(struct SMB_actor *actor) {
 }
 
 
-// SMB:e1b5
-// SM2MAIN:ae4b
-// Signature: [A] -> [Z]
-bool ChkForNonSolids(const u8 v) {
-#ifdef SMB1_MODE
-  return v == 0x26 || v == 0x5f || v == 0x60 || v == 0xc2 || v == 0xc3;
-#endif
-
-#ifdef SMB2J_MODE
-  return v == 0x23 || v == 0x5e || v == 0x5f || v == 0x60 || v == 0x61 || v == 0xc3 || v == 0xc4;
-#endif
-}
-
-
 // SMB:e1c8
 // SM2MAIN:ae66
 // Signature: [X] -> []
@@ -10531,8 +10444,7 @@ void FireballBGCollision(struct SMB_fireball *fireball) {
     // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
 
     if (sVar2_a != MT_0) {
-      const bool bVar1 = ChkForNonSolids(sVar2_a);
-      if (!bVar1) {
+      if (metatile_is_solid_for_actor(sVar2_a)) {
         if (fireball->y_speed >= 0 && !fireball->bouncing_flag) {
           fireball->y_speed = -3;
           fireball->bouncing_flag = true;

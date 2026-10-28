@@ -762,26 +762,14 @@ void smb2j_PlayerBGCollision(void);
 void smb2j_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
 #define HandleClimbing smb2j_HandleClimbing
 
-bool smb2j_ChkInvisibleMTiles(const enum SMB_metatile mt);
-#define ChkInvisibleMTiles smb2j_ChkInvisibleMTiles
-
 void smb2j_ChkForLandJumpSpring(const enum SMB_metatile mt);
 #define ChkForLandJumpSpring smb2j_ChkForLandJumpSpring
-
-bool smb2j_ChkJumpspringMetatiles(const enum SMB_metatile mt);
-#define ChkJumpspringMetatiles smb2j_ChkJumpspringMetatiles
 
 void smb2j_HandlePipeEntry(u8 param_1,u8 param_2);
 #define HandlePipeEntry smb2j_HandlePipeEntry
 
 void smb2j_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb2j_ImpedePlayerMove
-
-bool smb2j_CheckForSolidMTiles(const enum SMB_metatile mt);
-#define CheckForSolidMTiles smb2j_CheckForSolidMTiles
-
-bool smb2j_CheckForClimbMTiles(const enum SMB_metatile mt);
-#define CheckForClimbMTiles smb2j_CheckForClimbMTiles
 
 bool smb2j_CheckForCoinMTiles(const enum SMB_metatile mt);
 #define CheckForCoinMTiles smb2j_CheckForCoinMTiles
@@ -815,9 +803,6 @@ void smb2j_EnemyJump(struct SMB_actor *actor);
 
 void smb2j_HammerBroBGColl(struct SMB_actor *actor);
 #define HammerBroBGColl smb2j_HammerBroBGColl
-
-bool smb2j_ChkForNonSolids(u8 param_1);
-#define ChkForNonSolids smb2j_ChkForNonSolids
 
 void smb2j_FireballBGCollision(struct SMB_fireball *fireball);
 #define FireballBGCollision smb2j_FireballBGCollision
