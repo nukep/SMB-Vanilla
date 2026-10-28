@@ -1,6 +1,8 @@
 #ifndef SMBCORE_TILES_H
 #define SMBCORE_TILES_H
 
+#include "base.h"
+
 enum metatiles {
   MT_0 = 0,
   MT_BLACK,

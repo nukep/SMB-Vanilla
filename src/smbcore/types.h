@@ -320,6 +320,11 @@ static inline void player_collides_left_clear(void) {
   Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
+static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
+  // just a simple cast
+  return (enum SMB_actor_id)value;
+}
+
 static inline bool actor_is_valid(const struct SMB_actor *actor) {
   return actor->id <= 0x3f;
 }
@@ -410,7 +415,7 @@ static inline void actor_deactivate(struct SMB_actor *actor) {
   actor->flag = 0;
 }
 
-static inline void actor_activate(struct SMB_actor *actor, const u8 id) {
+static inline void actor_activate(struct SMB_actor *actor, const enum SMB_actor_id id) {
   actor->flag = 1;
   actor->id = id;
 }
@@ -420,7 +425,7 @@ static inline bool actor_is_active(const struct SMB_actor *actor) {
   return actor->flag != 0;
 }
 
-static inline bool actor_is(const struct SMB_actor *actor, const u8 id) {
+static inline bool actor_is(const struct SMB_actor *actor, const enum SMB_actor_id id) {
   return actor->id == id;
 }
 

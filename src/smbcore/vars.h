@@ -2,6 +2,7 @@
 #define SMBCORE_VARS_H
 
 #include "base_public.h"
+#include "consts.h"
 
 struct SMB_boundingbox {
   u8 tl_x;
@@ -45,7 +46,7 @@ struct SMB_player {
 
 struct SMB_actor {
   u8 flag;
-  u8 id;
+  enum SMB_actor_id id;
 
   u16 x;
   u16 y;
@@ -352,9 +353,9 @@ struct SMB_vars {
   u8 JumpCoinMiscOffset;
   bool BrickCoinTimerFlag;
   u8 Unused_0x6C7[4];            // exists as an array to handle the get_metatile() overflow case
-  u8 EnemyFrenzyBuffer;
   bool SecondaryHardMode;
-  u8 EnemyFrenzyQueue;
+  enum SMB_actor_id EnemyFrenzyBuffer;
+  enum SMB_actor_id EnemyFrenzyQueue;
   u8 FireballCounter;
   u8 DuplicateObj_Offset;
   u8 LakituReappearTimer;

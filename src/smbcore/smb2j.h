@@ -153,7 +153,7 @@ void smb2j_TerminateGame(void);
 void smb2j_ContinueGame(void);
 #define ContinueGame smb2j_ContinueGame
 
-void smb2j_KillEnemies(u8 param_1);
+void smb2j_KillEnemies(const enum SMB_actor_id actor_id);
 #define KillEnemies smb2j_KillEnemies
 
 void smb2j_GameMode(void);

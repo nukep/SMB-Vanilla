@@ -157,7 +157,7 @@ void smb1_TerminateGame(void);
 void smb1_ContinueGame(void);
 #define ContinueGame smb1_ContinueGame
 
-void smb1_KillEnemies(u8 param_1);
+void smb1_KillEnemies(const enum SMB_actor_id actor_id);
 #define KillEnemies smb1_KillEnemies
 
 void smb1_GameMode(void);

@@ -1,7 +1,7 @@
 #ifndef SMBCORE_CONSTS_H
 #define SMBCORE_CONSTS_H
 
-enum actor_id {
+enum SMB_actor_id {
   A_GREEN_KOOPA=0,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges
   A_BUZZY_BEETLE,
@@ -58,6 +58,12 @@ enum actor_id {
   A_RETAINER,
   A_UNK_0x36,
 };
+
+// The original reuses the green koopa value for EnemyFrenzyQueue
+#define FRENZYQUEUE_EMPTY A_GREEN_KOOPA
+
+// The original reuses the green koopa value for EnemyFrenzyBuffer
+#define FRENZYBUFFER_EMPTY A_GREEN_KOOPA
 
 enum gfx_table_offsets {
   TOFF_BUZZY_BEETLE_1=0x00,

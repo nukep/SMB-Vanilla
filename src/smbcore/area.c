@@ -1,3 +1,4 @@
+#include "consts.h"
 #include "ctx.h"
 #include "util.h"
 #include "vars.h"
@@ -1088,7 +1089,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
 
     for (int i = 0; i < 5; i++) {
       if (actor_is(&Actors[i], A_FLYING_CHEEPCHEEP)) {
-        EnemyFrenzyQueue = 0;
+        EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
         return;
       }
     }
@@ -1101,7 +1102,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
 
     for (int i = 0; i < 5; i++) {
       if (actor_is(&Actors[i], A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY)) {
-        EnemyFrenzyQueue = 0;
+        EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
         return;
       }
     }
@@ -1114,7 +1115,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
 
     for (int i = 0; i < 5; i++) {
       if (actor_is(&Actors[i], A_STOP_FRENZY)) {
-        EnemyFrenzyQueue = 0;
+        EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
         return;
       }
     }
@@ -2035,7 +2036,7 @@ void ScrollLockObject_Warp(void) {
   WarpZoneControl = ScrollLockObject_Warp_smb2j_impl();
   WriteWarpZoneMessage(WarpZoneControl);
 #endif
-  KillEnemies(0xd);
+  KillEnemies(A_PIRANHA_PLANT);
   ScrollLock ^= 1;
 }
 

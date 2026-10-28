@@ -539,9 +539,9 @@ static void clear_extra1(void) {
   for (int i = 0; i < 4; i++) {
     Unused_0x6C7[i] = 0;
   }
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   SecondaryHardMode = false;
-  EnemyFrenzyQueue = 0;
+  EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
   FireballCounter = 0;
   DuplicateObj_Offset = 0;
   LakituReappearTimer = 0;
@@ -2704,9 +2704,9 @@ void ContinueGame(void) {
 // SMB:9716
 // SM2MAIN:756d
 // Signature: [A] -> []
-void KillEnemies(const u8 param_1) {
+void KillEnemies(const enum SMB_actor_id actor_id) {
   for (int i = 0; i < 5; i++) {
-    if (actor_is(&Actors[i], param_1)) {
+    if (actor_is(&Actors[i], actor_id)) {
       actor_deactivate(&Actors[i]);
     }
   }
@@ -5363,11 +5363,10 @@ void ProcLoopCommand(struct SMB_actor *actor) {
       }
     }
 
-    u8 bVar4 = EnemyDataOffset;
-    if (EnemyFrenzyQueue != 0) {
+    if (EnemyFrenzyQueue != FRENZYQUEUE_EMPTY) {
       actor_activate(actor, EnemyFrenzyQueue);
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-      EnemyFrenzyQueue = 0;
+      EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
       // Inlined: InitEnemyObject
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       CheckpointEnemyID(actor);
@@ -5376,8 +5375,8 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
     if (EnemyData[EnemyDataOffset] == 0xff) {
       // CheckFrenzyBuffer
-      bVar4 = EnemyFrenzyBuffer;
-      if (EnemyFrenzyBuffer == 0) {
+      enum SMB_actor_id bVar4 = EnemyFrenzyBuffer;
+      if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
         if (VineFlagOffset != 1) {
           return;
         }
@@ -5404,7 +5403,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
     if ((EnemyData[EnemyDataOffset] & 0xf) != 0xf || EnemyObjectPageSel) {
       actor->x = EnemyObjectPageLoc << 8;
-      actor->x += EnemyData[bVar4] & 0xf0;
+      actor->x += EnemyData[EnemyDataOffset] & 0xf0;
 
       const u16 sr = ScreenRight;
       const u16 ex = actor->x;
@@ -5414,8 +5413,8 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
         if (sr_ahead < ex) {
           // CheckFrenzyBuffer
-          bVar4 = EnemyFrenzyBuffer;
-          if (EnemyFrenzyBuffer == 0) {
+          enum SMB_actor_id bVar4 = EnemyFrenzyBuffer;
+          if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
             if (VineFlagOffset != 1) {
               return;
             }
@@ -5428,7 +5427,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
           return;
         }
 
-        const u8 bVar1 = EnemyData[bVar4];
+        const u8 bVar1 = EnemyData[EnemyDataOffset];
         actor->y = 0x0100 + ((bVar1 * 0x10) & 0xff);
         if ((u8)(bVar1 * 0x10) != 0xe0) {
           if ((EnemyData[bVar5] & 0x40) != 0 && !SecondaryHardMode) {
@@ -5436,12 +5435,13 @@ void ProcLoopCommand(struct SMB_actor *actor) {
             EnemyObjectPageSel = false;
             return;
           }
-          bVar4 = EnemyData[bVar5] & 0x3f;
-          if (bVar4 >= 0x37 && bVar4 <= 0x3e) {
+          u8 raw = EnemyData[bVar5] & 0x3f;
+          if (raw >= 0x37 && raw <= 0x3e) {
             // 0..7 inclusive
-            HandleGroupEnemies(bVar4 - 0x37);
+            HandleGroupEnemies(raw - 0x37);
             return;
           }
+          enum SMB_actor_id bVar4 = actor_id_deserialize(raw);
           if (bVar4 == A_GOOMBA && PrimaryHardMode) {
             bVar4 = A_BUZZY_BEETLE;
           }
@@ -5456,20 +5456,20 @@ void ProcLoopCommand(struct SMB_actor *actor) {
           EnemyObjectPageSel = false;
           return;
         }
-      } else if ((EnemyData[bVar4] & 0xf) != 0xe) {
+      } else if ((EnemyData[EnemyDataOffset] & 0xf) != 0xe) {
         CheckThreeBytes();
         return;
       }
 
-      bool cond = WorldNumber == (EnemyData[(u8)(bVar4 + 2)] >> 5);
+      bool cond = WorldNumber == (EnemyData[(u8)(EnemyDataOffset + 2)] >> 5);
 
 #ifdef SMB2J_MODE
       cond |= WorldNumber == 8;
 #endif
 
       if (cond) {
-        AreaPointer = EnemyData[(u8)(bVar4 + 1)];
-        EntrancePage = EnemyData[(u8)(bVar4 + 2)] & 0x1f;
+        AreaPointer = EnemyData[(u8)(EnemyDataOffset + 1)];
+        EntrancePage = EnemyData[(u8)(EnemyDataOffset + 2)] & 0x1f;
       }
 
       EnemyDataOffset += 1;
@@ -5508,215 +5508,215 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     actor->offscr_bits_masked = 1;
   }
 
-  if (actor->id == 0) {
+  if (actor->id == A_GREEN_KOOPA) {
     InitNormalEnemy(actor);
     return;
   }
-  if (actor->id == 1) {
+  if (actor->id == A_RED_KOOPA_GREENLIKE) {
     InitNormalEnemy(actor);
     return;
   }
-  if (actor->id == 2) {
+  if (actor->id == A_BUZZY_BEETLE) {
     InitNormalEnemy(actor);
     return;
   }
-  if (actor->id == 3) {
+  if (actor->id == A_RED_KOOPA) {
     InitRedKoopa(actor);
     return;
   }
-  if (actor->id == 4) {
+  if (actor->id == A_PIRANHA_PLANT_SMB2J) {
 #ifdef SMB2J_MODE
     InitPiranhaPlant(actor);
 #endif
     return;
   }
-  if (actor->id == 5) {
+  if (actor->id == A_HAMMER_BRO) {
     InitHammerBro(actor);
     return;
   }
-  if (actor->id == 6) {
+  if (actor->id == A_GOOMBA) {
     InitGoomba(actor);
     return;
   }
-  if (actor->id == 7) {
+  if (actor->id == A_BLOOBER) {
     InitBloober(actor);
     return;
   }
-  if (actor->id == 8) {
+  if (actor->id == A_BULLET_BILL) {
     InitBulletBill(actor);
     return;
   }
-  if (actor->id == 9) {
+  if (actor->id == A_GREEN_PARATROOPA_INPLACE) {
     return;
   }
-  if (actor->id == 10) {
+  if (actor->id == A_CHEEPCHEEP_GRAY) {
     InitCheepCheep(actor);
     return;
   }
-  if (actor->id == 0xb) {
+  if (actor->id == A_CHEEPCHEEP_RED) {
     InitCheepCheep(actor);
     return;
   }
-  if (actor->id == 0xc) {
+  if (actor->id == A_PODOBOO) {
     InitPodoboo(actor);
     return;
   }
-  if (actor->id == 0xd) {
+  if (actor->id == A_PIRANHA_PLANT) {
     InitPiranhaPlant(actor);
     return;
   }
-  if (actor->id == 0xe) {
+  if (actor->id == A_GREEN_PARATROOPA) {
     InitJumpGPTroopa(actor);
     return;
   }
-  if (actor->id == 0xf) {
+  if (actor->id == A_RED_PARATROOPA) {
     InitRedPTroopa(actor);
     return;
   }
-  if (actor->id == 0x10) {
+  if (actor->id == A_GREEN_PARATROOPA_HORIZONTAL) {
     InitHorizFlySwimEnemy(actor);
     return;
   }
-  if (actor->id == 0x11) {
+  if (actor->id == A_LAKITU) {
     InitLakitu(actor);
     return;
   }
-  if (actor->id == 0x12) {
+  if (actor->id == A_SPINY) {
     InitEnemyFrenzy(actor);
     return;
   }
-  if (actor->id == 0x13) {
+  if (actor->id == A_UNK_0x13) {
     return;
   }
-  if (actor->id == 0x14) {
+  if (actor->id == A_FLYING_CHEEPCHEEP) {
     InitEnemyFrenzy(actor);
     return;
   }
-  if (actor->id == 0x15) {
+  if (actor->id == A_BOWSER_FLAME) {
     InitEnemyFrenzy(actor);
     return;
   }
-  if (actor->id == 0x16) {
+  if (actor->id == A_FIREWORKS) {
     InitEnemyFrenzy(actor);
     return;
   }
-  if (actor->id == 0x17) {
+  if (actor->id == A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY) {
     InitEnemyFrenzy(actor);
     return;
   }
-  if (actor->id == 0x18) {
+  if (actor->id == A_STOP_FRENZY) {
     EndFrenzy(actor);
     return;
   }
-  if (actor->id == 0x19) {
+  if (actor->id == A_UNK_0x19) {
     return;
   }
-  if (actor->id == 0x1a) {
+  if (actor->id == A_UNK_0x1A) {
     return;
   }
-  if (actor->id == 0x1b) {
+  if (actor->id == A_FIREBAR_1) {
     InitShortFirebar(actor);
     return;
   }
-  if (actor->id == 0x1c) {
+  if (actor->id == A_FIREBAR_2) {
     InitShortFirebar(actor);
     return;
   }
-  if (actor->id == 0x1d) {
+  if (actor->id == A_FIREBAR_3) {
     InitShortFirebar(actor);
     return;
   }
-  if (actor->id == 0x1e) {
+  if (actor->id == A_FIREBAR_4) {
     InitShortFirebar(actor);
     return;
   }
-  if (actor->id == 0x1f) {
+  if (actor->id == A_FIREBAR_5) {
     InitLongFirebar(actor);
     return;
   }
-  if (actor->id == 0x20) {
+  if (actor->id == A_FIREBAR_6) {
     return;
   }
-  if (actor->id == 0x21) {
+  if (actor->id == A_FIREBAR_7) {
     return;
   }
-  if (actor->id == 0x22) {
+  if (actor->id == A_FIREBAR_8) {
     return;
   }
-  if (actor->id == 0x23) {
+  if (actor->id == A_UNK_0x23) {
     return;
   }
-  if (actor->id == 0x24) {
+  if (actor->id == A_LARGEPLATFORM_BALANCE) {
     InitBalPlatform(actor);
     return;
   }
-  if (actor->id == 0x25) {
+  if (actor->id == A_LARGEPLATFORM_Y_MOVING) {
     InitVertPlatform(actor);
     return;
   }
-  if (actor->id == 0x26) {
+  if (actor->id == A_LARGEPLATFORM_LIFT1) {
     LargeLiftUp(actor);
     return;
   }
-  if (actor->id == 0x27) {
+  if (actor->id == A_LARGEPLATFORM_LIFT2) {
     LargeLiftDown(actor);
     return;
   }
-  if (actor->id == 0x28) {
+  if (actor->id == A_LARGEPLATFORM_X_MOVING) {
     InitHoriPlatform(actor);
     return;
   }
-  if (actor->id == 0x29) {
+  if (actor->id == A_LARGEPLATFORM_DROP) {
     InitDropPlatform(actor);
     return;
   }
-  if (actor->id == 0x2a) {
+  if (actor->id == A_LARGEPLATFORM_RIGHT) {
     InitHoriPlatform(actor);
     return;
   }
-  if (actor->id == 0x2b) {
+  if (actor->id == A_SMALLPLATFORM_1) {
     PlatLiftUp(actor);
     return;
   }
-  if (actor->id == 0x2c) {
+  if (actor->id == A_SMALLPLATFORM_2) {
     PlatLiftDown(actor);
     return;
   }
-  if (actor->id == 0x2d) {
+  if (actor->id == A_BOWSER) {
     InitBowser(actor);
     return;
   }
-  if (actor->id == 0x2e) {
+  if (actor->id == A_POWERUP) {
     PwrUpJmp();
     return;
   }
-  if (actor->id == 0x2f) {
+  if (actor->id == A_VINE) {
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
     // This port indicates the bug with a null pointer.
     Setup_Vine(actor, NULL);
     return;
   }
-  if (actor->id == 0x30) {
+  if (actor->id == A_FLAGPOLE) {
     return;
   }
-  if (actor->id == 0x31) {
+  if (actor->id == A_STARFLAG) {
     return;
   }
-  if (actor->id == 0x32) {
+  if (actor->id == A_JUMPSPRING) {
     return;
   }
-  if (actor->id == 0x33) {
+  if (actor->id == A_BULLET_BILL_CANNON) {
     return;
   }
-  if (actor->id == 0x34) {
+  if (actor->id == A_WARPZONE) {
     return;
   }
-  if (actor->id == 0x35) {
+  if (actor->id == A_RETAINER) {
     InitRetainerObj(actor);
     return;
   }
-  if (actor->id == 0x36) {
+  if (actor->id == A_UNK_0x36) {
     return;
   }
   jmpengine_overflow(actor->id);
@@ -5879,7 +5879,7 @@ void InitCheepCheep(struct SMB_actor *actor) {
 // SM2MAIN:8f70
 // Signature: [X] -> []
 void InitLakitu(struct SMB_actor *actor) {
-  if (EnemyFrenzyBuffer == 0) {
+  if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
     SetupLakitu(actor);
   } else {
     EraseEnemyObject(actor);
@@ -6203,7 +6203,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
   actor->y_speed_frac = (actor->y & 0xff) <= FlameYPosData[rng] ? 1 : -1;
 
   actor->bowser_flame_rng = rng;
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor->bbox_ctrl = 8;
   actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
   expect(actor_is(actor, A_BOWSER_FLAME));
@@ -6310,7 +6310,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
     return;
   }
 
-  u8 actor_id;
+  enum SMB_actor_id actor_id;
 
   if (AreaType == AREA_WATER) {
     // Auto-appearing cheep cheeps (in SMB1 2-2 and 7-2)
@@ -6369,7 +6369,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
 void HandleGroupEnemies(const u8 groupenemy_data) {
   // Note: the groupenemy_data parameter is adjusted by the caller,
   // instead of in this call like the original.
-  u8 id;
+  enum SMB_actor_id id;
 
   if ((groupenemy_data & 4) != 0) {
     id = A_GREEN_KOOPA;
@@ -6483,7 +6483,7 @@ void EndFrenzy(struct SMB_actor *actor) {
     }
   }
 
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor_deactivate(actor);
 }
 
@@ -7662,7 +7662,7 @@ void MoveLakitu(struct SMB_actor *actor) {
     // The lakitu is leaving
 
     actor->lakitu_move_direction = 0;
-    EnemyFrenzyBuffer = 0;
+    EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
     actor->lakitu_move_speed = 0x10;
   }
 
@@ -7827,7 +7827,7 @@ void RunBowser(struct SMB_actor *actor) {
     MoveD_Bowser(actor);
     return;
   }
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   if (TimerControl != 0) {
     goto ChkFireB;
   }
@@ -7923,7 +7923,7 @@ void KillAllEnemies(void) {
     EraseEnemyObject(&Actors[i]);
   }
 
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
 }
 
 
@@ -8082,7 +8082,7 @@ void RunFireworks(struct SMB_actor *actor) {
 // SM2MAIN:9f0e
 // Signature: [X] -> []
 void RunStarFlagObj(struct SMB_actor *actor) {
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
 
   const u8 param_1 = StarFlagTaskControl;
 
@@ -8801,10 +8801,10 @@ static void bowser_hit_fireball(struct SMB_actor *actor, struct SMB_actor *float
 
   // Inlined: InitVStf
   actor->y_speed_frac = 0;
-  EnemyFrenzyBuffer = 0;
+  EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor->x_speed = 0;
   actor->y_speed = -2;
-  actor->id = BowserIdentities[WorldNumber];
+  actor->id = actor_id_deserialize(BowserIdentities[WorldNumber]);
 
   actor_state_set_raw(actor, (WorldNumber < 3) ? 3 : 0);
   actor_state_set_defeated(actor);
@@ -9907,7 +9907,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
       Player.facing_dir = DIR_RIGHT;
       ScrollLock += 1;
       if (GameEngineSubroutine != GR_UNK_4) {
-        KillEnemies(0x33);
+        KillEnemies(A_BULLET_BILL_CANNON);
         EventMusicQueue = MUSIC_EVENT_STOP;
         FlagpoleSoundQueue = SOUND_SQ1_FLAGPOLE;
         FlagpoleCollisionYPos = (Player.y & 0xff);

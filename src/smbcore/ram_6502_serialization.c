@@ -22,6 +22,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 #define   V_u16_array(addr_hi, addr_lo, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (buf[addr_hi + i] << 8) | (buf[addr_lo + i]); }
 #define   V_i16_array(addr_hi, addr_lo, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (i16)((buf[addr_hi + i] << 8) | (buf[addr_lo + i])); }
 #define V_bool_array(addr, len, name) for (int i = 0; i < (len); i++) { vars->name[i] = (buf[addr + i] != 0); }
+#define         V_u8_enum(addr, name, type) vars->name = (type)buf[addr];
 
   // struct of arrays (SoA) fields
 
@@ -30,6 +31,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 #define V_soa_bool(addr, name) item->name = (buf[(addr) + s_i] != 0);
 #define  V_soa_u16(addr_hi, addr_lo, name) item->name = (buf[(addr_hi) + s_i] << 8) | (buf[(addr_lo) + s_i]);
 #define  V_soa_i16(addr_hi, addr_lo, name) item->name = (i16)((buf[(addr_hi) + s_i] << 8) | (buf[(addr_lo) + s_i]));
+#define   V_soa_u8_enum(addr, name, type) item->name = (type)buf[(addr) + s_i];
 
 #define V_struct_begin(len, name, typ) \
   for (int s_i = 0; s_i < (len); s_i++) { \

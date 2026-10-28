@@ -435,25 +435,28 @@ void ChkToStunEnemies(struct SMB_actor *actor) {
   // The NES implementation did a bunch of compares to hoan in on the object types,
   // but it's more obvious to just do the comparisons directly.
 
-  if (actor->id == A_GOOMBA || actor->id == A_POWERUP) {
-    SetStun2(actor);
-    return;
-  }
-
-  // Turn these enemies into koopas
   switch (actor->id) {
+  case A_GOOMBA:
+  case A_POWERUP:
+    break;
+
   case A_GREEN_PARATROOPA_INPLACE:
   case A_RED_PARATROOPA:
     actor->id = A_RED_KOOPA_GREENLIKE;
+    actor_state_set_raw(actor, ACTOR_STATE_STUN);
     break;
 
   case A_GREEN_PARATROOPA:
   case A_GREEN_PARATROOPA_HORIZONTAL:
     actor->id = A_GREEN_KOOPA;
+    actor_state_set_raw(actor, ACTOR_STATE_STUN);
+    break;
+
+  default:
+    actor_state_set_raw(actor, ACTOR_STATE_STUN);
     break;
   }
 
-  actor_state_set_raw(actor, ACTOR_STATE_STUN);
   SetStun2(actor);
 }
 

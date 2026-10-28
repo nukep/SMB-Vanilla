@@ -32,6 +32,10 @@ if cc.get_id() == 'msvc'
 else
   # GCC-like and Clang
   smbcore_args += cc.get_supported_arguments('-fwrapv', checked: 'require')
+
+  # These seem to be Clang-only. Helps enforce proper enum usage.
+  smbcore_args += cc.get_supported_arguments('-Wimplicit-int-enum-cast')
+  smbcore_args += cc.get_supported_arguments('-Wno-switch')
 endif
 
 # Turn on warnings for implicit sign conversions
