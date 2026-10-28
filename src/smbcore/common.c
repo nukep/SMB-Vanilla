@@ -9554,7 +9554,7 @@ void PositionPlayerOnVPlat(const struct SMB_actor *actor) {
     return;
   }
 
-  const i16 e = (i16) actor->y;
+  const u16 e = actor->y;
 
   if (e >= 0x100 && e < 0x200) {
     Player.y = e - 0x20;
