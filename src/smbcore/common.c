@@ -292,12 +292,11 @@ static void clear_zero_one_pages(void) {
     Bubbles[i].y = 0;
   }
 
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 6; i++) {
     // Note: reuses same memory as VictoryDestPageLoc, VictoryWalkControl
     Actors[i].firebar_spin_direction = 0;
+    Actors[i].powerup_type = POWERUP_MUSHROOM;
   }
-
-  Actors[5].powerup_type = POWERUP_MUSHROOM;
 
   AreaData = 0;
   EnemyData = 0;
@@ -4914,6 +4913,8 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
 // Signature: [X] -> []
 void MushFlowerBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_MUSHROOM;
+  // Note: firebar_spin_direction and powerup_type occupy the same memory address in the original.
+  poison_u8(Actors[5].firebar_spin_direction);
   SetupPowerUp(block);
 }
 
@@ -4923,6 +4924,8 @@ void MushFlowerBlock(const struct SMB_block *block) {
 // Signature: [X] -> []
 void StarBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_STAR;
+  // Note: firebar_spin_direction and powerup_type occupy the same memory address in the original.
+  poison_u8(Actors[5].firebar_spin_direction);
   SetupPowerUp(block);
 }
 
@@ -4932,6 +4935,8 @@ void StarBlock(const struct SMB_block *block) {
 // Signature: [X] -> []
 void ExtraLifeMushBlock(const struct SMB_block *block) {
   Actors[5].powerup_type = POWERUP_1UP;
+  // Note: firebar_spin_direction and powerup_type occupy the same memory address in the original.
+  poison_u8(Actors[5].firebar_spin_direction);
   SetupPowerUp(block);
 }
 
@@ -6016,6 +6021,10 @@ void InitShortFirebar(struct SMB_actor *actor) {
   actor->firebar_spin_state_low = 0;
   actor->firebar_spin_speed = speed;
   actor->firebar_spin_direction = dir;
+
+  // Note: firebar_spin_direction and powerup_type occupy the same memory address in the original.
+  poison_u8_enum(actor->powerup_type, enum SMB_powerup);
+
   add_low_wraparound(&actor->y, 4);
 
   actor->x += 4;

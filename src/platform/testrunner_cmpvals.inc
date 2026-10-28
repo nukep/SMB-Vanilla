@@ -41,7 +41,9 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_u8    (frame_timer)
   V_soa_u8    (hammerbro_jump_timer)
 
-  V_soa_u8    (firebar_spin_direction)
+  // Don't compare this value for now.
+  // It overlaps with powerup_type, which is split in this port.
+  // V_soa_u8    (firebar_spin_direction)
 
   V_soa_u8    (sprdata_offset)
 

@@ -28,7 +28,10 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_u8        (0x049A, bbox_ctrl)
   V_soa_u8        (0x078A, frame_timer)
   V_soa_u8        (0x003C, hammerbro_jump_timer)
+
   V_soa_u8        (0x0034, firebar_spin_direction)
+  V_soa_u8_enum   (0x0034, powerup_type, enum SMB_powerup)
+
   V_soa_i8        (0x0388, firebar_spin_speed)
   V_soa_u8        (0x03A2, platform_collision_flag)
   V_soa_u8        (0x06E5, sprdata_offset)

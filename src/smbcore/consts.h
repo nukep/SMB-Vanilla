@@ -211,7 +211,7 @@ enum SMB_playerstatus {
   PLAYERSTATUS_FIREFLOWER,
 };
 
-enum powerup {
+enum SMB_powerup {
   POWERUP_MUSHROOM,
   POWERUP_FIREFLOWER,
   POWERUP_STAR,

@@ -118,10 +118,11 @@ struct SMB_actor {
   u8 frame_timer;
   u8 hammerbro_jump_timer;
 
-  union {
-    u8 firebar_spin_direction;
-    u8 powerup_type;
-  };
+  // Note: firebar_spin_direction and powerup_type occupy the same memory address in the original.
+  // This port splits them for type safety.
+
+  u8 firebar_spin_direction;
+  enum SMB_powerup powerup_type;
 
   i8 firebar_spin_speed;
 
