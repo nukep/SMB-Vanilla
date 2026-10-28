@@ -756,12 +756,6 @@ bool smb2j_CheckPlayerVertical(void);
 void smb2j_PlayerBGCollision(void);
 #define PlayerBGCollision smb2j_PlayerBGCollision
 
-void smb2j_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
-#define HandleClimbing smb2j_HandleClimbing
-
-void smb2j_HandlePipeEntry(u8 param_1,u8 param_2);
-#define HandlePipeEntry smb2j_HandlePipeEntry
-
 void smb2j_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb2j_ImpedePlayerMove
 

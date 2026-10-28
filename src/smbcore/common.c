@@ -9618,294 +9618,60 @@ static inline bool handle_coin_metatile(const u16 mt_x, const u16 mt_y) {
   return false;
 }
 
-// SMB:dd9c
-// SM2MAIN:aa0a
-static void CheckSideMTiles(const u16 mt_x, const u16 mt_y, const u8 dir, const u8 bVar2) {
+
+static void handle_pipe_entry(void) {
+  ChangeAreaTimer = 0x30;
+  GameEngineSubroutine = GR_UNK_3;
+  Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
+  Player.sprattrib = 0x20;
+  if (WarpZoneControl != 0) {
+    u8 bVar1;
+#ifdef SMB1_MODE
+    if ((Player.x & 0xff) < 0x60) {
+      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4];
+    } else if ((Player.x & 0xff) < 0xa0) {
+      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 1];
+    } else {
+      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 2];
+    }
+    WorldNumber = bVar1 - 1;
+#endif
+
+#ifdef SMB2J_MODE
+    if (HardWorldFlag) {
+      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf] - 9;
+    } else {
+      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf];
+    }
+    WorldNumber = bVar1 - 1;
+#endif
+
+    AreaPointer = AreaAddrOffsets[WorldAddrOffsets[WorldNumber]];
+    EventMusicQueue = MUSIC_EVENT_STOP;
+    EntrancePage = 0;
+    AreaNumber = 0;
+    LevelNumber = 0;
+    AltEntranceControl = 0;
+    Hidden1UpFlag = true;
+    FetchNewGameTimerFlag = true;
+  }
+}
+
+static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
+  // Slightly modified from HandleClimbing
+  // SMB:de2e
+  // SM2MAIN:aa9f
+
   const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
-  if (metatile_is_hidden(mt)) {
-    return;
+  if (!metatile_is_climbable(mt)) {
+    return false;
+  }
+  if (!((Player.x & 0xf) >= 6 && (Player.x & 0xf) < 10)) {
+    return true;
   }
 
-  if (metatile_is_climbable(mt)) {
-    HandleClimbing(mt, bVar2, mt_x);
-    return;
-  }
-
-  if (handle_coin_metatile(mt_x, mt_y)) {
-    return;
-  }
-
-  if (metatile_is_jumpspring(mt)) {
-    if (JumpspringAnimCtrl != 0) {
-      return;
-    }
-  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL)) {
-    if (Player.sprattrib == 0) {
-      Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    }
-    Player.sprattrib |= 0x20;
-    if ((Player.x & 0xf) != 0) {
-      const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
-      ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
-    }
-
-    // 7 != 8, so this seems redundant. But it's in the assembly.
-    // We'll keep it in in case it's semantically meaningful in later refactor efforts.
-    if (GameEngineSubroutine == GR_UNK_7) {
-      return;
-    }
-    if (GameEngineSubroutine != GR_UNK_8) {
-      return;
-    }
-    GameEngineSubroutine = GR_UNK_2;
-    return;
-  }
-
-  ImpedePlayerMove(dir);
-}
-
-
-// SMB:dc64
-// SM2MAIN:a8d2
-// Signature: [] -> []
-void PlayerBGCollision(void) {
-  if (DisableCollisionDet) {
-    return;
-  }
-
-  // GameEngineSubroutine < 4 or GameEngineSubroutine == 11
-  switch (GameEngineSubroutine) {
-  case GR_UNK_0:
-  case GR_UNK_1:
-  case GR_UNK_2:
-  case GR_UNK_3:
-  case GR_UNK_11:
-    return;
-
-  default: break;
-  }
-
-  if (!SwimmingFlag) {
-    if ((Player.state == PLAYERSTATE_UNK_0) || (Player.state == PLAYERSTATE_UNK_3)) {
-      Player.state = PLAYERSTATE_UNK_2;
-    }
-  } else {
-    Player.state = PLAYERSTATE_UNK_1;
-  }
-
-  if (Player.y < 0x100 || Player.y >= 0x200) {
-    return;
-  }
-
-  Player.collision_bits = PLAYER_COLLISIONBIT_ALL;
-
-  if (Player.y > 0x1ce) {
-    return;
-  }
-
-  u8 tmp1;
-
-  if (!Player.crouching_flag && Player.size == 0) {
-    if (!SwimmingFlag) {
-      tmp1 = 0;
-    } else {
-      tmp1 = 1;
-    }
-  } else {
-    tmp1 = 2;
-  }
-
-  // Note: assuming these both cannot be non-zero. it simplifies a lookup.
-  expect(Player.size == 0 || !Player.crouching_flag);
-  expect(Player.size <= 1);
-
-  const u16 upperextent = tmp1 == 2 ? 0x110 : 0x120;
-
-  if (Player.y >= upperextent) {
-    // Inlined: BlockBufferColli_Head
-    // head collision
-    // Player + (8, 4) or Player + (8, 2) or Player + (8, 18)
-
-    const u8 yadder = tmp1 == 0 ? 4 : (tmp1 == 1 ? 2 : 18);
-    const u16 mt_x = (Player.x + 8) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
-    const u8 bVar1 = Player.y & 0xf;
-
-    if (sVar9_a != MT_0) {
-      if (handle_coin_metatile(mt_x, mt_y)) {
-        return;
-      }
-      if ((Player.y_speed < 0) && (bVar1 >= 4)) {
-        bool myspd = true;
-
-        if (metatile_is_bumpable_for_player(sVar9_a)) {
-          if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
-            PlayerHeadCollision(mt_x, mt_y);
-            myspd = false;
-          }
-        } else {
-          if (sVar9_a != MT_SPECIAL_VINE) {
-            Square1SoundQueue = SOUND_SQ1_BUMP;
-          }
-        }
-
-        if (myspd) {
-          // MYSpd
-          Player.y_speed = 1;
-        }
-      }
-    }
-  }
-
-  // DoFootCheck
-
-  if (Player.y < 0x1cf) {
-    // Inlined: BlockBufferColli_Feet
-    // foot check 1: Player + (3, 32)
-    // foot check 2: Player + (12, 32)
-
-    const u16 mt_x_1 = (Player.x + 3) / 16;
-    const u16 mt_x_2 = (Player.x + 12) / 16;
-    const u16 mt_y = (Player.y + 32 - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    if (handle_coin_metatile(mt_x_1, mt_y)) {
-      return;
-    }
-
-    const enum SMB_metatile mt_1 = get_metatile(mt_x_1, mt_y);
-    const enum SMB_metatile mt_2 = get_metatile(mt_x_2, mt_y);
-
-    if (mt_1 == MT_0) {
-      if (handle_coin_metatile(mt_x_2, mt_y)) {
-        return;
-      }
-    }
-
-    // mt_1 takes priority, then mt_2
-    const enum SMB_metatile mt = mt_1 != MT_0 ? mt_1 : mt_2;
-
-    if (mt != MT_0) {
-      if ((!metatile_is_climbable(mt)) && (Player.y_speed >= 0)) {
-        if (mt == MT_AXE) {
-          OperMode = OM_UNK_2;
-          OperMode_Task = OMT_2_UNK_0;
-#ifdef SMB2J_MODE
-          LoadMarioPhysics();
-#endif
-          Player.x_speed = 0x18;
-          set_and_draw_blank_metatile(mt_x_2, mt_y);
-          return;
-        }
-
-        if (!metatile_is_hidden(mt)) {
-          if (JumpspringAnimCtrl == 0) {
-            if ((Player.y & 0xf) >= 5) {
-              ImpedePlayerMove(Player.moving_dir);
-              return;
-            }
-            if (metatile_is_jumpspring(mt)) {
-              VerticalForce = 0x70;
-#ifdef SMB2J_MODE
-              VerticalForceDown = 0x70;
-#endif
-              JumpspringForce = -7;
-              JumpspringTimer = 3;
-              JumpspringAnimCtrl = 1;
-            }
-            Player.y &= 0xfff0;
-            HandlePipeEntry(mt_2, mt_1);
-            Player.y_speed = 0;
-            Player.y_speed_frac = 0;
-            StompChainCounter = 0;
-          }
-          Player.state = PLAYERSTATE_UNK_0;
-        }
-      }
-    }
-  }
-
-  // DoPlayerSideCheck
-
-  if (Player.y >= 0x120 && Player.y < 0x1e4) {
-    // Inlined: BlockBufferColli_Side
-    // side check 1
-    // Player + (2, 8) or Player + (2, 24)
-
-    const u8 yadder = tmp1 == 2 ? 24 : 8;
-    const u16 mt_x = (Player.x + 2) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
-    const u8 player_x_lower = Player.x & 0xf;
-
-    const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
-    if (!cond) {
-      CheckSideMTiles(mt_x, mt_y, DIR_LEFT, player_x_lower);
-      return;
-    }
-  }
-
-  if (Player.y >= 0x108 && Player.y < 0x1d0) {
-    // Inlined: BlockBufferColli_Side
-    // side check 2
-    // Player + (2, 24)
-
-    const u16 mt_x = (Player.x + 2) / 16;
-    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    if (get_metatile(mt_x, mt_y) != MT_0) {
-      CheckSideMTiles(mt_x, mt_y, DIR_LEFT, Player.x & 0xf);
-      return;
-    }
-  }
-
-  if (Player.y >= 0x120 && Player.y < 0x1d0) {
-    // Inlined: BlockBufferColli_Side
-    // side check 1
-    // Player + (13, 8) or Player + (13, 24)
-
-    const u8 yadder = tmp1 == 2 ? 24 : 8;
-    const u16 mt_x = (Player.x + 13) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
-    const u8 player_x_lower = Player.x & 0xf;
-
-    const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
-    if (!cond) {
-      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT, player_x_lower);
-      return;
-    }
-  }
-
-  if (Player.y >= 0x108 && Player.y < 0x1d0) {
-    // Inlined: BlockBufferColli_Side
-    // side check 2
-    // Player + (13, 24)
-
-    const u16 mt_x = (Player.x + 13) / 16;
-    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
-
-    if (get_metatile(mt_x, mt_y) != MT_0) {
-      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT, Player.x & 0xf);
-      return;
-    }
-  }
-}
-
-
-// SMB:de2e
-// SM2MAIN:aa9f
-void HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x) {
-  // Note: Old signature was [A, r04, r06] -> []
-  // Reworked to use metatile coordinates instead of pointer
-
-  if ((param_2 < 6) || (param_2 >= 10)) {
-    return;
-  }
+  expect_weak(Player.y >= 0x100 && Player.y < 0x200);
 
   if ((mt == MT_FLAGPOLE_T) || (mt == MT_FLAGPOLE_M)) {
     if (GameEngineSubroutine != GR_UNK_5) {
@@ -9976,49 +9742,288 @@ void HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x
     Player.x += ScreenRight & 0xff00;
     Player.x += (ploc_adder_lookup[Player.facing_dir]) << 8;
   }
+
+  return true;
+}
+
+// SMB:dd9c
+// SM2MAIN:aa0a
+static void CheckSideMTiles(const u16 mt_x, const u16 mt_y, const u8 dir) {
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+
+  if (handle_coin_metatile(mt_x, mt_y)) {
+    return;
+  }
+
+  if (metatile_is_hidden(mt)) {
+    return;
+  }
+
+  if (metatile_is_jumpspring(mt)) {
+    if (JumpspringAnimCtrl == 0) {
+      ImpedePlayerMove(dir);
+    }
+    return;
+  }
+
+  if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL)) {
+    if (Player.sprattrib == 0) {
+      Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
+    }
+    Player.sprattrib |= 0x20;
+    if ((Player.x & 0xf) != 0) {
+      const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
+      ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
+    }
+
+    // 7 != 8, so this seems redundant. But it's in the assembly.
+    // We'll keep it in in case it's semantically meaningful in later refactor efforts.
+    if (GameEngineSubroutine == GR_UNK_7) {
+      return;
+    }
+    if (GameEngineSubroutine != GR_UNK_8) {
+      return;
+    }
+    GameEngineSubroutine = GR_UNK_2;
+    return;
+  } else {
+    ImpedePlayerMove(dir);
+  }
 }
 
 
-// SMB:dee8
-// SM2MAIN:ab76
-// Signature: [r00, r01] -> []
-void HandlePipeEntry(const u8 param_1, const u8 param_2) {
-  u8 bVar1;
+// SMB:dc64
+// SM2MAIN:a8d2
+// Signature: [] -> []
+void PlayerBGCollision(void) {
+  if (DisableCollisionDet) {
+    return;
+  }
 
-  if ((((Up_Down_Buttons & BUTTON_D) != 0) && (param_1 == 0x11)) && (param_2 == 0x10)) {
-    ChangeAreaTimer = 0x30;
-    GameEngineSubroutine = GR_UNK_3;
-    Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    Player.sprattrib = 0x20;
-    if (WarpZoneControl != 0) {
-#ifdef SMB1_MODE
-      if ((Player.x & 0xff) < 0x60) {
-        bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4];
-      } else if ((Player.x & 0xff) < 0xa0) {
-        bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 1];
+  // GameEngineSubroutine < 4 or GameEngineSubroutine == 11
+  switch (GameEngineSubroutine) {
+  case GR_UNK_0:
+  case GR_UNK_1:
+  case GR_UNK_2:
+  case GR_UNK_3:
+  case GR_UNK_11:
+    return;
+
+  default: break;
+  }
+
+  if (!SwimmingFlag) {
+    if ((Player.state == PLAYERSTATE_UNK_0) || (Player.state == PLAYERSTATE_UNK_3)) {
+      Player.state = PLAYERSTATE_UNK_2;
+    }
+  } else {
+    Player.state = PLAYERSTATE_UNK_1;
+  }
+
+  if (Player.y < 0x100 || Player.y >= 0x200) {
+    return;
+  }
+
+  Player.collision_bits = PLAYER_COLLISIONBIT_ALL;
+
+  if (Player.y > 0x1ce) {
+    return;
+  }
+
+  u8 tmp1;
+
+  if (!Player.crouching_flag && Player.size == 0) {
+    if (!SwimmingFlag) {
+      tmp1 = 0;
+    } else {
+      tmp1 = 1;
+    }
+  } else {
+    tmp1 = 2;
+  }
+
+  // Note: assuming these both cannot be non-zero. it simplifies a lookup.
+  expect(Player.size == 0 || !Player.crouching_flag);
+  expect(Player.size <= 1);
+
+  const u16 upperextent = tmp1 == 2 ? 0x110 : 0x120;
+
+  if (Player.y >= upperextent) {
+    // Inlined: BlockBufferColli_Head
+    // head collision
+    // Player + (8, 4) or Player + (8, 2) or Player + (8, 18)
+
+    const u8 yadder = tmp1 == 0 ? 4 : (tmp1 == 1 ? 2 : 18);
+    const u16 mt_x = (Player.x + 8) / 16;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+
+    if (handle_coin_metatile(mt_x, mt_y)) {
+      return;
+    }
+
+    if (mt != MT_0 && Player.y_speed < 0 && (Player.y & 0xf) >= 4) {
+      if (metatile_is_bumpable_for_player(mt)) {
+        if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
+          const u16 old_y = Player.y;
+          PlayerHeadCollision(mt_x, mt_y);
+
+          // Sanity check, because this function assumes y is within [0x100, 0x1ce].
+          // Might not be needed.
+          expect_weak(Player.y == old_y);
+        } else {
+          Player.y_speed = 1;
+        }
       } else {
-        bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 2];
+        if (mt != MT_SPECIAL_VINE) {
+          Square1SoundQueue = SOUND_SQ1_BUMP;
+        }
+        Player.y_speed = 1;
       }
-      WorldNumber = bVar1 - 1;
-#endif
+    }
+  }
 
+  // DoFootCheck
+
+  if (Player.y < 0x1cf) {
+    // Inlined: BlockBufferColli_Feet
+    // foot check 1: Player + (3, 32)
+    // foot check 2: Player + (12, 32)
+
+    const u16 mt_x_1 = (Player.x + 3) / 16;
+    const u16 mt_x_2 = (Player.x + 12) / 16;
+    const u16 mt_y = (Player.y + 32 - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    if (handle_coin_metatile(mt_x_1, mt_y)) {
+      return;
+    }
+
+    const enum SMB_metatile mt_1 = get_metatile(mt_x_1, mt_y);
+    const enum SMB_metatile mt_2 = get_metatile(mt_x_2, mt_y);
+
+    if (mt_1 == MT_0) {
+      if (handle_coin_metatile(mt_x_2, mt_y)) {
+        return;
+      }
+    }
+
+    // mt_1 takes priority, then mt_2
+    const enum SMB_metatile mt = mt_1 != MT_0 ? mt_1 : mt_2;
+
+    if (mt != MT_0 && Player.y_speed >= 0 && !metatile_is_climbable(mt)) {
+      if (mt == MT_AXE) {
+        OperMode = OM_UNK_2;
+        OperMode_Task = OMT_2_UNK_0;
 #ifdef SMB2J_MODE
-      if (HardWorldFlag) {
-        bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf] - 9;
-      } else {
-        bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf];
-      }
-      WorldNumber = bVar1 - 1;
+        LoadMarioPhysics();
 #endif
+        Player.x_speed = 0x18;
+        set_and_draw_blank_metatile(mt_x_2, mt_y);
+        return;
+      }
 
-      AreaPointer = AreaAddrOffsets[WorldAddrOffsets[WorldNumber]];
-      EventMusicQueue = MUSIC_EVENT_STOP;
-      EntrancePage = 0;
-      AreaNumber = 0;
-      LevelNumber = 0;
-      AltEntranceControl = 0;
-      Hidden1UpFlag = true;
-      FetchNewGameTimerFlag = true;
+      if (!metatile_is_hidden(mt)) {
+        if (JumpspringAnimCtrl == 0) {
+          if ((Player.y & 0xf) >= 5) {
+            ImpedePlayerMove(Player.moving_dir);
+            return;
+          }
+          if (metatile_is_jumpspring(mt)) {
+            VerticalForce = 0x70;
+#ifdef SMB2J_MODE
+            VerticalForceDown = 0x70;
+#endif
+            JumpspringForce = -7;
+            JumpspringTimer = 3;
+            JumpspringAnimCtrl = 1;
+          }
+          Player.y &= 0xfff0;
+
+          if (mt_1 == MT_PIPE_VERT_WARP_TL && mt_2 == MT_PIPE_VERT_WARP_TR && (Up_Down_Buttons & BUTTON_D) != 0) {
+            handle_pipe_entry();
+          }
+
+          Player.y_speed = 0;
+          Player.y_speed_frac = 0;
+          StompChainCounter = 0;
+        }
+        Player.state = PLAYERSTATE_UNK_0;
+      }
+    }
+  }
+
+  // DoPlayerSideCheck
+
+  if (Player.y >= 0x120 && Player.y < 0x1e4) {
+    // Inlined: BlockBufferColli_Side
+    // side check 1
+    // Player + (2, 8) or Player + (2, 24)
+
+    const u8 yadder = tmp1 == 2 ? 24 : 8;
+    const u16 mt_x = (Player.x + 2) / 16;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+
+    const bool cond = mt == MT_0 || mt == MT_PIPE_SIDEWAYS_TL || mt == MT_WATERPIPE_T || metatile_is_climbable(mt);
+    if (!cond) {
+      CheckSideMTiles(mt_x, mt_y, DIR_LEFT);
+      return;
+    }
+  }
+
+  if (Player.y >= 0x108 && Player.y < 0x1d0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 2
+    // Player + (2, 24)
+
+    const u16 mt_x = (Player.x + 2) / 16;
+    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    if (handle_climbing(mt_x, mt_y)) {
+      return;
+    }
+
+    if (get_metatile(mt_x, mt_y) != MT_0) {
+      CheckSideMTiles(mt_x, mt_y, DIR_LEFT);
+      return;
+    }
+  }
+
+  if (Player.y >= 0x120 && Player.y < 0x1d0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 1
+    // Player + (13, 8) or Player + (13, 24)
+
+    const u8 yadder = tmp1 == 2 ? 24 : 8;
+    const u16 mt_x = (Player.x + 13) / 16;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+
+    const bool cond = (mt == MT_0) || (mt == MT_PIPE_SIDEWAYS_TL) || (mt == MT_WATERPIPE_T) || metatile_is_climbable(mt);
+    if (!cond) {
+      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT);
+      return;
+    }
+  }
+
+  if (Player.y >= 0x108 && Player.y < 0x1d0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 2
+    // Player + (13, 24)
+
+    const u16 mt_x = (Player.x + 13) / 16;
+    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
+
+    if (handle_climbing(mt_x, mt_y)) {
+      return;
+    }
+
+    if (get_metatile(mt_x, mt_y) != MT_0) {
+      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT);
+      return;
     }
   }
 }
