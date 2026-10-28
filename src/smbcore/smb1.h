@@ -112,9 +112,6 @@ void smb1_WriteGameText(u8 param_1);
 void smb1_ColorRotation(void);
 #define ColorRotation smb1_ColorRotation
 
-void smb1_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
-#define RemoveCoin_Axe smb1_RemoveCoin_Axe
-
 void smb1_InitializeNameTables(void);
 #define InitializeNameTables smb1_InitializeNameTables
 
@@ -771,9 +768,6 @@ void smb1_HandlePipeEntry(u8 param_1,u8 param_2);
 
 void smb1_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb1_ImpedePlayerMove
-
-bool smb1_CheckForCoinMTiles(const enum SMB_metatile mt);
-#define CheckForCoinMTiles smb1_CheckForCoinMTiles
 
 void smb1_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb1_EnemyToBGCollisionDet

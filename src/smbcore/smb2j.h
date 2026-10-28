@@ -114,9 +114,6 @@ void smb2j_WriteGameText(u8 param_1);
 void smb2j_ColorRotation(void);
 #define ColorRotation smb2j_ColorRotation
 
-void smb2j_RemoveCoin_Axe(u16 mt_x, u16 mt_y);
-#define RemoveCoin_Axe smb2j_RemoveCoin_Axe
-
 void smb2j_InitializeNameTables(void);
 #define InitializeNameTables smb2j_InitializeNameTables
 
@@ -770,9 +767,6 @@ void smb2j_HandlePipeEntry(u8 param_1,u8 param_2);
 
 void smb2j_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb2j_ImpedePlayerMove
-
-bool smb2j_CheckForCoinMTiles(const enum SMB_metatile mt);
-#define CheckForCoinMTiles smb2j_CheckForCoinMTiles
 
 void smb2j_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb2j_EnemyToBGCollisionDet

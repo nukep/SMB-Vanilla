@@ -2154,13 +2154,11 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
 
 // SMB:8a4d
 // SM2MAIN:692a
-void RemoveCoin_Axe(const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [r02, r06] -> []
-  // Reworked to use metatile coordinates instead of pointer
+// Also known as: RemoveCoin_Axe
+static void set_and_draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
+  // This is added for this port
+  set_metatile(mt_x, mt_y, MT_0);
 
-  // Inlined: PutBlockMetatile
-  // Replaces the coin or axe metatile with a blank one
-  // The blank one is different if underwater
   if (AreaType != AREA_WATER) {
     draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID);
   } else {
@@ -4993,9 +4991,7 @@ struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
     return block;
   }
 
-  set_metatile(mt_x, mt_y_above, MT_0);
-
-  RemoveCoin_Axe(mt_x, mt_y_above);
+  set_and_draw_blank_metatile(mt_x, mt_y_above);
 
   // Inlines SetupJumpCoin
   // Inlines FindEmptyMiscSlot
@@ -9609,40 +9605,68 @@ bool CheckPlayerVertical(void) {
 }
 
 
-// SMB:de05
-// SM2MAIN:aa73
-static void HandleCoinMetatile(const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [r02, r06, r07] -> []
-  // Reworked to use metatile coordinates instead of pointer
+static inline bool handle_coin_metatile(const u16 mt_x, const u16 mt_y) {
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+  if (mt == MT_COIN || mt == MT_COIN_UNDERWATER) {
+    Square2SoundQueue = SOUND_SQ2_COIN;
 
-  set_metatile(mt_x, mt_y, MT_0);
+    set_and_draw_blank_metatile(mt_x, mt_y);
 
-  RemoveCoin_Axe(mt_x, mt_y);
+    CoinTallyFor1Ups += 1;
+    GiveOneCoin();
+    return true;
+  }
 
-  CoinTallyFor1Ups += 1;
-  GiveOneCoin();
+  return false;
 }
 
+// SMB:dd9c
+// SM2MAIN:aa0a
+static void CheckSideMTiles(const u16 mt_x, const u16 mt_y, const u8 dir, const u8 bVar2) {
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
-// SMB:de0e
-// SM2MAIN:aa7c
-static void HandleAxeMetatile(const u16 mt_x, const u16 mt_y) {
-  // Note: Old signature was [r02, r06, r07] -> []
-  // Reworked to use metatile coordinates instead of pointer
+  if (metatile_is_hidden(mt)) {
+    return;
+  }
 
-  OperMode = OM_UNK_2;
-  OperMode_Task = OMT_2_UNK_0;
-#ifdef SMB2J_MODE
-  LoadMarioPhysics();
-#endif
-  Player.x_speed = 0x18;
+  if (metatile_is_climbable(mt)) {
+    HandleClimbing(mt, bVar2, mt_x);
+    return;
+  }
 
-  set_metatile(mt_x, mt_y, MT_0);
+  if (handle_coin_metatile(mt_x, mt_y)) {
+    return;
+  }
 
-  RemoveCoin_Axe(mt_x, mt_y);
+  if (metatile_is_jumpspring(mt)) {
+    if (JumpspringAnimCtrl != 0) {
+      return;
+    }
+  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL)) {
+    if (Player.sprattrib == 0) {
+      Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
+    }
+    Player.sprattrib |= 0x20;
+    if ((Player.x & 0xf) != 0) {
+      const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
+      ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
+    }
+
+    // 7 != 8, so this seems redundant. But it's in the assembly.
+    // We'll keep it in in case it's semantically meaningful in later refactor efforts.
+    if (GameEngineSubroutine == GR_UNK_7) {
+      return;
+    }
+    if (GameEngineSubroutine != GR_UNK_8) {
+      return;
+    }
+    GameEngineSubroutine = GR_UNK_2;
+    return;
+  }
+
+  ImpedePlayerMove(dir);
 }
 
-static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 bVar2, const u16 mt_x, const u16 mt_y);
 
 // SMB:dc64
 // SM2MAIN:a8d2
@@ -9712,8 +9736,7 @@ void PlayerBGCollision(void) {
     const u8 bVar1 = (Player.y & 0xff) & 0xf;
 
     if (sVar9_a != MT_0) {
-      if (CheckForCoinMTiles(sVar9_a)) {
-        HandleCoinMetatile(sVar9.mt_x, sVar9.mt_y);
+      if (handle_coin_metatile(sVar9.mt_x, sVar9.mt_y)) {
         return;
       }
       if ((Player.y_speed < 0) && (bVar1 >= 4)) {
@@ -9749,8 +9772,7 @@ void PlayerBGCollision(void) {
 
     const enum SMB_metatile bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
 
-    if (CheckForCoinMTiles(bVar1)) {
-      HandleCoinMetatile(sVar11.mt_x, sVar11.mt_y);
+    if (handle_coin_metatile(sVar11.mt_x, sVar11.mt_y)) {
       return;
     }
     // Inlined: BlockBufferColli_Feet
@@ -9762,15 +9784,20 @@ void PlayerBGCollision(void) {
     enum SMB_metatile bVar7 = bVar1;
     if ((bVar1 != MT_0) || (bVar2 != MT_0)) {
       if (bVar1 == MT_0) {
-        if (CheckForCoinMTiles(bVar2)) {
-          HandleCoinMetatile(sVar11.mt_x, sVar11.mt_y);
+        if (handle_coin_metatile(sVar11.mt_x, sVar11.mt_y)) {
           return;
         }
         bVar7 = bVar2;
       }
       if ((!metatile_is_climbable(bVar7)) && (Player.y_speed >= 0)) {
         if (bVar7 == MT_AXE) {
-          HandleAxeMetatile(sVar11.mt_x, sVar11.mt_y);
+          OperMode = OM_UNK_2;
+          OperMode_Task = OMT_2_UNK_0;
+#ifdef SMB2J_MODE
+          LoadMarioPhysics();
+#endif
+          Player.x_speed = 0x18;
+          set_and_draw_blank_metatile(sVar11.mt_x, sVar11.mt_y);
           return;
         }
         if (!metatile_is_hidden(bVar7)) {
@@ -9806,7 +9833,7 @@ void PlayerBGCollision(void) {
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
       if (!cond) {
-        CheckSideMTiles(DIR_LEFT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
+        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_LEFT, player_x_lower);
         return;
       }
     }
@@ -9817,12 +9844,10 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 4,
                                                                                 Player.x,
                                                                                 Player.y);
-      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
-      const bool cond = sVar9_a == MT_0;
-      if (!cond) {
-        CheckSideMTiles(DIR_LEFT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
+      if (get_metatile(sVar9.mt_x, sVar9.mt_y) != MT_0) {
+        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_LEFT, player_x_lower);
         return;
       }
     }
@@ -9838,7 +9863,7 @@ void PlayerBGCollision(void) {
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
       if (!cond) {
-        CheckSideMTiles(DIR_RIGHT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
+        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_RIGHT, player_x_lower);
         return;
       }
     }
@@ -9849,64 +9874,16 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 6,
                                                                                 Player.x,
                                                                                 Player.y);
-      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
-      const bool cond = sVar9_a == MT_0;
-      if (!cond) {
-        CheckSideMTiles(DIR_RIGHT, sVar9_a, player_x_lower, sVar9.mt_x, sVar9.mt_y);
+      if (get_metatile(sVar9.mt_x, sVar9.mt_y) != MT_0) {
+        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_RIGHT, player_x_lower);
         return;
       }
     }
   }
 }
 
-
-// SMB:dd9c
-// SM2MAIN:aa0a
-static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 bVar2, const u16 mt_x, const u16 mt_y) {
-  if (metatile_is_hidden(mt)) {
-    return;
-  }
-
-  if (metatile_is_climbable(mt)) {
-    HandleClimbing(mt, bVar2, mt_x);
-    return;
-  }
-
-  if (CheckForCoinMTiles(mt)) {
-    HandleCoinMetatile(mt_x, mt_y);
-    return;
-  }
-
-  if (metatile_is_jumpspring(mt)) {
-    if (JumpspringAnimCtrl != 0) {
-      return;
-    }
-  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL)) {
-    if (Player.sprattrib == 0) {
-      Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    }
-    Player.sprattrib |= 0x20;
-    if ((Player.x & 0xf) != 0) {
-      const bool first_page = (ScreenLeft >= 0 && ScreenLeft < 256);
-      ChangeAreaTimer = !first_page ? 0x34 : 0xa0;
-    }
-
-    // 7 != 8, so this seems redundant. But it's in the assembly.
-    // We'll keep it in in case it's semantically meaningful in later refactor efforts.
-    if (GameEngineSubroutine == GR_UNK_7) {
-      return;
-    }
-    if (GameEngineSubroutine != GR_UNK_8) {
-      return;
-    }
-    GameEngineSubroutine = GR_UNK_2;
-    return;
-  }
-
-  ImpedePlayerMove(dir);
-}
 
 // SMB:de2e
 // SM2MAIN:aa9f
@@ -10079,19 +10056,6 @@ void ImpedePlayerMove(const u8 dir) {
   } else {
     player_collides_left_clear();
   }
-}
-
-
-// SMB:dfa1
-// SM2MAIN:ac2a
-// Signature: [A] -> [C]
-bool CheckForCoinMTiles(const enum SMB_metatile mt) {
-  if (mt == MT_COIN || mt == MT_COIN_UNDERWATER) {
-    Square2SoundQueue = SOUND_SQ2_COIN;
-    return true;
-  }
-
-  return false;
 }
 
 
