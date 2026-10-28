@@ -760,9 +760,6 @@ void smb1_PlayerBGCollision(void);
 void smb1_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
 #define HandleClimbing smb1_HandleClimbing
 
-void smb1_ChkForLandJumpSpring(const enum SMB_metatile mt);
-#define ChkForLandJumpSpring smb1_ChkForLandJumpSpring
-
 void smb1_HandlePipeEntry(u8 param_1,u8 param_2);
 #define HandlePipeEntry smb1_HandlePipeEntry
 

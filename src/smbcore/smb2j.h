@@ -759,9 +759,6 @@ void smb2j_PlayerBGCollision(void);
 void smb2j_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
 #define HandleClimbing smb2j_HandleClimbing
 
-void smb2j_ChkForLandJumpSpring(const enum SMB_metatile mt);
-#define ChkForLandJumpSpring smb2j_ChkForLandJumpSpring
-
 void smb2j_HandlePipeEntry(u8 param_1,u8 param_2);
 #define HandlePipeEntry smb2j_HandlePipeEntry
 

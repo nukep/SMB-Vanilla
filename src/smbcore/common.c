@@ -9665,57 +9665,11 @@ static void CheckSideMTiles(const u16 mt_x, const u16 mt_y, const u8 dir, const 
   ImpedePlayerMove(dir);
 }
 
-struct blockbuffer_colli_result {
-  u16 mt_x;
-  u16 mt_y;
-};
-
-static struct blockbuffer_colli_result BlockBufferCollision_coords(const u8 param_3, const u16 xpos, const u16 ypos) {
-  // Adapted from BlockBufferCollision:
-  // SMB:e3f0
-  // SM2MAIN:b08e
-
-  // head feet1 feet2 side
-  static const u8 xadder_lookup[28] = {
-    0x08, 0x03, 0x0c, 0x02, 0x02, 0x0d, 0x0d,
-    0x08, 0x03, 0x0c, 0x02, 0x02, 0x0d, 0x0d,
-    0x08, 0x03, 0x0c, 0x02, 0x02, 0x0d, 0x0d,
-    0x08, 0x00, 0x10, 0x04, 0x14, 0x04, 0x04,
-  };
-
-  static const u8 yadder_lookup[28] = {
-    0x04, 0x20, 0x20, 0x08, 0x18, 0x08, 0x18,
-    0x02, 0x20, 0x20, 0x08, 0x18, 0x08, 0x18,
-    0x12, 0x20, 0x20, 0x18, 0x18, 0x18, 0x18,
-    0x18, 0x14, 0x14, 0x06, 0x06, 0x08, 0x10,
-  };
-
-  const u8 xadder = xadder_lookup[param_3];
-  const u8 yadder = yadder_lookup[param_3];
-
-  const u16 mt_x = (xpos + xadder) / 16;
-  const u16 mt_y = ((ypos & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
-
-  struct blockbuffer_colli_result res;
-
-  res.mt_x = mt_x;
-  res.mt_y = mt_y;
-
-  return res;
-}
-
-
-static struct blockbuffer_colli_result blockbuffercollision_player(const u8 row, const u8 col, const u16 xpos, const u16 ypos) {
-  return BlockBufferCollision_coords(row*7 + col, xpos, ypos);
-}
-
 
 // SMB:dc64
 // SM2MAIN:a8d2
 // Signature: [] -> []
 void PlayerBGCollision(void) {
-  struct blockbuffer_colli_result sVar11;
-
   if (DisableCollisionDet) {
     return;
   }
@@ -9766,18 +9720,22 @@ void PlayerBGCollision(void) {
   expect(Player.size == 0 || !Player.crouching_flag);
   expect(Player.size <= 1);
 
-  const u8 upperextent = (Player.size != 0 || Player.crouching_flag) ? 0x10 : 0x20;
+  const u8 upperextent = tmp1 == 2 ? 0x10 : 0x20;
 
-  if (upperextent <= (Player.y & 0xff)) {
+  if ((Player.y & 0xff) >= upperextent) {
     // Inlined: BlockBufferColli_Head
     // head collision
-    const struct blockbuffer_colli_result sVar9 = blockbuffercollision_player(tmp1, 0, Player.x, Player.y);
+    // Player + (8, 4) or Player + (8, 2) or Player + (8, 18)
 
-    const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+    const u8 yadder = tmp1 == 0 ? 4 : (tmp1 == 1 ? 2 : 18);
+    const u16 mt_x = (Player.x + 8) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
+
+    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
     const u8 bVar1 = (Player.y & 0xff) & 0xf;
 
     if (sVar9_a != MT_0) {
-      if (handle_coin_metatile(sVar9.mt_x, sVar9.mt_y)) {
+      if (handle_coin_metatile(mt_x, mt_y)) {
         return;
       }
       if ((Player.y_speed < 0) && (bVar1 >= 4)) {
@@ -9785,8 +9743,6 @@ void PlayerBGCollision(void) {
 
         if (metatile_is_bumpable_for_player(sVar9_a)) {
           if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
-            const u16 mt_x = sVar9.mt_x;
-            const u16 mt_y = sVar9.mt_y;
             PlayerHeadCollision(mt_x, mt_y);
             myspd = false;
           }
@@ -9808,48 +9764,59 @@ void PlayerBGCollision(void) {
 
   if ((Player.y & 0xff) < 0xcf) {
     // Inlined: BlockBufferColli_Feet
-    // foot check 1
-    sVar11 = blockbuffercollision_player(tmp1, 1, Player.x, Player.y);
+    // foot check 1: Player + (3, 32)
+    // foot check 2: Player + (12, 32)
 
-    const enum SMB_metatile bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
+    const u16 mt_x_1 = (Player.x + 3) / 16;
+    const u16 mt_x_2 = (Player.x + 12) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + 32) / 16 - MT_Y_TOP_MARGIN;
 
-    if (handle_coin_metatile(sVar11.mt_x, sVar11.mt_y)) {
+    if (handle_coin_metatile(mt_x_1, mt_y)) {
       return;
     }
-    // Inlined: BlockBufferColli_Feet
-    // foot check 2
-    sVar11 = blockbuffercollision_player(tmp1, 2, Player.x, Player.y);
-    const enum SMB_metatile bVar2 = get_metatile(sVar11.mt_x, sVar11.mt_y);
-    const u8 bVar5 = (Player.y & 0xff) & 0xf;
 
-    enum SMB_metatile bVar7 = bVar1;
-    if ((bVar1 != MT_0) || (bVar2 != MT_0)) {
-      if (bVar1 == MT_0) {
-        if (handle_coin_metatile(sVar11.mt_x, sVar11.mt_y)) {
-          return;
-        }
-        bVar7 = bVar2;
+    const enum SMB_metatile mt_1 = get_metatile(mt_x_1, mt_y);
+    const enum SMB_metatile mt_2 = get_metatile(mt_x_2, mt_y);
+
+    if (mt_1 == MT_0) {
+      if (handle_coin_metatile(mt_x_2, mt_y)) {
+        return;
       }
-      if ((!metatile_is_climbable(bVar7)) && (Player.y_speed >= 0)) {
-        if (bVar7 == MT_AXE) {
+    }
+
+    // mt_1 takes priority, then mt_2
+    const enum SMB_metatile mt = mt_1 != MT_0 ? mt_1 : mt_2;
+
+    if (mt != MT_0) {
+      if ((!metatile_is_climbable(mt)) && (Player.y_speed >= 0)) {
+        if (mt == MT_AXE) {
           OperMode = OM_UNK_2;
           OperMode_Task = OMT_2_UNK_0;
 #ifdef SMB2J_MODE
           LoadMarioPhysics();
 #endif
           Player.x_speed = 0x18;
-          set_and_draw_blank_metatile(sVar11.mt_x, sVar11.mt_y);
+          set_and_draw_blank_metatile(mt_x_2, mt_y);
           return;
         }
-        if (!metatile_is_hidden(bVar7)) {
+
+        if (!metatile_is_hidden(mt)) {
           if (JumpspringAnimCtrl == 0) {
-            if (bVar5 >= 5) {
+            if ((Player.y & 0xf) >= 5) {
               ImpedePlayerMove(Player.moving_dir);
               return;
             }
-            ChkForLandJumpSpring(bVar7);
+            if (metatile_is_jumpspring(mt)) {
+              VerticalForce = 0x70;
+#ifdef SMB2J_MODE
+              VerticalForceDown = 0x70;
+#endif
+              JumpspringForce = -7;
+              JumpspringTimer = 3;
+              JumpspringAnimCtrl = 1;
+            }
             Player.y &= 0xfff0;
-            HandlePipeEntry(bVar2, bVar1);
+            HandlePipeEntry(mt_2, mt_1);
             Player.y_speed = 0;
             Player.y_speed_frac = 0;
             StompChainCounter = 0;
@@ -9862,59 +9829,72 @@ void PlayerBGCollision(void) {
 
   // DoPlayerSideCheck
 
-  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xe4) {
-    if ((Player.y & 0xff) >= 0x20) {
-      // Inlined: BlockBufferColli_Side
-      // side check 1
-      const struct blockbuffer_colli_result sVar9 = blockbuffercollision_player(tmp1, 3, Player.x, Player.y);
-      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player.x & 0xf;
+  if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xe4) {
+    // Inlined: BlockBufferColli_Side
+    // side check 1
+    // Player + (2, 8) or Player + (2, 24)
 
-      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
-      if (!cond) {
-        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_LEFT, player_x_lower);
-        return;
-      }
-    }
+    const u8 yadder = tmp1 == 2 ? 24 : 8;
+    const u16 mt_x = (Player.x + 2) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
 
-    if ((Player.y & 0xff) < 0xd0) {
-      // Inlined: BlockBufferColli_Side
-      // side check 2
-      const struct blockbuffer_colli_result sVar9 = blockbuffercollision_player(tmp1, 4, Player.x, Player.y);
-      const u8 player_x_lower = Player.x & 0xf;
+    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
+    const u8 player_x_lower = Player.x & 0xf;
 
-      if (get_metatile(sVar9.mt_x, sVar9.mt_y) != MT_0) {
-        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_LEFT, player_x_lower);
-        return;
-      }
-    }
-
-    if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xd0) {
-      // Inlined: BlockBufferColli_Side
-      // side check 1
-      const struct blockbuffer_colli_result sVar9 = blockbuffercollision_player(tmp1, 5, Player.x, Player.y);
-      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
-      const u8 player_x_lower = Player.x & 0xf;
-
-      const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
-      if (!cond) {
-        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_RIGHT, player_x_lower);
-        return;
-      }
-    }
-
-    if ((Player.y & 0xff) < 0xd0) {
-      // Inlined: BlockBufferColli_Side
-      // side check 2
-      const struct blockbuffer_colli_result sVar9 = blockbuffercollision_player(tmp1, 6, Player.x, Player.y);
-      const u8 player_x_lower = Player.x & 0xf;
-
-      if (get_metatile(sVar9.mt_x, sVar9.mt_y) != MT_0) {
-        CheckSideMTiles(sVar9.mt_x, sVar9.mt_y, DIR_RIGHT, player_x_lower);
-        return;
-      }
+    const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
+    if (!cond) {
+      CheckSideMTiles(mt_x, mt_y, DIR_LEFT, player_x_lower);
+      return;
     }
   }
+
+  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xd0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 2
+    // Player + (2, 24)
+
+    const u16 mt_x = (Player.x + 2) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
+
+    if (get_metatile(mt_x, mt_y) != MT_0) {
+      CheckSideMTiles(mt_x, mt_y, DIR_LEFT, Player.x & 0xf);
+      return;
+    }
+  }
+
+  if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xd0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 1
+    // Player + (13, 8) or Player + (13, 24)
+
+    const u8 yadder = tmp1 == 2 ? 24 : 8;
+    const u16 mt_x = (Player.x + 13) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
+
+    const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
+    const u8 player_x_lower = Player.x & 0xf;
+
+    const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || metatile_is_climbable(sVar9_a);
+    if (!cond) {
+      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT, player_x_lower);
+      return;
+    }
+  }
+
+  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xd0) {
+    // Inlined: BlockBufferColli_Side
+    // side check 2
+    // Player + (13, 24)
+
+    const u16 mt_x = (Player.x + 13) / 16;
+    const u16 mt_y = ((Player.y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
+
+    if (get_metatile(mt_x, mt_y) != MT_0) {
+      CheckSideMTiles(mt_x, mt_y, DIR_RIGHT, Player.x & 0xf);
+      return;
+    }
+  }
+
 }
 
 
@@ -9996,24 +9976,6 @@ void HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x
     Player.x &= 0x00ff;
     Player.x += ScreenRight & 0xff00;
     Player.x += (ploc_adder_lookup[Player.facing_dir]) << 8;
-  }
-}
-
-
-// SMB:dec4
-// SM2MAIN:ab4f
-// Signature: [A] -> []
-void ChkForLandJumpSpring(const enum SMB_metatile mt) {
-  if (metatile_is_jumpspring(mt)) {
-    VerticalForce = 0x70;
-
-#ifdef SMB2J_MODE
-    VerticalForceDown = 0x70;
-#endif
-
-    JumpspringForce = -7;
-    JumpspringTimer = 3;
-    JumpspringAnimCtrl = 1;
   }
 }
 
