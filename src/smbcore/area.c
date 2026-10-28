@@ -1,5 +1,6 @@
 #include "consts.h"
 #include "ctx.h"
+#include "types.h"
 #include "util.h"
 #include "vars.h"
 
@@ -1823,7 +1824,7 @@ void LoadAreaPointer(void) {
   const u8 area_type = (area_pointer & 0x60) >> 5;
 
   AreaPointer = area_pointer;
-  AreaType = area_type;
+  AreaType = areatype_deserialize(area_type);
 }
 
 
@@ -1834,7 +1835,7 @@ void GetAreaDataAddrs(void) {
   // Inlined: GetAreaType
   const u8 area_type = (AreaPointer & 0x60) >> 5;
   const u8 loffset = AreaPointer & 0x1f;
-  AreaType = area_type;
+  AreaType = areatype_deserialize(area_type);
   AreaAddrsLOffset = loffset;
 
   {
@@ -1912,7 +1913,7 @@ void AltHard_GetAreaDataAddrs(void) {
   // Inlined: GetAreaType
   const u8 area_type = (AreaPointer & 0x60) >> 5;
   const u8 loffset = AreaPointer & 0x1f;
-  AreaType = area_type;
+  AreaType = areatype_deserialize(area_type);
   AreaAddrsLOffset = loffset;
 
   {

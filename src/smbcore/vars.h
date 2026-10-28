@@ -440,7 +440,7 @@ struct SMB_vars {
   u8 CoinTallyFor1Ups;
   u8 JoypadBitMask1;
   u8 JoypadBitMask2;
-  u8 AreaType;
+  enum SMB_areatype AreaType;
   u8 AreaAddrsLOffset;
   u8 AreaPointer;
   u8 EntrancePage;

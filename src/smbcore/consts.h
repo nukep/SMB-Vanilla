@@ -226,7 +226,7 @@ static inline bool is_powerup_valid(const u8 powerup) {
   return powerup < _POWERUP_NUM;
 }
 
-enum areatype {
+enum SMB_areatype {
   AREA_WATER,
   AREA_GROUND,
   AREA_UNDERGROUND,

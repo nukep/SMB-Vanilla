@@ -13,6 +13,11 @@ static inline enum SMB_metatile metatile_deserialize(const u8 value) {
   return (enum SMB_metatile)value;
 }
 
+static inline enum SMB_areatype areatype_deserialize(const u8 value) {
+  // just a simple cast
+  return (enum SMB_areatype)value;
+}
+
 #define BUTTON_A 0x80
 #define BUTTON_B 0x40
 #define BUTTON_SELECT 0x20
