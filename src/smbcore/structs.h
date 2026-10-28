@@ -80,12 +80,6 @@ struct struct_ayz {
 };
 
 
-struct blockbuffer_colli_result {
-  u16 mt_x;
-  u16 mt_y;
-};
-
-
 typedef struct struct_r01r02r03 struct_r01r02r03;
 
 struct struct_r01r02r03 {
