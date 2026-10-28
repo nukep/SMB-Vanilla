@@ -67,7 +67,7 @@ enum SMB_actor_id {
 
 #include "tiles.h"
 
-enum opermode {
+enum SMB_opermode {
   OM_UNK_0=0,
   OM_UNK_1,
   OM_UNK_2,
@@ -177,7 +177,7 @@ enum screenroutinetask_world8_smb2j {
 };
 
 
-enum gameroutine {
+enum SMB_gameroutine {
   GR_UNK_0,
   GR_UNK_1,
   GR_UNK_2,

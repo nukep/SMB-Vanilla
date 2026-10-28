@@ -260,7 +260,7 @@ struct SMB_vars {
   u8 Up_Down_Buttons;
   u8 Left_Right_Buttons;
   u8 PreviousA_B_Buttons;
-  u8 GameEngineSubroutine;
+  enum SMB_gameroutine GameEngineSubroutine;
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;
@@ -460,7 +460,7 @@ struct SMB_vars {
   bool DisableIntermediate;
   bool PrimaryHardMode;
   u8 WorldSelectNumber;
-  u8 OperMode;
+  enum SMB_opermode OperMode;
   u8 OperMode_Task;
   enum SMB_vram_addrctrl VRAM_Buffer_AddrCtrl;
   bool DisableScreenFlag;        // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. DisableScreenFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
