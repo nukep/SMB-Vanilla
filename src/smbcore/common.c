@@ -11129,6 +11129,76 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
 }
 
 
+enum gfx_table_offsets {
+  TOFF_BUZZY_BEETLE_1=0x00,
+  TOFF_BUZZY_BEETLE_2=0x06,
+
+  TOFF_KOOPA_1=0x0c,
+  TOFF_KOOPA_2=0x12,
+
+  TOFF_PARATROOPA_1=0x18,
+  TOFF_PARATROOPA_2=0x1e,
+
+  TOFF_SPINY_1=0x24,
+  TOFF_SPINY_2=0x2a,
+
+  TOFF_SPINY_EGG_1=0x30,
+  TOFF_SPINY_EGG_2=0x36,
+
+  TOFF_BLOOBER_1=0x3c,
+  TOFF_BLOOBER_2=0x42,
+
+  TOFF_CHEEPCHEEP_1=0x48,
+  TOFF_CHEEPCHEEP_2=0x4e,
+
+  TOFF_GOOMBA=0x54,
+
+  TOFF_KOOPA_SHELL_UPSIDEDOWN_1=0x5a,
+  TOFF_KOOPA_SHELL_UPSIDEDOWN_2=0x60,
+
+  TOFF_KOOPA_SHELL_1=0x66,
+  TOFF_KOOPA_SHELL_2=0x6c,
+
+  TOFF_BUZZY_BEETLE_SHELL_UPSIDEDOWN_1=0x72,
+  TOFF_BUZZY_BEETLE_SHELL_UPSIDEDOWN_2=0x78,
+
+  TOFF_BUZZY_BEETLE_SHELL_1=0x7e,
+  TOFF_BUZZY_BEETLE_SHELL_2=0x84,
+
+  TOFF_STOMPED_GOOMBA=0x8a,
+
+  TOFF_LAKITU_1=0x90,
+  TOFF_LAKITU_2=0x96,
+
+  TOFF_PRINCESS_OR_DOOR=0x9c,
+
+  TOFF_MUSHROOM_RETAINER=0xa2,
+
+  TOFF_HAMMER_BRO_1=0xa8,
+  TOFF_HAMMER_BRO_2=0xae,
+  TOFF_HAMMER_BRO_3=0xb4,
+  TOFF_HAMMER_BRO_4=0xba,
+
+  TOFF_PIRANHA_PLANT_1=0xc0,
+  TOFF_PIRANHA_PLANT_2=0xc6,
+
+  TOFF_PODOBOO=0xcc,
+
+  TOFF_BOWSER_FRONT_1=0xd2,
+  TOFF_BOWSER_REAR_1=0xd8,
+  TOFF_BOWSER_FRONT_2=0xde,
+  TOFF_BOWSER_REAR_2=0xe4,
+
+  TOFF_BULLET_BILL=0xea,
+
+  TOFF_JUMPSPRING_1=0xf0,
+  TOFF_JUMPSPRING_2=0xf6,
+  TOFF_JUMPSPRING_3=0xfc,
+
+  TOFF_GLITCH_0x05=0x05,
+  TOFF_GLITCH_0xFF=0xff
+};
+
 // SMB:e87d
 // SM2MAIN:b52c
 // Signature: [X] -> []
@@ -11179,8 +11249,8 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   bool flip_vert = is_defeated;
 
-  u8 tableoff;
-  u8 next_tableoff;
+  enum gfx_table_offsets tableoff;
+  enum gfx_table_offsets next_tableoff;
 
   bool mirror_horz = false;
   u8 palette = 1;
@@ -11524,7 +11594,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   case A_JUMPSPRING:
   {
-    static const u8 jumpspring_offsets[5] = {
+    static const enum gfx_table_offsets jumpspring_offsets[5] = {
       TOFF_JUMPSPRING_1,
       TOFF_JUMPSPRING_2,
       TOFF_JUMPSPRING_3,
@@ -11659,8 +11729,8 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   case A_UNK_0x13:
     // This is a glitch. table offset and attributes are literally 0xff.
 
-    tableoff = 0xff;
-    next_tableoff = 0x05;
+    tableoff = TOFF_GLITCH_0xFF;
+    next_tableoff = TOFF_GLITCH_0x05;
 
     draw_behind = true;
     palette = 0xff;
