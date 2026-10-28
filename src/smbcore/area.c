@@ -169,7 +169,7 @@ void RenderAreaGraphics(const bool left_side) {
   VRAM_Buffer2[off++] = DRAW_FLAG_VERTICAL | (13*2);
 
   for (int i = 0; i < 13; i++) {
-    const u8 mt = MetatileBuffer[i];
+    const enum SMB_metatile mt = MetatileBuffer[i];
     const u8 lo = MetatileGraphics_Low[mt >> 6];
     const u8 hi = MetatileGraphics_High[mt >> 6];
 
@@ -1722,7 +1722,7 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
   }
 
   for (int i = 0; i < count; i++) {
-    const u8 existing_mt = MetatileBuffer[j];
+    const enum SMB_metatile existing_mt = MetatileBuffer[j];
 
     bool draw_metatile = true;
 

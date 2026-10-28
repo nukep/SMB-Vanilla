@@ -331,10 +331,10 @@ void smb1_PwrUpJmp(void);
 void smb1_PowerUpObjHandler(struct SMB_actor *actor);
 #define PowerUpObjHandler smb1_PowerUpObjHandler
 
-void smb1_PlayerHeadCollision(u8 param_1,u16 mt_x, u16 mt_y);
+void smb1_PlayerHeadCollision(const u16 mt_x, const u16 mt_y);
 #define PlayerHeadCollision smb1_PlayerHeadCollision
 
-void smb1_BumpBlock(u16 mt_x,u16 mt_y,u8 param_2);
+void smb1_BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt);
 #define BumpBlock smb1_BumpBlock
 
 void smb1_MushFlowerBlock(const struct SMB_block *block);
@@ -760,16 +760,16 @@ bool smb1_CheckPlayerVertical(void);
 void smb1_PlayerBGCollision(void);
 #define PlayerBGCollision smb1_PlayerBGCollision
 
-void smb1_HandleClimbing(u8 param_1,u8 param_2,u16 mt_x);
+void smb1_HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x);
 #define HandleClimbing smb1_HandleClimbing
 
-bool smb1_ChkInvisibleMTiles(u8 param_1);
+bool smb1_ChkInvisibleMTiles(const enum SMB_metatile mt);
 #define ChkInvisibleMTiles smb1_ChkInvisibleMTiles
 
-void smb1_ChkForLandJumpSpring(u8 param_1);
+void smb1_ChkForLandJumpSpring(const enum SMB_metatile mt);
 #define ChkForLandJumpSpring smb1_ChkForLandJumpSpring
 
-bool smb1_ChkJumpspringMetatiles(u8 param_1);
+bool smb1_ChkJumpspringMetatiles(const enum SMB_metatile mt);
 #define ChkJumpspringMetatiles smb1_ChkJumpspringMetatiles
 
 void smb1_HandlePipeEntry(u8 param_1,u8 param_2);
@@ -778,13 +778,13 @@ void smb1_HandlePipeEntry(u8 param_1,u8 param_2);
 void smb1_ImpedePlayerMove(u8 param_1);
 #define ImpedePlayerMove smb1_ImpedePlayerMove
 
-bool smb1_CheckForSolidMTiles(u8 param_1);
+bool smb1_CheckForSolidMTiles(const enum SMB_metatile mt);
 #define CheckForSolidMTiles smb1_CheckForSolidMTiles
 
-bool smb1_CheckForClimbMTiles(u8 param_1);
+bool smb1_CheckForClimbMTiles(const enum SMB_metatile mt);
 #define CheckForClimbMTiles smb1_CheckForClimbMTiles
 
-bool smb1_CheckForCoinMTiles(u8 param_1);
+bool smb1_CheckForCoinMTiles(const enum SMB_metatile mt);
 #define CheckForCoinMTiles smb1_CheckForCoinMTiles
 
 void smb1_EnemyToBGCollisionDet(struct SMB_actor *actor);

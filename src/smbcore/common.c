@@ -1,6 +1,7 @@
 #include "base.h"
 #include "consts.h"
 #include "ctx.h"
+#include "tiles.h"
 #include "types.h"
 #include "vars.h"
 #include "util.h"
@@ -4765,7 +4766,7 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
 
 // SMB:bced
 // SM2MAIN:88ae
-void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
+void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [A, r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
@@ -4813,7 +4814,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
   BlockBounceTimer = 0x10;
 
   if (block->state == 0x11) {
-    BumpBlock(mt_x, mt_y, param_1);
+    BumpBlock(mt_x, mt_y, mt);
   } else {
     BrickShatter(mt_x, mt_y);
   }
@@ -4823,7 +4824,7 @@ void PlayerHeadCollision(const u8 param_1, const u16 mt_x, const u16 mt_y) {
 
 // SMB:bd9b
 // SM2MAIN:895c
-void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
+void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
   // Note: Old signature was [r02, r05, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
@@ -4911,6 +4912,8 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const u8 mt) {
     PoisonMushBlock(block);
     break;
 #endif
+
+  default: break;
   }
 }
 
@@ -9639,7 +9642,7 @@ static void HandleAxeMetatile(const u16 mt_x, const u16 mt_y) {
   RemoveCoin_Axe(mt_x, mt_y);
 }
 
-static void CheckSideMTiles(const u8 i, const u8 bVar5, const u8 bVar2, const u16 mt_x, const u16 mt_y);
+static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 bVar2, const u16 mt_x, const u16 mt_y);
 
 // SMB:dc64
 // SM2MAIN:a8d2
@@ -9706,10 +9709,10 @@ void PlayerBGCollision(void) {
     const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1,
                                                                               Player.x,
                                                                               Player.y);
-    const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+    const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
     const u8 bVar1 = (Player.y & 0xff) & 0xf;
 
-    if (sVar9_a != 0) {
+    if (sVar9_a != MT_0) {
       if (CheckForCoinMTiles(sVar9_a)) {
         HandleCoinMetatile(sVar9.mt_x, sVar9.mt_y);
         return;
@@ -9726,7 +9729,7 @@ void PlayerBGCollision(void) {
         } else if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
           const u16 mt_x = sVar9.mt_x;
           const u16 mt_y = sVar9.mt_y;
-          PlayerHeadCollision(sVar9_a, mt_x, mt_y);
+          PlayerHeadCollision(mt_x, mt_y);
           myspd = false;
         }
 
@@ -9745,7 +9748,7 @@ void PlayerBGCollision(void) {
     // foot check 1
     sVar11 = BlockBufferCollision_coords(tmp1 + 1, Player.x, Player.y);
 
-    const u8 bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
+    const enum SMB_metatile bVar1 = get_metatile(sVar11.mt_x, sVar11.mt_y);
 
     if (CheckForCoinMTiles(bVar1)) {
       HandleCoinMetatile(sVar11.mt_x, sVar11.mt_y);
@@ -9754,10 +9757,10 @@ void PlayerBGCollision(void) {
     // Inlined: BlockBufferColli_Feet
     // foot check 2
     sVar11 = BlockBufferCollision_coords(tmp1 + 2, Player.x, Player.y);
-    const u8 bVar2 = get_metatile(sVar11.mt_x, sVar11.mt_y);
+    const enum SMB_metatile bVar2 = get_metatile(sVar11.mt_x, sVar11.mt_y);
     const u8 bVar5 = (Player.y & 0xff) & 0xf;
 
-    u8 bVar7 = bVar1;
+    enum SMB_metatile bVar7 = bVar1;
     if ((bVar1 != MT_0) || (bVar2 != MT_0)) {
       if (bVar1 == MT_0) {
         if (CheckForCoinMTiles(bVar2)) {
@@ -9801,7 +9804,7 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 3,
                                                                                 Player.x,
                                                                                 Player.y);
-      const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
@@ -9817,7 +9820,7 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 4,
                                                                                 Player.x,
                                                                                 Player.y);
-      const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = sVar9_a == MT_0;
@@ -9833,7 +9836,7 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 5,
                                                                                 Player.x,
                                                                                 Player.y);
-      const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = (sVar9_a == MT_0) || (sVar9_a == MT_PIPE_SIDEWAYS_TL) || (sVar9_a == MT_WATERPIPE_T) || CheckForClimbMTiles(sVar9_a);
@@ -9849,7 +9852,7 @@ void PlayerBGCollision(void) {
       const struct blockbuffer_colli_result sVar9 = BlockBufferCollision_coords(tmp1 + 6,
                                                                                 Player.x,
                                                                                 Player.y);
-      const u8 sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
+      const enum SMB_metatile sVar9_a = get_metatile(sVar9.mt_x, sVar9.mt_y);
       const u8 player_x_lower = Player.x & 0xf;
 
       const bool cond = sVar9_a == MT_0;
@@ -9864,26 +9867,26 @@ void PlayerBGCollision(void) {
 
 // SMB:dd9c
 // SM2MAIN:aa0a
-static void CheckSideMTiles(const u8 dir, const u8 bVar5, const u8 bVar2, const u16 mt_x, const u16 mt_y) {
-  if (ChkInvisibleMTiles(bVar5)) {
+static void CheckSideMTiles(const u8 dir, const enum SMB_metatile mt, const u8 bVar2, const u16 mt_x, const u16 mt_y) {
+  if (ChkInvisibleMTiles(mt)) {
     return;
   }
 
-  if (CheckForClimbMTiles(bVar5)) {
-    HandleClimbing(bVar5, bVar2, mt_x);
+  if (CheckForClimbMTiles(mt)) {
+    HandleClimbing(mt, bVar2, mt_x);
     return;
   }
 
-  if (CheckForCoinMTiles(bVar5)) {
+  if (CheckForCoinMTiles(mt)) {
     HandleCoinMetatile(mt_x, mt_y);
     return;
   }
 
-  if (ChkJumpspringMetatiles(bVar5)) {
+  if (ChkJumpspringMetatiles(mt)) {
     if (JumpspringAnimCtrl != 0) {
       return;
     }
-  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (bVar5 == MT_WATERPIPE_B || bVar5 == MT_PIPE_SIDEWAYS_BL)) {
+  } else if ((Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT) && (mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL)) {
     if (Player.sprattrib == 0) {
       Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
     }
@@ -9910,7 +9913,7 @@ static void CheckSideMTiles(const u8 dir, const u8 bVar5, const u8 bVar2, const 
 
 // SMB:de2e
 // SM2MAIN:aa9f
-void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
+void HandleClimbing(const enum SMB_metatile mt, const u8 param_2, const u16 mt_x) {
   // Note: Old signature was [A, r04, r06] -> []
   // Reworked to use metatile coordinates instead of pointer
 
@@ -9918,7 +9921,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
     return;
   }
 
-  if ((param_1 == MT_FLAGPOLE_T) || (param_1 == MT_FLAGPOLE_M)) {
+  if ((mt == MT_FLAGPOLE_T) || (mt == MT_FLAGPOLE_M)) {
     if (GameEngineSubroutine != GR_UNK_5) {
       Player.facing_dir = DIR_RIGHT;
       ScrollLock += 1;
@@ -9951,7 +9954,7 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
       }
       GameEngineSubroutine = GR_UNK_4;
     }
-  } else if ((param_1 == MT_SPECIAL_VINE) && ((Player.y & 0xff) < 0x20)) {
+  } else if ((mt == MT_SPECIAL_VINE) && ((Player.y & 0xff) < 0x20)) {
     GameEngineSubroutine = GR_UNK_1;
   }
   Player.state = PLAYERSTATE_UNK_3;
@@ -9993,21 +9996,26 @@ void HandleClimbing(const u8 param_1, const u8 param_2, const u16 mt_x) {
 // SMB:debd
 // SM2MAIN:ab40
 // Signature: [A] -> [Z]
-bool ChkInvisibleMTiles(const u8 mtile) {
-#ifdef SMB1_MODE
-  return mtile == 0x5f || mtile == 0x60;
-#endif
+bool ChkInvisibleMTiles(const enum SMB_metatile mt) {
+  if (mt == MT_HIDDEN_1COIN || mt == MT_HIDDEN_1UP) {
+    return true;
+  }
+
 #ifdef SMB2J_MODE
-  return mtile == 0x5e || mtile == 0x5f || mtile == 0x60 || mtile == 0x61;
+  if (mt == MT_HIDDEN_POISONSHROOM || mt == MT_HIDDEN_POWERUP) {
+    return true;
+  }
 #endif
+
+  return false;
 }
 
 
 // SMB:dec4
 // SM2MAIN:ab4f
 // Signature: [A] -> []
-void ChkForLandJumpSpring(const u8 param_1) {
-  const bool bVar1 = ChkJumpspringMetatiles(param_1);
+void ChkForLandJumpSpring(const enum SMB_metatile mt) {
+  const bool bVar1 = ChkJumpspringMetatiles(mt);
   if (bVar1) {
     VerticalForce = 0x70;
 
@@ -10025,12 +10033,8 @@ void ChkForLandJumpSpring(const u8 param_1) {
 // SMB:dedd
 // SM2MAIN:ab6b
 // Signature: [A] -> [C]
-bool ChkJumpspringMetatiles(const u8 param_1) {
-  if (param_1 == MT_JUMPSPRING_T) {
-    return true;
-  }
-
-  if (param_1 == MT_JUMPSPRING_B) {
+bool ChkJumpspringMetatiles(const enum SMB_metatile mt) {
+  if (mt == MT_JUMPSPRING_T || mt == MT_JUMPSPRING_B) {
     return true;
   }
 
@@ -10115,7 +10119,7 @@ void ImpedePlayerMove(const u8 dir) {
 // SMB:df8f
 // SM2MAIN:ac18
 // Signature: [A] -> [C]
-bool CheckForSolidMTiles(const u8 mt) {
+bool CheckForSolidMTiles(const enum SMB_metatile mt) {
   // Note: expanded to explicit comparisons.
   // TODO: identify the classses of metatiles below
 
@@ -10134,7 +10138,7 @@ bool CheckForSolidMTiles(const u8 mt) {
 // SMB:df9a
 // SM2MAIN:ac23
 // Signature: [A] -> [C]
-bool CheckForClimbMTiles(const u8 mt) {
+bool CheckForClimbMTiles(const enum SMB_metatile mt) {
   // Note: expanded to explicit comparisons.
   // TODO: identify the classses of metatiles below
 
@@ -10153,8 +10157,8 @@ bool CheckForClimbMTiles(const u8 mt) {
 // SMB:dfa1
 // SM2MAIN:ac2a
 // Signature: [A] -> [C]
-bool CheckForCoinMTiles(const u8 param_1) {
-  if (param_1 == MT_COIN || param_1 == MT_COIN_UNDERWATER) {
+bool CheckForCoinMTiles(const enum SMB_metatile mt) {
+  if (mt == MT_COIN || mt == MT_COIN_UNDERWATER) {
     Square2SoundQueue = SOUND_SQ2_COIN;
     return true;
   }
@@ -10212,7 +10216,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
 
   // Inlined: ChkUnderEnemy
   const struct blockbuffer_colli_result sVar6 = BlockBufferCollision_coords(21, actor->x, actor->y);
-  const u8 sVar6_a = get_metatile(sVar6.mt_x, sVar6.mt_y);
+  const enum SMB_metatile sVar6_a = get_metatile(sVar6.mt_x, sVar6.mt_y);
   const u8 y_lower = actor->y & 0xf;
 
   if (sVar6_a == MT_0 || ChkForNonSolids(sVar6_a)) {
@@ -10384,7 +10388,7 @@ void DoEnemySideCheck(struct SMB_actor *actor) {
   const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(dir == 1 ? 23 : 22,
                                                                             actor->x,
                                                                             actor->y);
-  const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
+  const enum SMB_metatile sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a != MT_0) {
     if (!ChkForNonSolids(sVar2_a)) {
@@ -10456,7 +10460,7 @@ void EnemyJump(struct SMB_actor *actor) {
     const struct blockbuffer_colli_result sVar3 = BlockBufferCollision_coords(21,
                                                                               actor->x,
                                                                               actor->y);
-    const u8 sVar3_a = get_metatile(sVar3.mt_x, sVar3.mt_y);
+    const enum SMB_metatile sVar3_a = get_metatile(sVar3.mt_x, sVar3.mt_y);
 
     if (sVar3_a != MT_0) {
       const bool bVar2 = ChkForNonSolids(sVar3_a);
@@ -10480,7 +10484,7 @@ void HammerBroBGColl(struct SMB_actor *actor) {
   const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(21,
                                                                             actor->x,
                                                                             actor->y);
-  const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
+  const enum SMB_metatile sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
   if (sVar2_a == MT_SPECIAL_BLOCKHIT) {
     // Inlined: KillEnemyAboveBlock
@@ -10522,7 +10526,7 @@ void FireballBGCollision(struct SMB_fireball *fireball) {
     const struct blockbuffer_colli_result sVar2 = BlockBufferCollision_coords(26,
                                                                               fireball->x,
                                                                               fireball->y);
-    const u8 sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
+    const enum SMB_metatile sVar2_a = get_metatile(sVar2.mt_x, sVar2.mt_y);
 
     // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
 
