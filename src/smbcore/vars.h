@@ -462,7 +462,7 @@ struct SMB_vars {
   u8 WorldSelectNumber;
   u8 OperMode;
   u8 OperMode_Task;
-  u8 VRAM_Buffer_AddrCtrl;
+  enum SMB_vram_addrctrl VRAM_Buffer_AddrCtrl;
   bool DisableScreenFlag;        // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. DisableScreenFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
   u8 ScrollAmount;
   u8 GamePauseStatus;

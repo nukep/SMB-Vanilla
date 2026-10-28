@@ -1907,16 +1907,12 @@ void GetBackgroundColor(void) {
   if (BackgroundColorCtrl != 0) {
     expect(BackgroundColorCtrl >= 4 && BackgroundColorCtrl < 8);
 
-    u8 addrctrl;
-
     switch (BackgroundColorCtrl) {
-    case 4: addrctrl = ADDRCTRL_VRAM_BUFFER1; break;
-    case 5: addrctrl = ADDRCTRL_DAYSNOWPALETTEDATA; break;
-    case 6: addrctrl = ADDRCTRL_NIGHTSNOWPALETTEDATA; break;
-    case 7: addrctrl = ADDRCTRL_CASTLEPALETTEDATA; break;
+    case 4: VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1; break;
+    case 5: VRAM_Buffer_AddrCtrl = ADDRCTRL_DAYSNOWPALETTEDATA; break;
+    case 6: VRAM_Buffer_AddrCtrl = ADDRCTRL_NIGHTSNOWPALETTEDATA; break;
+    case 7: VRAM_Buffer_AddrCtrl = ADDRCTRL_CASTLEPALETTEDATA; break;
     }
-
-    VRAM_Buffer_AddrCtrl = addrctrl;
   }
 
   // Note: Moved ScreenRoutineTask increment to caller
