@@ -9700,7 +9700,7 @@ void PlayerBGCollision(void) {
 
   Player.collision_bits = PLAYER_COLLISIONBIT_ALL;
 
-  if ((Player.y & 0xff) > 0xce) {
+  if (Player.y > 0x1ce) {
     return;
   }
 
@@ -9720,19 +9720,19 @@ void PlayerBGCollision(void) {
   expect(Player.size == 0 || !Player.crouching_flag);
   expect(Player.size <= 1);
 
-  const u8 upperextent = tmp1 == 2 ? 0x10 : 0x20;
+  const u16 upperextent = tmp1 == 2 ? 0x110 : 0x120;
 
-  if ((Player.y & 0xff) >= upperextent) {
+  if (Player.y >= upperextent) {
     // Inlined: BlockBufferColli_Head
     // head collision
     // Player + (8, 4) or Player + (8, 2) or Player + (8, 18)
 
     const u8 yadder = tmp1 == 0 ? 4 : (tmp1 == 1 ? 2 : 18);
     const u16 mt_x = (Player.x + 8) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
-    const u8 bVar1 = (Player.y & 0xff) & 0xf;
+    const u8 bVar1 = Player.y & 0xf;
 
     if (sVar9_a != MT_0) {
       if (handle_coin_metatile(mt_x, mt_y)) {
@@ -9762,14 +9762,14 @@ void PlayerBGCollision(void) {
 
   // DoFootCheck
 
-  if ((Player.y & 0xff) < 0xcf) {
+  if (Player.y < 0x1cf) {
     // Inlined: BlockBufferColli_Feet
     // foot check 1: Player + (3, 32)
     // foot check 2: Player + (12, 32)
 
     const u16 mt_x_1 = (Player.x + 3) / 16;
     const u16 mt_x_2 = (Player.x + 12) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + 32) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + 32 - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     if (handle_coin_metatile(mt_x_1, mt_y)) {
       return;
@@ -9829,14 +9829,14 @@ void PlayerBGCollision(void) {
 
   // DoPlayerSideCheck
 
-  if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xe4) {
+  if (Player.y >= 0x120 && Player.y < 0x1e4) {
     // Inlined: BlockBufferColli_Side
     // side check 1
     // Player + (2, 8) or Player + (2, 24)
 
     const u8 yadder = tmp1 == 2 ? 24 : 8;
     const u16 mt_x = (Player.x + 2) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
     const u8 player_x_lower = Player.x & 0xf;
@@ -9848,13 +9848,13 @@ void PlayerBGCollision(void) {
     }
   }
 
-  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xd0) {
+  if (Player.y >= 0x108 && Player.y < 0x1d0) {
     // Inlined: BlockBufferColli_Side
     // side check 2
     // Player + (2, 24)
 
     const u16 mt_x = (Player.x + 2) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     if (get_metatile(mt_x, mt_y) != MT_0) {
       CheckSideMTiles(mt_x, mt_y, DIR_LEFT, Player.x & 0xf);
@@ -9862,14 +9862,14 @@ void PlayerBGCollision(void) {
     }
   }
 
-  if ((Player.y & 0xff) >= 0x20 && (Player.y & 0xff) < 0xd0) {
+  if (Player.y >= 0x120 && Player.y < 0x1d0) {
     // Inlined: BlockBufferColli_Side
     // side check 1
     // Player + (13, 8) or Player + (13, 24)
 
     const u8 yadder = tmp1 == 2 ? 24 : 8;
     const u16 mt_x = (Player.x + 13) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + yadder) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     const enum SMB_metatile sVar9_a = get_metatile(mt_x, mt_y);
     const u8 player_x_lower = Player.x & 0xf;
@@ -9881,20 +9881,19 @@ void PlayerBGCollision(void) {
     }
   }
 
-  if ((Player.y & 0xff) >= 8 && (Player.y & 0xff) < 0xd0) {
+  if (Player.y >= 0x108 && Player.y < 0x1d0) {
     // Inlined: BlockBufferColli_Side
     // side check 2
     // Player + (13, 24)
 
     const u16 mt_x = (Player.x + 13) / 16;
-    const u16 mt_y = ((Player.y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + 24 - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     if (get_metatile(mt_x, mt_y) != MT_0) {
       CheckSideMTiles(mt_x, mt_y, DIR_RIGHT, Player.x & 0xf);
       return;
     }
   }
-
 }
 
 
