@@ -219,12 +219,7 @@ enum SMB_powerup {
 #ifdef SMB2J_MODE
   POWERUP_POISONSHROOM,
 #endif
-  _POWERUP_NUM,
 };
-
-static inline bool is_powerup_valid(const u8 powerup) {
-  return powerup < _POWERUP_NUM;
-}
 
 enum SMB_areatype {
   AREA_WATER,

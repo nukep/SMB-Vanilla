@@ -3135,6 +3135,9 @@ void PlayerCtrlRoutine(void) {
     case GR_UNK_12:
       Player.sprattrib &= INVBITS_u8(SPRATTR_DRAWBEHIND);
       break;
+
+    default:
+      break;
     }
   }
 
@@ -4023,6 +4026,8 @@ void RunGameTimer(void) {
       draw_timer_digits();
     }
     break;
+
+  default: break;
   }
   }
 }
@@ -4703,26 +4708,27 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
       // but it doesn't exist.
       // This port ignores it.
 
-      expect(is_powerup_valid(actor->powerup_type));
-
       switch (actor->powerup_type) {
-        case POWERUP_MUSHROOM:
-        case POWERUP_1UP:
+      case POWERUP_MUSHROOM:
+      case POWERUP_1UP:
 #ifdef SMB2J_MODE
-        case POWERUP_POISONSHROOM:
+      case POWERUP_POISONSHROOM:
 #endif
-          // Sliding
+        // Sliding
 
-          MoveNormalEnemy(actor);
-          EnemyToBGCollisionDet(actor);
-          break;
+        MoveNormalEnemy(actor);
+        EnemyToBGCollisionDet(actor);
+        break;
 
-        case POWERUP_STAR:
-          // Bouncing
+      case POWERUP_STAR:
+        // Bouncing
 
-          MoveJumpingEnemy(actor);
-          EnemyJump(actor);
-          break;
+        MoveJumpingEnemy(actor);
+        EnemyJump(actor);
+        break;
+
+      case POWERUP_FIREFLOWER:
+        break;
       }
     }
   } else {
@@ -8700,6 +8706,8 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
     }
 
     break;
+
+  default: break;
   }
 
   // carry quirk, only for these enemies
@@ -8726,6 +8734,8 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
     left_bound -= 1;
 
     break;
+
+  default: break;
   }
 
   // carry quirk: SBC #$00
@@ -8949,8 +8959,6 @@ void HandlePowerUpCollision(struct SMB_actor *actor) {
 
   EraseEnemyObject(actor);
 
-  expect(is_powerup_valid(actor->powerup_type));
-
 #ifdef SMB2J_MODE
   if (actor->powerup_type == POWERUP_POISONSHROOM) {
     InjurePlayer();
@@ -9146,27 +9154,31 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
   u8 points;
 
   switch (actor->id) {
-    case A_HAMMER_BRO:
-      points = 6;
-      cond3 = false;
-      break;
+  case A_HAMMER_BRO:
+    points = 6;
+    cond3 = false;
+    break;
 
-    case A_BLOOBER:
-      points = 6;
-      cond3 = false;
-      break;
+  case A_BLOOBER:
+    points = 6;
+    cond3 = false;
+    break;
 
-    case A_BULLET_BILL:
-    case A_FLYING_CHEEPCHEEP:
-    case A_BULLET_BILL_CANNON:
-      points = 2;
-      cond3 = false;
-      break;
+  case A_BULLET_BILL:
+  case A_FLYING_CHEEPCHEEP:
+  case A_BULLET_BILL_CANNON:
+    points = 2;
+    cond3 = false;
+    break;
 
-    case A_LAKITU:
-      points = 5;
-      cond3 = false;
-      break;
+  case A_LAKITU:
+    points = 5;
+    cond3 = false;
+    break;
+
+  default:
+    cond3 = true;
+    break;
   }
 
   if (cond3) {
@@ -9425,6 +9437,8 @@ void EnemyTurnAround(struct SMB_actor *actor) {
     actor->x_speed *= -1;
     actor->moving_dir ^= 3;
     break;
+
+  default: break;
   }
 }
 
@@ -9646,6 +9660,8 @@ void PlayerBGCollision(void) {
   case GR_UNK_3:
   case GR_UNK_11:
     return;
+
+  default: break;
   }
 
   if (!SwimmingFlag) {
@@ -10999,7 +11015,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
   // Note: This port accepts an argument. The original hard-coded Actors[5].
 
 
-  static const u8 tiles[_POWERUP_NUM][4] = {
+  static const u8 tiles[][4] = {
     { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // regular mushroom
     { STILE_FIREFLOWER_T, STILE_FIREFLOWER_T, STILE_FIREFLOWER_B, STILE_FIREFLOWER_B }, // fire flower
     { STILE_STAR_T,       STILE_STAR_T,       STILE_STAR_B,       STILE_STAR_B },       // star
@@ -11031,8 +11047,6 @@ void DrawPowerUp(struct SMB_actor *actor) {
     draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, attrs, flip_horz);
     draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
   }
-
-  expect(is_powerup_valid(actor->powerup_type));
 
   if (actor->powerup_type == POWERUP_FIREFLOWER) {
     // Flicker the powerup by cycling its palette

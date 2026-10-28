@@ -35,7 +35,7 @@ else
 
   # These seem to be Clang-only. Helps enforce proper enum usage.
   smbcore_args += cc.get_supported_arguments('-Wimplicit-int-enum-cast')
-  smbcore_args += cc.get_supported_arguments('-Wno-switch')
+  smbcore_args += cc.get_supported_arguments('-Wswitch')
 endif
 
 # Turn on warnings for implicit sign conversions
