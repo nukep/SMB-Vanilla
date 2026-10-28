@@ -237,7 +237,7 @@ static inline bool is_areatype_valid(const u8 areatype) {
   return areatype <= AREA_CASTLE;
 }
 
-enum starflagtaskcontrol {
+enum SMB_starflagtask {
   STARFLAGTASK_UNK_0,
   STARFLAGTASK_UNK_1,
   STARFLAGTASK_UNK_2,

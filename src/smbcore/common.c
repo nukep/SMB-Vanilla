@@ -1,4 +1,5 @@
 #include "base.h"
+#include "consts.h"
 #include "ctx.h"
 #include "types.h"
 #include "vars.h"
@@ -643,7 +644,7 @@ static void clear_extra1(void) {
   CloudTypeOverride = false;
   BackgroundColorCtrl = 0;
   LoopCommand = 0;
-  StarFlagTaskControl = 0;
+  StarFlagTaskControl = STARFLAGTASK_UNK_0;
   TimerControl = 0;
   CoinTallyFor1Ups = 0;
   JoypadBitMask1 = 0;
@@ -8085,27 +8086,26 @@ void RunFireworks(struct SMB_actor *actor) {
 void RunStarFlagObj(struct SMB_actor *actor) {
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
 
-  const u8 param_1 = StarFlagTaskControl;
-
-  if (param_1 == STARFLAGTASK_UNK_0) {
+  switch (StarFlagTaskControl) {
+  case STARFLAGTASK_UNK_0: {
     // StarFlagExit();
-    return;
+    break;
   }
-  if (param_1 == STARFLAGTASK_UNK_1) {
+  case STARFLAGTASK_UNK_1: {
     GameTimerFireworks(actor);
     StarFlagTaskControl = STARFLAGTASK_UNK_2;
-    return;
+    break;
   }
-  if (param_1 == STARFLAGTASK_UNK_2) {
+  case STARFLAGTASK_UNK_2: {
     // AwardGameTimerPoints
     if (GameTimerDisplay[0] == 0 && GameTimerDisplay[1] == 0 && GameTimerDisplay[2] == 0) {
       StarFlagTaskControl = STARFLAGTASK_UNK_3;
     } else {
       AwardTimerCastle();
     }
-    return;
+    break;
   }
-  if (param_1 == STARFLAGTASK_UNK_3) {
+  case STARFLAGTASK_UNK_3: {
     // RaiseFlagSetoffFWorks
     if ((actor->y & 0xff) >= 0x72) {
       sub_low_wraparound(&actor->y, 1);
@@ -8118,19 +8118,18 @@ void RunStarFlagObj(struct SMB_actor *actor) {
       actor->interval_timer = 6;
       StarFlagTaskControl = STARFLAGTASK_UNK_4;
     }
-    return;
+    break;
   }
-  if (param_1 == STARFLAGTASK_UNK_4) {
+  case STARFLAGTASK_UNK_4: {
     // DelayToAreaEnd
 
     DrawStarFlag(actor);
     if ((actor->interval_timer == 0) && (EventMusicBuffer == 0)) {
       StarFlagTaskControl = STARFLAGTASK_UNK_5;
     }
-    return;
+    break;
   }
-  if (param_1 >= STARFLAGTASK_UNK_5) {
-    return;
+  case STARFLAGTASK_UNK_5: break;
   }
 }
 

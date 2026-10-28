@@ -435,7 +435,7 @@ struct SMB_vars {
   bool CloudTypeOverride;        // behaves as a boolean. values are 0 and 3, and is tested for 0/non-0
   u8 BackgroundColorCtrl;
   u8 LoopCommand;
-  u8 StarFlagTaskControl;
+  enum SMB_starflagtask StarFlagTaskControl;
   u8 TimerControl;
   u8 CoinTallyFor1Ups;
   u8 JoypadBitMask1;
