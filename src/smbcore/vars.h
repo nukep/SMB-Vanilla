@@ -17,7 +17,7 @@ struct SMB_player {
   u8 x_frac;
   u8 y_frac;
 
-  u8 state;
+  enum SMB_playerstate state;
 
   u8 bbox_ctrl;
   struct SMB_boundingbox bbox;
@@ -41,7 +41,7 @@ struct SMB_player {
   u8 anim_ctrl;
   u8 size;
   bool crouching_flag;
-  u8 player_status;
+  enum SMB_playerstatus status;
 };
 
 struct SMB_actor {

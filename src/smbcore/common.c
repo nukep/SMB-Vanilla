@@ -668,7 +668,7 @@ static void clear_extra2(void) {
   CurrentPlayer = 0;
   Player.size = 0;
   Player_Pos_ForScroll = 0;
-  Player.player_status = PLAYERSTATUS_SMALL;
+  Player.status = PLAYERSTATUS_SMALL;
   FetchNewGameTimerFlag = false;
   JoypadOverride = 0;
   GameTimerExpiredFlag = false;
@@ -1873,12 +1873,12 @@ void InitScreen(void) {
 // SM2MAIN:64fb
 // Signature: [] -> []
 void SetupIntermediate(void) {
-  const u8 bVar1 = Player.player_status;
+  const enum SMB_playerstatus old_status = Player.status;
   const u8 bStack0000 = BackgroundColorCtrl;
-  Player.player_status = PLAYERSTATUS_SMALL;
+  Player.status = PLAYERSTATUS_SMALL;
   BackgroundColorCtrl = 2;
   GetPlayerColors();
-  Player.player_status = bVar1;
+  Player.status = old_status;
   BackgroundColorCtrl = bStack0000;
   // Note: Moved ScreenRoutineTask increment to caller
 }
@@ -1966,7 +1966,7 @@ void GetPlayerColors(void) {
     pal1 = 0x30; pal2 = 0x27; pal3 = 0x19;
   }
 
-  if (Player.player_status == PLAYERSTATUS_FIREFLOWER) {
+  if (Player.status == PLAYERSTATUS_FIREFLOWER) {
     // Fire flower (both Mario and Luigi)
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
@@ -2690,7 +2690,7 @@ void ContinueGame(void) {
   Player.size = 1;
   FetchNewGameTimerFlag = true;
   TimerControl = 0;
-  Player.player_status = PLAYERSTATUS_SMALL;
+  Player.status = PLAYERSTATUS_SMALL;
   GameEngineSubroutine = GR_UNK_0;
   OperMode = OM_UNK_1;
   OperMode_Task = OMT_1_START;
@@ -3803,9 +3803,7 @@ void ImposeFriction(const u8 dir) {
 // SM2MAIN:8190
 // Signature: [] -> []
 void ProcFireball_Bubble(void) {
-  expect(is_playerstatus_valid(Player.player_status));
-
-  if (Player.player_status == PLAYERSTATUS_FIREFLOWER) {
+  if (Player.status == PLAYERSTATUS_FIREFLOWER) {
     bool cond = true;
     cond &= (A_B_Buttons & BUTTON_B) != 0;
     cond &= (A_B_Buttons & BUTTON_B & PreviousA_B_Buttons) == 0;
@@ -4009,7 +4007,7 @@ void RunGameTimer(void) {
   {
     const bool is_time_up = GameTimerDisplay[0] == 0 && GameTimerDisplay[1] == 0 && GameTimerDisplay[2] == 0;
     if (is_time_up) {
-      Player.player_status = PLAYERSTATUS_SMALL;
+      Player.status = PLAYERSTATUS_SMALL;
       ForceInjury();
       GameTimerExpiredFlag = true;
     } else {
@@ -4677,9 +4675,7 @@ void PwrUpJmp(void) {
   actor_state_set_raw(actor, ACTOR_STATE_POWERUP_ACTIVE);
   actor->bbox_ctrl = 3;
   if (actor->powerup_type == POWERUP_MUSHROOM || actor->powerup_type == POWERUP_FIREFLOWER) {
-    expect(is_playerstatus_valid(Player.player_status));
-
-    switch (Player.player_status) {
+    switch (Player.status) {
     case PLAYERSTATUS_SMALL:      actor->powerup_type = POWERUP_MUSHROOM; break;
     case PLAYERSTATUS_BIG:        actor->powerup_type = POWERUP_FIREFLOWER; break;
     case PLAYERSTATUS_FIREFLOWER: actor->powerup_type = POWERUP_FIREFLOWER; break;
@@ -8963,14 +8959,14 @@ void HandlePowerUpCollision(struct SMB_actor *actor) {
   } else if (actor->powerup_type == POWERUP_STAR) {
     StarInvincibleTimer = 0x23;
     AreaMusicQueue = MUSIC_AREA_STAR;
-  } else if (Player.player_status == PLAYERSTATUS_SMALL) {
-    Player.player_status = PLAYERSTATUS_BIG;
+  } else if (Player.status == PLAYERSTATUS_SMALL) {
+    Player.status = PLAYERSTATUS_BIG;
     GameEngineSubroutine = GR_UNK_9;
     Player.state = PLAYERSTATE_UNK_0;
     TimerControl = 0xff;
     ScrollAmount = 0;
-  } else if (Player.player_status == PLAYERSTATUS_BIG) {
-    Player.player_status = PLAYERSTATUS_FIREFLOWER;
+  } else if (Player.status == PLAYERSTATUS_BIG) {
+    Player.status = PLAYERSTATUS_FIREFLOWER;
     GetPlayerColors();
     GameEngineSubroutine = GR_UNK_12;
     Player.state = PLAYERSTATE_UNK_0;
@@ -9264,7 +9260,7 @@ void InjurePlayer(void) {
 void ForceInjury(void) {
   // NES note: The caller always sets register "A" to 0, so we're omitting a parameter.
 
-  if (Player.player_status == PLAYERSTATUS_SMALL) {
+  if (Player.status == PLAYERSTATUS_SMALL) {
     EventMusicQueue = MUSIC_EVENT_DEATH;
     Player.y_speed = -4;
     Player.x_speed = 0;
@@ -9272,7 +9268,7 @@ void ForceInjury(void) {
   } else {
     InjuryTimer = 8;
     Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-    Player.player_status = PLAYERSTATUS_SMALL;
+    Player.status = PLAYERSTATUS_SMALL;
     GetPlayerColors();
     GameEngineSubroutine = GR_UNK_10;
   }

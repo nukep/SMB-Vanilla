@@ -198,22 +198,18 @@ static inline bool is_gameroutine_valid(const u8 gr) {
   return gr <= GR_UNK_12;
 }
 
-enum playerstate {
+enum SMB_playerstate {
   PLAYERSTATE_UNK_0,
   PLAYERSTATE_UNK_1,
   PLAYERSTATE_UNK_2,
   PLAYERSTATE_UNK_3,
 };
 
-enum playerstatus {
+enum SMB_playerstatus {
   PLAYERSTATUS_SMALL,
   PLAYERSTATUS_BIG,
   PLAYERSTATUS_FIREFLOWER,
 };
-
-static inline bool is_playerstatus_valid(const u8 playerstatus) {
-  return playerstatus <= PLAYERSTATUS_FIREFLOWER;
-}
 
 enum powerup {
   POWERUP_MUSHROOM,

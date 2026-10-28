@@ -105,7 +105,7 @@ V_struct_begin(6, Cannons, struct SMB_cannon)
   V_soa_u8        (0x047D, timer)
 V_struct_end
 
-V_u8        (0x001D, Player.state)
+V_u8_enum   (0x001D, Player.state, enum SMB_playerstate)
 V_u8        (0x0033, Player.facing_dir)
 
 V_u8        (0x0045, Player.moving_dir)
@@ -319,7 +319,7 @@ V_u8        (0x0752, AltEntranceControl)
 V_u8        (0x0753, CurrentPlayer)
 V_u8        (0x0754, Player.size)
 V_u8        (0x0755, Player_Pos_ForScroll)
-V_u8        (0x0756, Player.player_status)
+V_u8_enum   (0x0756, Player.status, enum SMB_playerstatus)
 V_bool      (0x0757, FetchNewGameTimerFlag)
 V_u8        (0x0758, JoypadOverride)
 V_bool      (0x0759, GameTimerExpiredFlag)
