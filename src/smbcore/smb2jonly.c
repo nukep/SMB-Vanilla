@@ -801,10 +801,10 @@ void GameOverMenu(void) {
     expect(ContinueMenuSelect <= 1);
 
     // Platforms are drawn as mushrooms in SMB2J
-    SPRITE_TILE(0, 0) = STILE_PLATFORM;
-    SPRITE_ATTR(0, 0) = 2;
-    SPRITE_X(0, 0)    = 72;
-    SPRITE_Y(0, 0)    = ContinueMenuSelect == 0 ? 119 : 143;
+    TMP_SPRITE_TILE(0, 0) = STILE_PLATFORM;
+    TMP_SPRITE_ATTR(0, 0) = 2;
+    TMP_SPRITE_X(0, 0) = 72;
+    TMP_SPRITE_Y(0, 0) = ContinueMenuSelect == 0 ? 119 : 143;
     return;
   }
 
@@ -977,10 +977,10 @@ void SimulateWind(void) {
   u8 sproff = Actor_sprdata_offset_extra;
 
   for (int i = 0; i < 12; i++) {
-    SPRITE_Y(sproff, 0) = LeavesYPos[i];
-    SPRITE_TILE(sproff, 0) = tile[i];
-    SPRITE_ATTR(sproff, 0) = SPRATTR_FLIPHORZ | 1;
-    SPRITE_X(sproff, 0) = LeavesXPos[i];
+    TMP_SPRITE_Y(sproff, 0) = LeavesYPos[i];
+    TMP_SPRITE_TILE(sproff, 0) = tile[i];
+    TMP_SPRITE_ATTR(sproff, 0) = SPRATTR_FLIPHORZ | 1;
+    TMP_SPRITE_X(sproff, 0) = LeavesXPos[i];
     sproff += 4;
     if (i+1 == 6) {
       sproff = Alt_SprDataOffset(0);

@@ -1,0 +1,43 @@
+I need a plan to handle the sprites in a better way.
+
+
+Some current issues:
+Sprite offsets (sprdata_offset) stored as multiples-of-4, because this is how the original did it.
+It's better to reduce this to a multiple-of-1 index.
+
+
+There's _potential_ for wraparound or out-of-bounds behavior with the Sprites_Data page.
+However, this doesn't seem to occur in practice (for my test movies).
+but it might still happen.
+I think it's in the port's best interest to just assume it doesn't happen.
+Worst case is it corrupts the adjacent VRAM page.
+If it's super pathological, then maybe also some variables starting at $363 and beyond.
+
+I want to maybe log the highest offset value we can encounter with the test movies.
+The test movies I have exploit a bunch of glitches.
+
+
+Largest offset (without considering n) is indeed 252. that makes sense.
+
+With n, the largest array index in Sprite_Data is 255.
+
+Yeah, I think we're fine.
+There's no guarantee that an overflow cannot happen,
+but it doesn't seem to happen with the TAS runs I have.
+
+
+
+There are lots of |=, &=, +=, etc, with the sprite macros.
+
+I'd also like to avoid _reads_ if at all possible.
+I want to make a write-oriented API.
+
+Maybe there's a C hack to enforce LHS, and I can hunt them that way.
+... not that i could easily find.
+
+Aw nuts, I should probably log SPRITE_calculate_wrap too.
+Its biggest offset is 255. We still good.
+
+
+
+

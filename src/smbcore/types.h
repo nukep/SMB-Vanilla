@@ -31,10 +31,6 @@ static inline enum SMB_areatype areatype_deserialize(const u8 value) {
 #define BLOCK_BUFFER_1_OFFSET 0x00
 #define BLOCK_BUFFER_2_OFFSET 0xd0
 
-
-// #define _sprite_offset_assert(offset) expect(((offset) % 4) == 0),
-#define _sprite_offset_assert(offset)
-
 // Calculate a sprite offset that wraparounds: offset + n*4, modulo 256.
 //
 // NES note: The sprite data is page $0200 in memory. It's 256 bytes.
@@ -51,23 +47,27 @@ static inline enum SMB_areatype areatype_deserialize(const u8 value) {
 // But if Y is sufficiently large, it can cross into page $0300, which contains the VRAM buffer.
 //
 // Because of that, we're careful about wrapping the value whenever the NES does.
-#define SPRITE_calculate_wrap(offset, n) ((u8)((offset) + (n)*4))
 
-#define SPRITE_Y(offset, n)    (_sprite_offset_assert(offset) Sprite_Data[(u8)(offset) + (n)*4 + 0])
-#define SPRITE_TILE(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)(offset) + (n)*4 + 1])
-#define SPRITE_ATTR(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)(offset) + (n)*4 + 2])
-#define SPRITE_X(offset, n)    (_sprite_offset_assert(offset) Sprite_Data[(u8)(offset) + (n)*4 + 3])
+static inline int log_offset(int offset) {
+  static int biggest = 0;
+  if (offset > biggest && offset > 200) {
+    biggest = offset;
+    printf("spr offset: %d\n", offset);
+  }
+  return offset;
+}
 
-// Keeps in the $0200 page and never leaves.
+#define SPRITE_calculate_wrap(offset, n) (((offset) + (n)*4))
 
-#define SPRITE_Y_strict(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)((offset) + (n)*4 + 0)])
-#define SPRITE_X_strict(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)((offset) + (n)*4 + 3)])
+#define SPRITE_Y(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 0])
+#define SPRITE_TILE(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 1])
+#define SPRITE_ATTR(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 2])
+#define SPRITE_X(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 3])
 
-// semistrict is like strict, but the component part may be out of bounds.
-
-#define SPRITE_TILE_semistrict(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)((offset) + (n)*4) + 1])
-#define SPRITE_ATTR_semistrict(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)((offset) + (n)*4) + 2])
-#define SPRITE_X_semistrict(offset, n) (_sprite_offset_assert(offset) Sprite_Data[(u8)((offset) + (n)*4) + 3])
+#define TMP_SPRITE_Y(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 0])
+#define TMP_SPRITE_TILE(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 1])
+#define TMP_SPRITE_ATTR(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 2])
+#define TMP_SPRITE_X(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 3])
 
 #define SPRITE_Y_OFFSCREEN 0xf8
 
