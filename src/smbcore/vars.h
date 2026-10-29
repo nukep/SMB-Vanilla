@@ -108,10 +108,7 @@ struct SMB_actor {
   u8 moving_dir;
   u8 collision_bits;
 
-  bool sprite_draw_behind;
-  bool sprite_flip_horz;
-  bool sprite_flip_vert;
-  u8 sprite_palette;
+  bool sprite_powerup_draw_behind;
 
   u8 floateynum_control;
   u8 floateynum_x;

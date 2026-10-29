@@ -393,10 +393,7 @@ static void clear_vram_page(void) {
   Player.sprite_draw_behind = false;
   Player.sprite_palette = 0;
   for (int i = 0; i < 6; i++) {
-    Actors[i].sprite_draw_behind = false;
-    Actors[i].sprite_flip_horz = false;
-    Actors[i].sprite_flip_vert = false;
-    Actors[i].sprite_palette = 0;
+    Actors[i].sprite_powerup_draw_behind = false;
   }
 
   Player_OffscreenBits = 0;
@@ -4684,10 +4681,7 @@ void PwrUpJmp(void) {
     }
   }
 
-  actor->sprite_draw_behind = true;
-  actor->sprite_flip_horz = false;
-  actor->sprite_flip_vert = false;
-  actor->sprite_palette = 0;
+  actor->sprite_powerup_draw_behind = true;
 
   Square2SoundQueue = SOUND_SQ2_POWERUP_BLOCK;
 }
@@ -4743,10 +4737,7 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
         counter = 0x80;
         actor->x_speed = 0x10;
         actor_state_powerup_set_emerged(actor);
-        actor->sprite_draw_behind = false;
-        actor->sprite_flip_horz = false;
-        actor->sprite_flip_vert = false;
-        actor->sprite_palette = 0;
+        actor->sprite_powerup_draw_behind = false;
         actor->moving_dir = DIR_RIGHT;
       } else {
         counter += 1;
@@ -6792,10 +6783,6 @@ void RunRetainerObj(struct SMB_actor *actor) {
 // SM2MAIN:9515
 // Signature: [X] -> []
 void RunNormalEnemies(struct SMB_actor *actor) {
-  actor->sprite_draw_behind = false;
-  actor->sprite_flip_horz = false;
-  actor->sprite_flip_vert = false;
-  actor->sprite_palette = 0;
   GetEnemyOffscreenBits(actor);
   RelativeEnemyPosition(actor);
   EnemyGfxHandler(actor);
@@ -7014,10 +7001,7 @@ void EraseEnemyObject(struct SMB_actor *actor) {
   actor->floateynum_control = 0;
   actor->interval_timer = 0;
   actor->shell_chain_counter = 0;
-  actor->sprite_draw_behind = false;
-  actor->sprite_flip_horz = false;
-  actor->sprite_flip_vert = false;
-  actor->sprite_palette = 0;
+  actor->sprite_powerup_draw_behind = false;
   actor->frame_timer = 0;
 
   // NES note: the A register is set to 0 here.
@@ -7625,10 +7609,6 @@ struct_r01r02r03 GetFirebarPosition(const u8 param_1, const u8 param_2) {
 // Signature: [X] -> []
 void MoveFlyingCheepCheep(struct SMB_actor *actor) {
   if (actor_state_is_defeated(actor)) {
-    actor->sprite_draw_behind = false;
-    actor->sprite_flip_horz = false;
-    actor->sprite_flip_vert = false;
-    actor->sprite_palette = 0;
     MoveJ_EnemyVertically(actor);
     return;
   }
@@ -7652,15 +7632,9 @@ void MoveFlyingCheepCheep(struct SMB_actor *actor) {
     actor->y_speed_frac += 0x10;
   }
 
-  // NES note: There's an assignment to Actors.sprattr in the original here.
-  // It looked up FlyCCBPriority.
-  // It's ultimately unused by the time it reaches Actors.sprattr, however.
-  // The FlyCCBPriority lookup also accesses code.
-
-  actor->sprite_draw_behind = false;
-  actor->sprite_flip_horz = false;
-  actor->sprite_flip_vert = false;
-  actor->sprite_palette = 0;
+  // NES note: There's an assignment to the actor sprite attribute in the original here.
+  // It looked up FlyCCBPriority, which accessed code.
+  // It's ultimately unused by the time it reaches the drawing code, however.
 }
 
 
@@ -8281,10 +8255,8 @@ void DrawStarFlag(const struct SMB_actor *actor) {
 // SM2MAIN:9fdc
 // Signature: [X] -> []
 void MovePiranhaPlant(struct SMB_actor *actor) {
-  actor->sprite_draw_behind = true;
-  actor->sprite_flip_horz = false;
-  actor->sprite_flip_vert = false;
-  actor->sprite_palette = 0;
+  // NES Note: the original would set the actor sprite attribute field to draw behind.
+  // However, this value is unused, so it's left out.
 
   if ((actor_state_get_raw(actor) == 0) && (actor->frame_timer == 0)) {
     if (actor->piranha_plant_move_flag == 0) {
@@ -10915,12 +10887,9 @@ void DrawPowerUp(struct SMB_actor *actor) {
 
     const u8 xpos = Enemy_Rel_XPos;
     const u8 ypos = Enemy_Rel_YPos + 8;
-    const u8 draw_behind = actor->sprite_draw_behind;
-    const u8 palette = palettes[actor->powerup_type] | actor->sprite_palette;
-    const bool flip_horz = actor->sprite_flip_horz;
-
-    // We could support this, but this doesn't seem to be set at all
-    expect_weak(!actor->sprite_flip_vert);
+    const u8 draw_behind = actor->sprite_powerup_draw_behind;
+    const u8 palette = palettes[actor->powerup_type];
+    const bool flip_horz = false;
 
     draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, draw_behind, palette, flip_horz);
     draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, draw_behind, palette, flip_horz);
@@ -10930,10 +10899,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
     // Flicker the powerup by cycling its palette
 
     u8 attrs = (FrameCounter >> 1) & 3;
-    if (actor->sprite_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
-    if (actor->sprite_flip_horz) { attrs |= SPRATTR_FLIPHORZ; }
-    if (actor->sprite_flip_vert) { attrs |= SPRATTR_FLIPVERT; }
-    attrs |= actor->sprite_palette & 3;
+    if (actor->sprite_powerup_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
 
     // Only flicker the top half of the fire flower
     SPRITE_ATTR(sproff, 0) = attrs;
@@ -10948,10 +10914,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
     // Flicker the powerup by cycling its palette
 
     u8 attrs = (FrameCounter >> 1) & 3;
-    if (actor->sprite_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
-    if (actor->sprite_flip_horz) { attrs |= SPRATTR_FLIPHORZ; }
-    if (actor->sprite_flip_vert) { attrs |= SPRATTR_FLIPVERT; }
-    attrs |= actor->sprite_palette & 3;
+    if (actor->sprite_powerup_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
 
     SPRITE_ATTR(sproff, 0) = attrs;
     SPRITE_ATTR(sproff, 1) = attrs;
@@ -11116,15 +11079,6 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   expect(BowserGfxFlag == 0);
 
   expect(actor_is_enemy(actor) || actor->id == A_JUMPSPRING || actor->id == A_BULLET_BILL_CANNON || actor->id == A_RETAINER);
-
-  // Note: actor->sprattr is always 0 for EnemyGfxHandler.
-  // RunNormalEnemies sets this to 0 right before calling EnemyGfxHandler. The other non-enemy actor types never assign it to non-zero.
-  // The intent of this variable is to draw sprites behind nametable tiles (with an attribute value of 0x20).
-  // The use of this array is mostly residual, and is only meaningfully used in DrawPowerUp.
-  expect_weak(!actor->sprite_draw_behind);
-  expect_weak(!actor->sprite_flip_horz);
-  expect_weak(!actor->sprite_flip_vert);
-  expect_weak(actor->sprite_palette == 0);
 
   if (actor->id == A_PIRANHA_PLANT) {
     if ((actor->piranha_plant_y_speed >= 0) && (actor->frame_timer != 0)) {
@@ -11671,11 +11625,6 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
 static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_flag) {
   expect(actor_is(actor, A_BOWSER));
-
-  expect_weak(!actor->sprite_draw_behind);
-  expect_weak(!actor->sprite_flip_horz);
-  expect_weak(!actor->sprite_flip_vert);
-  expect_weak(actor->sprite_palette == 0);
 
   const u8 xpos = Enemy_Rel_XPos;
   const bool tall = true;

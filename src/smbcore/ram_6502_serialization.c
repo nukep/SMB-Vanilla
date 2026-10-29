@@ -87,10 +87,7 @@ bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, in
 
   for (int i = 0; i < 6; i++) {
     const u8 sprattr = buf[0x3C5+i];
-    vars->Actors[i].sprite_draw_behind = (sprattr & 0x20) != 0;
-    vars->Actors[i].sprite_flip_horz = (sprattr & 0x40) != 0;
-    vars->Actors[i].sprite_flip_vert = (sprattr & 0x80) != 0;
-    vars->Actors[i].sprite_palette = sprattr & 3;
+    vars->Actors[i].sprite_powerup_draw_behind = (sprattr & 0x20) != 0;
   }
 
   return true;

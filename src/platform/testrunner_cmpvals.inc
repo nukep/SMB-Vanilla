@@ -27,11 +27,8 @@ V_struct_begin(6, Actors, struct SMB_actor)
     V_soa_i8    (y_speed_frac)
   }
 
-  // Note: $3C5-$3CA is these four fields. It's mostly unused except for power-ups, and has some glitchy values from cheep-cheeps that are best not compared
-  // V_soa_bool  (sprite_draw_behind)
-  // V_soa_bool  (sprite_flip_horz)
-  // V_soa_bool  (sprite_flip_vert)
-  // V_soa_u8    (sprite_palette)
+  // Note: $3C5-$3CA is this field. It's only used for power-ups, and a glitch set by cheep-cheeps that are best not compared
+  // V_soa_bool  (sprite_powerup_draw_behind)
 
   V_soa_u8    (floateynum_control)
   V_soa_u8    (floateynum_x)
@@ -157,10 +154,8 @@ V_i8       (Player.x_speed)
 
 V_i8       (Player.y_speed)
 
-// $3C5 is these four fields. It's commented out for similar reasons to Actors.sprattr.
+// $3C5 is these two fields. It's commented out for similar reasons to Actors.sprattr.
 // V_bool  (sprite_draw_behind)
-// V_bool  (sprite_flip_horz)
-// V_bool  (sprite_flip_vert)
 // V_u8    (sprite_palette)
 
 // Note: AreaData, EnemyData are pointers, so they're not compared
