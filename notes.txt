@@ -102,13 +102,17 @@ e.g.
 draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert)
 
 
+I'll do gradual coccille patches.
+```
+- draw_sprite_row(row, sproff, left_tileidx, right_tileidx, xpos, ypos, draw_behind, palette, flip_horz);
++ if (flip_horz) {
++   draw_sprite_tmp(sproff, 2*row+0, xpos + 0, ypos + row*8, right_tileidx, palette, draw_behind, flip_horz, false);
++   draw_sprite_tmp(sproff, 2*row+1, xpos + 8, ypos + row*8, left_tileidx,  palette, draw_behind, flip_horz, false);
++ } else {
++   draw_sprite_tmp(sproff, 2*row+0, xpos + 0, ypos + row*8, left_tileidx,  palette, draw_behind, flip_horz, false);
++   draw_sprite_tmp(sproff, 2*row+1, xpos + 8, ypos + row*8, right_tileidx, palette, draw_behind, flip_horz, false);
++ }
+```
 
-static void draw_sprite_row(const u8 row,
-                            const u8 sproff,
-                            const u8 left_tileidx,
-                            const u8 right_tileidx,
-                            const u8 xpos,
-                            const u8 ypos,
-                            const bool draw_behind,
-                            const u8 palette,
-                            const bool flip_horz)
+... It'd be nice if the coccille also simplified the expressions.
+
