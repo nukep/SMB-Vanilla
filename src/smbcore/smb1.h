@@ -223,9 +223,6 @@ void smb1_DonePlayerTask(void);
 void smb1_PlayerFireFlower(void);
 #define PlayerFireFlower smb1_PlayerFireFlower
 
-void smb1_CyclePlayerPalette(u8 param_1);
-#define CyclePlayerPalette smb1_CyclePlayerPalette
-
 void smb1_FlagpoleSlide(void);
 #define FlagpoleSlide smb1_FlagpoleSlide
 

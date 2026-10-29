@@ -216,9 +216,6 @@ void smb2j_DonePlayerTask(void);
 void smb2j_PlayerFireFlower(void);
 #define PlayerFireFlower smb2j_PlayerFireFlower
 
-void smb2j_CyclePlayerPalette(u8 param_1);
-#define CyclePlayerPalette smb2j_CyclePlayerPalette
-
 void smb2j_FlagpoleSlide(void);
 #define FlagpoleSlide smb2j_FlagpoleSlide
 

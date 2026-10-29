@@ -17,7 +17,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
   V_soa_i8        (0x0058, x_speed)
   V_soa_i8        (0x00A0, y_speed)
   V_soa_i8        (0x0434, y_speed_frac)
-  V_soa_u8        (0x03C5, sprattrib)
+
   V_soa_u8        (0x0110, floateynum_control)
   V_soa_u8        (0x0117, floateynum_x)
   V_soa_u8        (0x011E, floateynum_y)
@@ -122,8 +122,6 @@ V_i8        (0x009F, Player.y_speed)
 V_i8        (0x0433, Player.y_speed_frac)
 
 V_i8        (0x0705, Player.x_speed_frac)
-
-V_u8        (0x03C4, Player.sprattrib)
 
 V_u16       (0x006D, 0x0086, Player.x)
 

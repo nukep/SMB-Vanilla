@@ -31,7 +31,9 @@ struct SMB_player {
 
   u8 moving_dir;
   u8 collision_bits;
-  u8 sprattrib;
+
+  bool sprite_draw_behind;
+  u8 sprite_palette;
 
   u8 facing_dir;
   u8 x_speed_absolute;
@@ -105,7 +107,11 @@ struct SMB_actor {
 
   u8 moving_dir;
   u8 collision_bits;
-  u8 sprattrib;
+
+  bool sprite_draw_behind;
+  bool sprite_flip_horz;
+  bool sprite_flip_vert;
+  u8 sprite_palette;
 
   u8 floateynum_control;
   u8 floateynum_x;

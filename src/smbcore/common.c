@@ -390,9 +390,13 @@ static void clear_vram_page(void) {
   Block_Rel_YPos_2 = 0;
   Misc_Rel_YPos = 0;
 
-  Player.sprattrib = 0;
+  Player.sprite_draw_behind = false;
+  Player.sprite_palette = 0;
   for (int i = 0; i < 6; i++) {
-    Actors[i].sprattrib = 0;
+    Actors[i].sprite_draw_behind = false;
+    Actors[i].sprite_flip_horz = false;
+    Actors[i].sprite_flip_vert = false;
+    Actors[i].sprite_palette = 0;
   }
 
   Player_OffscreenBits = 0;
@@ -2473,18 +2477,24 @@ void Entrance_GameTimerSetup(void) {
   expect(PlayerEntranceCtrl < 8);
   expect(AltEntranceControl < 4);
 
+  Player.sprite_draw_behind = false;
+  Player.sprite_palette = 0;
+
   switch (AltEntranceControl) {
   case 0:
   case 1:
   {
     static const u8 starting_xpos[2] = {0x28,0x18};
     static const u16 starting_ypos[8] = {0x0100,0x0120,0x01b0,0x0150,0x0100,0x0100,0x01b0,0x01b0};
-    static const bool bg_priority[8]   = {0,1,0,0,0,0,0,0};
 
     Player.x = ScreenLeft & 0xff00;
     Player.x += starting_xpos[AltEntranceControl];
     Player.y = starting_ypos[PlayerEntranceCtrl];
-    Player.sprattrib = bg_priority[PlayerEntranceCtrl] ? 0x20 : 0;
+
+    if (PlayerEntranceCtrl == 1) {
+      Player.sprite_draw_behind = true;
+    }
+
     break;
   }
 
@@ -2492,14 +2502,13 @@ void Entrance_GameTimerSetup(void) {
     Player.x = ScreenLeft & 0xff00;
     Player.x += 0x38;
     Player.y = 0x01f0;
-    Player.sprattrib = 0x20;
+    Player.sprite_draw_behind = true;
     break;
 
   case 3:
     Player.x = ScreenLeft & 0xff00;
     Player.x += 0x28;
     Player.y = 0x0100;
-    Player.sprattrib = 0;
     break;
   }
 
@@ -2819,7 +2828,7 @@ void GameCoreRoutine(void) {
   if (Player.y < 0x200 || Player.y >= 0x8200) {
     if (StarInvincibleTimer == 0) {
       // Inlined: ResetPalStar
-      Player.sprattrib &= 0xfc;
+      Player.sprite_palette = 0;
       do_cycle = false;
     } else if ((StarInvincibleTimer == 4) && (IntervalTimerControl == 0)) {
       GetAreaMusic();
@@ -2828,9 +2837,9 @@ void GameCoreRoutine(void) {
 
   if (do_cycle) {
     if (StarInvincibleTimer < 8) {
-      CyclePlayerPalette(FrameCounter >> 3);
+      Player.sprite_palette = (FrameCounter >> 3) & 3;
     } else {
-      CyclePlayerPalette(FrameCounter >> 1);
+      Player.sprite_palette = (FrameCounter >> 1) & 3;
     }
   }
 
@@ -3047,7 +3056,8 @@ void PlayerEntrance(void) {
       return;
     }
     if ((PlayerEntranceCtrl == 6) || (PlayerEntranceCtrl == 7)) {
-      if (Player.sprattrib == 0) {
+      // Yes, the original game reads sprite attributes to determine behavior!
+      if (!Player.sprite_draw_behind && Player.sprite_palette == 0) {
         AutoControlPlayer(1);
         return;
       }
@@ -3129,7 +3139,7 @@ void PlayerCtrlRoutine(void) {
     case GR_UNK_10:
     case GR_UNK_11:
     case GR_UNK_12:
-      Player.sprattrib &= INVBITS_u8(SPRATTR_DRAWBEHIND);
+      Player.sprite_draw_behind = false;
       break;
 
     default:
@@ -3313,20 +3323,12 @@ void DonePlayerTask(void) {
 // Signature: [] -> []
 void PlayerFireFlower(void) {
   if (TimerControl != 0xc0) {
-    CyclePlayerPalette(FrameCounter >> 2);
+    Player.sprite_palette = (FrameCounter >> 2) & 3;
   } else {
     DonePlayerTask();
     // Inlined: ResetPalStar
-    Player.sprattrib &= 0xfc;
+    Player.sprite_palette = 0;
   }
-}
-
-
-// SMB:b288
-// SM2MAIN:7de0
-// Signature: [A] -> []
-void CyclePlayerPalette(const u8 param_1) {
-  Player.sprattrib = (Player.sprattrib & 0xfc) | (param_1 & 3);
 }
 
 
@@ -3375,7 +3377,8 @@ void PlayerEndLevel(void) {
     if (StarFlagTaskControl == STARFLAGTASK_UNK_0) {
       StarFlagTaskControl = STARFLAGTASK_UNK_1;
     }
-    Player.sprattrib = 0x20;
+    Player.sprite_draw_behind = true;
+    Player.sprite_palette = 0;
   }
   if (StarFlagTaskControl != STARFLAGTASK_UNK_5) {
     return;
@@ -4680,7 +4683,12 @@ void PwrUpJmp(void) {
     case PLAYERSTATUS_FIREFLOWER: actor->powerup_type = POWERUP_FIREFLOWER; break;
     }
   }
-  actor->sprattrib = 0x20;
+
+  actor->sprite_draw_behind = true;
+  actor->sprite_flip_horz = false;
+  actor->sprite_flip_vert = false;
+  actor->sprite_palette = 0;
+
   Square2SoundQueue = SOUND_SQ2_POWERUP_BLOCK;
 }
 
@@ -4735,7 +4743,10 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
         counter = 0x80;
         actor->x_speed = 0x10;
         actor_state_powerup_set_emerged(actor);
-        actor->sprattrib = 0;
+        actor->sprite_draw_behind = false;
+        actor->sprite_flip_horz = false;
+        actor->sprite_flip_vert = false;
+        actor->sprite_palette = 0;
         actor->moving_dir = DIR_RIGHT;
       } else {
         counter += 1;
@@ -6781,7 +6792,10 @@ void RunRetainerObj(struct SMB_actor *actor) {
 // SM2MAIN:9515
 // Signature: [X] -> []
 void RunNormalEnemies(struct SMB_actor *actor) {
-  actor->sprattrib = 0;
+  actor->sprite_draw_behind = false;
+  actor->sprite_flip_horz = false;
+  actor->sprite_flip_vert = false;
+  actor->sprite_palette = 0;
   GetEnemyOffscreenBits(actor);
   RelativeEnemyPosition(actor);
   EnemyGfxHandler(actor);
@@ -7000,7 +7014,10 @@ void EraseEnemyObject(struct SMB_actor *actor) {
   actor->floateynum_control = 0;
   actor->interval_timer = 0;
   actor->shell_chain_counter = 0;
-  actor->sprattrib = 0;
+  actor->sprite_draw_behind = false;
+  actor->sprite_flip_horz = false;
+  actor->sprite_flip_vert = false;
+  actor->sprite_palette = 0;
   actor->frame_timer = 0;
 
   // NES note: the A register is set to 0 here.
@@ -7608,7 +7625,10 @@ struct_r01r02r03 GetFirebarPosition(const u8 param_1, const u8 param_2) {
 // Signature: [X] -> []
 void MoveFlyingCheepCheep(struct SMB_actor *actor) {
   if (actor_state_is_defeated(actor)) {
-    actor->sprattrib = 0;
+    actor->sprite_draw_behind = false;
+    actor->sprite_flip_horz = false;
+    actor->sprite_flip_vert = false;
+    actor->sprite_palette = 0;
     MoveJ_EnemyVertically(actor);
     return;
   }
@@ -7632,12 +7652,15 @@ void MoveFlyingCheepCheep(struct SMB_actor *actor) {
     actor->y_speed_frac += 0x10;
   }
 
-  // NES note: There's an assignment to Actors.sprattrib in the original here.
+  // NES note: There's an assignment to Actors.sprattr in the original here.
   // It looked up FlyCCBPriority.
-  // It's ultimately unused by the time it reaches Actors.sprattrib, however.
+  // It's ultimately unused by the time it reaches Actors.sprattr, however.
   // The FlyCCBPriority lookup also accesses code.
 
-  actor->sprattrib = 0;
+  actor->sprite_draw_behind = false;
+  actor->sprite_flip_horz = false;
+  actor->sprite_flip_vert = false;
+  actor->sprite_palette = 0;
 }
 
 
@@ -8258,6 +8281,11 @@ void DrawStarFlag(const struct SMB_actor *actor) {
 // SM2MAIN:9fdc
 // Signature: [X] -> []
 void MovePiranhaPlant(struct SMB_actor *actor) {
+  actor->sprite_draw_behind = true;
+  actor->sprite_flip_horz = false;
+  actor->sprite_flip_vert = false;
+  actor->sprite_palette = 0;
+
   if ((actor_state_get_raw(actor) == 0) && (actor->frame_timer == 0)) {
     if (actor->piranha_plant_move_flag == 0) {
       if (actor->piranha_plant_y_speed >= 0) {
@@ -8266,7 +8294,6 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
 
         if (bVar3 < PiranhaPlantCompareOperand) {
           // PutinPipe
-          actor->sprattrib = 0x20;
           return;
         }
       }
@@ -8300,9 +8327,6 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
       }
     }
   }
-
-  // PutinPipe
-  actor->sprattrib = 0x20;
 }
 
 
@@ -9613,7 +9637,10 @@ static void handle_vertical_pipe(void) {
   ChangeAreaTimer = 0x30;
   GameEngineSubroutine = GR_UNK_3;
   Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
-  Player.sprattrib = 0x20;
+
+  Player.sprite_draw_behind = true;
+  Player.sprite_palette = 0;
+
   if (WarpZoneControl != 0) {
     u8 bVar1;
 #ifdef SMB1_MODE
@@ -9738,10 +9765,13 @@ static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
 
 static bool handle_sideways_pipe(const enum SMB_metatile mt) {
   if ((mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL) && (Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT)) {
-    if (Player.sprattrib == 0) {
+    // Yes, the original game reads sprite attributes to determine behavior!
+    if (!Player.sprite_draw_behind && Player.sprite_palette == 0) {
       Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
     }
-    Player.sprattrib |= 0x20;
+
+    Player.sprite_draw_behind = true;
+
     if ((Player.x & 0xf) != 0) {
       const bool first_page = ScreenLeft >= 0 && ScreenLeft < 256;
       ChangeAreaTimer = first_page ? 0xa0 : 0x34;
@@ -10566,10 +10596,11 @@ static void draw_sprite_row(const u8 row,
                             const u8 right_tileidx,
                             const u8 xpos,
                             const u8 ypos,
-                            const u8 attrs,
+                            const bool draw_behind,
+                            const u8 palette,
                             const bool flip_horz)
 {
-  const u8 effective_attrs = attrs | (flip_horz ? 0x40 : 0);
+  const u8 effective_attrs = (draw_behind ? SPRATTR_DRAWBEHIND : 0) | (flip_horz ? SPRATTR_FLIPHORZ : 0) | (palette & 3);
 
   const u8 off = SPRITE_calculate_wrap(sproff, 2*row);
 
@@ -10727,9 +10758,10 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
     const u8 right_tileidx = score_tiles[FlagpoleScore][1];
     const u8 xposN = xpos + 20;
     const u8 yposN = FlagpoleFNum_Y_f >> 8;
-    const u8 attrs = 1;
+    const bool draw_behind = false;
+    const u8 palette = 1;
     const bool flip_horz = false;
-    draw_sprite_row(0, off + 3*4, left_tileidx, right_tileidx, xposN, yposN, attrs, flip_horz);
+    draw_sprite_row(0, off + 3*4, left_tileidx, right_tileidx, xposN, yposN, draw_behind, palette, flip_horz);
   }
 
   if ((Enemy_OffscreenBits & 0xe) != 0) {
@@ -10883,18 +10915,25 @@ void DrawPowerUp(struct SMB_actor *actor) {
 
     const u8 xpos = Enemy_Rel_XPos;
     const u8 ypos = Enemy_Rel_YPos + 8;
-    const u8 attrs = palettes[actor->powerup_type] | actor->sprattrib;
+    const u8 draw_behind = actor->sprite_draw_behind;
+    const u8 palette = palettes[actor->powerup_type] | actor->sprite_palette;
+    const bool flip_horz = actor->sprite_flip_horz;
 
-    const bool flip_horz = false;
+    // We could support this, but this doesn't seem to be set at all
+    expect_weak(!actor->sprite_flip_vert);
 
-    draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, attrs, flip_horz);
-    draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
+    draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, draw_behind, palette, flip_horz);
+    draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, draw_behind, palette, flip_horz);
   }
 
   if (actor->powerup_type == POWERUP_FIREFLOWER) {
     // Flicker the powerup by cycling its palette
 
-    const u8 attrs = ((FrameCounter >> 1) & 3) | actor->sprattrib;
+    u8 attrs = (FrameCounter >> 1) & 3;
+    if (actor->sprite_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
+    if (actor->sprite_flip_horz) { attrs |= SPRATTR_FLIPHORZ; }
+    if (actor->sprite_flip_vert) { attrs |= SPRATTR_FLIPVERT; }
+    attrs |= actor->sprite_palette & 3;
 
     // Only flicker the top half of the fire flower
     SPRITE_ATTR(sproff, 0) = attrs;
@@ -10908,7 +10947,11 @@ void DrawPowerUp(struct SMB_actor *actor) {
   if (actor->powerup_type == POWERUP_STAR) {
     // Flicker the powerup by cycling its palette
 
-    const u8 attrs = ((FrameCounter >> 1) & 3) | actor->sprattrib;
+    u8 attrs = (FrameCounter >> 1) & 3;
+    if (actor->sprite_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
+    if (actor->sprite_flip_horz) { attrs |= SPRATTR_FLIPHORZ; }
+    if (actor->sprite_flip_vert) { attrs |= SPRATTR_FLIPVERT; }
+    attrs |= actor->sprite_palette & 3;
 
     SPRITE_ATTR(sproff, 0) = attrs;
     SPRITE_ATTR(sproff, 1) = attrs;
@@ -10935,8 +10978,6 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
 {
   // Inlined: DrawEnemyObjRow
 
-  const u8 attrs = (draw_behind ? SPRATTR_DRAWBEHIND : 0) | palette;
-
   u8 tableoff_tmp = tableoff;
 
   const u8 left_tileidx_1  = EnemyGraphicsTable[tableoff_tmp];
@@ -10948,9 +10989,9 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
   const u8 left_tileidx_3  = EnemyGraphicsTable[tableoff_tmp];
   const u8 right_tileidx_3 = EnemyGraphicsTable[tableoff_tmp + 1];
 
-  draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, attrs, flip_horz);
-  draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
-  draw_sprite_row(2, sproff, left_tileidx_3, right_tileidx_3, xpos, ypos, attrs, flip_horz);
+  draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, draw_behind, palette, flip_horz);
+  draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, draw_behind, palette, flip_horz);
+  draw_sprite_row(2, sproff, left_tileidx_3, right_tileidx_3, xpos, ypos, draw_behind, palette, flip_horz);
 
   if (flip_vert) {
     // NES note: If the offset is 254 or 255, this wraparounds the sprite page
@@ -11076,11 +11117,14 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   expect(actor_is_enemy(actor) || actor->id == A_JUMPSPRING || actor->id == A_BULLET_BILL_CANNON || actor->id == A_RETAINER);
 
-  // Note: actor->sprattrib is always 0 for EnemyGfxHandler.
+  // Note: actor->sprattr is always 0 for EnemyGfxHandler.
   // RunNormalEnemies sets this to 0 right before calling EnemyGfxHandler. The other non-enemy actor types never assign it to non-zero.
   // The intent of this variable is to draw sprites behind nametable tiles (with an attribute value of 0x20).
   // The use of this array is mostly residual, and is only meaningfully used in DrawPowerUp.
-  expect_weak(actor->sprattrib == 0);
+  expect_weak(!actor->sprite_draw_behind);
+  expect_weak(!actor->sprite_flip_horz);
+  expect_weak(!actor->sprite_flip_vert);
+  expect_weak(actor->sprite_palette == 0);
 
   if (actor->id == A_PIRANHA_PLANT) {
     if ((actor->piranha_plant_y_speed >= 0) && (actor->frame_timer != 0)) {
@@ -11628,7 +11672,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_flag) {
   expect(actor_is(actor, A_BOWSER));
 
-  expect_weak(actor->sprattrib == 0);
+  expect_weak(!actor->sprite_draw_behind);
+  expect_weak(!actor->sprite_flip_horz);
+  expect_weak(!actor->sprite_flip_vert);
+  expect_weak(actor->sprite_palette == 0);
 
   const u8 xpos = Enemy_Rel_XPos;
   const bool tall = true;
@@ -11742,11 +11789,12 @@ void DrawBlock(const struct SMB_block *block) {
 
     const u8 xpos = Block_Rel_XPos;
     const u8 ypos = Block_Rel_YPos;
-    const u8 attrs = 3;
+    const bool draw_behind = false;
+    const u8 palette = 3;
     const bool flip_horz = false;
 
-    draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, attrs, flip_horz);
-    draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, attrs, flip_horz);
+    draw_sprite_row(0, sproff, left_tileidx_1, right_tileidx_1, xpos, ypos, draw_behind, palette, flip_horz);
+    draw_sprite_row(1, sproff, left_tileidx_2, right_tileidx_2, xpos, ypos, draw_behind, palette, flip_horz);
   }
 
   if (AreaType != AREA_GROUND) {
@@ -12017,7 +12065,7 @@ void DrawBubble(const struct SMB_bubble *bubble) {
 }
 
 
-static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, const u8 ypos, const u8 dir, const u8 attrs, const u8 num_rows) {
+static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, const u8 ypos, const u8 dir, const bool draw_behind, const u8 palette, const u8 num_rows) {
   // Inlined: DrawPlayerLoop
 
   // From PlayerGraphicsTable
@@ -12058,7 +12106,7 @@ static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, c
     const u8 left_tileidx  = tiles[frame][i*2 + 0];
     const u8 right_tileidx = tiles[frame][i*2 + 1];
 
-    draw_sprite_row(i, sproff, left_tileidx, right_tileidx, xpos, ypos, attrs, flip_horz);
+    draw_sprite_row(i, sproff, left_tileidx, right_tileidx, xpos, ypos, draw_behind, palette, flip_horz);
   }
 }
 
@@ -12068,12 +12116,13 @@ static inline void player_gfx_processing(const u8 frame) {
   const u8 xpos = Player_Rel_XPos;
   const u8 ypos = Player_Rel_YPos;
   const u8 dir = Player.facing_dir;
-  const u8 attrs = Player.sprattrib;
+  const bool draw_behind = Player.sprite_draw_behind;
+  const u8 palette = Player.sprite_palette;
   const u8 num_rows = 4;
 
   Player_Pos_ForScroll = xpos;
 
-  draw_player(frame, sproff, xpos, ypos, dir, attrs, num_rows);
+  draw_player(frame, sproff, xpos, ypos, dir, draw_behind, palette, num_rows);
 
   // Inlined: ChkForPlayerAttrib
   {
@@ -12113,7 +12162,7 @@ static inline void player_gfx_processing(const u8 frame) {
     const u8 frame = PLAYERFRAME_BIG_FIREBALL_THROW;
     const u8 num_rows = (Player.x_speed == 0 && Left_Right_Buttons == 0) ? 4 : 3;
 
-    draw_player(frame, sproff, xpos, ypos, dir, attrs, num_rows);
+    draw_player(frame, sproff, xpos, ypos, dir, draw_behind, palette, num_rows);
   } else {
     FireballThrowingTimer = 0;
   }
@@ -12350,11 +12399,12 @@ void DrawPlayer_Intermediate(void) {
 
   const u8 ypos = 0x58;
   const u8 dir = DIR_RIGHT;
-  const u8 attrs = 0;
+  const bool draw_behind = false;
+  const u8 palette = 0;
   const u8 xpos = 0x60;
   const u8 num_rows = 4;
 
-  draw_player(PLAYERFRAME_SMALL_STAND, 4, xpos, ypos, dir, attrs, num_rows);
+  draw_player(PLAYERFRAME_SMALL_STAND, 4, xpos, ypos, dir, draw_behind, palette, num_rows);
 
   SPRITE_ATTR(0, 8) = SPRITE_ATTR(0, 9) | SPRATTR_FLIPHORZ;
 }
