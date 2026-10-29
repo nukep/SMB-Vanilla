@@ -20,6 +20,10 @@ static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 
   TMP_SPRITE_ATTR(offset, n) = attr;
 }
 
+static inline void hide_sprite_tmp(int offset, int n) {
+  TMP_SPRITE_Y(offset, n) = SPRITE_Y_OFFSCREEN;
+}
+
 
 // temporary checks until the arrays are properly bounds-checkable
 // TODO: look into separating out the backing arrays

@@ -116,3 +116,57 @@ I'll do gradual coccille patches.
 
 ... It'd be nice if the coccille also simplified the expressions.
 
+
+FlagpoleGfxHandler writes 5 sprites, and hides a 6th unused one (by only changing Y and nothing else).
+I suppose we need a way to handle this.
+
+Does Player.sprdata_offset change?
+Answer: no. I won't depend on this fact, though. But there was a hard-coded (0, 1) sprite access from earlier.
+
+DrawPlayer_Intermediate hard-coded a sprite offset of 4 (i.e. the second sprite).
+It's the same as the player during gameplay.
+
+There's a strange sprite attribute access in DrawPlayer_Intermediate.
+
+in asm:
+a = Sprite_Attributes + 9*4
+a |= 0100 0000
+Sprite_Attributes + 8*4 = a
+
+Even considering that the sprite offset is 4, this is still not from the drawn mario sprite.
+
+The sprite data page is likely zero'd out right before the intermediate screen, anyway.
+Close. Y is 0xF8, everything else is 0.
+
+This is a one-off thing with DrawPlayer_Intermediate.
+It seems appropriate to create a new variant frame with this sprite flipped.
+(I don't want to pass an entire new parameter just to flip a specific sprite)
+
+I want to ensure the range of "frame"
+player_gfx_processing(handle_change_size());  - bounded
+
+player_gfx_processing(process_player_action());
+
+
+PlayerGfxHandler modifies tiles if the player is swimming and not on the ground.
+player_gfx_processing and PlayerGfxHandler are tightly coupled.
+there's really just one big thing imo.
+
+player_gfx_processing calls draw_player again when the player throws a fireball.
+this just overwrites the sprites.
+it sometimes only writes 3 rows, though (so not the feet).
+
+draw_player is always 4 rows, except for the one case with the fireball throwing.
+
+the fireball throwing case _might_ be able to happen on the death or changing-size frames.
+
+The feet tiles are fairly different across the frames.
+
+player_gfx_processing sets some sprites to horizontally-flipped, depending on the frame.
+I might just move this to draw_player.
+
+I ought to handle the fireball throwing and the flipping at the same time.
+
+Replace all hidden sprites with hide_sprites_tmp().
+
+
