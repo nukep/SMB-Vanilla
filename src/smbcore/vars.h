@@ -184,12 +184,12 @@ struct SMB_block {
   i8 y_speed_2;
   i8 y_speed_frac_2;
 
+  bool is_metatile_replacement_queued;
   u8 orig_x;
   u8 orig_y;
   u8 bbuf_low;
   enum SMB_metatile metatile;
   u8 pageloc2;
-  u8 rep_flag;
 };
 
 struct SMB_misc {

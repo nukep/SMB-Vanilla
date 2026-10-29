@@ -74,7 +74,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_u8        (0x03E6, bbuf_low)
   V_soa_u8_enum   (0x03E8, metatile, enum SMB_metatile)
   V_soa_u8        (0x03EA, pageloc2)
-  V_soa_u8        (0x03EC, rep_flag)
+  V_soa_bool      (0x03EC, is_metatile_replacement_queued)
   V_soa_u8        (0x03F1, orig_x)
 
   V_soa_u8        (0x06EC, sprdata_offset)

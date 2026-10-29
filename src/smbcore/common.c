@@ -406,11 +406,11 @@ static void clear_vram_page(void) {
     Actors[i].offscr_bits_masked = 0;
   }
   for (int i = 0; i < 2; i++) {
+    Blocks[i].is_metatile_replacement_queued = false;
     Blocks[i].orig_y = 0;
     Blocks[i].bbuf_low  = 0;
     Blocks[i].metatile  = MT_0;
     Blocks[i].pageloc2  = 0;
-    Blocks[i].rep_flag   = 0;
     Blocks[i].orig_x = 0;
   }
   BlockOffsetToggle = false;
@@ -4962,7 +4962,7 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   // Reworked to use metatile coordinates instead of pointer
 
   struct SMB_block *block = CheckTopOfBlock(mt_x, mt_y);
-  block->rep_flag = 1;
+  block->is_metatile_replacement_queued = true;
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(block);
   Player.y_speed = -2;
@@ -5069,7 +5069,7 @@ void BlockObjectsCore(struct SMB_block *block) {
     if (((block->y & 0xff) & 0xf) > 4) {
       block->state = 1;
     } else {
-      block->rep_flag = 1;
+      block->is_metatile_replacement_queued = true;
       block->state = 0;
     }
     return;
@@ -5122,7 +5122,7 @@ void BlockObjMT_Updater(void) {
       continue;
     }
 
-    if (Blocks[i].rep_flag == 0) {
+    if (!Blocks[i].is_metatile_replacement_queued) {
       continue;
     }
 
@@ -5162,7 +5162,7 @@ void BlockObjMT_Updater(void) {
 
     Block_ResidualCounter += 1;
 
-    Blocks[i].rep_flag = 0;
+    Blocks[i].is_metatile_replacement_queued = false;
   }
 }
 
