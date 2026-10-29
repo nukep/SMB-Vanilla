@@ -6,6 +6,21 @@
 
 #include "ctx.h"
 
+static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 palette, bool draw_behind, bool flip_horz, bool flip_vert) {
+  TMP_SPRITE_X(offset, n) = x;
+  TMP_SPRITE_Y(offset, n) = y;
+  TMP_SPRITE_TILE(offset, n) = tile;
+
+  u8 attr = 0;
+  if (draw_behind) { attr |= SPRATTR_DRAWBEHIND; };
+  if (flip_horz) { attr |= SPRATTR_FLIPHORZ; };
+  if (flip_vert) { attr |= SPRATTR_FLIPVERT; };
+  attr |= palette & 3;
+
+  TMP_SPRITE_ATTR(offset, n) = attr;
+}
+
+
 // temporary checks until the arrays are properly bounds-checkable
 // TODO: look into separating out the backing arrays
 

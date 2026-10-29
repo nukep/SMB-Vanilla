@@ -7471,7 +7471,13 @@ void ProcFirebar(struct SMB_actor *actor) {
   // This port omits it.
 
   const u8 sproff = actor->sprdata_offset;
+
+  // Inlined: DrawFirebar
+  static const u8 tiles[2] = { STILE_FIREBALL_0, STILE_FIREBALL_1 };
+  const u8 idx = (FrameCounter >> 2) & 1;
   TMP_SPRITE_Y(sproff, 0) = Enemy_Rel_YPos;
+  TMP_SPRITE_TILE(sproff, 0) = tiles[idx];
+  TMP_SPRITE_ATTR(sproff, 0) = (((FrameCounter >> 3) & 1) != 0) ? 0xc2 : 2;
   TMP_SPRITE_X(sproff, 0) = Enemy_Rel_XPos;
 
   u8 bVar2 = FirebarCollision(sproff, Enemy_Rel_XPos, Enemy_Rel_YPos);
@@ -7501,8 +7507,6 @@ void ProcFirebar(struct SMB_actor *actor) {
 u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, const u8 param_5) {
   const u8 bVar1 = Enemy_Rel_XPos + ((param_4 & 1) != 0 ? param_2 : -param_2);
 
-  TMP_SPRITE_X(param_5, 0) = bVar1;
-
   u8 bVar3;
   if (ABS_DIFF(bVar1, Enemy_Rel_XPos) <= 0x58) {
     bVar3 = Enemy_Rel_YPos;
@@ -7512,7 +7516,15 @@ u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, c
   } else {
     bVar3 = SPRITE_Y_OFFSCREEN;
   }
+
+  // Inlined: DrawFirebar
+  static const u8 tiles[2] = { STILE_FIREBALL_0, STILE_FIREBALL_1 };
+  const u8 idx = (FrameCounter >> 2) & 1;
+
   TMP_SPRITE_Y(param_5, 0) = bVar3;
+  TMP_SPRITE_TILE(param_5, 0) = tiles[idx];
+  TMP_SPRITE_ATTR(param_5, 0) = (((FrameCounter >> 3) & 1) != 0) ? 0xc2 : 2;
+  TMP_SPRITE_X(param_5, 0) = bVar1;
 
   return FirebarCollision(param_5, bVar1, bVar3);
 }
@@ -7522,7 +7534,7 @@ u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, c
 // SM2MAIN:9a3d
 // Signature: [Y, r06, r07] -> [r06]
 u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
-  DrawFirebar(param_1);
+  // Note: DrawFirebar is done by the caller instead of here
 
   if ((StarInvincibleTimer != 0 && TimerControl != 0) || (Player.y < 0x100 || Player.y >= 0x200)) {
     return param_1 + 4;
@@ -10619,7 +10631,7 @@ void DrawVine(const u8 vineoff) {
   }
 
   for (int i = 0; i < 6; i++) {
-    const u8 diff = VineStart_Y_Position - SPRITE_Y(sproff, i);
+    const u8 diff = VineStart_Y_Position - (ypos + i * 8);
     if (diff >= 100) {
       TMP_SPRITE_Y(sproff, i) = SPRITE_Y_OFFSCREEN;
     }
@@ -11166,9 +11178,9 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     if (st == ACTOR_STATE_SPINY_EGG) {
       // Flip right column vertically (effectively rotated 180 degrees)
-      SPRITE_ATTR(sproff, 1) |= 0x80;
-      SPRITE_ATTR(sproff, 3) |= 0x80;
-      SPRITE_ATTR(sproff, 5) |= 0x80;
+      SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
     }
     break;
 
@@ -11822,16 +11834,21 @@ void DrawBrickChunks(const struct SMB_block *block) {
 
   const u8 b = block->mt_x * 16 - ScreenLeft;
 
-  // Set X for all 4 sprites
-  TMP_SPRITE_X(off, 0) = x1;
-  TMP_SPRITE_X(off, 1) = 6 + 2 * b - x1;
-  TMP_SPRITE_X(off, 2) = x2;
-  TMP_SPRITE_X(off, 3) = 6 + 2 * b - x2;
+  u8 spr_x0 = x1;
+  u8 spr_x1 = 6 + 2 * b - x1;
+  u8 spr_x2 = x2;
+  u8 spr_x3 = 6 + 2 * b - x2;
 
   // NES note: The carry additions here are probably an oversight in the original
-  // It's separated out here in case a feature-enhacing port wants to remove it
-  SPRITE_X(off, 1) += (b >= x1) + (2*b - x1 + (b >= x1) >= 0x100);
-  SPRITE_X(off, 3) += (b >= x2) + (2*b - x2 + (b >= x2) >= 0x100);
+  // It's separated out here in case a feature-enhancing port wants to remove it
+  spr_x1 += (b >= x1) + (2*b - x1 + (b >= x1) >= 0x100);
+  spr_x3 += (b >= x2) + (2*b - x2 + (b >= x2) >= 0x100);
+
+  // Set X for all 4 sprites
+  TMP_SPRITE_X(off, 0) = spr_x0;
+  TMP_SPRITE_X(off, 1) = spr_x1;
+  TMP_SPRITE_X(off, 2) = spr_x2;
+  TMP_SPRITE_X(off, 3) = spr_x3;
 
   // Set Y for sprites +2, +3
   TMP_SPRITE_Y(off, 2) = Block_Rel_YPos_2;
@@ -11849,7 +11866,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
     TMP_SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
   }
 
-  if (((i8)b < 0) && (SPRITE_X(off, 1) <= SPRITE_X(off, 0))) {
+  if (((i8)b < 0) && (spr_x1 <= spr_x0)) {
     // Sprites +1 and +3 are offscreen
     TMP_SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
     TMP_SPRITE_Y(off, 3) = SPRITE_Y_OFFSCREEN;
@@ -11862,22 +11879,15 @@ void DrawBrickChunks(const struct SMB_block *block) {
 // Signature: [X] -> []
 void DrawFireball(const struct SMB_fireball *fireball) {
   const u8 bVar1 = fireball->sprdata_offset;
-  TMP_SPRITE_Y(bVar1, 0) = Fireball_Rel_YPos;
-  TMP_SPRITE_X(bVar1, 0) = Fireball_Rel_XPos;
-  DrawFirebar(bVar1);
-}
 
-
-// SMB:eced
-// SM2MAIN:b9c8
-// Signature: [Y] -> []
-void DrawFirebar(const u8 param_1) {
+  // Inlined: DrawFirebar
   static const u8 tiles[2] = { STILE_FIREBALL_0, STILE_FIREBALL_1 };
-
   const u8 idx = (FrameCounter >> 2) & 1;
 
-  TMP_SPRITE_TILE(param_1, 0) = tiles[idx];
-  TMP_SPRITE_ATTR(param_1, 0) = (((FrameCounter >> 3) & 1) != 0) ? 0xc2 : 2;
+  TMP_SPRITE_Y(bVar1, 0) = Fireball_Rel_YPos;
+  TMP_SPRITE_X(bVar1, 0) = Fireball_Rel_XPos;
+  TMP_SPRITE_TILE(bVar1, 0) = tiles[idx];
+  TMP_SPRITE_ATTR(bVar1, 0) = (((FrameCounter >> 3) & 1) != 0) ? 0xc2 : 2;
 }
 
 

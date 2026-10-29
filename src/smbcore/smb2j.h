@@ -843,9 +843,6 @@ void smb2j_DrawBrickChunks(const struct SMB_block *block);
 void smb2j_DrawFireball(const struct SMB_fireball *fireball);
 #define DrawFireball smb2j_DrawFireball
 
-void smb2j_DrawFirebar(u8 param_1);
-#define DrawFirebar smb2j_DrawFirebar
-
 void smb2j_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb2j_DrawExplosion_Fireball
 

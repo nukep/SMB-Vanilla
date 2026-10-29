@@ -38,6 +38,77 @@ Maybe there's a C hack to enforce LHS, and I can hunt them that way.
 Aw nuts, I should probably log SPRITE_calculate_wrap too.
 Its biggest offset is 255. We still good.
 
+Cool, we resolved all the "Wrapped offset" stuff.
+
+DrawFirebar is a fragmented sprite write. Best to inline it.
+In FirebarCollsion, it's _still_ fragmented. Eeyikes.
+I'm unsure how many examples like this exist in the code.
+
+FirebarCollision reads SPRITE_X(0, 1), which I believe relates to the player.
+... absolutely abysmal lmao.
+
+Many, many functions set or toggle the vertical and horizontal flips.
+draw_enemy_object_2x3 swap tiles.
+such operations tend to be done to alter the sprites written by another function.
+
+
+These come after:
+- draw_sprite_row
+- draw_enemy_object_2x3 (which itself uses draw_sprite_row)
+  - Lots of repeated occurrences in EnemyGfxHandler.
+- draw_player
+- player_gfx_processing
+
+Occurs in:
+- DrawPowerUp
+  - calls draw_sprite_row
+- draw_enemy_object_2x3
+  - calls draw_sprite_row
+- EnemyGfxHandler
+  - calls draw_enemy_object_2x3
+  - repeated occurrences
+- FlagpoleGfxHandler
+  - calls draw_sprite_row
+- player_gfx_processing
+  - calls draw_player
+- PlayerGfxHandler
+  - calls player_gfx_processing
+- DrawPlayer_Intermediate
+  - calls draw_player
+
+Reverse call tree:
+
+draw_sprite_row
+  DrawPowerUp
+  draw_enemy_object_2x3
+    EnemyGfxHandler
+  FlagpoleGfxHandler
+
+  draw_player
+    player_gfx_processing
+      PlayerGfxHandler
+    DrawPlayer_Intermediate
+      - attr(0, 8) = attr(0,9) | fliphorz
+
+draw_player: num_rows is always 3 or 4
+draw_sprite_row: row is always 0,1,2,3
+
+draw_sprite_row is a fancy way of drawing two sprites.
+
+I should probably incrementally just replace these with explicit "draw_sprite" functions.
+
+e.g.
+
+draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert)
 
 
 
+static void draw_sprite_row(const u8 row,
+                            const u8 sproff,
+                            const u8 left_tileidx,
+                            const u8 right_tileidx,
+                            const u8 xpos,
+                            const u8 ypos,
+                            const bool draw_behind,
+                            const u8 palette,
+                            const bool flip_horz)
