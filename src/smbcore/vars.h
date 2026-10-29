@@ -35,12 +35,12 @@ struct SMB_player {
 
   u8 facing_dir;
   u8 x_speed_absolute;
-  bool change_size_flag;
+  bool is_changing_size;
   u8 anim_timer;
   u8 anim_timer_set;
   u8 anim_ctrl;
-  u8 size;
-  bool crouching_flag;
+  bool is_small;
+  bool is_crouching;
   enum SMB_playerstatus status;
 };
 
@@ -158,7 +158,7 @@ struct SMB_fireball {
   i8 y_speed;
   i8 y_speed_frac;
 
-  bool bouncing_flag;
+  bool is_bounced;
 };
 
 struct SMB_block {

@@ -261,7 +261,7 @@ static void clear_zero_one_pages(void) {
 
   for (int i = 0; i < 2; i++) {
     Fireballs[i].state = 0;
-    Fireballs[i].bouncing_flag = 0;
+    Fireballs[i].is_bounced = false;
     Fireballs[i].x_speed = 0;
     Fireballs[i].y_speed = 0;
     Fireballs[i].x = 0;
@@ -594,7 +594,7 @@ static void clear_extra1(void) {
   JumpOrigin_Y = 0;
   VerticalForce = 0;
   VerticalForceDown = 0;
-  Player.change_size_flag = false;
+  Player.is_changing_size = false;
   Player.anim_timer_set = 0;
   Player.anim_ctrl = 0;
   JumpspringAnimCtrl = 0;
@@ -603,7 +603,7 @@ static void clear_extra1(void) {
   FireballThrowingTimer = 0;
   DeathMusicLoaded = false;
   FlagpoleSoundQueue = 0;
-  Player.crouching_flag = false;
+  Player.is_crouching = false;
   GameTimerSetting = 0;
   DisableCollisionDet = false;
   DemoAction = 0;
@@ -667,7 +667,7 @@ static void clear_extra2(void) {
   EntrancePage = 0;
   AltEntranceControl = 0;
   CurrentPlayer = 0;
-  Player.size = 0;
+  Player.is_small = false;
   Player_Pos_ForScroll = 0;
   Player.status = PLAYERSTATUS_SMALL;
   FetchNewGameTimerFlag = false;
@@ -2350,7 +2350,7 @@ void InitializeArea(void) {
 // Signature: [] -> []
 void PrimaryGameSetup(void) {
   FetchNewGameTimerFlag = true;
-  Player.size = 1;
+  Player.is_small = true;
   NumberofLives = 2;
 #ifdef SMB1_MODE
   OffScr_NumberofLives = 2;
@@ -2686,7 +2686,7 @@ void TerminateGame(void) {
 // Signature: [] -> []
 void ContinueGame(void) {
   LoadAreaPointer();
-  Player.size = 1;
+  Player.is_small = true;
   FetchNewGameTimerFlag = true;
   TimerControl = 0;
   Player.status = PLAYERSTATUS_SMALL;
@@ -3099,9 +3099,9 @@ void PlayerCtrlRoutine(void) {
   }
   PlayerMovementSubs();
   Player.bbox_ctrl = 1;
-  if (Player.size == 0) {
+  if (!Player.is_small) {
     Player.bbox_ctrl = 0;
-    if (Player.crouching_flag) {
+    if (Player.is_crouching) {
       Player.bbox_ctrl = 2;
     }
   }
@@ -3284,10 +3284,10 @@ void PlayerInjuryBlink(void) {
 // SM2MAIN:7dad
 // Signature: [] -> []
 void InitChangeSize(void) {
-  if (!Player.change_size_flag) {
-    Player.anim_ctrl = Player.change_size_flag;
-    Player.change_size_flag = true;
-    Player.size ^= 1;
+  if (!Player.is_changing_size) {
+    Player.anim_ctrl = Player.is_changing_size;
+    Player.is_changing_size = true;
+    Player.is_small = !Player.is_small;
   }
 }
 
@@ -3422,15 +3422,15 @@ void NextArea(void) {
 // SM2MAIN:7e90
 // Signature: [] -> []
 void PlayerMovementSubs(void) {
-  if (Player.size == 0) {
+  if (!Player.is_small) {
     if (Player.state == PLAYERSTATE_UNK_0) {
-      Player.crouching_flag = (Up_Down_Buttons & BUTTON_D) != 0;
+      Player.is_crouching = (Up_Down_Buttons & BUTTON_D) != 0;
     }
   } else {
-    Player.crouching_flag = false;
+    Player.is_crouching = false;
   }
   PlayerPhysicsSub();
-  if (Player.change_size_flag) {
+  if (Player.is_changing_size) {
     return;
   }
   if (Player.state != PLAYERSTATE_UNK_3) {
@@ -3655,7 +3655,7 @@ void PlayerPhysicsSub(void) {
       Player.y_speed = player_yspd_lookup[bVar1];
 
       if (!SwimmingFlag) {
-        Square1SoundQueue = (Player.size != 0) ? SOUND_SQ1_JUMP_SMALL : SOUND_SQ1_JUMP_BIG;
+        Square1SoundQueue = Player.is_small ? SOUND_SQ1_JUMP_SMALL : SOUND_SQ1_JUMP_BIG;
       } else {
         Square1SoundQueue = SOUND_SQ1_SWIM_OR_SQUISH;
         if ((Player.y & 0xff) < 0x14) {
@@ -3811,7 +3811,7 @@ void ProcFireball_Bubble(void) {
     cond &= (A_B_Buttons & BUTTON_B & PreviousA_B_Buttons) == 0;
     cond &= Fireballs[FireballCounter & 1].state == 0;
     cond &= Player.y >= 0x100 && Player.y < 0x200;
-    cond &= !Player.crouching_flag;
+    cond &= !Player.is_crouching;
     cond &= Player.state != PLAYERSTATE_UNK_3;
 
     if (cond) {
@@ -4766,7 +4766,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [A, r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  Blocks[BlockOffsetToggle].state = (Player.size == 0) ? 0x12 : 0x11;
+  Blocks[BlockOffsetToggle].state = Player.is_small ? 0x11 : 0x12;
   // Inlined: DestroyBlockMetatile
   draw_block_metatile(mt_x, mt_y, BMT_VOID);
 
@@ -4792,7 +4792,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
       block->metatile = MT_BLOCK_EMPTY;
     }
   } else {
-    block->metatile = (Player.size == 0) ? MT_0 : mt;
+    block->metatile = Player.is_small ? mt : MT_0;
   }
 
   // Inlined: InitBlock_XY_Pos
@@ -4800,7 +4800,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   block->x &= 0xfff0;
   block->pageloc2 = (block->x >> 8);
 
-  const i8 yadderdata = (!Player.crouching_flag && Player.size == 0) ? 0x4 : 0x12;
+  const i8 yadderdata = (Player.is_crouching || Player.is_small) ? 0x12 : 0x4;
   block->y = Player.y;
   add_low_wraparound(&block->y, yadderdata);
   block->y &= 0xfff0;
@@ -7541,7 +7541,7 @@ u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
 
   for (int i = 0; i < 3; i++) {
     if (i < 2) {
-      if (Player.size != 0 || Player.crouching_flag) {
+      if (Player.is_small || Player.is_crouching) {
         continue;
       }
     }
@@ -9942,7 +9942,7 @@ void PlayerBGCollision(void) {
 
   u8 tmp1;
 
-  if (Player.crouching_flag || Player.size != 0) {
+  if (Player.is_crouching || Player.is_small) {
     tmp1 = 2;
   } else {
     if (SwimmingFlag) {
@@ -9953,8 +9953,7 @@ void PlayerBGCollision(void) {
   }
 
   // Note: assuming these both cannot be non-zero. it simplifies a lookup.
-  expect(Player.size == 0 || !Player.crouching_flag);
-  expect(Player.size <= 1);
+  expect(!Player.is_small || !Player.is_crouching);
 
   const u16 upperextent = tmp1 == 2 ? 0x110 : 0x120;
 
@@ -10418,27 +10417,26 @@ void FireballBGCollision(struct SMB_fireball *fireball) {
     const u16 mt_x = (fireball->x + 4) / 16;
     const u16 mt_y = ((fireball->y & 0xff) + 8) / 16 - MT_Y_TOP_MARGIN;
 
-    const enum SMB_metatile sVar2_a = get_metatile(mt_x, mt_y);
+    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
     // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
 
-    if (sVar2_a != MT_0) {
-      if (metatile_is_solid_for_actor(sVar2_a)) {
-        if (fireball->y_speed >= 0 && !fireball->bouncing_flag) {
+    if (mt != MT_0) {
+      if (metatile_is_solid_for_actor(mt)) {
+        if (fireball->y_speed < 0 || fireball->is_bounced) {
+          fireball->state = 0x80;
+          Square1SoundQueue = SOUND_SQ1_BUMP;
+        } else {
           fireball->y_speed = -3;
-          fireball->bouncing_flag = true;
+          fireball->is_bounced = true;
           fireball->y &= 0xfff8;
-          return;
         }
-        fireball->state = 0x80;
-        Square1SoundQueue = SOUND_SQ1_BUMP;
         return;
       }
     }
-    fireball->bouncing_flag = false;
-  } else {
-    fireball->bouncing_flag = false;
   }
+
+  fireball->is_bounced = false;
 }
 
 
@@ -12176,7 +12174,7 @@ static inline u8 handle_change_size(void) {
     Player.anim_ctrl += 1;
     if (Player.anim_ctrl >= 10) {
       Player.anim_ctrl = 0;
-      Player.change_size_flag = false;
+      Player.is_changing_size = false;
     }
   }
 
@@ -12210,7 +12208,7 @@ static inline u8 handle_change_size(void) {
 
   expect(Player.anim_ctrl < 10);
 
-  if (Player.size != 0) {
+  if (Player.is_small) {
     return frames_down[Player.anim_ctrl];
   } else {
     return frames_up[Player.anim_ctrl];
@@ -12222,7 +12220,7 @@ static inline u8 process_player_action(void) {
   u8 play_frames = 0;
   u8 idx = 0;
 
-  const bool big = Player.size == 0;
+  const bool big = !Player.is_small;
 
   expect(Player.state <= PLAYERSTATE_UNK_3);
 
@@ -12244,7 +12242,7 @@ static inline u8 process_player_action(void) {
       }
       idx = big ? PLAYERFRAME_BIG_SWIM_0
                 : PLAYERFRAME_SMALL_SWIM_0;
-    } else if (Player.crouching_flag) {
+    } else if (Player.is_crouching) {
       Player.anim_ctrl = 0;
       // NES note: The small "dead" variant shouldn't happen normally
       idx = big ? PLAYERFRAME_BIG_CROUCH
@@ -12255,7 +12253,7 @@ static inline u8 process_player_action(void) {
                 : PLAYERFRAME_SMALL_JUMP;
     }
   } else {
-    if (!Player.crouching_flag) {
+    if (!Player.is_crouching) {
       if (Player.x_speed != 0 || Left_Right_Buttons != 0) {
         if (Player.x_speed_absolute < 9 || (Player.moving_dir & Player.facing_dir) != 0) {
           play_frames = 3;
@@ -12328,7 +12326,7 @@ void PlayerGfxHandler(void) {
     return;
   }
 
-  if (Player.change_size_flag) {
+  if (Player.is_changing_size) {
     player_gfx_processing(handle_change_size());
     return;
   }
@@ -12349,7 +12347,7 @@ void PlayerGfxHandler(void) {
       abVar2 += 4;
     }
 
-    if (Player.size != 0) {
+    if (Player.is_small) {
       if (SPRITE_TILE(abVar2, 6) != STILE_PLAYER__0x48) {
         SPRITE_TILE(abVar2, 6) = STILE_PLAYER__0x46;
       }
