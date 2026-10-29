@@ -10121,15 +10121,15 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
   const u16 mt_x = (actor->x + 8) / 16;
   const u16 mt_y = ((actor->y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
 
-  const enum SMB_metatile sVar6_a = get_metatile(mt_x, mt_y);
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
   const u8 y_lower = actor->y & 0xf;
 
-  if (sVar6_a == MT_0 || !metatile_is_solid_for_actor(sVar6_a)) {
+  if (!metatile_is_solid_for_actor(mt)) {
     ChkForRedKoopa(actor);
     return;
   }
 
-  if (sVar6_a == MT_SPECIAL_BLOCKHIT) {
+  if (mt == MT_SPECIAL_BLOCKHIT) {
 #ifdef SMB1_MODE
     set_metatile(mt_x, mt_y, MT_0);
 #endif
@@ -10294,13 +10294,11 @@ void DoEnemySideCheck(struct SMB_actor *actor) {
   const u16 mt_x = (actor->x + xadder) / 16;
   const u16 mt_y = ((actor->y & 0xff) + 20) / 16 - MT_Y_TOP_MARGIN;
 
-  const enum SMB_metatile sVar2_a = get_metatile(mt_x, mt_y);
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
-  if (sVar2_a != MT_0) {
-    if (metatile_is_solid_for_actor(sVar2_a)) {
-      ChkForBump_HammerBroJ(actor);
-      return;
-    }
+  if (metatile_is_solid_for_actor(mt)) {
+    ChkForBump_HammerBroJ(actor);
+    return;
   }
 }
 
@@ -10366,13 +10364,11 @@ void EnemyJump(struct SMB_actor *actor) {
     const u16 mt_x = (actor->x + 8) / 16;
     const u16 mt_y = ((actor->y & 0xff) + 24) / 16 - MT_Y_TOP_MARGIN;
 
-    const enum SMB_metatile sVar3_a = get_metatile(mt_x, mt_y);
+    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
-    if (sVar3_a != MT_0) {
-      if (metatile_is_solid_for_actor(sVar3_a)) {
-        EnemyLanding(actor);
-        actor->y_speed = -3;
-      }
+    if (metatile_is_solid_for_actor(mt)) {
+      EnemyLanding(actor);
+      actor->y_speed = -3;
     }
   }
   DoEnemySideCheck(actor);
@@ -10417,22 +10413,20 @@ void FireballBGCollision(struct SMB_fireball *fireball) {
     const u16 mt_x = (fireball->x + 4) / 16;
     const u16 mt_y = ((fireball->y & 0xff) + 8) / 16 - MT_Y_TOP_MARGIN;
 
+    // Note: If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array in the original. This port handles the quirks in get_metatile().
+
     const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
-    // If the fireball's Y position is 232 or greater, it overflows the Block_Buffers array.
-
-    if (mt != MT_0) {
-      if (metatile_is_solid_for_actor(mt)) {
-        if (fireball->y_speed < 0 || fireball->is_bounced) {
-          fireball->state = 0x80;
-          Square1SoundQueue = SOUND_SQ1_BUMP;
-        } else {
-          fireball->y_speed = -3;
-          fireball->is_bounced = true;
-          fireball->y &= 0xfff8;
-        }
-        return;
+    if (metatile_is_solid_for_actor(mt)) {
+      if (fireball->y_speed < 0 || fireball->is_bounced) {
+        fireball->state = 0x80;
+        Square1SoundQueue = SOUND_SQ1_BUMP;
+      } else {
+        fireball->y_speed = -3;
+        fireball->is_bounced = true;
+        fireball->y &= 0xfff8;
       }
+      return;
     }
   }
 

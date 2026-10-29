@@ -318,9 +318,10 @@ static inline bool metatile_is_decorative(const enum SMB_metatile mt) {
 // SMB:e1b5
 // SM2MAIN:ae4b
 // Also known as: ChkForNonSolids
-// Note: negated from the original
+// Note: negated from the original, adds MT_0 as an additional case (explicitly false instead of true)
 static inline bool metatile_is_solid_for_actor(const enum SMB_metatile mt) {
   switch (mt) {
+  case MT_0:
   case MT_SPECIAL_VINE:
   case MT_HIDDEN_1COIN:
   case MT_HIDDEN_1UP:
