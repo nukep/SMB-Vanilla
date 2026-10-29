@@ -269,7 +269,7 @@ static void clear_zero_one_pages(void) {
   }
 
   for (int i = 0; i < 2; i++) {
-    Blocks[i].state = 0;
+    Blocks[i].state = BLOCK_STATE_NONE;
     Blocks[i].x_speed = 0;
     Blocks[i].y_speed = 0;
     Blocks[i].x = 0;
@@ -407,7 +407,6 @@ static void clear_vram_page(void) {
   }
   for (int i = 0; i < 2; i++) {
     Blocks[i].is_metatile_replacement_queued = false;
-    Blocks[i].orig_x = 0;
     Blocks[i].mt_x = 0;
     Blocks[i].mt_y = 0;
     Blocks[i].metatile = MT_0;
@@ -4764,11 +4763,10 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [A, r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  Blocks[BlockOffsetToggle].state = Player.is_small ? 0x11 : 0x12;
+  struct SMB_block *block = &Blocks[BlockOffsetToggle];
+
   // Inlined: DestroyBlockMetatile
   draw_block_metatile(mt_x, mt_y, BMT_VOID);
-
-  struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   // These are only read from BlockObjMT_Updater.
   block->mt_x = mt_x;
@@ -4779,18 +4777,26 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   // Inlined: BlockBumpedChk
 
   if (metatile_is_itemblock(mt)) {
-    block->state = 0x11;
+    block->state = BLOCK_STATE_BUMPED_1;
     if ((mt == MT_BRICK_2_COINS) || (mt == MT_BRICK_COINS)) {
       if (!BrickCoinTimerFlag) {
         BrickCoinTimer = 0xb;
         BrickCoinTimerFlag = true;
+        block->metatile = mt;
+      } else {
+        block->metatile = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
       }
-      block->metatile = (BrickCoinTimer == 0) ? MT_BLOCK_EMPTY : mt;
     } else {
       block->metatile = MT_BLOCK_EMPTY;
     }
   } else {
-    block->metatile = Player.is_small ? mt : MT_0;
+    if (Player.is_small) {
+      block->state = BLOCK_STATE_BUMPED_1;
+      block->metatile = mt;
+    } else {
+      block->state = BLOCK_STATE_SHATTERED_1;
+      block->metatile = MT_0;
+    }
   }
 
   // Inlined: InitBlock_XY_Pos
@@ -4805,10 +4811,10 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
 
   BlockBounceTimer = 0x10;
 
-  if (block->state == 0x11) {
-    BumpBlock(mt_x, mt_y, mt);
+  if (block->state == BLOCK_STATE_BUMPED_1) {
+    BumpBlock(mt_x, mt_y, mt, block);
   } else {
-    BrickShatter(mt_x, mt_y);
+    BrickShatter(mt_x, mt_y, block);
   }
   BlockOffsetToggle ^= 1;
 }
@@ -4816,7 +4822,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
 
 // SMB:bd9b
 // SM2MAIN:895c
-void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
+void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt, struct SMB_block *block) {
   // Note: Old signature was [r02, r05, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
@@ -4846,8 +4852,6 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
   CheckTopOfBlock(mt_x, mt_y);
 
   Square1SoundQueue = SOUND_SQ1_BUMP;
-
-  struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   block->x_speed = 0;
   block->y_speed_frac = 0;
@@ -4953,17 +4957,29 @@ void VineBlock(void) {
 
 // SMB:be02
 // SM2MAIN:89d3
-void BrickShatter(const u16 mt_x, const u16 mt_y) {
+void BrickShatter(const u16 mt_x, const u16 mt_y, struct SMB_block *block) {
   // Note: Old signature was [r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
   CheckTopOfBlock(mt_x, mt_y);
 
-  struct SMB_block *block = &Blocks[BlockOffsetToggle];
-
   block->is_metatile_replacement_queued = true;
+
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
-  SpawnBrickChunks(block);
+
+  block->x_speed = -16;
+
+  block->y_speed = -6;
+  block->y_speed_frac = 0;
+
+  block->x_speed_2 = -16;
+
+  block->y_speed_2 = -4;
+  block->y_speed_frac_2 = 0;
+
+  block->x_2 = block->x;
+  set_16_lo(&block->y_2, block->y + 8);
+
   Player.y_speed = -2;
 
   AddToScore(5);
@@ -5020,39 +5036,18 @@ void CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
 }
 
 
-// SMB:be41
-// SM2MAIN:8a12
-// Signature: [X] -> []
-void SpawnBrickChunks(struct SMB_block *block) {
-  block->orig_x = block->x & 0xff;
-
-  block->x_speed = -16;
-
-  block->y_speed = -6;
-  block->y_speed_frac = 0;
-
-  block->x_speed_2 = -16;
-
-  block->y_speed_2 = -4;
-  block->y_speed_frac_2 = 0;
-
-  block->x_2 = block->x;
-  set_16_lo(&block->y_2, block->y + 8);
-}
-
-
 // SMB:be70
 // SM2MAIN:8a41
 void BlockObjectsCore(struct SMB_block *block) {
   // Original signature: [X] -> []
 
-  if (block->state == 0) {
+  // block->state can only be: 0x00, 0x01, 0x02, 0x11, 0x12
+
+  if (block->state == BLOCK_STATE_NONE) {
     return;
   }
 
-  const u8 bStack0000 = block->state & 0xf;
-
-  if (bStack0000 == 1) {
+  if (block->state == BLOCK_STATE_BUMPED_1 || block->state == BLOCK_STATE_BUMPED_2) {
     // Inlined: ImposeGravityBlock
     add_gravity_helper(&block->y, &block->y_frac,
                        &block->y_speed, &block->y_speed_frac,
@@ -5062,13 +5057,12 @@ void BlockObjectsCore(struct SMB_block *block) {
     GetBlockOffscreenBits(block);
     DrawBlock(block);
 
-    if (((block->y & 0xff) & 0xf) > 4) {
-      block->state = 1;
-    } else {
+    if ((block->y & 0xf) <= 4) {
       block->is_metatile_replacement_queued = true;
-      block->state = 0;
+      block->state = BLOCK_STATE_NONE;
+    } else {
+      block->state = BLOCK_STATE_BUMPED_2;
     }
-    return;
   } else {
     // Inlined: ImposeGravityBlock
     add_gravity_helper(&block->y, &block->y_frac,
@@ -5093,17 +5087,18 @@ void BlockObjectsCore(struct SMB_block *block) {
     GetBlockOffscreenBits(block);
     DrawBrickChunks(block);
 
-    if ((block->y >> 8) == 0) {
-      block->state = bStack0000;
+    block->state = BLOCK_STATE_SHATTERED_2;
+
+    if (block->y < 0x100) {
       return;
     }
+
     if ((block->y_2 & 0xff) > 0xf0) {
       set_16_lo(&block->y_2, 0xf0);
     }
-    if ((block->y & 0xff) < 0xf0) {
-      block->state = bStack0000;
-    } else {
-      block->state = 0;
+
+    if ((block->y & 0xff) >= 0xf0) {
+      block->state = BLOCK_STATE_NONE;
     }
   }
 }
@@ -11836,7 +11831,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
 
-  const u8 b = block->orig_x - (ScreenLeft & 0xff);
+  const u8 b = block->mt_x * 16 - ScreenLeft;
 
   // Set X for all 4 sprites
   SPRITE_X(off, 0) = x1;

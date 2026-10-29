@@ -167,7 +167,7 @@ struct SMB_block {
   u8 x_frac;
   u8 y_frac;
 
-  u8 state;
+  enum SMB_block_state state;
 
   u8 sprdata_offset;
 
@@ -185,9 +185,8 @@ struct SMB_block {
   i8 y_speed_frac_2;
 
   bool is_metatile_replacement_queued;
-  u8 orig_x;
 
-  // Note: these two replace bbuf_lo and orig_y, which were representations of the metatile coordinates below
+  // Note: these two replace bbuf_lo, orig_x, and orig_y, which were representations of the metatile coordinates below
   // bbuf_lo was under-detailed, and orig_y was over-detailed
   u16 mt_x;
   u16 mt_y;

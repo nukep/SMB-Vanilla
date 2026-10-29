@@ -102,7 +102,6 @@ V_struct_begin(2, Blocks, struct SMB_block)
   // V_soa_u8  (metatile)
   // V_soa_u8  (rep_flag)
   // V_soa_bool(is_metatile_replacement_queued)
-  // V_soa_u8  (orig_x)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)

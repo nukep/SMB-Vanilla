@@ -53,7 +53,7 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
 V_struct_end
 
 V_struct_begin(2, Blocks, struct SMB_block)
-  V_soa_u8        (0x0026, state)
+  V_soa_u8_enum   (0x0026, state, enum SMB_block_state)
   V_soa_u16       (0x0076, 0x008F, x)
   V_soa_u16       (0x00BE, 0x00D7, y)
   V_soa_u8        (0x041F, y_frac)
@@ -74,10 +74,10 @@ V_struct_begin(2, Blocks, struct SMB_block)
   // V_soa_u8        (0x03E4, orig_y)
   // V_soa_u8        (0x03E6, bbuf_low)
   // V_soa_u8        (0x03EA, pageloc2)
+  // V_soa_u8        (0x03F1, orig_x)
 
   V_soa_bool      (0x03EC, is_metatile_replacement_queued)
   V_soa_u8_enum   (0x03E8, metatile, enum SMB_metatile)
-  V_soa_u8        (0x03F1, orig_x)
 
   V_soa_u8        (0x06EC, sprdata_offset)
 V_struct_end

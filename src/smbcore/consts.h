@@ -67,6 +67,14 @@ enum SMB_actor_id {
 
 #include "tiles.h"
 
+enum SMB_block_state {
+  BLOCK_STATE_NONE = 0x00,
+  BLOCK_STATE_BUMPED_2 = 0x01,
+  BLOCK_STATE_SHATTERED_2 = 0x02,
+  BLOCK_STATE_BUMPED_1 = 0x11,
+  BLOCK_STATE_SHATTERED_1 = 0x12,
+};
+
 enum SMB_opermode {
   OM_UNK_0=0,
   OM_UNK_1,

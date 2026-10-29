@@ -331,7 +331,7 @@ void smb1_PowerUpObjHandler(struct SMB_actor *actor);
 void smb1_PlayerHeadCollision(const u16 mt_x, const u16 mt_y);
 #define PlayerHeadCollision smb1_PlayerHeadCollision
 
-void smb1_BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt);
+void smb1_BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt, struct SMB_block *block);
 #define BumpBlock smb1_BumpBlock
 
 void smb1_MushFlowerBlock(const struct SMB_block *block);
@@ -346,14 +346,11 @@ void smb1_ExtraLifeMushBlock(const struct SMB_block *block);
 void smb1_VineBlock(void);
 #define VineBlock smb1_VineBlock
 
-void smb1_BrickShatter(u16 mt_x, u16 mt_y);
+void smb1_BrickShatter(const u16 mt_x, const u16 mt_y, struct SMB_block *block);
 #define BrickShatter smb1_BrickShatter
 
 void smb1_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
 #define CheckTopOfBlock smb1_CheckTopOfBlock
-
-void smb1_SpawnBrickChunks(struct SMB_block *block);
-#define SpawnBrickChunks smb1_SpawnBrickChunks
 
 void smb1_BlockObjectsCore(struct SMB_block *block);
 #define BlockObjectsCore smb1_BlockObjectsCore
