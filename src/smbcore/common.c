@@ -407,11 +407,10 @@ static void clear_vram_page(void) {
   }
   for (int i = 0; i < 2; i++) {
     Blocks[i].is_metatile_replacement_queued = false;
-    Blocks[i].orig_y = 0;
-    Blocks[i].bbuf_low  = 0;
-    Blocks[i].metatile  = MT_0;
-    Blocks[i].pageloc2  = 0;
     Blocks[i].orig_x = 0;
+    Blocks[i].mt_x = 0;
+    Blocks[i].mt_y = 0;
+    Blocks[i].metatile = MT_0;
   }
   BlockOffsetToggle = false;
   Block_ResidualCounter = 0;
@@ -2539,7 +2538,6 @@ void Entrance_GameTimerSetup(void) {
     // Inlined: InitBlock_XY_Pos
     block->x = Player.x + 8;
     block->x &= 0xfff0;
-    block->pageloc2 = (Blocks[0].x >> 8);
     block->y = (Player.y & 0xff00) + 0xf0;
 
     Setup_Vine(&Actors[5], block);
@@ -4773,8 +4771,8 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   // These are only read from BlockObjMT_Updater.
-  block->orig_y = mt_y * 16;
-  block->bbuf_low = MTX_TO_R06(mt_x);
+  block->mt_x = mt_x;
+  block->mt_y = mt_y;
 
   const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
 
@@ -4798,7 +4796,6 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   // Inlined: InitBlock_XY_Pos
   block->x = Player.x + 8;
   block->x &= 0xfff0;
-  block->pageloc2 = (block->x >> 8);
 
   const i8 yadderdata = (Player.is_crouching || Player.is_small) ? 0x12 : 0x4;
   block->y = Player.y;
@@ -5003,7 +5000,7 @@ struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
     }
   }
 
-  Miscs[JumpCoinMiscOffset].x = block->pageloc2 << 8;
+  Miscs[JumpCoinMiscOffset].x = block->x & 0xff00;
   Miscs[JumpCoinMiscOffset].x |= (mt_x * 16 + 5) & 0xff;
 
   Miscs[JumpCoinMiscOffset].y = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
@@ -5118,21 +5115,20 @@ void BlockObjectsCore(struct SMB_block *block) {
 // Signature: [] -> []
 void BlockObjMT_Updater(void) {
   for (int i = 1; i >= 0; i--) {
+    struct SMB_block *block = &Blocks[i];
+
     if (VRAM_Buffer1[0] != 0) {
       continue;
     }
 
-    if (!Blocks[i].is_metatile_replacement_queued) {
+    if (!block->is_metatile_replacement_queued) {
       continue;
     }
 
-    // These are only written from PlayerHeadCollision.
-    const u8 bbuf_lo = Blocks[i].bbuf_low;
-    const u8 ypos = Blocks[i].orig_y;
-    const enum SMB_metatile mt = Blocks[i].metatile;
+    const enum SMB_metatile mt = block->metatile;
 
-    const u16 mt_x = R06_TO_MTX_lossy(bbuf_lo);
-    const u16 mt_y = ypos / 16;
+    const u16 mt_x = block->mt_x;
+    const u16 mt_y = block->mt_y;
 
     set_metatile(mt_x, mt_y, mt);
 
@@ -5162,7 +5158,7 @@ void BlockObjMT_Updater(void) {
 
     Block_ResidualCounter += 1;
 
-    Blocks[i].is_metatile_replacement_queued = false;
+    block->is_metatile_replacement_queued = false;
   }
 }
 

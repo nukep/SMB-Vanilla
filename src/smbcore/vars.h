@@ -186,10 +186,13 @@ struct SMB_block {
 
   bool is_metatile_replacement_queued;
   u8 orig_x;
-  u8 orig_y;
-  u8 bbuf_low;
+
+  // Note: these two replace bbuf_lo and orig_y, which were representations of the metatile coordinates below
+  // bbuf_lo was under-detailed, and orig_y was over-detailed
+  u16 mt_x;
+  u16 mt_y;
+
   enum SMB_metatile metatile;
-  u8 pageloc2;
 };
 
 struct SMB_misc {

@@ -99,10 +99,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_u8    (sprdata_offset)
 
   // Note: in $0300 page, hence commented out
-  // V_soa_u8  (orig_y)
-  // V_soa_u8  (bbuf_low)
   // V_soa_u8  (metatile)
-  // V_soa_u8  (pageloc2)
   // V_soa_u8  (rep_flag)
   // V_soa_bool(is_metatile_replacement_queued)
   // V_soa_u8  (orig_x)
