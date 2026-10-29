@@ -349,7 +349,7 @@ void smb1_VineBlock(void);
 void smb1_BrickShatter(u16 mt_x, u16 mt_y);
 #define BrickShatter smb1_BrickShatter
 
-struct SMB_block* smb1_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
+void smb1_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
 #define CheckTopOfBlock smb1_CheckTopOfBlock
 
 void smb1_SpawnBrickChunks(struct SMB_block *block);

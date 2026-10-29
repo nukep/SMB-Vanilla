@@ -4794,13 +4794,12 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   }
 
   // Inlined: InitBlock_XY_Pos
-  block->x = Player.x + 8;
-  block->x &= 0xfff0;
-
-  const i8 yadderdata = (Player.is_crouching || Player.is_small) ? 0x12 : 0x4;
-  block->y = Player.y;
-  add_low_wraparound(&block->y, yadderdata);
-  block->y &= 0xfff0;
+  // Note: The original effectively did (Player.x + 8) & 0xfff0.
+  // But this is always mt_x * 16 because mt_x = (Player.x + 8) / 16.
+  // A similar story goes with the y coordinate.
+  // It'd do checks with the crouching and small flags in the exact same way as the caller.
+  block->x = mt_x * 16;
+  block->y = (mt_y + MT_Y_TOP_MARGIN) * 16 + 0x100;
 
   set_metatile(mt_x, mt_y, MT_SPECIAL_BLOCKHIT);
 
@@ -4834,13 +4833,9 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
 #if 1
   // Start bug reimplementation here
 
-  // -> CheckTopOfBlock
   if (mt_y > 0) {
     const u16 mt_y_above = mt_y - 1;
     if (get_metatile(mt_x, mt_y_above) == MT_COIN) {
-      // -> RemoveCoin_Axe
-      //   -> PutBlockMetatile
-
       bug = true;
     }
   }
@@ -4848,8 +4843,12 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
   // End bug reimplementation here
 #endif
 
-  struct SMB_block *block = CheckTopOfBlock(mt_x, mt_y);
+  CheckTopOfBlock(mt_x, mt_y);
+
   Square1SoundQueue = SOUND_SQ1_BUMP;
+
+  struct SMB_block *block = &Blocks[BlockOffsetToggle];
+
   block->x_speed = 0;
   block->y_speed_frac = 0;
   Player.y_speed = 0;
@@ -4958,7 +4957,10 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [r02, r06, r07] -> []
   // Reworked to use metatile coordinates instead of pointer
 
-  struct SMB_block *block = CheckTopOfBlock(mt_x, mt_y);
+  CheckTopOfBlock(mt_x, mt_y);
+
+  struct SMB_block *block = &Blocks[BlockOffsetToggle];
+
   block->is_metatile_replacement_queued = true;
   NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
   SpawnBrickChunks(block);
@@ -4970,20 +4972,18 @@ void BrickShatter(const u16 mt_x, const u16 mt_y) {
 
 // SMB:be1f
 // SM2MAIN:89f0
-struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
+void CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
   // Note: Old signature was [r02, r06, r07] -> [X]
   // Reworked to use metatile coordinates instead of pointer
 
-  struct SMB_block *block = &Blocks[BlockOffsetToggle];
-
   if (mt_y == 0) {
-    return block;
+    return;
   }
 
   const u16 mt_y_above = mt_y - 1;
 
   if (get_metatile(mt_x, mt_y_above) != MT_COIN) {
-    return block;
+    return;
   }
 
   set_and_draw_blank_metatile(mt_x, mt_y_above);
@@ -5000,10 +5000,11 @@ struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
     }
   }
 
-  Miscs[JumpCoinMiscOffset].x = block->x & 0xff00;
-  Miscs[JumpCoinMiscOffset].x |= (mt_x * 16 + 5) & 0xff;
+  // Note: The original uses a block's x coordinate to piece together the low and high bytes of the x coordinate.
+  // This port represents it in an equivalent way.
 
-  Miscs[JumpCoinMiscOffset].y = 0x0100 + ((mt_y_above * 16 + 32) & 0xff);
+  Miscs[JumpCoinMiscOffset].x = mt_x * 16 + 5;
+  Miscs[JumpCoinMiscOffset].y = 0x0100 + (((mt_y_above + MT_Y_TOP_MARGIN) * 16) & 0xff);
 
   // NES note: carry quirk
   if (mt_x & 0x10) {
@@ -5016,8 +5017,6 @@ struct SMB_block* CheckTopOfBlock(const u16 mt_x, const u16 mt_y) {
   Square2SoundQueue = SOUND_SQ2_COIN;
   GiveOneCoin();
   CoinTallyFor1Ups += 1;
-
-  return block;
 }
 
 

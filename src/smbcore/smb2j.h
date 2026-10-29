@@ -345,7 +345,7 @@ void smb2j_VineBlock(void);
 void smb2j_BrickShatter(u16 mt_x, u16 mt_y);
 #define BrickShatter smb2j_BrickShatter
 
-struct SMB_block* smb2j_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
+void smb2j_CheckTopOfBlock(const u16 mt_x, const u16 mt_y);
 #define CheckTopOfBlock smb2j_CheckTopOfBlock
 
 void smb2j_SpawnBrickChunks(struct SMB_block *block);
