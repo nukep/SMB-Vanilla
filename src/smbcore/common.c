@@ -10034,26 +10034,21 @@ void PlayerBGCollision(void) {
 // SM2MAIN:abd4
 // Signature: [r00] -> []
 void ImpedePlayerMove(const u8 dir) {
-  bool nxspd;
-
   if (dir == DIR_RIGHT) {
-    nxspd = Player.x_speed >= 0;
-  } else {
-    nxspd = (i8)(Player.x_speed - 1) < 0;
-  }
+    if (Player.x_speed >= 0) {
+      SideCollisionTimer = 0x10;
+      Player.x_speed = 0;
+      Player.x -= 1;
+    }
 
-  if (nxspd) {
-    // NXSpd
-
-    SideCollisionTimer = 0x10;
-    Player.x_speed = 0;
-
-    Player.x += dir == DIR_RIGHT ? -1 : 1;
-  }
-
-  if (dir == DIR_RIGHT) {
     player_collides_right_clear();
   } else {
+    if ((i8)(Player.x_speed - 1) < 0) {
+      SideCollisionTimer = 0x10;
+      Player.x_speed = 0;
+      Player.x += 1;
+    }
+
     player_collides_left_clear();
   }
 }
