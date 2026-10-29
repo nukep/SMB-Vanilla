@@ -10574,24 +10574,22 @@ static void draw_sprite_row(const u8 row,
 {
   const u8 effective_attrs = (draw_behind ? SPRATTR_DRAWBEHIND : 0) | (flip_horz ? SPRATTR_FLIPHORZ : 0) | (palette & 3);
 
-  const u8 off = SPRITE_calculate_wrap(sproff, 2*row);
-
   if (flip_horz) {
-    TMP_SPRITE_TILE(off, 0) = right_tileidx;
-    TMP_SPRITE_TILE(off, 1) = left_tileidx;
+    TMP_SPRITE_TILE(sproff, 2*row + 0) = right_tileidx;
+    TMP_SPRITE_TILE(sproff, 2*row + 1) = left_tileidx;
   } else {
-    TMP_SPRITE_TILE(off, 0) = left_tileidx;
-    TMP_SPRITE_TILE(off, 1) = right_tileidx;
+    TMP_SPRITE_TILE(sproff, 2*row + 0) = left_tileidx;
+    TMP_SPRITE_TILE(sproff, 2*row + 1) = right_tileidx;
   }
 
-  TMP_SPRITE_ATTR(off, 0) = effective_attrs;
-  TMP_SPRITE_ATTR(off, 1) = effective_attrs;
+  TMP_SPRITE_ATTR(sproff, 2*row + 0) = effective_attrs;
+  TMP_SPRITE_ATTR(sproff, 2*row + 1) = effective_attrs;
 
-  TMP_SPRITE_Y(off, 0) = ypos + row * 8;
-  TMP_SPRITE_Y(off, 1) = ypos + row * 8;
+  TMP_SPRITE_Y(sproff, 2*row + 0) = ypos + row * 8;
+  TMP_SPRITE_Y(sproff, 2*row + 1) = ypos + row * 8;
 
-  TMP_SPRITE_X(off, 0) = xpos;
-  TMP_SPRITE_X(off, 1) = xpos + 8;
+  TMP_SPRITE_X(sproff, 2*row + 0) = xpos;
+  TMP_SPRITE_X(sproff, 2*row + 1) = xpos + 8;
 }
 
 
@@ -10973,9 +10971,8 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
       SWAP(SPRITE_TILE(sproff, 0), SPRITE_TILE(sproff, 4));
       SWAP(SPRITE_TILE(sproff, 1), SPRITE_TILE(sproff, 5));
     } else {
-      const u8 bVar2 = SPRITE_calculate_wrap(sproff, 2);
-      SWAP(SPRITE_TILE(bVar2, 0), SPRITE_TILE(sproff, 4));
-      SWAP(SPRITE_TILE(bVar2, 1), SPRITE_TILE(sproff, 5));
+      SWAP(SPRITE_TILE(sproff, 2), SPRITE_TILE(sproff, 4));
+      SWAP(SPRITE_TILE(sproff, 3), SPRITE_TILE(sproff, 5));
     }
   }
 
@@ -11681,39 +11678,34 @@ void SprObjectOffscrChk(struct SMB_actor *actor) {
 
   if ((original_bits & 4) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 1);
-    TMP_SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 3) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 5) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 8) != 0) {
     // Inlined: MoveESprColOffscreen
-    const u8 offset = actor->sprdata_offset;
-    TMP_SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 2) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 4) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 0) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 2) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 4) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x20) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 4);
-    TMP_SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 4) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 5) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x40) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = SPRITE_calculate_wrap(actor->sprdata_offset, 2);
-    TMP_SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 2) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 3) = SPRITE_Y_OFFSCREEN;
   }
 
   if ((original_bits & 0x80) != 0) {
     // Inlined: MoveESprRowOffscreen
-    const u8 offset = actor->sprdata_offset;
-    TMP_SPRITE_Y(offset, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(offset, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 0) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(actor->sprdata_offset, 1) = SPRITE_Y_OFFSCREEN;
 
     if (!actor_is(actor, A_PODOBOO) && ((actor->y >> 8) == 2)) {
       EraseEnemyObject(actor);
@@ -12118,35 +12110,30 @@ static inline void player_gfx_processing(const u8 frame) {
 
   const u8 sprite_offset = Player.sprdata_offset;
 
+  // Inlined: DumpTwoSpr
+
   if (Player_OffscreenBits & 0x80) {
     // First row is off the screen
-    // Inlined: DumpTwoSpr
     TMP_SPRITE_Y(sprite_offset, 0) = SPRITE_Y_OFFSCREEN;
     TMP_SPRITE_Y(sprite_offset, 1) = SPRITE_Y_OFFSCREEN;
   }
 
   if (Player_OffscreenBits & 0x40) {
     // Second row is off the screen
-    // Inlined: DumpTwoSpr
-    const u8 off = SPRITE_calculate_wrap(sprite_offset, 2);
-    TMP_SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 2) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 3) = SPRITE_Y_OFFSCREEN;
   }
 
   if (Player_OffscreenBits & 0x20) {
     // Third row is off the screen
-    // Inlined: DumpTwoSpr
-    const u8 off = SPRITE_calculate_wrap(sprite_offset, 4);
-    TMP_SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 4) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 5) = SPRITE_Y_OFFSCREEN;
   }
 
   if (Player_OffscreenBits & 0x10) {
     // Fourth row is off the screen
-    // Inlined: DumpTwoSpr
-    const u8 off = SPRITE_calculate_wrap(sprite_offset, 6);
-    TMP_SPRITE_Y(off, 0) = SPRITE_Y_OFFSCREEN;
-    TMP_SPRITE_Y(off, 1) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 6) = SPRITE_Y_OFFSCREEN;
+    TMP_SPRITE_Y(sprite_offset, 7) = SPRITE_Y_OFFSCREEN;
   }
 }
 

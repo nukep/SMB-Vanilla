@@ -57,17 +57,15 @@ static inline int log_offset(int offset) {
   return offset;
 }
 
-#define SPRITE_calculate_wrap(offset, n) (((offset) + (n)*4))
+#define SPRITE_Y(offset, n)    (Sprite_Data[(offset) + (n)*4 + 0])
+#define SPRITE_TILE(offset, n) (Sprite_Data[(offset) + (n)*4 + 1])
+#define SPRITE_ATTR(offset, n) (Sprite_Data[(offset) + (n)*4 + 2])
+#define SPRITE_X(offset, n)    (Sprite_Data[(offset) + (n)*4 + 3])
 
-#define SPRITE_Y(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 0])
-#define SPRITE_TILE(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 1])
-#define SPRITE_ATTR(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 2])
-#define SPRITE_X(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 3])
-
-#define TMP_SPRITE_Y(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 0])
-#define TMP_SPRITE_TILE(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 1])
-#define TMP_SPRITE_ATTR(offset, n) (Sprite_Data[(u8)(offset) + (n)*4 + 2])
-#define TMP_SPRITE_X(offset, n)    (Sprite_Data[(u8)(offset) + (n)*4 + 3])
+#define TMP_SPRITE_Y(offset, n)    (Sprite_Data[(offset) + (n)*4 + 0])
+#define TMP_SPRITE_TILE(offset, n) (Sprite_Data[(offset) + (n)*4 + 1])
+#define TMP_SPRITE_ATTR(offset, n) (Sprite_Data[(offset) + (n)*4 + 2])
+#define TMP_SPRITE_X(offset, n)    (Sprite_Data[(offset) + (n)*4 + 3])
 
 #define SPRITE_Y_OFFSCREEN 0xf8
 
