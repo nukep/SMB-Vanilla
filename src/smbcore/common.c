@@ -9814,6 +9814,93 @@ static bool handle_side_metatiles(const u16 mt_x, const u16 mt_y, const bool top
   return true;
 }
 
+static bool handle_top_metatiles(const u16 mt_x, const u16 mt_y) {
+  if (handle_coin_metatile(mt_x, mt_y)) {
+    return true;
+  }
+
+  const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
+
+  if (mt != MT_0 && Player.y_speed < 0 && (Player.y & 0xf) >= 4) {
+    if (metatile_is_bumpable_for_player(mt)) {
+      if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
+        const u16 old_y = Player.y;
+        PlayerHeadCollision(mt_x, mt_y);
+
+        // Sanity check, because this function assumes y is within [0x100, 0x1ce].
+        // Might not be needed.
+        expect_weak(Player.y == old_y);
+      } else {
+        Player.y_speed = 1;
+      }
+    } else {
+      if (mt != MT_SPECIAL_VINE) {
+        Square1SoundQueue = SOUND_SQ1_BUMP;
+      }
+      Player.y_speed = 1;
+    }
+  }
+
+  return false;
+}
+
+static bool handle_bottom_metatiles(const u16 mt_x_1, const u16 mt_x_2, const u16 mt_y) {
+  const enum SMB_metatile mt_1 = get_metatile(mt_x_1, mt_y);
+  const enum SMB_metatile mt_2 = get_metatile(mt_x_2, mt_y);
+
+  // mt_1 (left) takes priority, then mt_2 (right)
+  const enum SMB_metatile mt = mt_1 != MT_0 ? mt_1 : mt_2;
+  const u8 mt_x = mt_1 != MT_0 ? mt_x_1 : mt_x_2;
+
+  if (handle_coin_metatile(mt_x, mt_y)) {
+    return true;
+  }
+
+  if (mt == MT_AXE && Player.y_speed >= 0) {
+    OperMode = OM_UNK_2;
+    OperMode_Task = OMT_2_UNK_0;
+#ifdef SMB2J_MODE
+    LoadMarioPhysics();
+#endif
+    Player.x_speed = 0x18;
+
+    // Yes, this always clears the right metatile.
+    // If the axe was on the left, it's not cleared.
+    set_and_draw_blank_metatile(mt_x_2, mt_y);
+    return true;
+  }
+
+  if (mt != MT_0 && Player.y_speed >= 0 && !metatile_is_hidden(mt) && !metatile_is_climbable(mt)) {
+    if (JumpspringAnimCtrl == 0) {
+      if ((Player.y & 0xf) >= 5) {
+        ImpedePlayerMove(Player.moving_dir);
+        return true;
+      }
+      if (metatile_is_jumpspring(mt)) {
+        VerticalForce = 0x70;
+#ifdef SMB2J_MODE
+        VerticalForceDown = 0x70;
+#endif
+        JumpspringForce = -7;
+        JumpspringTimer = 3;
+        JumpspringAnimCtrl = 1;
+      }
+
+      if (mt_1 == MT_PIPE_VERT_WARP_TL && mt_2 == MT_PIPE_VERT_WARP_TR && (Up_Down_Buttons & BUTTON_D) != 0) {
+        handle_vertical_pipe();
+      }
+
+      Player.y &= 0xfff0;
+      Player.y_speed = 0;
+      Player.y_speed_frac = 0;
+      StompChainCounter = 0;
+    }
+    Player.state = PLAYERSTATE_UNK_0;
+  }
+
+  return false;
+}
+
 
 // SMB:dc64
 // SM2MAIN:a8d2
@@ -9855,14 +9942,14 @@ void PlayerBGCollision(void) {
 
   u8 tmp1;
 
-  if (!Player.crouching_flag && Player.size == 0) {
-    if (!SwimmingFlag) {
-      tmp1 = 0;
-    } else {
-      tmp1 = 1;
-    }
-  } else {
+  if (Player.crouching_flag || Player.size != 0) {
     tmp1 = 2;
+  } else {
+    if (SwimmingFlag) {
+      tmp1 = 1;
+    } else {
+      tmp1 = 0;
+    }
   }
 
   // Note: assuming these both cannot be non-zero. it simplifies a lookup.
@@ -9871,39 +9958,20 @@ void PlayerBGCollision(void) {
 
   const u16 upperextent = tmp1 == 2 ? 0x110 : 0x120;
 
+  const u8 yadder_top = tmp1 == 2 ? 18 : (tmp1 == 0 ? 4 : 2);
+  const u8 yadder_top_side = tmp1 == 2 ? 24 : 8;
+
   if (Player.y >= upperextent) {
     // Inlined: BlockBufferColli_Head
     // head collision
     // Player + (8, 4) or Player + (8, 2) or Player + (8, 18)
 
-    const u8 yadder = tmp1 == 0 ? 4 : (tmp1 == 1 ? 2 : 18);
+    // 4 2 18
     const u16 mt_x = (Player.x + 8) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder_top - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
-    const enum SMB_metatile mt = get_metatile(mt_x, mt_y);
-
-    if (handle_coin_metatile(mt_x, mt_y)) {
+    if (handle_top_metatiles(mt_x, mt_y)) {
       return;
-    }
-
-    if (mt != MT_0 && Player.y_speed < 0 && (Player.y & 0xf) >= 4) {
-      if (metatile_is_bumpable_for_player(mt)) {
-        if ((AreaType != AREA_WATER) && (BlockBounceTimer == 0)) {
-          const u16 old_y = Player.y;
-          PlayerHeadCollision(mt_x, mt_y);
-
-          // Sanity check, because this function assumes y is within [0x100, 0x1ce].
-          // Might not be needed.
-          expect_weak(Player.y == old_y);
-        } else {
-          Player.y_speed = 1;
-        }
-      } else {
-        if (mt != MT_SPECIAL_VINE) {
-          Square1SoundQueue = SOUND_SQ1_BUMP;
-        }
-        Player.y_speed = 1;
-      }
     }
   }
 
@@ -9918,57 +9986,8 @@ void PlayerBGCollision(void) {
     const u16 mt_x_2 = (Player.x + 12) / 16;
     const u16 mt_y = (Player.y + 32 - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
-    const enum SMB_metatile mt_1 = get_metatile(mt_x_1, mt_y);
-    const enum SMB_metatile mt_2 = get_metatile(mt_x_2, mt_y);
-
-    // mt_1 takes priority, then mt_2
-    const enum SMB_metatile mt = mt_1 != MT_0 ? mt_1 : mt_2;
-    const u8 mt_x = mt_1 != MT_0 ? mt_x_1 : mt_x_2;
-
-    if (handle_coin_metatile(mt_x, mt_y)) {
+    if (handle_bottom_metatiles(mt_x_1, mt_x_2, mt_y)) {
       return;
-    }
-
-    if (mt == MT_AXE && Player.y_speed >= 0) {
-      OperMode = OM_UNK_2;
-      OperMode_Task = OMT_2_UNK_0;
-#ifdef SMB2J_MODE
-      LoadMarioPhysics();
-#endif
-      Player.x_speed = 0x18;
-
-      // Yes, this always clears the right metatile.
-      // If the axe was on the left, it's not cleared.
-      set_and_draw_blank_metatile(mt_x_2, mt_y);
-      return;
-    }
-
-    if (mt != MT_0 && Player.y_speed >= 0 && !metatile_is_hidden(mt) && !metatile_is_climbable(mt)) {
-      if (JumpspringAnimCtrl == 0) {
-        if ((Player.y & 0xf) >= 5) {
-          ImpedePlayerMove(Player.moving_dir);
-          return;
-        }
-        if (metatile_is_jumpspring(mt)) {
-          VerticalForce = 0x70;
-#ifdef SMB2J_MODE
-          VerticalForceDown = 0x70;
-#endif
-          JumpspringForce = -7;
-          JumpspringTimer = 3;
-          JumpspringAnimCtrl = 1;
-        }
-
-        if (mt_1 == MT_PIPE_VERT_WARP_TL && mt_2 == MT_PIPE_VERT_WARP_TR && (Up_Down_Buttons & BUTTON_D) != 0) {
-          handle_vertical_pipe();
-        }
-
-        Player.y &= 0xfff0;
-        Player.y_speed = 0;
-        Player.y_speed_frac = 0;
-        StompChainCounter = 0;
-      }
-      Player.state = PLAYERSTATE_UNK_0;
     }
   }
 
@@ -9979,9 +9998,8 @@ void PlayerBGCollision(void) {
     // side check 1
     // Player + (2, 8) or Player + (2, 24)
 
-    const u8 yadder = tmp1 == 2 ? 24 : 8;
     const u16 mt_x = (Player.x + 2) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder_top_side - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     if (handle_side_metatiles(mt_x, mt_y, true, DIR_LEFT)) {
       return;
@@ -10006,9 +10024,8 @@ void PlayerBGCollision(void) {
     // side check 1
     // Player + (13, 8) or Player + (13, 24)
 
-    const u8 yadder = tmp1 == 2 ? 24 : 8;
     const u16 mt_x = (Player.x + 13) / 16;
-    const u16 mt_y = (Player.y + yadder - 0x100) / 16 - MT_Y_TOP_MARGIN;
+    const u16 mt_y = (Player.y + yadder_top_side - 0x100) / 16 - MT_Y_TOP_MARGIN;
 
     if (handle_side_metatiles(mt_x, mt_y, true, DIR_RIGHT)) {
       return;
