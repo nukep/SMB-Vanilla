@@ -547,12 +547,10 @@ enum playerframe {
   PLAYERFRAME_SMALL_STAND,
   PLAYERFRAME_GROW,
   PLAYERFRAME_BIG_STAND,
-
-  // Note: new to this port
-  PLAYERFRAME_INTERMEDIATESCREEN,
 };
+
 // The number of player frames in the original version of the games
-#define NUM_PLAYERFRAMES_ORIGINAL PLAYERFRAME_INTERMEDIATESCREEN
+#define NUM_PLAYERFRAMES (PLAYERFRAME_BIG_STAND + 1)
 
 
 #endif

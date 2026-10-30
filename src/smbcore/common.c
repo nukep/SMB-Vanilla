@@ -3175,7 +3175,11 @@ void Vine_AutoClimb(void) {
     ChgAreaMode();
   } else {
     JoypadOverride = 8;
+
+    // Seems like a redundant assignment
+    expect_weak(Player.state == PLAYERSTATE_UNK_3);
     Player.state = PLAYERSTATE_UNK_3;
+
     AutoControlPlayer(8);
   }
 }
@@ -3279,7 +3283,7 @@ void PlayerInjuryBlink(void) {
 // Signature: [] -> []
 void InitChangeSize(void) {
   if (!Player.is_changing_size) {
-    Player.anim_ctrl = Player.is_changing_size;
+    Player.anim_ctrl = 0;
     Player.is_changing_size = true;
     Player.is_small = !Player.is_small;
   }
@@ -10776,70 +10780,69 @@ void DrawPowerUp(struct SMB_actor *actor) {
   // Original signature: [] -> []
   // Note: This port accepts an argument. The original hard-coded Actors[5].
 
-
-  static const u8 tiles[][4] = {
-    { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // regular mushroom
-    { STILE_FIREFLOWER_T, STILE_FIREFLOWER_T, STILE_FIREFLOWER_B, STILE_FIREFLOWER_B }, // fire flower
-    { STILE_STAR_T,       STILE_STAR_T,       STILE_STAR_B,       STILE_STAR_B },       // star
-    { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // 1-up mushroom
-
-#ifdef SMB2J_MODE
-    { STILE_MUSHROOM_TL,  STILE_MUSHROOM_TR,  STILE_MUSHROOM_BL,  STILE_MUSHROOM_BR },  // poison mushroom
-#endif
-  };
-
-  static const u8 palettes[] = { 2, 1, 2, 1, 3 };
-
   const u8 sproff = actor->sprdata_offset;
 
-  {
-    // Inlined: DrawOneSpriteRow
+  const u8 x = Enemy_Rel_XPos;
+  const u8 y = Enemy_Rel_YPos + 8;
+  const u8 draw_behind = actor->sprite_powerup_draw_behind;
 
-    const u8 left_tileidx_1  = tiles[actor->powerup_type][0];
-    const u8 right_tileidx_1 = tiles[actor->powerup_type][1];
-    const u8 left_tileidx_2  = tiles[actor->powerup_type][2];
-    const u8 right_tileidx_2 = tiles[actor->powerup_type][3];
-
-    const u8 xpos = Enemy_Rel_XPos;
-    const u8 ypos = Enemy_Rel_YPos + 8;
-    const u8 draw_behind = actor->sprite_powerup_draw_behind;
-    const u8 palette = palettes[actor->powerup_type];
-
-    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0, left_tileidx_1,  palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0, right_tileidx_1, palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 8, left_tileidx_2,  palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 8, right_tileidx_2, palette, draw_behind, false, false);
+  switch (actor->powerup_type) {
+  case POWERUP_MUSHROOM: {
+    const u8 palette = 2;
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, draw_behind, false, false);
+    break;
   }
 
-  if (actor->powerup_type == POWERUP_FIREFLOWER) {
+  case POWERUP_FIREFLOWER: {
     // Flicker the powerup by cycling its palette
-
-    u8 attrs = (FrameCounter >> 1) & 3;
-    if (actor->sprite_powerup_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
-
     // Only flicker the top half of the fire flower
-    TMP_SPRITE_ATTR(sproff, 0) = attrs;
-    TMP_SPRITE_ATTR(sproff, 1) = attrs;
-
     // Flip the right half horizontally
-    SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPHORZ;
-    SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
+
+    const u8 palette = 1;
+    const u8 palette_top = (FrameCounter >> 1) & 3;
+
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_FIREFLOWER_T, palette_top, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_FIREFLOWER_T, palette_top, draw_behind, true,  false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_FIREFLOWER_B, palette,     draw_behind, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_FIREFLOWER_B, palette,     draw_behind, true,  false);
+    break;
   }
 
-  if (actor->powerup_type == POWERUP_STAR) {
+  case POWERUP_STAR: {
     // Flicker the powerup by cycling its palette
-
-    u8 attrs = (FrameCounter >> 1) & 3;
-    if (actor->sprite_powerup_draw_behind) { attrs |= SPRATTR_DRAWBEHIND; }
-
-    TMP_SPRITE_ATTR(sproff, 0) = attrs;
-    TMP_SPRITE_ATTR(sproff, 1) = attrs;
-    TMP_SPRITE_ATTR(sproff, 2) = attrs;
-    TMP_SPRITE_ATTR(sproff, 3) = attrs;
-
     // Flip the right half horizontally
-    SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPHORZ;
-    SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPHORZ;
+
+    const u8 palette = (FrameCounter >> 1) & 3;
+
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_STAR_T, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_STAR_T, palette, draw_behind, true,  false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_STAR_B, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_STAR_B, palette, draw_behind, true,  false);
+    break;
+  }
+
+  case POWERUP_1UP: {
+    const u8 palette = 1;
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, draw_behind, false, false);
+    break;
+  }
+
+#ifdef SMB2J_MODE
+  case POWERUP_POISONSHROOM: {
+    const u8 palette = 3;
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, draw_behind, false, false);
+    break;
+  }
+#endif
   }
 
   SprObjectOffscrChk(actor);
@@ -10868,55 +10871,43 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
   const u8 left_tileidx_3  = EnemyGraphicsTable[tableoff_tmp];
   const u8 right_tileidx_3 = EnemyGraphicsTable[tableoff_tmp + 1];
 
+  u8 t0 = left_tileidx_1;
+  u8 t1 = right_tileidx_1;
+  u8 t2 = left_tileidx_2;
+  u8 t3 = right_tileidx_2;
+  u8 t4 = left_tileidx_3;
+  u8 t5 = right_tileidx_3;
+
   if (flip_horz) {
-    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, right_tileidx_1, palette, draw_behind, true, false);
-    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, left_tileidx_1,  palette, draw_behind, true, false);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, right_tileidx_2, palette, draw_behind, true, false);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, left_tileidx_2,  palette, draw_behind, true, false);
-    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, right_tileidx_3, palette, draw_behind, true, false);
-    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, left_tileidx_3,  palette, draw_behind, true, false);
-  } else {
-    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, left_tileidx_1,  palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, right_tileidx_1, palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, left_tileidx_2,  palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, right_tileidx_2, palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, left_tileidx_3,  palette, draw_behind, false, false);
-    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, right_tileidx_3, palette, draw_behind, false, false);
+    SWAP(t0, t1);
+    SWAP(t2, t3);
+    SWAP(t4, t5);
   }
 
   if (flip_vert) {
-    // NES note: If the offset is 254 or 255, this wraparounds the sprite page
-    // because it's incremented before passing to DumpSixSpr.
-    // This port assumes it can't happen.
-    expect(sproff <= 253);
-
-    // Flip all tiles vertically
-    // Inlined: DumpSixSpr
-    const u8 tmpattr = SPRITE_ATTR(sproff, 0) | SPRATTR_FLIPVERT;
-    for (int i =  0; i < 6; i++) {
-      TMP_SPRITE_ATTR(sproff, i) = tmpattr;
-    }
-
     if (tall) {
-      SWAP(SPRITE_TILE(sproff, 0), SPRITE_TILE(sproff, 4));
-      SWAP(SPRITE_TILE(sproff, 1), SPRITE_TILE(sproff, 5));
+      SWAP(t0, t4);
+      SWAP(t1, t5);
     } else {
-      SWAP(SPRITE_TILE(sproff, 2), SPRITE_TILE(sproff, 4));
-      SWAP(SPRITE_TILE(sproff, 3), SPRITE_TILE(sproff, 5));
+      SWAP(t2, t4);
+      SWAP(t3, t5);
     }
   }
 
   if (mirror_horz) {
-    // Do not flip the left column tiles horizontally
-    const u8 attr = SPRITE_ATTR(sproff, 0) & INVBITS_u8(SPRATTR_FLIPHORZ);
-
-    TMP_SPRITE_ATTR(sproff, 0) = attr;
-    TMP_SPRITE_ATTR(sproff, 2) = attr;
-    TMP_SPRITE_ATTR(sproff, 4) = attr;
-
-    TMP_SPRITE_ATTR(sproff, 1) = attr | SPRATTR_FLIPHORZ;
-    TMP_SPRITE_ATTR(sproff, 3) = attr | SPRATTR_FLIPHORZ;
-    TMP_SPRITE_ATTR(sproff, 5) = attr | SPRATTR_FLIPHORZ;
+    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, false, flip_vert);
+    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, true,  flip_vert);
+    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, flip_vert);
+    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, true,  flip_vert);
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, flip_vert);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true,  flip_vert);
+  } else {
+    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, flip_horz, flip_vert);
   }
 }
 
@@ -11650,45 +11641,31 @@ void SprObjectOffscrChk(struct SMB_actor *actor) {
 void DrawBlock(const struct SMB_block *block) {
   const u8 sproff = block->sprdata_offset;
 
-  {
-    // Inlined: DrawOneSpriteRow
+  const u8 x = Block_Rel_XPos;
+  const u8 y = Block_Rel_YPos;
 
-    const u8 left_tileidx_1  = STILE_BRICK_T;
-    const u8 right_tileidx_1 = STILE_BRICK_T;
-    const u8 left_tileidx_2  = STILE_BRICK;
-    const u8 right_tileidx_2 = STILE_BRICK;
-
-    const u8 xpos = Block_Rel_XPos;
-    const u8 ypos = Block_Rel_YPos;
-    const u8 palette = 3;
-
-    draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0, left_tileidx_1,  palette, false, false, false);
-    draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0, right_tileidx_1, palette, false, false, false);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 8, left_tileidx_2,  palette, false, false, false);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 8, right_tileidx_2, palette, false, false, false);
-  }
-
-  if (AreaType != AREA_GROUND) {
-    TMP_SPRITE_TILE(sproff, 0) = STILE_BRICK;
-    TMP_SPRITE_TILE(sproff, 1) = STILE_BRICK;
-  }
   if (block->metatile == MT_BLOCK_EMPTY) {
-    // Inlined: DumpFourSpr
-    // NES note: If the offset is 255, this wraparounds the sprite page
-    // because it's incremented before passing to DumpFourSpr.
-    // This port assumes it can't happen.
-    expect(sproff != 255);
-    TMP_SPRITE_TILE(sproff, 0) = STILE_BLOCK_EMPTY;
-    TMP_SPRITE_TILE(sproff, 1) = STILE_BLOCK_EMPTY;
-    TMP_SPRITE_TILE(sproff, 2) = STILE_BLOCK_EMPTY;
-    TMP_SPRITE_TILE(sproff, 3) = STILE_BLOCK_EMPTY;
+    const u8 palette = (AreaType != AREA_GROUND) ? 1 : 3;
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, STILE_BLOCK_EMPTY, palette, false, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, STILE_BLOCK_EMPTY, palette, false, true, false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, STILE_BLOCK_EMPTY, palette, false, false, true);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, STILE_BLOCK_EMPTY, palette, false, true, true);
+  } else {
+    u8 t0 = STILE_BRICK_T;
+    u8 t1 = STILE_BRICK_T;
+    u8 t2 = STILE_BRICK;
+    u8 t3 = STILE_BRICK;
 
+    if (AreaType != AREA_GROUND) {
+      t0 = STILE_BRICK;
+      t1 = STILE_BRICK;
+    }
 
-    const u8 bVar4 = (AreaType != AREA_GROUND) ? 1 : 3;
-    TMP_SPRITE_ATTR(sproff, 0) = bVar4;
-    TMP_SPRITE_ATTR(sproff, 1) = bVar4 | 0x40;
-    TMP_SPRITE_ATTR(sproff, 2) = bVar4 | 0x80;
-    TMP_SPRITE_ATTR(sproff, 3) = bVar4 | 0xc0;
+    const u8 palette = 3;
+    draw_sprite_tmp(sproff, 0, x + 0, y + 0, t0, palette, false, false, false);
+    draw_sprite_tmp(sproff, 1, x + 8, y + 0, t1, palette, false, false, false);
+    draw_sprite_tmp(sproff, 2, x + 0, y + 8, t2, palette, false, false, false);
+    draw_sprite_tmp(sproff, 3, x + 8, y + 8, t3, palette, false, false, false);
   }
 
   if ((Block_OffscreenBits & 4) != 0) {
@@ -11875,11 +11852,11 @@ void DrawBubble(const struct SMB_bubble *bubble) {
 }
 
 
-static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, const u8 ypos, const u8 dir, const bool draw_behind, const u8 palette, const bool throw_fireball) {
+static void draw_player(const u8 sproff, u8 frame, const u8 xpos, const u8 ypos, const bool facing_left, const bool facing_right, const bool draw_behind, const u8 palette, const bool throw_fireball, const bool moving, const bool swimming_tile_change) {
   // Inlined: DrawPlayerLoop
 
   // From PlayerGraphicsTable
-  static const u8 tiles[][8] = {
+  static const u8 tiles[NUM_PLAYERFRAMES][8] = {
     { STILE_PLAYER__0x00, STILE_PLAYER__0x01, STILE_PLAYER__0x02, STILE_PLAYER__0x03, STILE_PLAYER__0x04, STILE_PLAYER__0x05, STILE_PLAYER__0x06, STILE_PLAYER__0x07 },
     { STILE_PLAYER__0x08, STILE_PLAYER__0x09, STILE_PLAYER__0x0a, STILE_PLAYER__0x0b, STILE_PLAYER__0x0c, STILE_PLAYER__0x0d, STILE_PLAYER__0x0e, STILE_PLAYER__0x0f },
     { STILE_PLAYER__0x10, STILE_PLAYER__0x11, STILE_PLAYER__0x12, STILE_PLAYER__0x13, STILE_PLAYER__0x14, STILE_PLAYER__0x15, STILE_PLAYER__0x16, STILE_PLAYER__0x17 },
@@ -11908,133 +11885,104 @@ static inline void draw_player(const u8 frame, const u8 sproff, const u8 xpos, c
     { STILE_BLANK,        STILE_BLANK,        STILE_BLANK,        STILE_BLANK,        STILE_PLAYER__0x3a, STILE_PLAYER__0x37, STILE_PLAYER__0x4f, STILE_PLAYER__0x4f },
     { STILE_BLANK,        STILE_BLANK,        STILE_PLAYER__0x00, STILE_PLAYER__0x01, STILE_PLAYER__0x4c, STILE_PLAYER__0x4d, STILE_PLAYER__0x4e, STILE_PLAYER__0x4e },
     { STILE_PLAYER__0x00, STILE_PLAYER__0x01, STILE_PLAYER__0x4c, STILE_PLAYER__0x4d, STILE_PLAYER__0x4a, STILE_PLAYER__0x4a, STILE_PLAYER__0x4b, STILE_PLAYER__0x4b },
-
-    { STILE_BLANK,        STILE_BLANK,        STILE_BLANK,        STILE_BLANK,        STILE_PLAYER__0x3a, STILE_PLAYER__0x37, STILE_PLAYER__0x4f, STILE_PLAYER__0x4f },
   };
 
-  const bool flip_horz = (dir & DIR_LEFT) != 0;
-
-  for (int i = 0; i < 4; i++) {
-    const u8 left_tileidx  = tiles[frame][i*2 + 0];
-    const u8 right_tileidx = tiles[frame][i*2 + 1];
-
-    if (flip_horz) {
-      draw_sprite_tmp(sproff, 2 * i + 0, xpos + 0, ypos + i * 8, right_tileidx, palette, draw_behind, true, false);
-      draw_sprite_tmp(sproff, 2 * i + 1, xpos + 8, ypos + i * 8, left_tileidx,  palette, draw_behind, true, false);
-    } else {
-      draw_sprite_tmp(sproff, 2 * i + 0, xpos + 0, ypos + i * 8, left_tileidx,  palette, draw_behind, false, false);
-      draw_sprite_tmp(sproff, 2 * i + 1, xpos + 8, ypos + i * 8, right_tileidx, palette, draw_behind, false, false);
-    }
+  if (throw_fireball && !moving) {
+    frame = PLAYERFRAME_BIG_FIREBALL_THROW;
   }
 
-  if (frame == PLAYERFRAME_INTERMEDIATESCREEN) {
-    TMP_SPRITE_ATTR(sproff, 7) = SPRATTR_FLIPHORZ;
+  u8 t0 = tiles[frame][0];
+  u8 t1 = tiles[frame][1];
+  u8 t2 = tiles[frame][2];
+  u8 t3 = tiles[frame][3];
+  u8 t4 = tiles[frame][4];
+  u8 t5 = tiles[frame][5];
+  u8 t6 = tiles[frame][6];
+  u8 t7 = tiles[frame][7];
+
+  if (facing_left) {
+    SWAP(t0, t1);
+    SWAP(t2, t3);
+    SWAP(t4, t5);
+    SWAP(t6, t7);
   }
 
-  // Inlined: ChkForPlayerAttrib
-  {
-    bool row2_symmetric = false;
-    bool row3_symmetric = false;
+  bool row2_symmetric = false;
+  bool row3_symmetric = false;
 
-    if (frame == PLAYERFRAME_DEAD) {
-      row2_symmetric = true;
-      row3_symmetric = true;
-    } else if (frame == PLAYERFRAME_BIG_CROUCH || frame == PLAYERFRAME_SMALL_STAND || frame == PLAYERFRAME_GROW) {
-      row2_symmetric = false;
-      row3_symmetric = true;
-    } else if (frame == PLAYERFRAME_BIG_STAND) {
-      row2_symmetric = true;
-      row3_symmetric = true;
-    } else {
-      row2_symmetric = false;
-      row3_symmetric = false;
-    }
-
-    if (row2_symmetric) {
-      SPRITE_ATTR(sproff, 4) &= INVBITS_u8(SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 5) &= INVBITS_u8(SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPHORZ;
-    }
-
-    if (row3_symmetric) {
-      SPRITE_ATTR(sproff, 6) &= INVBITS_u8(SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 7) &= INVBITS_u8(SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 7) |= SPRATTR_FLIPHORZ;
-    }
+  if (frame == PLAYERFRAME_DEAD) {
+    row2_symmetric = true;
+    row3_symmetric = true;
+  } else if (frame == PLAYERFRAME_BIG_CROUCH || frame == PLAYERFRAME_SMALL_STAND || frame == PLAYERFRAME_GROW) {
+    row2_symmetric = false;
+    row3_symmetric = true;
+  } else if (frame == PLAYERFRAME_BIG_STAND) {
+    row2_symmetric = true;
+    row3_symmetric = true;
   }
 
-  if (throw_fireball) {
-    for (int i = 0; i < 3; i++) {
-      const u8 left_tileidx  = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][i*2 + 0];
-      const u8 right_tileidx = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][i*2 + 1];
-
-      if (flip_horz) {
-        draw_sprite_tmp(sproff, 2 * i + 0, xpos + 0, ypos + i * 8, right_tileidx, palette, draw_behind, true, false);
-        draw_sprite_tmp(sproff, 2 * i + 1, xpos + 8, ypos + i * 8, left_tileidx,  palette, draw_behind, true, false);
+  if (swimming_tile_change) {
+    // Note: not the same as !facing_left
+    // TODO: simplify this
+    if (facing_right) {
+      if (Player.is_small) {
+        // 0x48 belongs to PLAYERFRAME_SMALL_SWIM_2
+        if (t6 != STILE_PLAYER__0x48) {
+          t6 = STILE_PLAYER__0x46;
+        }
       } else {
-        draw_sprite_tmp(sproff, 2 * i + 0, xpos + 0, ypos + i * 8, left_tileidx,  palette, draw_behind, false, false);
-        draw_sprite_tmp(sproff, 2 * i + 1, xpos + 8, ypos + i * 8, right_tileidx, palette, draw_behind, false, false);
+        t6 = STILE_PLAYER__0x31;
+      }
+    } else {
+      if (Player.is_small) {
+        // 0x48 belongs to PLAYERFRAME_SMALL_SWIM_2
+        if (t7 != STILE_PLAYER__0x48) {
+          t7 = STILE_PLAYER__0x46;
+        }
+      } else {
+        t7 = STILE_PLAYER__0x31;
       }
     }
   }
 
-}
+  if (throw_fireball && moving) {
+    // Overwrite the tiles with the fireball throwing tiles, except for the feet
+    t0 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][0];
+    t1 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][1];
+    t2 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][2];
+    t3 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][3];
+    t4 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][4];
+    t5 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][5];
 
-
-static inline void player_gfx_processing(u8 frame) {
-  const u8 sproff = Player.sprdata_offset;
-  const u8 xpos = Player_Rel_XPos;
-  const u8 ypos = Player_Rel_YPos;
-  const u8 dir = Player.facing_dir;
-  const bool draw_behind = Player.sprite_draw_behind;
-  const u8 palette = Player.sprite_palette;
-
-  Player_Pos_ForScroll = xpos;
-
-  // These two conditions are equivalent.
-  // It's useful to assume this to simplify the code.
-  expect_weak((GameEngineSubroutine == GR_UNK_11) == (frame == PLAYERFRAME_DEAD));
-
-  bool throw_fireball = false;
-  if (FireballThrowingTimer > Player.anim_timer) {
-    FireballThrowingTimer = Player.anim_timer;
-    if (Player.x_speed != 0 || Left_Right_Buttons != 0) {
-      throw_fireball = true;
-    } else {
-      frame = PLAYERFRAME_BIG_FIREBALL_THROW;
+    if (facing_left) {
+      SWAP(t0, t1);
+      SWAP(t2, t3);
+      SWAP(t4, t5);
     }
+
+    row2_symmetric = false;
+  }
+
+  draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, facing_left, false);
+  draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, facing_left, false);
+
+  draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, facing_left, false);
+  draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, facing_left, false);
+
+  if (!row2_symmetric) {
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, facing_left, false);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, facing_left, false);
   } else {
-    FireballThrowingTimer = 0;
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true,  false);
   }
 
-  draw_player(frame, sproff, xpos, ypos, dir, draw_behind, palette, throw_fireball);
-
-  const u8 sprite_offset = Player.sprdata_offset;
-
-  // Inlined: DumpTwoSpr
-
-  if (Player_OffscreenBits & 0x80) {
-    // First row is off the screen
-    hide_sprite_tmp(sprite_offset, 0);
-    hide_sprite_tmp(sprite_offset, 1);
-  }
-
-  if (Player_OffscreenBits & 0x40) {
-    // Second row is off the screen
-    hide_sprite_tmp(sprite_offset, 2);
-    hide_sprite_tmp(sprite_offset, 3);
-  }
-
-  if (Player_OffscreenBits & 0x20) {
-    // Third row is off the screen
-    hide_sprite_tmp(sprite_offset, 4);
-    hide_sprite_tmp(sprite_offset, 5);
-  }
-
-  if (Player_OffscreenBits & 0x10) {
-    // Fourth row is off the screen
-    hide_sprite_tmp(sprite_offset, 6);
-    hide_sprite_tmp(sprite_offset, 7);
+  if (!row3_symmetric) {
+    draw_sprite_tmp(sproff, 6, xpos + 0, ypos + 3 * 8, t6, palette, draw_behind, facing_left, false);
+    draw_sprite_tmp(sproff, 7, xpos + 8, ypos + 3 * 8, t7, palette, draw_behind, facing_left, false);
+  } else {
+    draw_sprite_tmp(sproff, 6, xpos + 0, ypos + 3 * 8, t6, palette, draw_behind, false, false);
+    draw_sprite_tmp(sproff, 7, xpos + 8, ypos + 3 * 8, t7, palette, draw_behind, true, false);
   }
 }
 
@@ -12163,11 +12111,15 @@ static inline u8 process_player_action(void) {
     }
   }
 
+  if (play_frames != 0) {
+    expect(Player.anim_ctrl < play_frames);
+  }
+
   u8 res = Player.anim_ctrl + idx;
 
   // NES note: the < 0x20 check is here because the original (from GetOffsetFromAnimCtrl) has a likely unencounterable carry bug where it adds 1 if bit 0x20 (bit 5) is set.
   expect(Player.anim_ctrl < 0x20);
-  expect(res < NUM_PLAYERFRAMES_ORIGINAL);
+  expect(res < NUM_PLAYERFRAMES);
 
   if (play_frames != 0) {
     if (Player.anim_timer == 0) {
@@ -12191,31 +12143,77 @@ void PlayerGfxHandler(void) {
     return;
   }
 
+  u8 frame;
+
   if (GameEngineSubroutine == GR_UNK_11) {
-    player_gfx_processing(PLAYERFRAME_DEAD);
-    return;
+    frame = PLAYERFRAME_DEAD;
+  } else if (Player.is_changing_size) {
+    frame = handle_change_size();
+  } else {
+    frame = process_player_action();
   }
 
-  if (Player.is_changing_size) {
-    player_gfx_processing(handle_change_size());
-    return;
+  // These two conditions are equivalent.
+  // It's useful to assume this to simplify the code.
+  expect_weak((GameEngineSubroutine == GR_UNK_11) == (frame == PLAYERFRAME_DEAD));
+
+  const u8 sproff = Player.sprdata_offset;
+  const u8 x = Player_Rel_XPos;
+  const u8 y = Player_Rel_YPos;
+  const bool draw_behind = Player.sprite_draw_behind;
+  const u8 palette = Player.sprite_palette;
+
+  // Note: it's possible for both of these to be true, or both to be false
+  const bool facing_left = (Player.facing_dir & DIR_LEFT) != 0;
+  const bool facing_right = (Player.facing_dir & DIR_RIGHT) != 0;
+
+  Player_Pos_ForScroll = x;
+
+  const bool throw_fireball = FireballThrowingTimer > Player.anim_timer;
+  const bool moving = Player.x_speed != 0 || Left_Right_Buttons != 0;
+
+  if (throw_fireball) {
+    FireballThrowingTimer = Player.anim_timer;
+  } else {
+    FireballThrowingTimer = 0;
   }
 
-  player_gfx_processing(process_player_action());
+  bool swimming_tile_change = false;
 
-  if (SwimmingFlag && Player.state != PLAYERSTATE_UNK_0 && (FrameCounter & 4) == 0) {
-    u8 sproff = Player.sprdata_offset;
-    if ((Player.facing_dir & DIR_RIGHT) == 0) {
-      sproff += 4;
-    }
+  if (GameEngineSubroutine != GR_UNK_11 && !Player.is_changing_size) {
+    // frame comes from process_player_action()
+    // Foot may be from one of those frames, or the fireball throw frame
 
-    if (Player.is_small) {
-      if (SPRITE_TILE(sproff, 6) != STILE_PLAYER__0x48) {
-        TMP_SPRITE_TILE(sproff, 6) = STILE_PLAYER__0x46;
-      }
-    } else {
-      TMP_SPRITE_TILE(sproff, 6) = STILE_PLAYER__0x31;
+    if (SwimmingFlag && Player.state != PLAYERSTATE_UNK_0 && (FrameCounter & 4) == 0) {
+      // Player.state is usually PLAYERSTATE_UNK_1, but it might be different for unusual game states.
+      // e.g. if the player slides down a flagpole underwater.
+
+      // throw_fireball feet are changed if: throw_fireball && !moving
+
+      swimming_tile_change = true;
     }
+  }
+
+  draw_player(sproff, frame, x, y, facing_left, facing_right, draw_behind, palette, throw_fireball, moving, swimming_tile_change);
+
+  if (Player_OffscreenBits & 0x80) {
+    hide_sprite_tmp(sproff, 0);
+    hide_sprite_tmp(sproff, 1);
+  }
+
+  if (Player_OffscreenBits & 0x40) {
+    hide_sprite_tmp(sproff, 2);
+    hide_sprite_tmp(sproff, 3);
+  }
+
+  if (Player_OffscreenBits & 0x20) {
+    hide_sprite_tmp(sproff, 4);
+    hide_sprite_tmp(sproff, 5);
+  }
+
+  if (Player_OffscreenBits & 0x10) {
+    hide_sprite_tmp(sproff, 6);
+    hide_sprite_tmp(sproff, 7);
   }
 }
 
@@ -12227,15 +12225,15 @@ void DrawPlayer_Intermediate(void) {
   // Draw the player on the intermediate screen
 
   const u8 ypos = 0x58;
-  const u8 dir = DIR_RIGHT;
+  const u8 facing_left = false;
+  const u8 facing_right = true;
   const bool draw_behind = false;
   const u8 palette = 0;
   const u8 xpos = 0x60;
 
-  draw_player(PLAYERFRAME_INTERMEDIATESCREEN, 4, xpos, ypos, dir, draw_behind, palette, false);
+  draw_player(4, PLAYERFRAME_SMALL_STAND, xpos, ypos, facing_left, facing_right, draw_behind, palette, false, false, false);
 
   // NES note: the original did a strange sprite attribute access for the 10th sprite - which doesn't even belong to the player.
-  // This is moved into draw_player as a new playerframe variant
 }
 
 

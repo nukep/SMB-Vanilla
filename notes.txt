@@ -176,3 +176,89 @@ The old name is a misnomer, though.
 Look for the comment:
   // As "frame" increments, the fireball rotates clockwise
 
+I have a bunch of "// Inlined: DrawOneSpriteRow" type comments.
+These are largely irrelevant IMO.
+- DrawOneSpriteRow
+- DumpSixSpr
+- DumpFourSpr
+
+Look into SprObjectOffscrChk later.
+
+
+Actors with modified sprites in EnemyGfxHandler:
+  A_LAKITU,
+  A_SPINY (when an egg),
+  A_GREEN_KOOPA, A_RED_KOOPA_GREENLIKE, A_RED_KOOPA,
+  (smb1 glitch, does not occur in my movies) A_PIRANHA_PLANT_SMB2J,
+  A_BUZZY_BEETLE,
+  A_GOOMBA,
+  A_JUMPSPRING,
+  (smb1 only) A_RETAINER,
+
+Deal with the above later.
+
+Considering just extracting the intermediate-screen player sprites so it's not in a generic function.
+It's such a special case, I feel like it's less awkward that way.
+
+The intermediate-screen sprites can actually be done just like how draw_player() is implemented now.
+I'm pretty sure. It flips the last sprite for PLAYERFRAME_SMALL_STAND.
+Yep, it can.
+Yay. I can remove PLAYERFRAME_INTERMEDIATESCREEN.
+
+PLAYERFRAME_BIG_FIREBALL_THROW
+has same feet as PLAYERFRAME_BIG_WALK_1
+
+
+standing still as big mario is frame 0x19
+
+state = unk 1, 2, or 3
+unk=1:
+      idx = big ? PLAYERFRAME_BIG_SWIM_0
+                : PLAYERFRAME_SMALL_SWIM_0;
+unk=2:
+    idx = big ? PLAYERFRAME_BIG_WALK_0
+              : PLAYERFRAME_SMALL_WALK_0;
+unk=3:
+    idx = big ? PLAYERFRAME_BIG_CLIMB_0
+              : PLAYERFRAME_SMALL_CLIMB_0;
+
+SwimmingFlag is set when the level loads. It's not when the player is actually _swimming_.
+Misnomer!
+
+GameCoreRoutine
+    GameRoutines (eventualy calls PlayerBGCollision, conditionally)
+        PlayerCtrlRoutine
+            PlayerBGCollision
+    PlayerGfxHandler
+
+big         small
+{ 06, 07 }  { 34, 35 },
+{ 0e, 0f }  { 38, 39 },
+{ 16, 17 }  { 3b, 3c },
+{ 1e, 1f }  { 3f, 40 },
+{ 26, 27 }  { 42, 43 },
+{ 2c, 2d }  { 44, 45 },
+{ 2c, 2d }  { 44, 47 },
+{ 2c, 2d }  { 48, 49 },
+{ 5c, 5d }  { 90, 91 },
+{ 5e, 5f }  { 92, 93 },
+
+crouch
+{ 5a, 5a },
+
+0x : big
+1x : big
+2x : big
+3x : small
+4x : small, big stand
+5x : big
+
+fireball throw
+{ 0e, 0f },
+
+dead
+{ 9f, 9f },
+
+{ 4f, 4f },
+{ 4e, 4e },
+{ 4b, 4b },
