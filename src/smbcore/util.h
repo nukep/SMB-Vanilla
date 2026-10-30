@@ -5,6 +5,7 @@
 #define SMBCORE_UTIL_H
 
 #include "ctx.h"
+#include "types.h"
 
 static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 palette, bool draw_behind, bool flip_horz, bool flip_vert) {
   TMP_SPRITE_X(offset, n) = x;
@@ -18,6 +19,19 @@ static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 
   attr |= palette & 3;
 
   TMP_SPRITE_ATTR(offset, n) = attr;
+}
+
+static inline bool attr_to_drawbehind(u8 a) {
+  return (a & SPRATTR_DRAWBEHIND) != 0;
+}
+static inline bool attr_to_flipvert(u8 a) {
+  return (a & SPRATTR_FLIPVERT) != 0;
+}
+static inline bool attr_to_fliphorz(u8 a) {
+  return (a & SPRATTR_FLIPHORZ) != 0;
+}
+static inline u8 attr_to_palette(u8 a) {
+  return a & 3;
 }
 
 static inline void hide_sprite_tmp(int offset, int n) {
