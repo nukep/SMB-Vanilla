@@ -170,3 +170,9 @@ I ought to handle the fireball throwing and the flipping at the same time.
 Replace all hidden sprites with hide_sprites_tmp().
 
 
+
+Should probably combine all the "DrawFirebar" inlines into a function again.
+The old name is a misnomer, though.
+Look for the comment:
+  // As "frame" increments, the fireball rotates clockwise
+
