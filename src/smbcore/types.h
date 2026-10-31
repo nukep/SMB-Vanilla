@@ -57,22 +57,7 @@ static inline int log_offset(int offset) {
   return offset;
 }
 
-#define SPRITE_Y(offset, n)    (Sprite_Data[(offset) + (n)*4 + 0])
-#define SPRITE_TILE(offset, n) (Sprite_Data[(offset) + (n)*4 + 1])
-#define SPRITE_ATTR(offset, n) (Sprite_Data[(offset) + (n)*4 + 2])
-#define SPRITE_X(offset, n)    (Sprite_Data[(offset) + (n)*4 + 3])
-
-#define TMP_SPRITE_Y(offset, n)    (Sprite_Data[(offset) + (n)*4 + 0])
-#define TMP_SPRITE_TILE(offset, n) (Sprite_Data[(offset) + (n)*4 + 1])
-#define TMP_SPRITE_ATTR(offset, n) (Sprite_Data[(offset) + (n)*4 + 2])
-#define TMP_SPRITE_X(offset, n)    (Sprite_Data[(offset) + (n)*4 + 3])
-
 #define SPRITE_Y_OFFSCREEN 0xf8
-
-
-#define SPRATTR_FLIPVERT 0x80
-#define SPRATTR_FLIPHORZ 0x40
-#define SPRATTR_DRAWBEHIND 0x20
 
 // Draw vertically
 #define DRAW_FLAG_VERTICAL 0x80

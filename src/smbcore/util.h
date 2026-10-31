@@ -7,35 +7,22 @@
 #include "ctx.h"
 #include "types.h"
 
-static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 palette, bool draw_behind, bool flip_horz, bool flip_vert) {
-  TMP_SPRITE_X(offset, n) = x;
-  TMP_SPRITE_Y(offset, n) = y;
-  TMP_SPRITE_TILE(offset, n) = tile;
 
+static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 palette, bool draw_behind, bool flip_horz, bool flip_vert) {
   u8 attr = 0;
-  if (draw_behind) { attr |= SPRATTR_DRAWBEHIND; };
-  if (flip_horz) { attr |= SPRATTR_FLIPHORZ; };
-  if (flip_vert) { attr |= SPRATTR_FLIPVERT; };
+  if (draw_behind) { attr |= 0x20; };
+  if (flip_horz) { attr |= 0x40; };
+  if (flip_vert) { attr |= 0x80; };
   attr |= palette & 3;
 
-  TMP_SPRITE_ATTR(offset, n) = attr;
-}
-
-static inline bool attr_to_drawbehind(u8 a) {
-  return (a & SPRATTR_DRAWBEHIND) != 0;
-}
-static inline bool attr_to_flipvert(u8 a) {
-  return (a & SPRATTR_FLIPVERT) != 0;
-}
-static inline bool attr_to_fliphorz(u8 a) {
-  return (a & SPRATTR_FLIPHORZ) != 0;
-}
-static inline u8 attr_to_palette(u8 a) {
-  return a & 3;
+  Sprite_Data[offset + n*4 + 0] = y;
+  Sprite_Data[offset + n*4 + 1] = tile;
+  Sprite_Data[offset + n*4 + 2] = attr;
+  Sprite_Data[offset + n*4 + 3] = x;
 }
 
 static inline void hide_sprite_tmp(int offset, int n) {
-  TMP_SPRITE_Y(offset, n) = SPRITE_Y_OFFSCREEN;
+  Sprite_Data[offset + n*4 + 0] = SPRITE_Y_OFFSCREEN;
 }
 
 
