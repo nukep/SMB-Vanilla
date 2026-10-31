@@ -511,8 +511,8 @@ static void clear_objects_page(void) {
 }
 
 static void clear_spritedata(void) {
-  for (int i = 0; i < 0x100; i++) {
-    Sprite_Data[i] = 0;
+  for (int i = 0; i < 64; i++) {
+    draw_sprite(i, 0, 0, 0, 0, SPRITE_FLAGS_NONE);
   }
 }
 
