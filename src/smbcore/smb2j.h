@@ -840,9 +840,6 @@ void smb2j_DrawBlock(const struct SMB_block *block);
 void smb2j_DrawBrickChunks(const struct SMB_block *block);
 #define DrawBrickChunks smb2j_DrawBrickChunks
 
-void smb2j_DrawFireball(const struct SMB_fireball *fireball);
-#define DrawFireball smb2j_DrawFireball
-
 void smb2j_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb2j_DrawExplosion_Fireball
 

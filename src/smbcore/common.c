@@ -3834,6 +3834,17 @@ void ProcFireball_Bubble(void) {
 }
 
 
+static void draw_fireball(const u8 spridx, const u8 frame, const u8 x, const u8 y) {
+  // As "frame" increments, the fireball rotates clockwise
+
+  const bool rotate_90 = frame & 1;
+  const bool rotate_180 = frame & 2;
+  const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
+
+  draw_sprite(spridx, x, y, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+}
+
+
 // SMB:b689
 // SM2MAIN:81f5
 // Signature: [X] -> []
@@ -3885,7 +3896,12 @@ void FireballObjCore(struct SMB_fireball *fireball) {
   FireballBGCollision(fireball);
   if ((FBall_OffscreenBits & 0xcc) == 0) {
     FireballEnemyCollision(fireball);
-    DrawFireball(fireball);
+
+    const u8 spridx = fireball->sprite_index;
+
+    const u8 frame = FrameCounter >> 2;
+
+    draw_fireball(spridx, frame, Fireball_Rel_XPos, Fireball_Rel_YPos);
     return;
   }
   fireball->state = 0;
@@ -7468,17 +7484,9 @@ void ProcFirebar(struct SMB_actor *actor) {
 
   u8 spridx = actor->sprite_index;
 
-  // Inlined: DrawFirebar
+  const u8 frame = FrameCounter >> 2;
 
-  const u8 frame = (FrameCounter >> 2) & 3;
-
-  // As "frame" increments, the fireball rotates clockwise
-
-  const bool rotate_90 = frame & 1;
-  const bool rotate_180 = frame >= 2;
-  const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
-
-  draw_sprite(spridx, Enemy_Rel_XPos, Enemy_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_fireball(spridx, frame, Enemy_Rel_XPos, Enemy_Rel_YPos);
 
   FirebarCollision(Enemy_Rel_XPos, Enemy_Rel_YPos);
   spridx += 1;
@@ -7510,31 +7518,23 @@ void DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4,
   // Original signature: [r01, r02, r03, r06] -> [r06]
   // NES note: The original incremented r06 by 4 (repsents a sprite offset), which is moved to the caller.
 
-  const u8 bVar1 = Enemy_Rel_XPos + ((param_4 & 1) != 0 ? param_2 : -param_2);
+  const u8 x = Enemy_Rel_XPos + ((param_4 & 1) != 0 ? param_2 : -param_2);
 
-  u8 bVar3;
-  if (ABS_DIFF(bVar1, Enemy_Rel_XPos) <= 0x58) {
-    bVar3 = Enemy_Rel_YPos;
+  u8 y;
+  if (ABS_DIFF(x, Enemy_Rel_XPos) <= 0x58) {
+    y = Enemy_Rel_YPos;
     if (Enemy_Rel_YPos != SPRITE_Y_OFFSCREEN) {
-      bVar3 = Enemy_Rel_YPos + ((param_4 & 2) != 0 ? param_3 : -param_3);
+      y = Enemy_Rel_YPos + ((param_4 & 2) != 0 ? param_3 : -param_3);
     }
   } else {
-    bVar3 = SPRITE_Y_OFFSCREEN;
+    y = SPRITE_Y_OFFSCREEN;
   }
 
-  // Inlined: DrawFirebar
+  const u8 frame = FrameCounter >> 2;
 
-  const u8 frame = (FrameCounter >> 2) & 3;
+  draw_fireball(spridx, frame, x, y);
 
-  // As "frame" increments, the fireball rotates clockwise
-
-  const bool rotate_90 = frame & 1;
-  const bool rotate_180 = frame >= 2;
-  const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
-
-  draw_sprite(spridx + 0, bVar1, bVar3, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
-
-  FirebarCollision(bVar1, bVar3);
+  FirebarCollision(x, y);
 }
 
 
@@ -10642,7 +10642,6 @@ void DrawHammer(struct SMB_misc *misc) {
   if ((Misc_OffscreenBits & 0xfc) != 0) {
     misc->state = 0;
 
-    // Inlined: DumpTwoSpr
     hide_sprite(spridx + 0);
     hide_sprite(spridx + 1);
   }
@@ -10674,8 +10673,6 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
   };
 
   if (FlagpoleCollisionYPos != 0) {
-    // Inlined: DrawOneSpriteRow
-
 #ifdef SMB1_MODE
     expect(FlagpoleScore < 5);
 #endif
@@ -10733,7 +10730,6 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
   }
 
   if (Enemy_OffscreenBits & 0x80) {
-    // Inlined: MoveSixSpritesOffscreen
     for (int i = 0; i < 6; i++) {
       hide_sprite(spridx + i);
     }
@@ -11636,38 +11632,35 @@ void SprObjectOffscrChk(struct SMB_actor *actor) {
   const u8 spridx = actor->sprite_index;
 
   if ((original_bits & 4) != 0) {
-    // Inlined: MoveESprColOffscreen
     hide_sprite(spridx + 1);
     hide_sprite(spridx + 3);
     hide_sprite(spridx + 5);
   }
 
   if ((original_bits & 8) != 0) {
-    // Inlined: MoveESprColOffscreen
     hide_sprite(spridx + 0);
     hide_sprite(spridx + 2);
     hide_sprite(spridx + 4);
   }
 
   if ((original_bits & 0x20) != 0) {
-    // Inlined: MoveESprRowOffscreen
     hide_sprite(spridx + 4);
     hide_sprite(spridx + 5);
   }
 
   if ((original_bits & 0x40) != 0) {
-    // Inlined: MoveESprRowOffscreen
     hide_sprite(spridx + 2);
     hide_sprite(spridx + 3);
   }
 
   if ((original_bits & 0x80) != 0) {
-    // Inlined: MoveESprRowOffscreen
     hide_sprite(spridx + 0);
     hide_sprite(spridx + 1);
 
-    if (!actor_is(actor, A_PODOBOO) && ((actor->y >> 8) == 2)) {
-      EraseEnemyObject(actor);
+    if (!actor_is(actor, A_PODOBOO)) {
+      if (actor->y >= 0x200 && actor->y < 0x300) {
+        EraseEnemyObject(actor);
+      }
     }
   }
 }
@@ -11773,7 +11766,6 @@ void DrawBrickChunks(const struct SMB_block *block) {
   }
 
   if ((Block_OffscreenBits & 0x80) != 0) {
-    // Inlined: DumpTwoSpr
     hide_sprite(spridx + 0);
     hide_sprite(spridx + 1);
   }
@@ -11783,26 +11775,6 @@ void DrawBrickChunks(const struct SMB_block *block) {
     hide_sprite(spridx + 1);
     hide_sprite(spridx + 3);
   }
-}
-
-
-// SMB:ecde
-// SM2MAIN:b9b9
-// Signature: [X] -> []
-void DrawFireball(const struct SMB_fireball *fireball) {
-  const u8 spridx = fireball->sprite_index;
-
-  // Inlined: DrawFirebar
-
-  const u8 frame = (FrameCounter >> 2) & 3;
-
-  // As "frame" increments, the fireball rotates clockwise
-
-  const bool rotate_90 = frame & 1;
-  const bool rotate_180 = frame >= 2;
-  const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
-
-  draw_sprite(spridx + 0, Fireball_Rel_XPos, Fireball_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 }
 
 

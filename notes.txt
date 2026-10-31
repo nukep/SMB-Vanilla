@@ -1,10 +1,8 @@
 I need a plan to handle the sprites in a better way.
 
-
 Some current issues:
 Sprite offsets (sprdata_offset) stored as multiples-of-4, because this is how the original did it.
 It's better to reduce this to a multiple-of-1 index.
-
 
 There's _potential_ for wraparound or out-of-bounds behavior with the Sprites_Data page.
 However, this doesn't seem to occur in practice (for my test movies).
@@ -12,307 +10,16 @@ but it might still happen.
 I think it's in the port's best interest to just assume it doesn't happen.
 Worst case is it corrupts the adjacent VRAM page.
 If it's super pathological, then maybe also some variables starting at $363 and beyond.
-
-I want to maybe log the highest offset value we can encounter with the test movies.
-The test movies I have exploit a bunch of glitches.
-
-
-Largest offset (without considering n) is indeed 252. that makes sense.
-
-With n, the largest array index in Sprite_Data is 255.
-
-Yeah, I think we're fine.
 There's no guarantee that an overflow cannot happen,
 but it doesn't seem to happen with the TAS runs I have.
-
-
-
-There are lots of |=, &=, +=, etc, with the sprite macros.
 
 I'd also like to avoid _reads_ if at all possible.
 I want to make a write-oriented API.
 
-Maybe there's a C hack to enforce LHS, and I can hunt them that way.
-... not that i could easily find.
-
-Aw nuts, I should probably log SPRITE_calculate_wrap too.
-Its biggest offset is 255. We still good.
-
-Cool, we resolved all the "Wrapped offset" stuff.
-
-DrawFirebar is a fragmented sprite write. Best to inline it.
-In FirebarCollsion, it's _still_ fragmented. Eeyikes.
-I'm unsure how many examples like this exist in the code.
-
-FirebarCollision reads SPRITE_X(0, 1), which I believe relates to the player.
-... absolutely abysmal lmao.
-
-Many, many functions set or toggle the vertical and horizontal flips.
-draw_enemy_object_2x3 swap tiles.
-such operations tend to be done to alter the sprites written by another function.
-
-Reverse call tree:
-
-draw_sprite_row
-  DrawPowerUp
-  draw_enemy_object_2x3
-    EnemyGfxHandler
-  FlagpoleGfxHandler
-
-  draw_player
-    player_gfx_processing
-      PlayerGfxHandler
-    DrawPlayer_Intermediate
-      - attr(0, 8) = attr(0,9) | fliphorz
-
-draw_player: num_rows is always 3 or 4
-draw_sprite_row: row is always 0,1,2,3
-
-draw_sprite_row is a fancy way of drawing two sprites.
-
-I should probably incrementally just replace these with explicit "draw_sprite" functions.
-
-e.g.
-
-draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert)
-
-
-I'll do gradual coccille patches.
-```
-- draw_sprite_row(row, sproff, left_tileidx, right_tileidx, xpos, ypos, draw_behind, palette, flip_horz);
-+ if (flip_horz) {
-+   draw_sprite_tmp(sproff, 2*row+0, xpos + 0, ypos + row*8, right_tileidx, palette, draw_behind, flip_horz, false);
-+   draw_sprite_tmp(sproff, 2*row+1, xpos + 8, ypos + row*8, left_tileidx,  palette, draw_behind, flip_horz, false);
-+ } else {
-+   draw_sprite_tmp(sproff, 2*row+0, xpos + 0, ypos + row*8, left_tileidx,  palette, draw_behind, flip_horz, false);
-+   draw_sprite_tmp(sproff, 2*row+1, xpos + 8, ypos + row*8, right_tileidx, palette, draw_behind, flip_horz, false);
-+ }
-```
-
-... It'd be nice if the coccille also simplified the expressions.
-
-
-FlagpoleGfxHandler writes 5 sprites, and hides a 6th unused one (by only changing Y and nothing else).
-I suppose we need a way to handle this.
-
-Does Player.sprdata_offset change?
-Answer: no. I won't depend on this fact, though. But there was a hard-coded (0, 1) sprite access from earlier.
-
-DrawPlayer_Intermediate hard-coded a sprite offset of 4 (i.e. the second sprite).
-It's the same as the player during gameplay.
-
-There's a strange sprite attribute access in DrawPlayer_Intermediate.
-
-in asm:
-a = Sprite_Attributes + 9*4
-a |= 0100 0000
-Sprite_Attributes + 8*4 = a
-
-Even considering that the sprite offset is 4, this is still not from the drawn mario sprite.
-
-The sprite data page is likely zero'd out right before the intermediate screen, anyway.
-Close. Y is 0xF8, everything else is 0.
-
-This is a one-off thing with DrawPlayer_Intermediate.
-
-I want to ensure the range of "frame"
-player_gfx_processing(handle_change_size());  - bounded
-player_gfx_processing(process_player_action());
-
-
-PlayerGfxHandler modifies tiles if the player is swimming and not on the ground.
-player_gfx_processing and PlayerGfxHandler are tightly coupled.
-there's really just one big thing imo.
-
-player_gfx_processing calls draw_player again when the player throws a fireball.
-this just overwrites the sprites.
-it sometimes only writes 3 rows, though (so not the feet).
-
-draw_player is always 4 rows, except for the one case with the fireball throwing.
-
-the fireball throwing case _might_ be able to happen on the death or changing-size frames.
-
-The feet tiles are fairly different across the frames.
-
-player_gfx_processing sets some sprites to horizontally-flipped, depending on the frame.
-I might just move this to draw_player.
-
-I ought to handle the fireball throwing and the flipping at the same time.
-
-Replace all hidden sprites with hide_sprites_tmp().
-
-Actors with modified sprites in EnemyGfxHandler:
-  A_LAKITU,
-  A_SPINY (when an egg),
-  A_GREEN_KOOPA, A_RED_KOOPA_GREENLIKE, A_RED_KOOPA,
-  (smb1 glitch, does not occur in my movies) A_PIRANHA_PLANT_SMB2J,
-  A_BUZZY_BEETLE,
-  A_GOOMBA,
-  A_JUMPSPRING,
-  (smb1 only) A_RETAINER,
-
-Deal with the above later.
-
-Considering just extracting the intermediate-screen player sprites so it's not in a generic function.
-It's such a special case, I feel like it's less awkward that way.
-
-The intermediate-screen sprites can actually be done just like how draw_player() is implemented now.
-I'm pretty sure. It flips the last sprite for PLAYERFRAME_SMALL_STAND.
-Yep, it can.
-Yay. I can remove PLAYERFRAME_INTERMEDIATESCREEN.
-
-PLAYERFRAME_BIG_FIREBALL_THROW
-has same feet as PLAYERFRAME_BIG_WALK_1
-
-
-standing still as big mario is frame 0x19
-
-state = unk 1, 2, or 3
-unk=1:
-      idx = big ? PLAYERFRAME_BIG_SWIM_0
-                : PLAYERFRAME_SMALL_SWIM_0;
-unk=2:
-    idx = big ? PLAYERFRAME_BIG_WALK_0
-              : PLAYERFRAME_SMALL_WALK_0;
-unk=3:
-    idx = big ? PLAYERFRAME_BIG_CLIMB_0
-              : PLAYERFRAME_SMALL_CLIMB_0;
-
 SwimmingFlag is set when the level loads. It's not when the player is actually _swimming_.
 Misnomer!
 
-GameCoreRoutine
-    GameRoutines (eventualy calls PlayerBGCollision, conditionally)
-        PlayerCtrlRoutine
-            PlayerBGCollision
-    PlayerGfxHandler
-
-big         small
-{ 06, 07 }  { 34, 35 },
-{ 0e, 0f }  { 38, 39 },
-{ 16, 17 }  { 3b, 3c },
-{ 1e, 1f }  { 3f, 40 },
-{ 26, 27 }  { 42, 43 },
-{ 2c, 2d }  { 44, 45 },
-{ 2c, 2d }  { 44, 47 },
-{ 2c, 2d }  { 48, 49 },
-{ 5c, 5d }  { 90, 91 },
-{ 5e, 5f }  { 92, 93 },
-
-crouch
-{ 5a, 5a },
-
-0x : big
-1x : big
-2x : big
-3x : small
-4x : small, big stand
-5x : big
-
-fireball throw
-{ 0e, 0f },
-
-dead
-{ 9f, 9f },
-
-{ 4f, 4f },
-{ 4e, 4e },
-{ 4b, 4b },
-
-
-Remaining TODO's:
-- Some leftover TMP_SPRITE_... assignments
-- The SPRITE_... compound assignments
-- Make function for drawing fireball. Look for the comment:
-  // As "frame" increments, the fireball rotates clockwise
-- Remove irrelevant "Inlined: <spritefunction>" comments:
-  - DrawOneSpriteRow
-  - DumpSixSpr
-  - DumpFourSpr
-  - DrawEnemyObjRow
-  - etc.
-- Look at SprObjectOffscrChk
-- EnemyGfxHandler
-
-
-All remaining SPRITE_ macro uses:
-
-A, B, C, D, E, F, G, H: right after draw_enemy_object_2x3. All in EnemyGfxHandler.
-I: SPRITE_X(0, 1), referring to the player's first sprite's x position
-
-
-B thru G appear to be setting vertical/horizontal flips, never clearing them
-
-A (lakitu): sets and unsets horizontal flips
-if flip_vert:
-  h H
-  _ _
-  _ _
-else:
-  if frenzyenemytimer < 16:
-    _ _
-    h H
-    h H
-  else:
-    _ _
-    _ _
-    h H
-
-  palette = 1
-  tall = true
-  mirror_horz = false
-
-
-J (draw_enemy_object_2x3)
-
-sprites 2 and 3 copy attributes from sprite 5, which at that point has horizontal flipping enabled.
-
-it's a lot like the "mirror_horz" behavior, but for specific rows only.
-
-I think I'll have to inline it.
-
-H (princess): the last sprite has its horzontal flip toggled. in smb1 only.
-  mirror_horz = false
-  flip_horz = false
-  flip_vert = false
-
-0 1
-2 3
-4 5
-
-B:
-      SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-
-C,D,E,F:
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-G (same as C,D,E,F, but also flips 3 and 5 horizontally)
-      mirror_horz = true
-      The horizontal flips are not necessary. it's already done with mirror_horz
-
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
-
-So C,D,E,F, and G, are all the same.
-
-if flip_vert is true, then it doesn't matter what flip_bottom_rows is.
-
-st = state & 0x1f.
-
-
-SPRITE_X(0, 1) (I) comes from draw_player.
-  draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, facing_left, false);
-  it eventually traces back to RelativePlayerPosition.
-  it's just: (Player.x & 0xff) - (ScreenLeft & 0xff);
-
-However, it might have changed since then.
-... it does.
+Had to add a field to SMB_player: old_rel_x_workaround_for_firebar
 
 We see the sequence in GameCoreRoutine:
 - GameRoutines
@@ -329,60 +36,29 @@ We see the sequence in GameCoreRoutine:
 The sprite won't be written to until later.
 It's effectively reading the _old_ relative x.
 
-I think this has to be worked around.
-- set an "old player x" variable when the player is drawn.
-- then read it in FirebarCollsion.
+Replaced the "sprdata_offset" fields with "sprite_index", which the same value divided by 4.
+The intent is clearer, and not tied to the NES's exact sprite data layout.
 
-old_rel_x_workaround_for_firebar.
+Remaining TODO's:
+- Make function for drawing fireball. Look for the comment:
+  // As "frame" increments, the fireball rotates clockwise
+- Remove irrelevant "Inlined: <spritefunction>" comments:
+  - DrawOneSpriteRow
+  - DumpSixSpr
+  - DumpFourSpr
+  - DrawEnemyObjRow
+  - etc.
+- Look at SprObjectOffscrChk
 
-I want to see how draw_sprite_tmp is typically used, to settle on a better API.
-Tons of positional arguments tend to be confusing. (e.g. "is it horizontal, then vertical?")
-
-Existing:
-  draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert)
-
-Considering:
-  draw_sprite(sprite_id, x, y, tile, palette, flags)
-
-sprite_id combines "offset" and "n".
-flags combines draw_behind, flip_horz and flip_vert.
-palette is still its own field, because it's not really flag-like.
-
-I'll do a Coccinelle patch, with placeholder SPRITE_ID and SPRITE_FLAGS helpers.
-
-- draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert);
-+ draw_sprite(SPRITE_ID(offset, n), x, y, tile, palette, SPRITE_FLAGS(draw_behind, flip_horz, flip_vert));
+Don't do in this changeset, but later:
+- Rename SwimmingFlag to something like "CanSwim"
 
 
-Replacing sproff occurrences with spridx, which is just sproff / 4.
-
-```
-@@
-expression a,b,c,d,e;
-@@
-
-- const u8 sproff = a;
-+ const u8 spridx = SPROFF_TO_SPRIDX(a);
-
-@@
-expression a;
-@@
-- SPRITE_ID(sproff, a)
-+ spridx + a
-```
-
-Functions that take sproff as a parameter:
-- DrawExplosion_Fireworks
+There are some draw_sprite() calls that set y = 0xf8 (SPRITE_Y_OFFSCREEN).
+This is semantically the same as hide_sprite(), but would fail the RAM tests.
 - DrawFirebar_Collision
-- FirebarCollision
-  - doesn't draw sprites, but returns another sproff
-- draw_enemy_object_2x3
-- draw_player
+- DrawBubble. check_and_setup_bubble sets it indirectly, by setting the y position to 0xf8
+- InitFlyingCheepCheep sets y to 0xf8.
 
-
-Alrighty.
-Now we can translate SPROFF_TO_SPRIDX(x->sprdata_offset) into a new field that's always a multiple-of-1 rather than multiple-of-4.
-
-Probably:
-  x->sprite_index
+I instrumented draw_sprite(), and any function that writes a sprite with Y = 0xF8, also seems to write sprites with other values of Y >= 0xF0.
 
