@@ -17,18 +17,9 @@ enum SMB_sprite_flags {
   SPRITE_FLAGS_NONE = 0,
   SPRITE_FLAGS_DRAWBEHIND = 1,
   SPRITE_FLAGS_FLIPHORZ = 2,
-  SPRITE_FLAGS_FLIPVERT = 4
+  SPRITE_FLAGS_FLIPVERT = 4,
+  SPRITE_FLAGS_FLIP180 = SPRITE_FLAGS_FLIPHORZ | SPRITE_FLAGS_FLIPVERT
 };
-
-static inline u8 SPRITE_FLAGS(bool draw_behind, bool flip_horz, bool flip_vert) {
-  u8 flags = 0;
-
-  if (draw_behind) { flags |= SPRITE_FLAGS_DRAWBEHIND; }
-  if (flip_horz) { flags |= SPRITE_FLAGS_FLIPHORZ; }
-  if (flip_vert) { flags |= SPRITE_FLAGS_FLIPVERT; }
-
-  return flags;
-}
 
 static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette, u8 flags) {
   u8 attr = 0;
