@@ -51,31 +51,6 @@ Many, many functions set or toggle the vertical and horizontal flips.
 draw_enemy_object_2x3 swap tiles.
 such operations tend to be done to alter the sprites written by another function.
 
-
-These come after:
-- draw_sprite_row
-- draw_enemy_object_2x3 (which itself uses draw_sprite_row)
-  - Lots of repeated occurrences in EnemyGfxHandler.
-- draw_player
-- player_gfx_processing
-
-Occurs in:
-- DrawPowerUp
-  - calls draw_sprite_row
-- draw_enemy_object_2x3
-  - calls draw_sprite_row
-- EnemyGfxHandler
-  - calls draw_enemy_object_2x3
-  - repeated occurrences
-- FlagpoleGfxHandler
-  - calls draw_sprite_row
-- player_gfx_processing
-  - calls draw_player
-- PlayerGfxHandler
-  - calls player_gfx_processing
-- DrawPlayer_Intermediate
-  - calls draw_player
-
 Reverse call tree:
 
 draw_sprite_row
@@ -139,12 +114,9 @@ The sprite data page is likely zero'd out right before the intermediate screen, 
 Close. Y is 0xF8, everything else is 0.
 
 This is a one-off thing with DrawPlayer_Intermediate.
-It seems appropriate to create a new variant frame with this sprite flipped.
-(I don't want to pass an entire new parameter just to flip a specific sprite)
 
 I want to ensure the range of "frame"
 player_gfx_processing(handle_change_size());  - bounded
-
 player_gfx_processing(process_player_action());
 
 
@@ -168,22 +140,6 @@ I might just move this to draw_player.
 I ought to handle the fireball throwing and the flipping at the same time.
 
 Replace all hidden sprites with hide_sprites_tmp().
-
-
-
-Should probably combine all the "DrawFirebar" inlines into a function again.
-The old name is a misnomer, though.
-Look for the comment:
-  // As "frame" increments, the fireball rotates clockwise
-
-I have a bunch of "// Inlined: DrawOneSpriteRow" type comments.
-These are largely irrelevant IMO.
-- DrawOneSpriteRow
-- DumpSixSpr
-- DumpFourSpr
-
-Look into SprObjectOffscrChk later.
-
 
 Actors with modified sprites in EnemyGfxHandler:
   A_LAKITU,
@@ -262,3 +218,120 @@ dead
 { 4f, 4f },
 { 4e, 4e },
 { 4b, 4b },
+
+
+Remaining TODO's:
+- Some leftover TMP_SPRITE_... assignments
+- The SPRITE_... compound assignments
+- Make function for drawing fireball. Look for the comment:
+  // As "frame" increments, the fireball rotates clockwise
+- Remove irrelevant "Inlined: <spritefunction>" comments:
+  - DrawOneSpriteRow
+  - DumpSixSpr
+  - DumpFourSpr
+  - DrawEnemyObjRow
+  - etc.
+- Look at SprObjectOffscrChk
+- EnemyGfxHandler
+
+
+All remaining SPRITE_ macro uses:
+
+A, B, C, D, E, F, G, H: right after draw_enemy_object_2x3. All in EnemyGfxHandler.
+I: SPRITE_X(0, 1), referring to the player's first sprite's x position
+
+
+B thru G appear to be setting vertical/horizontal flips, never clearing them
+
+A (lakitu): sets and unsets horizontal flips
+if flip_vert:
+  h H
+  _ _
+  _ _
+else:
+  if frenzyenemytimer < 16:
+    _ _
+    h H
+    h H
+  else:
+    _ _
+    _ _
+    h H
+
+  palette = 1
+  tall = true
+  mirror_horz = false
+
+
+J (draw_enemy_object_2x3)
+
+sprites 2 and 3 copy attributes from sprite 5, which at that point has horizontal flipping enabled.
+
+it's a lot like the "mirror_horz" behavior, but for specific rows only.
+
+I think I'll have to inline it.
+
+H (princess): the last sprite has its horzontal flip toggled. in smb1 only.
+  mirror_horz = false
+  flip_horz = false
+  flip_vert = false
+
+0 1
+2 3
+4 5
+
+B:
+      SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
+
+C,D,E,F:
+      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
+G (same as C,D,E,F, but also flips 3 and 5 horizontally)
+      mirror_horz = true
+      The horizontal flips are not necessary. it's already done with mirror_horz
+
+      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
+      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
+      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
+
+So C,D,E,F, and G, are all the same.
+
+if flip_vert is true, then it doesn't matter what flip_bottom_rows is.
+
+st = state & 0x1f.
+
+
+SPRITE_X(0, 1) (I) comes from draw_player.
+  draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, facing_left, false);
+  it eventually traces back to RelativePlayerPosition.
+  it's just: (Player.x & 0xff) - (ScreenLeft & 0xff);
+
+However, it might have changed since then.
+... it does.
+
+We see the sequence in GameCoreRoutine:
+- GameRoutines
+ - ...
+   - updates Player.x
+- EnemiesAndLoopsCore
+ - ...
+   - FirebarCollsion
+     - reads the sprite's x position
+- PlayerGfxHandler
+ - ...
+   - writes the sprite's x position by reading Player.x
+
+The sprite won't be written to until later.
+It's effectively reading the _old_ relative x.
+
+I think this has to be worked around.
+- set an "old player x" variable when the player is drawn.
+- then read it in FirebarCollsion.
+
+old_rel_x_workaround_for_firebar.
+

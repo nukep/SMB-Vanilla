@@ -7556,7 +7556,10 @@ u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
       continue;
     }
 
-    const u8 x = SPRITE_X(0, 1) + 4;
+    // Note: The original would read the player sprite's X position.
+    // The sprite's x position would normally be equal to Player.x - ScreenLeft, but it doesn't always.
+    // Player.x might be updated both before this call, and before the sprite is written.
+    const u8 x = Player.old_rel_x_workaround_for_firebar + 4;
     const u8 y = (Player.y & 0xff) + firebar_y_pos[i];
 
     const u8 diff_x = ABS_DIFF_SIGNED(x, param_3);
@@ -10856,10 +10859,9 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
                                          bool flip_horz,
                                          const bool flip_vert,
                                          const bool tall,
-                                         const bool mirror_horz)
+                                         const bool mirror_horz,
+                                         const bool flip_bottom_rows)
 {
-  // Inlined: DrawEnemyObjRow
-
   u8 tableoff_tmp = tableoff;
 
   const u8 left_tileidx_1  = EnemyGraphicsTable[tableoff_tmp];
@@ -10894,20 +10896,22 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
     }
   }
 
+  const bool flip_vert_bottom_rows = flip_vert || flip_bottom_rows;
+
   if (mirror_horz) {
     draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, false, flip_vert);
     draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, true,  flip_vert);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, flip_vert);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, true,  flip_vert);
-    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, flip_vert);
-    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true,  flip_vert);
+    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, true,  flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true,  flip_vert_bottom_rows);
   } else {
     draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, flip_horz, flip_vert);
     draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, flip_horz, flip_vert);
-    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, flip_horz, flip_vert);
-    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, flip_horz, flip_vert);
-    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, flip_horz, flip_vert);
-    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, flip_horz, flip_vert);
+    draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, flip_horz, flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, flip_horz, flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, flip_horz, flip_vert_bottom_rows);
+    draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, flip_horz, flip_vert_bottom_rows);
   }
 }
 
@@ -11032,11 +11036,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   bool mirror_horz = false;
   u8 palette = 1;
   bool tall = false;
+  bool flip_bottom_rows = false;
 
   const bool cond1 = TimerControl == 0 && !is_kicked && !is_defeated;
 
   switch (actor->id) {
-  case A_LAKITU:
+  case A_LAKITU: {
     palette = 1;
     tall = true;
 
@@ -11046,21 +11051,45 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       tableoff = TOFF_LAKITU_2;
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    u8 t0 = EnemyGraphicsTable[tableoff + 0];
+    u8 t1 = EnemyGraphicsTable[tableoff + 1];
+    u8 t2 = EnemyGraphicsTable[tableoff + 2];
+    u8 t3 = EnemyGraphicsTable[tableoff + 3];
+    u8 t4 = EnemyGraphicsTable[tableoff + 4];
+    u8 t5 = EnemyGraphicsTable[tableoff + 5];
+
+    if (flip_horz) {
+      SWAP(t0, t1);
+      SWAP(t2, t3);
+      SWAP(t4, t5);
+    }
 
     if (!flip_vert) {
-      SPRITE_ATTR(sproff, 4) &= INVBITS_u8(SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPHORZ;
+      draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, flip_horz, flip_vert);
+      draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, flip_horz, flip_vert);
+
       if (FrenzyEnemyTimer < 16) {
-        TMP_SPRITE_ATTR(sproff, 2) = SPRITE_ATTR(sproff, 5);
-        TMP_SPRITE_ATTR(sproff, 3) = SPRITE_ATTR(sproff, 5);
-        SPRITE_ATTR(sproff, 2) &= INVBITS_u8(SPRATTR_FLIPHORZ);
+        draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, flip_vert);
+        draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, true, flip_vert);
+      } else {
+        draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, flip_horz, flip_vert);
+        draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, flip_horz, flip_vert);
       }
+
+      draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, flip_vert);
+      draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true, flip_vert);
     } else {
-      SPRITE_ATTR(sproff, 0) &= INVBITS_u8(SPRATTR_FLIPHORZ);
-      SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPHORZ;
+      draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t4, palette, draw_behind, false, flip_vert);
+      draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t5, palette, draw_behind, true, flip_vert);
+
+      draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, flip_horz, flip_vert);
+      draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, flip_horz, flip_vert);
+
+      draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t0, palette, draw_behind, flip_horz, flip_vert);
+      draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t1, palette, draw_behind, flip_horz, flip_vert);
     }
     break;
+  }
 
   case A_SPINY:
     palette = 2;
@@ -11083,19 +11112,32 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
-
     if (st == ACTOR_STATE_SPINY_EGG) {
-      // Flip right column vertically (effectively rotated 180 degrees)
-      SPRITE_ATTR(sproff, 1) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
+      // Spiny eggs shouldn't be "defeated". They'd appear as regular spinys once defeated.
+      expect_weak(!is_defeated);
+
+      u8 t0 = EnemyGraphicsTable[tableoff + 1];
+      u8 t1 = EnemyGraphicsTable[tableoff + 0];
+      u8 t2 = EnemyGraphicsTable[tableoff + 3];
+      u8 t3 = EnemyGraphicsTable[tableoff + 2];
+      u8 t4 = EnemyGraphicsTable[tableoff + 5];
+      u8 t5 = EnemyGraphicsTable[tableoff + 4];
+
+      draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, true,  true);
+      draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, true,  true);
+      draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, true,  true);
+    } else {
+      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     }
+
     break;
 
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
-  case A_RED_KOOPA:
+  case A_RED_KOOPA: {
     palette = 1;
 
     if (actor->id == A_RED_KOOPA || actor->id == A_RED_KOOPA_GREENLIKE) {
@@ -11117,6 +11159,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     }
 
     flip_vert = false;
+    flip_bottom_rows = st == ACTOR_STATE_STOMPED;
 
     if (!st_normallike) { mirror_horz = true; }
 
@@ -11128,18 +11171,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
-
-    if (st == ACTOR_STATE_STOMPED) {
-      // Flip bottom two rows vertically
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-    }
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
+  }
 
 #ifdef SMB1_MODE
   case A_PIRANHA_PLANT_SMB2J:
@@ -11165,16 +11200,9 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    flip_bottom_rows = st == ACTOR_STATE_STOMPED;
 
-    if (!flip_vert && st == ACTOR_STATE_STOMPED) {
-      // Flip bottom two rows vertically
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-    }
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
 #endif
@@ -11198,6 +11226,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     }
 
     flip_vert = false;
+    flip_bottom_rows = st == ACTOR_STATE_STOMPED;
 
     if (!st_normallike) { mirror_horz = true; }
 
@@ -11209,16 +11238,8 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
-    if (st == ACTOR_STATE_STOMPED) {
-      // Flip bottom two rows vertically
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-    }
     break;
 
   case A_GOOMBA:
@@ -11241,16 +11262,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    flip_bottom_rows = enemy_state != ACTOR_STATE_NORMAL && enemy_state != ACTOR_STATE_FALLING;
 
-    if (enemy_state != ACTOR_STATE_NORMAL && enemy_state != ACTOR_STATE_FALLING) {
-      // Ensure bottom two rows are flipped vertically
-      SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
-      SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT;
-      SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT;
-    }
     break;
 
   case A_HAMMER_BRO:
@@ -11276,7 +11291,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     }
 
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_CHEEPCHEEP_GRAY:
@@ -11300,7 +11315,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BLOOBER:
@@ -11321,7 +11336,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     mirror_horz = true;
 
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BULLET_BILL_CANNON:
@@ -11337,7 +11352,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_vert = false;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BULLET_BILL:
@@ -11350,7 +11365,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_vert = false;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_PODOBOO:
@@ -11366,11 +11381,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       flip_vert = true;
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
-  case A_JUMPSPRING:
-  {
+  case A_JUMPSPRING: {
     static const enum gfx_table_offsets jumpspring_offsets[5] = {
       TOFF_JUMPSPRING_1,
       TOFF_JUMPSPRING_2,
@@ -11399,16 +11413,14 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     mirror_horz = true;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    flip_bottom_rows = true;
 
-    SPRITE_ATTR(sproff, 2) |= SPRATTR_FLIPVERT;
-    SPRITE_ATTR(sproff, 4) |= SPRATTR_FLIPVERT;
-    SPRITE_ATTR(sproff, 3) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
-    SPRITE_ATTR(sproff, 5) |= SPRATTR_FLIPVERT | SPRATTR_FLIPHORZ;
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+
     break;
   }
 
-  case A_RETAINER:
+  case A_RETAINER: {
     // Workaround for CheckpointEnemyID() -> Setup_Vine() bug
     rEF = 0x15;
 
@@ -11423,24 +11435,38 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     if (WorldNumber < 7) {
       tableoff = TOFF_MUSHROOM_RETAINER;
       mirror_horz = true;
+      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     } else {
       tableoff = TOFF_PRINCESS_OR_DOOR;
 
       // In SMB2J, it's a door, which has mirrored tiles
 #ifdef SMB2J_MODE
       mirror_horz = true;
+      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+#endif
+
+#ifdef SMB1_MODE
+      u8 t0 = EnemyGraphicsTable[tableoff + 0];
+      u8 t1 = EnemyGraphicsTable[tableoff + 1];
+      u8 t2 = EnemyGraphicsTable[tableoff + 2];
+      u8 t3 = EnemyGraphicsTable[tableoff + 3];
+      u8 t4 = EnemyGraphicsTable[tableoff + 4];
+      u8 t5 = EnemyGraphicsTable[tableoff + 5];
+
+      // Only for world 8. For worlds 9 and greater (in glitched levels), the last sprite is not flipped
+      const bool flip_last_sprite = WorldNumber == 7;
+
+      draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 2, xpos + 0, ypos + 1 * 8, t2, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 3, xpos + 8, ypos + 1 * 8, t3, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 4, xpos + 0, ypos + 2 * 8, t4, palette, draw_behind, false, false);
+      draw_sprite_tmp(sproff, 5, xpos + 8, ypos + 2 * 8, t5, palette, draw_behind, flip_last_sprite, false);
 #endif
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
-
-#ifdef SMB1_MODE
-  if (WorldNumber == 7) {
-    // Bottom right: flip horizontally
-    TMP_SPRITE_ATTR(sproff, 5) = SPRITE_ATTR(sproff, 5) ^ 0x40;
-  }
-#endif
     break;
+  }
 
 #ifdef SMB2J_MODE
   case A_PIRANHA_PLANT_SMB2J:
@@ -11472,7 +11498,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_GREEN_PARATROOPA:
@@ -11500,7 +11526,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_UNK_0x13:
@@ -11528,7 +11554,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   default:
@@ -11585,7 +11611,9 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
     }
   }
 
-  draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz);
+  const bool flip_bottom_rows = false;
+
+  draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
   SprObjectOffscrChk(actor);
 }
@@ -11962,6 +11990,9 @@ static void draw_player(const u8 sproff, u8 frame, const u8 xpos, const u8 ypos,
 
     row2_symmetric = false;
   }
+
+  // Works around behavior in FirebarCollision()
+  Player.old_rel_x_workaround_for_firebar = xpos;
 
   draw_sprite_tmp(sproff, 0, xpos + 0, ypos + 0 * 8, t0, palette, draw_behind, facing_left, false);
   draw_sprite_tmp(sproff, 1, xpos + 8, ypos + 0 * 8, t1, palette, draw_behind, facing_left, false);

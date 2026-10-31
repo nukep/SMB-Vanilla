@@ -44,6 +44,9 @@ struct SMB_player {
   bool is_small;
   bool is_crouching;
   enum SMB_playerstatus status;
+
+  // See FirebarCollision() for details
+  u8 old_rel_x_workaround_for_firebar;
 };
 
 struct SMB_actor {
