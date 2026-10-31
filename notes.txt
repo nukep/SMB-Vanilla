@@ -335,3 +335,21 @@ I think this has to be worked around.
 
 old_rel_x_workaround_for_firebar.
 
+I want to see how draw_sprite_tmp is typically used, to settle on a better API.
+Tons of positional arguments tend to be confusing. (e.g. "is it horizontal, then vertical?")
+
+Existing:
+  draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert)
+
+Considering:
+  draw_sprite(sprite_id, x, y, tile, palette, flags)
+
+sprite_id combines "offset" and "n".
+flags combines draw_behind, flip_horz and flip_vert.
+palette is still its own field, because it's not really flag-like.
+
+I'll do a Coccinelle patch, with placeholder SPRITE_ID and SPRITE_FLAGS helpers.
+
+- draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert);
++ draw_sprite(SPRITE_ID(offset, n), x, y, tile, palette, SPRITE_FLAGS(draw_behind, flip_horz, flip_vert));
+

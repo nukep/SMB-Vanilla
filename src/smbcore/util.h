@@ -7,18 +7,40 @@
 #include "ctx.h"
 #include "types.h"
 
+static inline int SPRITE_ID(u8 offset, u8 n) {
+  expect(offset % 4 == 0);
 
-static inline void draw_sprite_tmp(int offset, int n, int x, int y, u8 tile, u8 palette, bool draw_behind, bool flip_horz, bool flip_vert) {
+  return offset/4 + n;
+}
+
+enum SMB_sprite_flags {
+  SPRITE_FLAGS_NONE = 0,
+  SPRITE_FLAGS_DRAWBEHIND = 1,
+  SPRITE_FLAGS_FLIPHORZ = 2,
+  SPRITE_FLAGS_FLIPVERT = 4
+};
+
+static inline u8 SPRITE_FLAGS(bool draw_behind, bool flip_horz, bool flip_vert) {
+  u8 flags = 0;
+
+  if (draw_behind) { flags |= SPRITE_FLAGS_DRAWBEHIND; }
+  if (flip_horz) { flags |= SPRITE_FLAGS_FLIPHORZ; }
+  if (flip_vert) { flags |= SPRITE_FLAGS_FLIPVERT; }
+
+  return flags;
+}
+
+static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette, u8 flags) {
   u8 attr = 0;
-  if (draw_behind) { attr |= 0x20; };
-  if (flip_horz) { attr |= 0x40; };
-  if (flip_vert) { attr |= 0x80; };
+  if (flags & SPRITE_FLAGS_DRAWBEHIND) { attr |= 0x20; };
+  if (flags & SPRITE_FLAGS_FLIPHORZ) { attr |= 0x40; };
+  if (flags & SPRITE_FLAGS_FLIPVERT) { attr |= 0x80; };
   attr |= palette & 3;
 
-  Sprite_Data[offset + n*4 + 0] = y;
-  Sprite_Data[offset + n*4 + 1] = tile;
-  Sprite_Data[offset + n*4 + 2] = attr;
-  Sprite_Data[offset + n*4 + 3] = x;
+  Sprite_Data[sprite_id*4 + 0] = y;
+  Sprite_Data[sprite_id*4 + 1] = tile;
+  Sprite_Data[sprite_id*4 + 2] = attr;
+  Sprite_Data[sprite_id*4 + 3] = x;
 }
 
 static inline void hide_sprite_tmp(int offset, int n) {
