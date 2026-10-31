@@ -579,10 +579,10 @@ void smb2j_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 void smb2j_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb2j_ProcFirebar
 
-u8 smb2j_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
+void smb2j_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
 #define DrawFirebar_Collision smb2j_DrawFirebar_Collision
 
-u8 smb2j_FirebarCollision(u8 param_1,u8 param_3,u8 param_4);
+void smb2j_FirebarCollision(u8 param_3,u8 param_4);
 #define FirebarCollision smb2j_FirebarCollision
 
 struct_r01r02r03 smb2j_GetFirebarPosition(u8 param_1,u8 param_2);

@@ -1658,7 +1658,7 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
     break;
   }
 
-  const u8 sproff = cond ? Blocks[BlockOffsetToggle].sprdata_offset : actor->sprdata_offset;
+  const u8 spridx = cond ? SPROFF_TO_SPRIDX(Blocks[BlockOffsetToggle].sprdata_offset) : SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   static const u8 tiles[24] = {
     0xff, 0xff, // dummy
@@ -1684,8 +1684,8 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
     actor->floateynum_y -= 1;
   }
 
-  draw_sprite(SPRITE_ID(sproff, 0), x + 0, y, tiles[ctrl * 2 + 0], 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 1), x + 8, y, tiles[ctrl * 2 + 1], 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, x + 0, y, tiles[ctrl * 2 + 0], 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, x + 8, y, tiles[ctrl * 2 + 1], 2, SPRITE_FLAGS_NONE);
 }
 
 
@@ -7464,7 +7464,7 @@ void ProcFirebar(struct SMB_actor *actor) {
   // but it does nothing. The results are unused.
   // This port omits it.
 
-  const u8 sproff = actor->sprdata_offset;
+  u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   // Inlined: DrawFirebar
 
@@ -7476,21 +7476,24 @@ void ProcFirebar(struct SMB_actor *actor) {
   const bool rotate_180 = frame >= 2;
   const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
 
-  draw_sprite(SPRITE_ID(sproff, 0), Enemy_Rel_XPos, Enemy_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx, Enemy_Rel_XPos, Enemy_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 
-  u8 bVar2 = FirebarCollision(sproff, Enemy_Rel_XPos, Enemy_Rel_YPos);
+  FirebarCollision(Enemy_Rel_XPos, Enemy_Rel_YPos);
+  spridx += 1;
 
   expect(actor_is_firebar(actor));
 
-  const u8 tmpred = actor_is_firebar_long(actor) ? 11 : 5;
+  const u8 firebar_length = actor_is_firebar_long(actor) ? 11 : 5;
 
-  for (int i = 0; i < tmpred; i++) {
-    struct_r01r02r03 sVar6;
-    sVar6 = GetFirebarPosition(tmp1, i);
-    bVar2 = DrawFirebar_Collision(sVar6.r01, sVar6.r02, sVar6.r03, bVar2);
+  for (int i = 0; i < firebar_length; i++) {
+    const struct_r01r02r03 sVar6 = GetFirebarPosition(tmp1, i);
+
+    DrawFirebar_Collision(sVar6.r01, sVar6.r02, sVar6.r03, spridx);
+
+    spridx += 1;
 
     if (i == 4) {
-      bVar2 = Actors[DuplicateObj_Offset].sprdata_offset;
+      spridx = SPROFF_TO_SPRIDX(Actors[DuplicateObj_Offset].sprdata_offset);
     }
   }
 
@@ -7501,8 +7504,10 @@ void ProcFirebar(struct SMB_actor *actor) {
 
 // SMB:cdbb
 // SM2MAIN:99f0
-// Signature: [r01, r02, r03, r06] -> [r06]
-u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, const u8 sproff) {
+void DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, const u8 spridx) {
+  // Original signature: [r01, r02, r03, r06] -> [r06]
+  // NES note: The original incremented r06 by 4 (repsents a sprite offset), which is moved to the caller.
+
   const u8 bVar1 = Enemy_Rel_XPos + ((param_4 & 1) != 0 ? param_2 : -param_2);
 
   u8 bVar3;
@@ -7525,20 +7530,21 @@ u8 DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, c
   const bool rotate_180 = frame >= 2;
   const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
 
-  draw_sprite(SPRITE_ID(sproff, 0), bVar1, bVar3, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, bVar1, bVar3, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 
-  return FirebarCollision(sproff, bVar1, bVar3);
+  FirebarCollision(bVar1, bVar3);
 }
 
 
 // SMB:ce08
 // SM2MAIN:9a3d
-// Signature: [Y, r06, r07] -> [r06]
-u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
+void FirebarCollision(const u8 param_3, const u8 param_4) {
+  // Original signature: [Y, r06, r07] -> [r06]
   // Note: DrawFirebar is done by the caller instead of here
+  // NES note: The original also incremented Y by 4 (repsents a sprite offset), which is moved to the caller.
 
   if ((StarInvincibleTimer != 0 && TimerControl != 0) || (Player.y < 0x100 || Player.y >= 0x200)) {
-    return param_1 + 4;
+    return;
   }
 
   static const u8 firebar_y_pos[3] = {0, 12, 24};
@@ -7569,8 +7575,6 @@ u8 FirebarCollision(const u8 param_1, const u8 param_3, const u8 param_4) {
       break;
     }
   }
-
-  return param_1 + 4;
 }
 
 
@@ -8030,14 +8034,14 @@ void ProcBowserFlame(struct SMB_actor *actor) {
   }
 
   const u8 sprite_flags = (FrameCounter & 2) != 0 ? SPRITE_FLAGS_FLIPVERT : SPRITE_FLAGS_NONE;
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos;
 
-  draw_sprite(SPRITE_ID(sproff, 0), x + 0, y, STILE_BOWSER_FLAME_0, 2,  sprite_flags);
-  draw_sprite(SPRITE_ID(sproff, 1), x + 8, y, STILE_BOWSER_FLAME_1, 2,  sprite_flags);
-  draw_sprite(SPRITE_ID(sproff, 2), x + 16, y, STILE_BOWSER_FLAME_2, 2, sprite_flags);
+  draw_sprite(spridx + 0, x + 0, y, STILE_BOWSER_FLAME_0, 2,  sprite_flags);
+  draw_sprite(spridx + 1, x + 8, y, STILE_BOWSER_FLAME_1, 2,  sprite_flags);
+  draw_sprite(spridx + 2, x + 16, y, STILE_BOWSER_FLAME_2, 2, sprite_flags);
 
   Enemy_Rel_XPos += 24;
 
@@ -8046,16 +8050,16 @@ void ProcBowserFlame(struct SMB_actor *actor) {
   const u8 bits = Enemy_OffscreenBits;
 
   if ((bits & 1) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 3);
   }
   if ((bits & 2) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 2));
+    hide_sprite(spridx + 2);
   }
   if ((bits & 4) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 1));
+    hide_sprite(spridx + 1);
   }
   if ((bits & 8) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 0));
+    hide_sprite(spridx + 0);
   }
 }
 
@@ -8079,8 +8083,7 @@ void RunFireworks(struct SMB_actor *actor) {
   RelativeEnemyPosition(actor);
   Fireball_Rel_YPos = Enemy_Rel_YPos;
   Fireball_Rel_XPos = Enemy_Rel_XPos;
-  DrawExplosion_Fireworks(actor->explosion_gfx_counter,
-                          actor->sprdata_offset);
+  DrawExplosion_Fireworks(actor->explosion_gfx_counter, SPROFF_TO_SPRIDX(actor->sprdata_offset));
 }
 
 
@@ -8251,15 +8254,15 @@ void EndAreaPoints(i32 amount) {
 void DrawStarFlag(const struct SMB_actor *actor) {
   RelativeEnemyPosition(actor);
 
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos;
 
-  draw_sprite(SPRITE_ID(sproff, 0), x + 8, y + 8, STILE_FLAG_BR, 2, SPRITE_FLAGS_DRAWBEHIND);
-  draw_sprite(SPRITE_ID(sproff, 1), x + 0, y + 8, STILE_FLAG_BL, 2, SPRITE_FLAGS_DRAWBEHIND);
-  draw_sprite(SPRITE_ID(sproff, 2), x + 8, y + 0, STILE_FLAG_TR, 2, SPRITE_FLAGS_DRAWBEHIND);
-  draw_sprite(SPRITE_ID(sproff, 3), x + 0, y + 0, STILE_FLAG_TL, 2, SPRITE_FLAGS_DRAWBEHIND);
+  draw_sprite(spridx + 0, x + 8, y + 8, STILE_FLAG_BR, 2, SPRITE_FLAGS_DRAWBEHIND);
+  draw_sprite(spridx + 1, x + 0, y + 8, STILE_FLAG_BL, 2, SPRITE_FLAGS_DRAWBEHIND);
+  draw_sprite(spridx + 2, x + 8, y + 0, STILE_FLAG_TR, 2, SPRITE_FLAGS_DRAWBEHIND);
+  draw_sprite(spridx + 3, x + 0, y + 0, STILE_FLAG_TL, 2, SPRITE_FLAGS_DRAWBEHIND);
 }
 
 
@@ -10574,7 +10577,7 @@ void MoveBoundBoxOffscreen(struct SMB_actor *actor) {
 void DrawVine(const u8 vineoff) {
   // vineoff is either 0 or 1
 
-  const u8 sproff = Actors[VineObjOffset[vineoff]].sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(Actors[VineObjOffset[vineoff]].sprdata_offset);
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = Enemy_Rel_YPos + (vineoff == 0 ? 0 : 0x30);
@@ -10591,13 +10594,13 @@ void DrawVine(const u8 vineoff) {
       tile = STILE_VINE_T;
     }
 
-    draw_sprite(SPRITE_ID(sproff, i), x, y, tile, 1, SPRITE_FLAGS_DRAWBEHIND | (even ? 0 : SPRITE_FLAGS_FLIPHORZ));
+    draw_sprite(spridx + i, x, y, tile, 1, SPRITE_FLAGS_DRAWBEHIND | (even ? 0 : SPRITE_FLAGS_FLIPHORZ));
   }
 
   for (int i = 0; i < 6; i++) {
     const u8 diff = VineStart_Y_Position - (ypos + i * 8);
     if (diff >= 100) {
-      hide_sprite(SPRITE_ID(sproff, i));
+      hide_sprite(spridx + i);
     }
   }
 }
@@ -10617,7 +10620,7 @@ void DrawHammer(struct SMB_misc *misc) {
   static const u8 tilenum2_lookup[4] = { STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED, STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED };
   // 1 3 0 2
 
-  const u8 sproff = misc->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(misc->sprdata_offset);
 
   u8 i;
   if ((TimerControl == 0) && ((misc->state & 0x7f) == 1)) {
@@ -10631,15 +10634,15 @@ void DrawHammer(struct SMB_misc *misc) {
 
   const bool rotate_180 = i >= 2;
 
-  draw_sprite(SPRITE_ID(sproff, 0), x, y, tilenum1_lookup[i], 3, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 1), x + xpos2_lookup[i], y + ypos2_lookup[i], tilenum2_lookup[i], 3, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, x, y, tilenum1_lookup[i], 3, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, x + xpos2_lookup[i], y + ypos2_lookup[i], tilenum2_lookup[i], 3, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 
   if ((Misc_OffscreenBits & 0xfc) != 0) {
     misc->state = 0;
 
     // Inlined: DumpTwoSpr
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 1));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 1);
   }
 }
 
@@ -10648,16 +10651,16 @@ void DrawHammer(struct SMB_misc *misc) {
 // SM2MAIN:b1f1
 // Signature: [X] -> []
 void FlagpoleGfxHandler(const struct SMB_actor *actor) {
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = (actor->y & 0xff);
   // NES note: There's a carry bug after adding 8 and 12 to Enemy_Rel_XPos
   const bool carry_bug = xpos >= 236 && xpos < 248;
 
-  draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0,             STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0,             STILE_FLAGPOLE_FLAG_SKULL,    1, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 2), xpos + 8, ypos + 8 + carry_bug, STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, xpos + 0, ypos + 0,             STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, xpos + 8, ypos + 0,             STILE_FLAGPOLE_FLAG_SKULL,    1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 2, xpos + 8, ypos + 8 + carry_bug, STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
 
   static const u8 score_tiles[][2] = {
     { STILE_SCORE_50,    STILE_SCORE_00 },        // 5000
@@ -10683,14 +10686,14 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
     const u8 xposN = xpos + 20;
     const u8 yposN = FlagpoleFNum_Y_f >> 8;
     const u8 palette = 1;
-    draw_sprite(SPRITE_ID(sproff, 3), xposN + 0, yposN, left_tileidx, palette, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 4), xposN + 8, yposN, right_tileidx, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 3, xposN + 0, yposN, left_tileidx, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 4, xposN + 8, yposN, right_tileidx, palette, SPRITE_FLAGS_NONE);
   }
 
   if ((Enemy_OffscreenBits & 0xe) != 0) {
     // The flag and score are only 5 sprites. The 6th one is unused.
     for (int i = 0; i < 6; i++) {
-      hide_sprite(SPRITE_ID(sproff, i));
+      hide_sprite(spridx + i);
     }
   }
 }
@@ -10700,7 +10703,7 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
 // SM2MAIN:b26e
 // Signature: [X] -> []
 void DrawLargePlatform(const struct SMB_actor *actor) {
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = (actor->y & 0xff);
@@ -10708,14 +10711,14 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
   const u8 tile = CloudTypeOverride ? STILE_BALL : STILE_PLATFORM;
 
   for (int i = 0; i < 6; i++) {
-    draw_sprite(SPRITE_ID(sproff, i), x + i * 8, y, tile, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + i, x + i * 8, y, tile, 2, SPRITE_FLAGS_NONE);
   }
 
   const u8 xoffscrbits = GetXOffscreenBits(actor->x);
 
   if (AreaType == AREA_CASTLE || SecondaryHardMode) {
-    hide_sprite(SPRITE_ID(sproff, 4));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 4);
+    hide_sprite(spridx + 5);
   }
 
   // NES version is unrolled. We rolled up the loop in this port
@@ -10723,14 +10726,14 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
     // 0x80, 0x40, 0x20, 0x10, 0x08, 0x04
     const u8 mask = 1 << (7-i);
     if (xoffscrbits & mask) {
-      hide_sprite(SPRITE_ID(sproff, i));
+      hide_sprite(spridx + i);
     }
   }
 
   if (Enemy_OffscreenBits & 0x80) {
     // Inlined: MoveSixSpritesOffscreen
     for (int i = 0; i < 6; i++) {
-      hide_sprite(SPRITE_ID(sproff, i));
+      hide_sprite(spridx + i);
     }
   }
 }
@@ -10742,15 +10745,15 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
 void JCoinGfxHandler(struct SMB_misc *misc) {
   static const u8 jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
 
-  const u8 sproff = misc->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(misc->sprdata_offset);
 
   if (misc->state < 2) {
     const u8 x = Misc_Rel_XPos;
     const u8 y = (misc->y & 0xff);
     const u8 tile = jumping_coin_tiles[(FrameCounter >> 1) & 3];
 
-    draw_sprite(SPRITE_ID(sproff, 0), x, y + 0, tile, 2, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 1), x, y + 8, tile, 2, SPRITE_FLAGS_FLIPVERT);
+    draw_sprite(spridx + 0, x, y + 0, tile, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, x, y + 8, tile, 2, SPRITE_FLAGS_FLIPVERT);
   } else {
     if ((FrameCounter & 1) == 0) {
       sub_low_wraparound(&misc->y, 1);
@@ -10759,8 +10762,8 @@ void JCoinGfxHandler(struct SMB_misc *misc) {
     const u8 x = Misc_Rel_XPos;
     const u8 y = (misc->y & 0xff);
 
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y, STILE_SCORE_20, 2, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y, STILE_SCORE_0, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 0, x + 0, y, STILE_SCORE_20, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, x + 8, y, STILE_SCORE_0, 2, SPRITE_FLAGS_NONE);
   }
 }
 
@@ -10771,7 +10774,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
   // Original signature: [] -> []
   // Note: This port accepts an argument. The original hard-coded Actors[5].
 
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos + 8;
@@ -10780,10 +10783,10 @@ void DrawPowerUp(struct SMB_actor *actor) {
   switch (actor->powerup_type) {
   case POWERUP_MUSHROOM: {
     const u8 palette = 2;
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
 
@@ -10795,10 +10798,10 @@ void DrawPowerUp(struct SMB_actor *actor) {
     const u8 palette = 1;
     const u8 palette_top = (FrameCounter >> 1) & 3;
 
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
     break;
   }
 
@@ -10808,29 +10811,29 @@ void DrawPowerUp(struct SMB_actor *actor) {
 
     const u8 palette = (FrameCounter >> 1) & 3;
 
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_STAR_T, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_STAR_T, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_STAR_B, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_STAR_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_STAR_T, palette, sprite_flags);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_STAR_T, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_STAR_B, palette, sprite_flags);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_STAR_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
     break;
   }
 
   case POWERUP_1UP: {
     const u8 palette = 1;
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
 
 #ifdef SMB2J_MODE
   case POWERUP_POISONSHROOM: {
     const u8 palette = 3;
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
 #endif
@@ -10840,7 +10843,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
 }
 
 
-static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
+static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 spridx,
                                          const u8 xpos, const u8 ypos,
                                          const u8 palette,
                                          const bool draw_behind,
@@ -10906,12 +10909,12 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 sproff,
   u8 sprite_flags_r_bottom_rows = sprite_flags_r;
   if (flip_bottom_rows) { sprite_flags_r_bottom_rows |= SPRITE_FLAGS_FLIPVERT; }
 
-  draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t0, palette, sprite_flags_l);
-  draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t1, palette, sprite_flags_r);
-  draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags_l_bottom_rows);
-  draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags_r_bottom_rows);
-  draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t4, palette, sprite_flags_l_bottom_rows);
-  draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t5, palette, sprite_flags_r_bottom_rows);
+  draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, sprite_flags_l);
+  draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, sprite_flags_r);
+  draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags_l_bottom_rows);
+  draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags_r_bottom_rows);
+  draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t4, palette, sprite_flags_l_bottom_rows);
+  draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t5, palette, sprite_flags_r_bottom_rows);
 }
 
 
@@ -11013,7 +11016,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   const u8 xpos = Enemy_Rel_XPos;
   u8 ypos = (actor->y & 0xff);
 
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
   const u8 interval_timer = actor->interval_timer;
   const u8 enemy_state = actor_state_get_raw(actor);
   const u8 st = enemy_state & 0x1f;
@@ -11068,28 +11071,28 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     if (flip_vert) { sprite_flags |= SPRITE_FLAGS_FLIPVERT; }
 
     if (!flip_vert) {
-      draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t0, palette, sprite_flags);
-      draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t1, palette, sprite_flags);
+      draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, sprite_flags);
+      draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, sprite_flags);
 
       if (FrenzyEnemyTimer < 16) {
-        draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
-        draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_FLIPHORZ);
+        draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
+        draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_FLIPHORZ);
       } else {
-        draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags);
-        draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags);
+        draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags);
+        draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags);
       }
 
-      draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t5, palette, SPRITE_FLAGS_FLIPHORZ);
+      draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t5, palette, SPRITE_FLAGS_FLIPHORZ);
     } else {
-      draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t4, palette, SPRITE_FLAGS_FLIPVERT);
-      draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t5, palette, SPRITE_FLAGS_FLIP180);
+      draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t4, palette, SPRITE_FLAGS_FLIPVERT);
+      draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t5, palette, SPRITE_FLAGS_FLIP180);
 
-      draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags);
-      draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags);
+      draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, sprite_flags);
+      draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, sprite_flags);
 
-      draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t0, palette, sprite_flags);
-      draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t1, palette, sprite_flags);
+      draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t0, palette, sprite_flags);
+      draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t1, palette, sprite_flags);
     }
     break;
   }
@@ -11126,14 +11129,14 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       u8 t4 = EnemyGraphicsTable[tableoff + 5];
       u8 t5 = EnemyGraphicsTable[tableoff + 4];
 
-      draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_FLIP180);
-      draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_FLIP180);
-      draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t5, palette, SPRITE_FLAGS_FLIP180);
+      draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_FLIP180);
+      draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_FLIP180);
+      draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t5, palette, SPRITE_FLAGS_FLIP180);
     } else {
-      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+      draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     }
 
     break;
@@ -11174,7 +11177,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
   }
@@ -11205,7 +11208,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_bottom_rows = st == ACTOR_STATE_STOMPED;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
 #endif
@@ -11241,7 +11244,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
 
@@ -11267,7 +11270,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_bottom_rows = enemy_state != ACTOR_STATE_NORMAL && enemy_state != ACTOR_STATE_FALLING;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
 
@@ -11294,7 +11297,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     }
 
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_CHEEPCHEEP_GRAY:
@@ -11318,7 +11321,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BLOOBER:
@@ -11339,7 +11342,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     mirror_horz = true;
 
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BULLET_BILL_CANNON:
@@ -11355,7 +11358,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_vert = false;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_BULLET_BILL:
@@ -11368,7 +11371,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_vert = false;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_PODOBOO:
@@ -11384,7 +11387,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       flip_vert = true;
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_JUMPSPRING: {
@@ -11418,7 +11421,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_bottom_rows = true;
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
   }
@@ -11438,14 +11441,14 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     if (WorldNumber < 7) {
       tableoff = TOFF_MUSHROOM_RETAINER;
       mirror_horz = true;
-      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+      draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     } else {
       tableoff = TOFF_PRINCESS_OR_DOOR;
 
       // In SMB2J, it's a door, which has mirrored tiles
 #ifdef SMB2J_MODE
       mirror_horz = true;
-      draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+      draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 #endif
 
 #ifdef SMB1_MODE
@@ -11459,12 +11462,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       // Only for world 8. For worlds 9 and greater (in glitched levels), the last sprite is not flipped
       const u8 last_sprite_flags = WorldNumber == 7 ? SPRITE_FLAGS_FLIPHORZ : SPRITE_FLAGS_NONE;
 
-      draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
-      draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t5, palette, last_sprite_flags);
+      draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t4, palette, SPRITE_FLAGS_NONE);
+      draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t5, palette, last_sprite_flags);
 #endif
     }
 
@@ -11501,7 +11504,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_GREEN_PARATROOPA:
@@ -11529,7 +11532,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   case A_UNK_0x13:
@@ -11557,7 +11560,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
     }
 
-    draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+    draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
     break;
 
   default:
@@ -11582,7 +11585,7 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
   u8 ypos = (actor->y & 0xff);
 
   // sproff @ $eb
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const bool is_defeated = actor_state_is_defeated(actor);
 
@@ -11616,7 +11619,7 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
 
   const bool flip_bottom_rows = false;
 
-  draw_enemy_object_2x3(tableoff, sproff, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+  draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
   SprObjectOffscrChk(actor);
 }
@@ -11628,38 +11631,38 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
 void SprObjectOffscrChk(struct SMB_actor *actor) {
   const u8 original_bits = Enemy_OffscreenBits;
 
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   if ((original_bits & 4) != 0) {
     // Inlined: MoveESprColOffscreen
-    hide_sprite(SPRITE_ID(sproff, 1));
-    hide_sprite(SPRITE_ID(sproff, 3));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 1);
+    hide_sprite(spridx + 3);
+    hide_sprite(spridx + 5);
   }
 
   if ((original_bits & 8) != 0) {
     // Inlined: MoveESprColOffscreen
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 2));
-    hide_sprite(SPRITE_ID(sproff, 4));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 2);
+    hide_sprite(spridx + 4);
   }
 
   if ((original_bits & 0x20) != 0) {
     // Inlined: MoveESprRowOffscreen
-    hide_sprite(SPRITE_ID(sproff, 4));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 4);
+    hide_sprite(spridx + 5);
   }
 
   if ((original_bits & 0x40) != 0) {
     // Inlined: MoveESprRowOffscreen
-    hide_sprite(SPRITE_ID(sproff, 2));
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 2);
+    hide_sprite(spridx + 3);
   }
 
   if ((original_bits & 0x80) != 0) {
     // Inlined: MoveESprRowOffscreen
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 1));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 1);
 
     if (!actor_is(actor, A_PODOBOO) && ((actor->y >> 8) == 2)) {
       EraseEnemyObject(actor);
@@ -11672,17 +11675,17 @@ void SprObjectOffscrChk(struct SMB_actor *actor) {
 // SM2MAIN:b8ac
 // Signature: [X] -> []
 void DrawBlock(const struct SMB_block *block) {
-  const u8 sproff = block->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(block->sprdata_offset);
 
   const u8 x = Block_Rel_XPos;
   const u8 y = Block_Rel_YPos;
 
   if (block->metatile == MT_BLOCK_EMPTY) {
     const u8 palette = (AreaType != AREA_GROUND) ? 1 : 3;
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIPHORZ);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIPVERT);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIP180);
+    draw_sprite(spridx + 0, x + 0, y + 0, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, x + 8, y + 0, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 2, x + 0, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIPVERT);
+    draw_sprite(spridx + 3, x + 8, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIP180);
   } else {
     u8 t0 = STILE_BRICK_T;
     u8 t1 = STILE_BRICK_T;
@@ -11695,21 +11698,21 @@ void DrawBlock(const struct SMB_block *block) {
     }
 
     const u8 palette = 3;
-    draw_sprite(SPRITE_ID(sproff, 0), x + 0, y + 0, t0, palette, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 1), x + 8, y + 0, t1, palette, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 2), x + 0, y + 8, t2, palette, SPRITE_FLAGS_NONE);
-    draw_sprite(SPRITE_ID(sproff, 3), x + 8, y + 8, t3, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 0, x + 0, y + 0, t0, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, x + 8, y + 0, t1, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 2, x + 0, y + 8, t2, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 3, x + 8, y + 8, t3, palette, SPRITE_FLAGS_NONE);
   }
 
   if ((Block_OffscreenBits & 4) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 1));
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 1);
+    hide_sprite(spridx + 3);
   }
 
   // Inlined: ChkLeftCo
   if ((Block_OffscreenBits & 8) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 2));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 2);
   }
 }
 
@@ -11736,7 +11739,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
   if (flip_horz) { sprite_flags |= SPRITE_FLAGS_FLIPHORZ; }
   if (flip_vert) { sprite_flags |= SPRITE_FLAGS_FLIPVERT; }
 
-  const u8 sproff = block->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(block->sprdata_offset);
 
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
@@ -11756,27 +11759,27 @@ void DrawBrickChunks(const struct SMB_block *block) {
   const u8 y1 = Block_Rel_YPos;
   const u8 y2 = Block_Rel_YPos_2;
 
-  draw_sprite(SPRITE_ID(sproff, 0), spr_x0, y1, tile, palette, sprite_flags);
-  draw_sprite(SPRITE_ID(sproff, 1), spr_x1, y1, tile, palette, sprite_flags);
-  draw_sprite(SPRITE_ID(sproff, 2), spr_x2, y2, tile, palette, sprite_flags);
-  draw_sprite(SPRITE_ID(sproff, 3), spr_x3, y2, tile, palette, sprite_flags);
+  draw_sprite(spridx + 0, spr_x0, y1, tile, palette, sprite_flags);
+  draw_sprite(spridx + 1, spr_x1, y1, tile, palette, sprite_flags);
+  draw_sprite(spridx + 2, spr_x2, y2, tile, palette, sprite_flags);
+  draw_sprite(spridx + 3, spr_x3, y2, tile, palette, sprite_flags);
 
   // Inlined: ChkLeftCo
   if ((Block_OffscreenBits & 8) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 2));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 2);
   }
 
   if ((Block_OffscreenBits & 0x80) != 0) {
     // Inlined: DumpTwoSpr
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 1));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 1);
   }
 
   if (((i8)b < 0) && (spr_x1 <= spr_x0)) {
     // Sprites +1 and +3 are offscreen
-    hide_sprite(SPRITE_ID(sproff, 1));
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 1);
+    hide_sprite(spridx + 3);
   }
 }
 
@@ -11785,7 +11788,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
 // SM2MAIN:b9b9
 // Signature: [X] -> []
 void DrawFireball(const struct SMB_fireball *fireball) {
-  const u8 sproff = fireball->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(fireball->sprdata_offset);
 
   // Inlined: DrawFirebar
 
@@ -11797,7 +11800,7 @@ void DrawFireball(const struct SMB_fireball *fireball) {
   const bool rotate_180 = frame >= 2;
   const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
 
-  draw_sprite(SPRITE_ID(sproff, 0), Fireball_Rel_XPos, Fireball_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, Fireball_Rel_XPos, Fireball_Rel_YPos, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 }
 
 
@@ -11809,7 +11812,7 @@ void DrawExplosion_Fireball(struct SMB_fireball *fireball) {
   fireball->state += 1;
   bVar1 = (bVar1 >> 1) & 7;
   if (bVar1 < 3) {
-    DrawExplosion_Fireworks(bVar1, fireball->sprdata_explosion_offset);
+    DrawExplosion_Fireworks(bVar1, SPROFF_TO_SPRIDX(fireball->sprdata_explosion_offset));
   } else {
     fireball->state = 0;
   }
@@ -11818,8 +11821,8 @@ void DrawExplosion_Fireball(struct SMB_fireball *fireball) {
 
 // SMB:ed17
 // SM2MAIN:b9f2
-// Signature: [A, Y] -> []
-void DrawExplosion_Fireworks(const u8 param_1, const u8 sproff) {
+void DrawExplosion_Fireworks(const u8 param_1, const u8 spridx) {
+  // Original signature: [A, Y] -> []
   expect(param_1 < 3);
 
   static const u8 tiles[3] = { STILE_EXPLOSION_0, STILE_EXPLOSION_1, STILE_EXPLOSION_2 };
@@ -11827,10 +11830,10 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 sproff) {
   const u8 x = Fireball_Rel_XPos;
   const u8 y = Fireball_Rel_YPos;
 
-  draw_sprite(SPRITE_ID(sproff, 0), x - 4, y - 4, tiles[param_1], 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 1), x - 4, y + 4, tiles[param_1], 2, SPRITE_FLAGS_FLIPVERT);
-  draw_sprite(SPRITE_ID(sproff, 2), x + 4, y - 4, tiles[param_1], 2, SPRITE_FLAGS_FLIPHORZ);
-  draw_sprite(SPRITE_ID(sproff, 3), x + 4, y + 4, tiles[param_1], 2, SPRITE_FLAGS_FLIP180);
+  draw_sprite(spridx + 0, x - 4, y - 4, tiles[param_1], 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, x - 4, y + 4, tiles[param_1], 2, SPRITE_FLAGS_FLIPVERT);
+  draw_sprite(spridx + 2, x + 4, y - 4, tiles[param_1], 2, SPRITE_FLAGS_FLIPHORZ);
+  draw_sprite(spridx + 3, x + 4, y + 4, tiles[param_1], 2, SPRITE_FLAGS_FLIP180);
 }
 
 
@@ -11838,42 +11841,42 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 sproff) {
 // SM2MAIN:ba41
 // Signature: [X] -> []
 void DrawSmallPlatform(const struct SMB_actor *actor) {
-  const u8 sproff = actor->sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y1 = (actor->y & 0xff);
   const u8 y2 = y1 + 0x80;
 
-  draw_sprite(SPRITE_ID(sproff, 0), x + 0,  y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 1), x + 8,  y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 2), x + 16, y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 3), x + 0,  y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 4), x + 8,  y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-  draw_sprite(SPRITE_ID(sproff, 5), x + 16, y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, x + 0,  y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, x + 8,  y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 2, x + 16, y1, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 3, x + 0,  y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 4, x + 8,  y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 5, x + 16, y2, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
 
   if (y1 < 0x20) {
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 1));
-    hide_sprite(SPRITE_ID(sproff, 2));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 1);
+    hide_sprite(spridx + 2);
   }
 
   if (y2 < 0x20) {
-    hide_sprite(SPRITE_ID(sproff, 3));
-    hide_sprite(SPRITE_ID(sproff, 4));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 3);
+    hide_sprite(spridx + 4);
+    hide_sprite(spridx + 5);
   }
 
   if ((Enemy_OffscreenBits & 8) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 3);
   }
   if ((Enemy_OffscreenBits & 4) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 1));
-    hide_sprite(SPRITE_ID(sproff, 4));
+    hide_sprite(spridx + 1);
+    hide_sprite(spridx + 4);
   }
   if ((Enemy_OffscreenBits & 2) != 0) {
-    hide_sprite(SPRITE_ID(sproff, 2));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 2);
+    hide_sprite(spridx + 5);
   }
 }
 
@@ -11883,13 +11886,13 @@ void DrawSmallPlatform(const struct SMB_actor *actor) {
 // Signature: [X] -> []
 void DrawBubble(const struct SMB_bubble *bubble) {
   if ((Player.y >= 0x100 && Player.y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
-    const u8 sproff = bubble->sprdata_offset;
-    draw_sprite(SPRITE_ID(sproff, 0), Bubble_Rel_XPos, Bubble_Rel_YPos, STILE_BUBBLE, 2, SPRITE_FLAGS_NONE);
+    const u8 spridx = SPROFF_TO_SPRIDX(bubble->sprdata_offset);
+    draw_sprite(spridx + 0, Bubble_Rel_XPos, Bubble_Rel_YPos, STILE_BUBBLE, 2, SPRITE_FLAGS_NONE);
   }
 }
 
 
-static void draw_player(const u8 sproff, u8 frame, const u8 xpos, const u8 ypos, const bool facing_left, const bool facing_right, const bool draw_behind, const u8 palette, const bool throw_fireball, const bool moving, const bool swimming_tile_change) {
+static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos, const bool facing_left, const bool facing_right, const bool draw_behind, const u8 palette, const bool throw_fireball, const bool moving, const bool swimming_tile_change) {
   // Inlined: DrawPlayerLoop
 
   // From PlayerGraphicsTable
@@ -12027,14 +12030,14 @@ static void draw_player(const u8 sproff, u8 frame, const u8 xpos, const u8 ypos,
     f7 = df | SPRITE_FLAGS_FLIPHORZ;
   }
 
-  draw_sprite(SPRITE_ID(sproff, 0), xpos + 0, ypos + 0 * 8, t0, palette, f0);
-  draw_sprite(SPRITE_ID(sproff, 1), xpos + 8, ypos + 0 * 8, t1, palette, f1);
-  draw_sprite(SPRITE_ID(sproff, 2), xpos + 0, ypos + 1 * 8, t2, palette, f2);
-  draw_sprite(SPRITE_ID(sproff, 3), xpos + 8, ypos + 1 * 8, t3, palette, f3);
-  draw_sprite(SPRITE_ID(sproff, 4), xpos + 0, ypos + 2 * 8, t4, palette, f4);
-  draw_sprite(SPRITE_ID(sproff, 5), xpos + 8, ypos + 2 * 8, t5, palette, f5);
-  draw_sprite(SPRITE_ID(sproff, 6), xpos + 0, ypos + 3 * 8, t6, palette, f6);
-  draw_sprite(SPRITE_ID(sproff, 7), xpos + 8, ypos + 3 * 8, t7, palette, f7);
+  draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, f0);
+  draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, f1);
+  draw_sprite(spridx + 2, xpos + 0, ypos + 1 * 8, t2, palette, f2);
+  draw_sprite(spridx + 3, xpos + 8, ypos + 1 * 8, t3, palette, f3);
+  draw_sprite(spridx + 4, xpos + 0, ypos + 2 * 8, t4, palette, f4);
+  draw_sprite(spridx + 5, xpos + 8, ypos + 2 * 8, t5, palette, f5);
+  draw_sprite(spridx + 6, xpos + 0, ypos + 3 * 8, t6, palette, f6);
+  draw_sprite(spridx + 7, xpos + 8, ypos + 3 * 8, t7, palette, f7);
 }
 
 
@@ -12208,7 +12211,7 @@ void PlayerGfxHandler(void) {
   // It's useful to assume this to simplify the code.
   expect_weak((GameEngineSubroutine == GR_UNK_11) == (frame == PLAYERFRAME_DEAD));
 
-  const u8 sproff = Player.sprdata_offset;
+  const u8 spridx = SPROFF_TO_SPRIDX(Player.sprdata_offset);
   const u8 x = Player_Rel_XPos;
   const u8 y = Player_Rel_YPos;
   const bool draw_behind = Player.sprite_draw_behind;
@@ -12245,26 +12248,26 @@ void PlayerGfxHandler(void) {
     }
   }
 
-  draw_player(sproff, frame, x, y, facing_left, facing_right, draw_behind, palette, throw_fireball, moving, swimming_tile_change);
+  draw_player(spridx, frame, x, y, facing_left, facing_right, draw_behind, palette, throw_fireball, moving, swimming_tile_change);
 
   if (Player_OffscreenBits & 0x80) {
-    hide_sprite(SPRITE_ID(sproff, 0));
-    hide_sprite(SPRITE_ID(sproff, 1));
+    hide_sprite(spridx + 0);
+    hide_sprite(spridx + 1);
   }
 
   if (Player_OffscreenBits & 0x40) {
-    hide_sprite(SPRITE_ID(sproff, 2));
-    hide_sprite(SPRITE_ID(sproff, 3));
+    hide_sprite(spridx + 2);
+    hide_sprite(spridx + 3);
   }
 
   if (Player_OffscreenBits & 0x20) {
-    hide_sprite(SPRITE_ID(sproff, 4));
-    hide_sprite(SPRITE_ID(sproff, 5));
+    hide_sprite(spridx + 4);
+    hide_sprite(spridx + 5);
   }
 
   if (Player_OffscreenBits & 0x10) {
-    hide_sprite(SPRITE_ID(sproff, 6));
-    hide_sprite(SPRITE_ID(sproff, 7));
+    hide_sprite(spridx + 6);
+    hide_sprite(spridx + 7);
   }
 }
 
@@ -12282,7 +12285,7 @@ void DrawPlayer_Intermediate(void) {
   const u8 palette = 0;
   const u8 xpos = 0x60;
 
-  draw_player(4, PLAYERFRAME_SMALL_STAND, xpos, ypos, facing_left, facing_right, draw_behind, palette, false, false, false);
+  draw_player(1, PLAYERFRAME_SMALL_STAND, xpos, ypos, facing_left, facing_right, draw_behind, palette, false, false, false);
 
   // NES note: the original did a strange sprite attribute access for the 10th sprite - which doesn't even belong to the player.
 }

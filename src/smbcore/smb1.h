@@ -583,10 +583,10 @@ void smb1_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 void smb1_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb1_ProcFirebar
 
-u8 smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
+void smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
 #define DrawFirebar_Collision smb1_DrawFirebar_Collision
 
-u8 smb1_FirebarCollision(u8 param_1,u8 param_3,u8 param_4);
+void smb1_FirebarCollision(u8 param_3,u8 param_4);
 #define FirebarCollision smb1_FirebarCollision
 
 struct_r01r02r03 smb1_GetFirebarPosition(u8 param_1,u8 param_2);

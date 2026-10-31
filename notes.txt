@@ -353,3 +353,30 @@ I'll do a Coccinelle patch, with placeholder SPRITE_ID and SPRITE_FLAGS helpers.
 - draw_sprite_tmp(offset, n, x, y, tile, palette, draw_behind, flip_horz, flip_vert);
 + draw_sprite(SPRITE_ID(offset, n), x, y, tile, palette, SPRITE_FLAGS(draw_behind, flip_horz, flip_vert));
 
+
+Replacing sproff occurrences with spridx, which is just sproff / 4.
+
+```
+@@
+expression a,b,c,d,e;
+@@
+
+- const u8 sproff = a;
++ const u8 spridx = SPROFF_TO_SPRIDX(a);
+
+@@
+expression a;
+@@
+- SPRITE_ID(sproff, a)
++ spridx + a
+```
+
+Functions that take sproff as a parameter:
+- DrawExplosion_Fireworks
+- DrawFirebar_Collision
+- FirebarCollision
+  - doesn't draw sprites, but returns another sproff
+- draw_enemy_object_2x3
+- draw_player
+
+
