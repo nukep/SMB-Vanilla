@@ -13,6 +13,12 @@ static inline int SPRITE_ID(u8 offset, u8 n) {
   return offset/4 + n;
 }
 
+static inline int SPROFF_TO_SPRIDX(u8 offset) {
+  expect(offset % 4 == 0);
+
+  return offset/4;
+}
+
 enum SMB_sprite_flags {
   SPRITE_FLAGS_NONE = 0,
   SPRITE_FLAGS_DRAWBEHIND = 1,
@@ -34,8 +40,8 @@ static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette,
   Sprite_Data[sprite_id*4 + 3] = x;
 }
 
-static inline void hide_sprite_tmp(int offset, int n) {
-  Sprite_Data[offset + n*4 + 0] = SPRITE_Y_OFFSCREEN;
+static inline void hide_sprite(int sprite_id) {
+  Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
 }
 
 

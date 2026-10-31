@@ -804,7 +804,7 @@ void GameOverMenu(void) {
     const u8 x = 72;
     const u8 y = ContinueMenuSelect == 0 ? 119 : 143;
 
-    draw_sprite(SPRITE_ID(0, 0), x, y, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(0, x, y, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
     return;
   }
 
@@ -974,14 +974,15 @@ void SimulateWind(void) {
     LeavesYPos[i] += adder;
   }
 
-  u8 sproff = Actor_sprdata_offset_extra;
+  const u8 spridx1 = SPROFF_TO_SPRIDX(Actor_sprdata_offset_extra);
+  const u8 spridx2 = SPROFF_TO_SPRIDX(Alt_SprDataOffset(0));
 
-  for (int i = 0; i < 12; i++) {
-    draw_sprite(SPRITE_ID(sproff, 0), LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
-    sproff += 4;
-    if (i+1 == 6) {
-      sproff = Alt_SprDataOffset(0);
-    }
+  for (int i = 0; i < 6; i++) {
+    draw_sprite(spridx1 + i, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
+  }
+
+  for (int i = 6; i < 12; i++) {
+    draw_sprite(spridx2 + i - 6, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
   }
 }
 
