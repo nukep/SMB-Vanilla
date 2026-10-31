@@ -561,23 +561,23 @@ static void clear_extra1(void) {
     SprShuffleAmt[i] = 0;
   }
 
-  Player.sprdata_offset = 0;
+  Player.sprite_index = 0;
   for (int i = 0; i < 6; i++) {
-    Actors[i].sprdata_offset = 0;
+    Actors[i].sprite_index = 0;
   }
-  Actor_sprdata_offset_extra = 0;
+  Actor_sprite_index_extra = 0;
   for (int i = 0; i < 2; i++) {
-    Blocks[i].sprdata_offset = 0;
+    Blocks[i].sprite_index = 0;
   }
   for (int i = 0; i < 3; i++) {
-    Bubbles[i].sprdata_offset = 0;
+    Bubbles[i].sprite_index = 0;
   }
   for (int i = 0; i < 2; i++) {
-    Fireballs[i].sprdata_offset = 0;
-    Fireballs[i].sprdata_explosion_offset = 0;
+    Fireballs[i].sprite_index = 0;
+    Fireballs[i].sprite_explosion_index = 0;
   }
   for (int i = 0; i < 9; i++) {
-    Miscs[i].sprdata_offset = 0;
+    Miscs[i].sprite_index = 0;
   }
 
   SavedJoypadBits1 = 0;
@@ -1280,10 +1280,10 @@ void PauseRoutine(void) {
 }
 
 static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
-  if (*offset >= 10*4) {
+  if (*offset >= 10) {
     int new_offset = (int)*offset + (int)amount;
-    if (new_offset >= 256) {
-      new_offset = (new_offset % 256) + 40;
+    if (new_offset >= 64) {
+      new_offset = (new_offset % 64) + 10;
     }
     *offset = (u8)new_offset;
   }
@@ -1294,25 +1294,25 @@ static inline void sprite_shuffler_helper(u8 *offset, u8 amount) {
 // Signature: [] -> []
 void SpriteShuffler(void) {
   const u8 amount = SprShuffleAmt[SprShuffleAmtOffset];
-  sprite_shuffler_helper(&Player.sprdata_offset, amount);
+  sprite_shuffler_helper(&Player.sprite_index, amount);
   for (int i = 0; i < 6; i++) {
-    sprite_shuffler_helper(&Actors[i].sprdata_offset, amount);
+    sprite_shuffler_helper(&Actors[i].sprite_index, amount);
   }
 
-  sprite_shuffler_helper(&Actor_sprdata_offset_extra, amount);
+  sprite_shuffler_helper(&Actor_sprite_index_extra, amount);
 
   for (int i = 0; i < 2; i++) {
-    sprite_shuffler_helper(&Blocks[i].sprdata_offset, amount);
+    sprite_shuffler_helper(&Blocks[i].sprite_index, amount);
   }
   for (int i = 0; i < 3; i++) {
-    sprite_shuffler_helper(&Bubbles[i].sprdata_offset, amount);
+    sprite_shuffler_helper(&Bubbles[i].sprite_index, amount);
   }
   for (int i = 0; i < 2; i++) {
-    sprite_shuffler_helper(&Fireballs[i].sprdata_offset, amount);
-    sprite_shuffler_helper(&Fireballs[i].sprdata_explosion_offset, amount);
+    sprite_shuffler_helper(&Fireballs[i].sprite_index, amount);
+    sprite_shuffler_helper(&Fireballs[i].sprite_explosion_index, amount);
   }
   for (int i = 0; i < 9; i++) {
-    sprite_shuffler_helper(&Miscs[i].sprdata_offset, amount);
+    sprite_shuffler_helper(&Miscs[i].sprite_index, amount);
   }
 
   SprShuffleAmtOffset += 1;
@@ -1320,17 +1320,17 @@ void SpriteShuffler(void) {
     SprShuffleAmtOffset = 0;
   }
 
-  Miscs[0].sprdata_offset = Actors[4].sprdata_offset;
-  Miscs[1].sprdata_offset = Actors[4].sprdata_offset + 8;
-  Miscs[2].sprdata_offset = Actors[4].sprdata_offset + 16;
+  Miscs[0].sprite_index = Actors[4].sprite_index + 0;
+  Miscs[1].sprite_index = Actors[4].sprite_index + 2;
+  Miscs[2].sprite_index = Actors[4].sprite_index + 4;
 
-  Miscs[3].sprdata_offset = Actors[5].sprdata_offset;
-  Miscs[4].sprdata_offset = Actors[5].sprdata_offset + 8;
-  Miscs[5].sprdata_offset = Actors[5].sprdata_offset + 16;
+  Miscs[3].sprite_index = Actors[5].sprite_index;
+  Miscs[4].sprite_index = Actors[5].sprite_index + 2;
+  Miscs[5].sprite_index = Actors[5].sprite_index + 4;
 
-  Miscs[6].sprdata_offset = Actor_sprdata_offset_extra;
-  Miscs[7].sprdata_offset = Actor_sprdata_offset_extra + 8;
-  Miscs[8].sprdata_offset = Actor_sprdata_offset_extra + 16;
+  Miscs[6].sprite_index = Actor_sprite_index_extra;
+  Miscs[7].sprite_index = Actor_sprite_index_extra + 2;
+  Miscs[8].sprite_index = Actor_sprite_index_extra + 4;
 }
 
 
@@ -1658,7 +1658,7 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
     break;
   }
 
-  const u8 spridx = cond ? SPROFF_TO_SPRIDX(Blocks[BlockOffsetToggle].sprdata_offset) : SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = cond ? Blocks[BlockOffsetToggle].sprite_index : actor->sprite_index;
 
   static const u8 tiles[24] = {
     0xff, 0xff, // dummy
@@ -2369,30 +2369,32 @@ void SecondaryGameSetup(void) {
   BalPlatformAlignment = -1;
   NameTableSelect = (ScreenLeft & 0x100) ? 1 : 0;
   GetAreaMusic();
-  SprShuffleAmt[2] = 0x38;
-  SprShuffleAmt[1] = 0x48;
-  SprShuffleAmt[0] = 0x58;
 
-  Player.sprdata_offset = 1*4;
+  // Note: divided by 4 from the original
+  SprShuffleAmt[2] = 14;
+  SprShuffleAmt[1] = 18;
+  SprShuffleAmt[0] = 22;
+
+  Player.sprite_index = 1;
   for (int i = 0; i < 6; i++) {
     // 12 18 24 30 36 42
-    Actors[i].sprdata_offset = (2*6 + i*6)*4;
+    Actors[i].sprite_index = 2*6 + i*6;
   }
 
-  Actor_sprdata_offset_extra = 48*4;
+  Actor_sprite_index_extra = 48;
 
-  Blocks[0].sprdata_offset = 54*4;
-  Blocks[1].sprdata_offset = 58*4;
+  Blocks[0].sprite_index = 54;
+  Blocks[1].sprite_index = 58;
 
-  Bubbles[0].sprdata_offset = 9*4;
-  Bubbles[1].sprdata_offset = 62*4;
-  Bubbles[2].sprdata_offset = 63*4;
+  Bubbles[0].sprite_index = 9;
+  Bubbles[1].sprite_index = 62;
+  Bubbles[2].sprite_index = 63;
 
-  Fireballs[0].sprdata_offset = 10*4;
-  Fireballs[1].sprdata_offset = 11*4;
-  // Shares same offsets as Blocks[0] and Blocks[1]
-  Fireballs[0].sprdata_explosion_offset = 54*4;
-  Fireballs[1].sprdata_explosion_offset = 58*4;
+  Fireballs[0].sprite_index = 10;
+  Fireballs[1].sprite_index = 11;
+  // Shares same indices as Blocks[0] and Blocks[1]
+  Fireballs[0].sprite_explosion_index = 54;
+  Fireballs[1].sprite_explosion_index = 58;
 
 #ifdef SMB1_MODE
   draw_sprite(0, 88, 24, STILE_SPRITE0TEST, 3, SPRITE_FLAGS_DRAWBEHIND);
@@ -7464,7 +7466,7 @@ void ProcFirebar(struct SMB_actor *actor) {
   // but it does nothing. The results are unused.
   // This port omits it.
 
-  u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  u8 spridx = actor->sprite_index;
 
   // Inlined: DrawFirebar
 
@@ -7493,7 +7495,7 @@ void ProcFirebar(struct SMB_actor *actor) {
     spridx += 1;
 
     if (i == 4) {
-      spridx = SPROFF_TO_SPRIDX(Actors[DuplicateObj_Offset].sprdata_offset);
+      spridx = Actors[DuplicateObj_Offset].sprite_index;
     }
   }
 
@@ -8034,7 +8036,7 @@ void ProcBowserFlame(struct SMB_actor *actor) {
   }
 
   const u8 sprite_flags = (FrameCounter & 2) != 0 ? SPRITE_FLAGS_FLIPVERT : SPRITE_FLAGS_NONE;
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos;
@@ -8083,7 +8085,7 @@ void RunFireworks(struct SMB_actor *actor) {
   RelativeEnemyPosition(actor);
   Fireball_Rel_YPos = Enemy_Rel_YPos;
   Fireball_Rel_XPos = Enemy_Rel_XPos;
-  DrawExplosion_Fireworks(actor->explosion_gfx_counter, SPROFF_TO_SPRIDX(actor->sprdata_offset));
+  DrawExplosion_Fireworks(actor->explosion_gfx_counter, actor->sprite_index);
 }
 
 
@@ -8254,7 +8256,7 @@ void EndAreaPoints(i32 amount) {
 void DrawStarFlag(const struct SMB_actor *actor) {
   RelativeEnemyPosition(actor);
 
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos;
@@ -10577,7 +10579,7 @@ void MoveBoundBoxOffscreen(struct SMB_actor *actor) {
 void DrawVine(const u8 vineoff) {
   // vineoff is either 0 or 1
 
-  const u8 spridx = SPROFF_TO_SPRIDX(Actors[VineObjOffset[vineoff]].sprdata_offset);
+  const u8 spridx = Actors[VineObjOffset[vineoff]].sprite_index;
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = Enemy_Rel_YPos + (vineoff == 0 ? 0 : 0x30);
@@ -10620,7 +10622,7 @@ void DrawHammer(struct SMB_misc *misc) {
   static const u8 tilenum2_lookup[4] = { STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED, STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED };
   // 1 3 0 2
 
-  const u8 spridx = SPROFF_TO_SPRIDX(misc->sprdata_offset);
+  const u8 spridx = misc->sprite_index;
 
   u8 i;
   if ((TimerControl == 0) && ((misc->state & 0x7f) == 1)) {
@@ -10651,7 +10653,7 @@ void DrawHammer(struct SMB_misc *misc) {
 // SM2MAIN:b1f1
 // Signature: [X] -> []
 void FlagpoleGfxHandler(const struct SMB_actor *actor) {
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 xpos = Enemy_Rel_XPos;
   const u8 ypos = (actor->y & 0xff);
@@ -10703,7 +10705,7 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
 // SM2MAIN:b26e
 // Signature: [X] -> []
 void DrawLargePlatform(const struct SMB_actor *actor) {
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = (actor->y & 0xff);
@@ -10745,7 +10747,7 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
 void JCoinGfxHandler(struct SMB_misc *misc) {
   static const u8 jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
 
-  const u8 spridx = SPROFF_TO_SPRIDX(misc->sprdata_offset);
+  const u8 spridx = misc->sprite_index;
 
   if (misc->state < 2) {
     const u8 x = Misc_Rel_XPos;
@@ -10774,7 +10776,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
   // Original signature: [] -> []
   // Note: This port accepts an argument. The original hard-coded Actors[5].
 
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y = Enemy_Rel_YPos + 8;
@@ -11016,7 +11018,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   const u8 xpos = Enemy_Rel_XPos;
   u8 ypos = (actor->y & 0xff);
 
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
   const u8 interval_timer = actor->interval_timer;
   const u8 enemy_state = actor_state_get_raw(actor);
   const u8 st = enemy_state & 0x1f;
@@ -11585,7 +11587,7 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
   u8 ypos = (actor->y & 0xff);
 
   // sproff @ $eb
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const bool is_defeated = actor_state_is_defeated(actor);
 
@@ -11631,7 +11633,7 @@ static void EnemyGfxHandler_bowser(struct SMB_actor *actor, const u8 bowser_gfx_
 void SprObjectOffscrChk(struct SMB_actor *actor) {
   const u8 original_bits = Enemy_OffscreenBits;
 
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   if ((original_bits & 4) != 0) {
     // Inlined: MoveESprColOffscreen
@@ -11675,7 +11677,7 @@ void SprObjectOffscrChk(struct SMB_actor *actor) {
 // SM2MAIN:b8ac
 // Signature: [X] -> []
 void DrawBlock(const struct SMB_block *block) {
-  const u8 spridx = SPROFF_TO_SPRIDX(block->sprdata_offset);
+  const u8 spridx = block->sprite_index;
 
   const u8 x = Block_Rel_XPos;
   const u8 y = Block_Rel_YPos;
@@ -11739,7 +11741,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
   if (flip_horz) { sprite_flags |= SPRITE_FLAGS_FLIPHORZ; }
   if (flip_vert) { sprite_flags |= SPRITE_FLAGS_FLIPVERT; }
 
-  const u8 spridx = SPROFF_TO_SPRIDX(block->sprdata_offset);
+  const u8 spridx = block->sprite_index;
 
   const u8 x1 = Block_Rel_XPos;
   const u8 x2 = Block_Rel_XPos_2;
@@ -11788,7 +11790,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
 // SM2MAIN:b9b9
 // Signature: [X] -> []
 void DrawFireball(const struct SMB_fireball *fireball) {
-  const u8 spridx = SPROFF_TO_SPRIDX(fireball->sprdata_offset);
+  const u8 spridx = fireball->sprite_index;
 
   // Inlined: DrawFirebar
 
@@ -11812,7 +11814,7 @@ void DrawExplosion_Fireball(struct SMB_fireball *fireball) {
   fireball->state += 1;
   bVar1 = (bVar1 >> 1) & 7;
   if (bVar1 < 3) {
-    DrawExplosion_Fireworks(bVar1, SPROFF_TO_SPRIDX(fireball->sprdata_explosion_offset));
+    DrawExplosion_Fireworks(bVar1, fireball->sprite_explosion_index);
   } else {
     fireball->state = 0;
   }
@@ -11841,7 +11843,7 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 spridx) {
 // SM2MAIN:ba41
 // Signature: [X] -> []
 void DrawSmallPlatform(const struct SMB_actor *actor) {
-  const u8 spridx = SPROFF_TO_SPRIDX(actor->sprdata_offset);
+  const u8 spridx = actor->sprite_index;
 
   const u8 x = Enemy_Rel_XPos;
   const u8 y1 = (actor->y & 0xff);
@@ -11886,7 +11888,7 @@ void DrawSmallPlatform(const struct SMB_actor *actor) {
 // Signature: [X] -> []
 void DrawBubble(const struct SMB_bubble *bubble) {
   if ((Player.y >= 0x100 && Player.y < 0x200) && ((Bubble_OffscreenBits & 8) == 0)) {
-    const u8 spridx = SPROFF_TO_SPRIDX(bubble->sprdata_offset);
+    const u8 spridx = bubble->sprite_index;
     draw_sprite(spridx + 0, Bubble_Rel_XPos, Bubble_Rel_YPos, STILE_BUBBLE, 2, SPRITE_FLAGS_NONE);
   }
 }
@@ -12211,7 +12213,7 @@ void PlayerGfxHandler(void) {
   // It's useful to assume this to simplify the code.
   expect_weak((GameEngineSubroutine == GR_UNK_11) == (frame == PLAYERFRAME_DEAD));
 
-  const u8 spridx = SPROFF_TO_SPRIDX(Player.sprdata_offset);
+  const u8 spridx = Player.sprite_index;
   const u8 x = Player_Rel_XPos;
   const u8 y = Player_Rel_YPos;
   const bool draw_behind = Player.sprite_draw_behind;

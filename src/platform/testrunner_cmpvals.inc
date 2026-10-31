@@ -45,7 +45,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
   // It overlaps with powerup_type, which is split in this port.
   // V_soa_u8    (firebar_spin_direction)
 
-  V_soa_u8    (sprdata_offset)
+  // V_soa_u8    (sprdata_offset)
 
   V_soa_u8    (interval_timer)
 
@@ -62,7 +62,7 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
   V_soa_i8    (x_speed)
   V_soa_i8    (y_speed)
   V_soa_u8    (bbox_ctrl)
-  V_soa_u8    (sprdata_offset)
+  // V_soa_u8    (sprdata_offset)
   V_soa_bool  (is_bounced)
 
   // Checked conditionally
@@ -96,7 +96,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
     V_soa_i8    (y_speed_frac_2)
   }
 
-  V_soa_u8    (sprdata_offset)
+  // V_soa_u8    (sprdata_offset)
 
   // Note: in $0300 page, hence commented out
   // V_soa_u8  (metatile)
@@ -113,7 +113,7 @@ V_struct_begin(9, Miscs, struct SMB_misc)
   V_soa_u8    (bbox_ctrl)
   V_soa_u8    (hammerenemy_offset)
   V_soa_bool  (collision_flag)
-  V_soa_u8    (sprdata_offset)
+  // V_soa_u8    (sprdata_offset)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
@@ -126,7 +126,7 @@ V_struct_end
 V_struct_begin(3, Bubbles, struct SMB_bubble)
   V_soa_u16   (x)
   V_soa_u16   (y)
-  V_soa_u8    (sprdata_offset)
+  // V_soa_u8    (sprdata_offset)
 
   // Checked conditionally
   if (!drawing_titlescreen) {
@@ -276,10 +276,10 @@ V_u8        (MaxRangeFromOrigin)
 V_u8        (BitMFilter)
 V_u8        (ChangeAreaTimer)
 V_u8        (SprShuffleAmtOffset)
-V_u8_array  (3, SprShuffleAmt)
+// V_u8_array  (3, SprShuffleAmt)
 
-V_u8        (Player.sprdata_offset)
-V_u8        (Actor_sprdata_offset_extra)
+// V_u8        (Player.sprdata_offset)
+// V_u8        (Actor_sprdata_offset_extra)
 
 // V_u8        (SavedJoypadBits1)
 // V_u8        (SavedJoypadBits2)

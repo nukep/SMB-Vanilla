@@ -380,3 +380,9 @@ Functions that take sproff as a parameter:
 - draw_player
 
 
+Alrighty.
+Now we can translate SPROFF_TO_SPRIDX(x->sprdata_offset) into a new field that's always a multiple-of-1 rather than multiple-of-4.
+
+Probably:
+  x->sprite_index
+

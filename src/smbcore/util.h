@@ -7,12 +7,6 @@
 #include "ctx.h"
 #include "types.h"
 
-static inline int SPRITE_ID(u8 offset, u8 n) {
-  expect(offset % 4 == 0);
-
-  return offset/4 + n;
-}
-
 static inline int SPROFF_TO_SPRIDX(u8 offset) {
   expect(offset % 4 == 0);
 
