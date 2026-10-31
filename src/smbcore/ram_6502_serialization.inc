@@ -34,7 +34,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
 
   V_soa_i8        (0x0388, firebar_spin_speed)
   V_soa_u8        (0x03A2, platform_collision_flag)
-  V_soa_u8        (0x06E5, sprdata_offset)
+  // V_soa_u8        (0x06E5, sprdata_offset)
   V_soa_u8        (0x0796, interval_timer)
 V_struct_end
 
@@ -48,7 +48,7 @@ V_struct_begin(2, Fireballs, struct SMB_fireball)
   V_soa_i8        (0x043A, y_speed_frac)
   V_soa_u8        (0x04A0, bbox_ctrl)
   V_soa_u8        (0x0407, x_frac)
-  V_soa_u8        (0x06F1, sprdata_offset)
+  // V_soa_u8        (0x06F1, sprdata_offset)
   V_soa_bool      (0x003A, is_bounced)
 V_struct_end
 
@@ -79,7 +79,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
   V_soa_bool      (0x03EC, is_metatile_replacement_queued)
   V_soa_u8_enum   (0x03E8, metatile, enum SMB_metatile)
 
-  V_soa_u8        (0x06EC, sprdata_offset)
+  // V_soa_u8        (0x06EC, sprdata_offset)
 V_struct_end
 
 V_struct_begin(9, Miscs, struct SMB_misc)
@@ -94,14 +94,14 @@ V_struct_begin(9, Miscs, struct SMB_misc)
   V_soa_u8        (0x040D, x_frac)
   V_soa_u8        (0x06AE, hammerenemy_offset)
   V_soa_bool      (0x06BE, collision_flag)
-  V_soa_u8        (0x06F3, sprdata_offset)
+  // V_soa_u8        (0x06F3, sprdata_offset)
 V_struct_end
 
 V_struct_begin(3, Bubbles, struct SMB_bubble)
   V_soa_u16       (0x0083, 0x009C, x)
   V_soa_u16       (0x00CB, 0x00E4, y)
   V_soa_u8        (0x042C, y_frac)
-  V_soa_u8        (0x06EE, sprdata_offset)
+  // V_soa_u8        (0x06EE, sprdata_offset)
 V_struct_end
 
 V_struct_begin(6, Cannons, struct SMB_cannon)
@@ -245,10 +245,10 @@ V_u8        (0x06DC, MaxRangeFromOrigin)
 V_u8        (0x06DD, BitMFilter)
 V_u8        (0x06DE, ChangeAreaTimer)
 V_u8        (0x06E0, SprShuffleAmtOffset)
-V_u8_array  (0x06E1, 3, SprShuffleAmt)
+// V_u8_array  (0x06E1, 3, SprShuffleAmt)
 
-V_u8        (0x06E4, Player.sprdata_offset)
-V_u8        (0x06EB, Actor_sprdata_offset_extra)
+// V_u8        (0x06E4, Player.sprdata_offset)
+// V_u8        (0x06EB, Actor_sprdata_offset_extra)
 
 V_u8        (0x06FC, SavedJoypadBits1)
 V_u8        (0x06FD, SavedJoypadBits2)

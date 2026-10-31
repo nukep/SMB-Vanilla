@@ -124,6 +124,7 @@
 #define SprShuffleAmt                    VAR_array(SprShuffleAmt)
 
 #define Actor_sprdata_offset_extra       VAR(Actor_sprdata_offset_extra)
+#define Actor_sprite_index_extra         VAR(Actor_sprite_index_extra)
 
 #define SavedJoypadBits1                 VAR(SavedJoypadBits1)
 #define SavedJoypadBits2                 VAR(SavedJoypadBits2)
@@ -321,6 +322,7 @@
 #define Whirlpool_Flag                   Cannons[0].timer
 
 #define Alt_SprDataOffset(i)             Blocks[i].sprdata_offset
+#define Alt_SpriteIndex(i)               Blocks[i].sprite_index
 
 #define FrenzyEnemyTimer                 Actors[5].frame_timer
 

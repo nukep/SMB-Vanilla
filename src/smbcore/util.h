@@ -5,6 +5,39 @@
 #define SMBCORE_UTIL_H
 
 #include "ctx.h"
+#include "types.h"
+
+static inline int SPROFF_TO_SPRIDX(u8 offset) {
+  expect(offset % 4 == 0);
+
+  return offset/4;
+}
+
+enum SMB_sprite_flags {
+  SPRITE_FLAGS_NONE = 0,
+  SPRITE_FLAGS_DRAWBEHIND = 1,
+  SPRITE_FLAGS_FLIPHORZ = 2,
+  SPRITE_FLAGS_FLIPVERT = 4,
+  SPRITE_FLAGS_FLIP180 = SPRITE_FLAGS_FLIPHORZ | SPRITE_FLAGS_FLIPVERT
+};
+
+static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette, u8 flags) {
+  u8 attr = 0;
+  if (flags & SPRITE_FLAGS_DRAWBEHIND) { attr |= 0x20; };
+  if (flags & SPRITE_FLAGS_FLIPHORZ) { attr |= 0x40; };
+  if (flags & SPRITE_FLAGS_FLIPVERT) { attr |= 0x80; };
+  attr |= palette & 3;
+
+  Sprite_Data[sprite_id*4 + 0] = y;
+  Sprite_Data[sprite_id*4 + 1] = tile;
+  Sprite_Data[sprite_id*4 + 2] = attr;
+  Sprite_Data[sprite_id*4 + 3] = x;
+}
+
+static inline void hide_sprite(int sprite_id) {
+  Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
+}
+
 
 // temporary checks until the arrays are properly bounds-checkable
 // TODO: look into separating out the backing arrays

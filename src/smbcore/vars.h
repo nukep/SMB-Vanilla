@@ -22,7 +22,7 @@ struct SMB_player {
   u8 bbox_ctrl;
   struct SMB_boundingbox bbox;
 
-  u8 sprdata_offset;
+  u8 sprite_index;
 
   i8 x_speed;
   i8 x_speed_frac;
@@ -44,6 +44,9 @@ struct SMB_player {
   bool is_small;
   bool is_crouching;
   enum SMB_playerstatus status;
+
+  // See FirebarCollision() for details
+  u8 old_rel_x_workaround_for_firebar;
 };
 
 struct SMB_actor {
@@ -70,7 +73,7 @@ struct SMB_actor {
   u8 bbox_ctrl;
   struct SMB_boundingbox bbox;
 
-  u8 sprdata_offset;
+  u8 sprite_index;
 
   union {
     i8 x_speed;
@@ -152,10 +155,11 @@ struct SMB_fireball {
   u8 bbox_ctrl;
   struct SMB_boundingbox bbox;
 
-  u8 sprdata_offset;
+  u8 sprite_index;
+
   // Note: This is specific to this port.
-  // Original behavior has this equality: Fireballs[i].sprdata_explosion_offset = Blocks[i].sprdata_offset
-  u8 sprdata_explosion_offset;
+  // Original behavior has this equality: Fireballs[i].sprite_explosion_index = Blocks[i].sprite_index
+  u8 sprite_explosion_index;
 
   i8 x_speed;
   i8 y_speed;
@@ -172,7 +176,7 @@ struct SMB_block {
 
   enum SMB_block_state state;
 
-  u8 sprdata_offset;
+  u8 sprite_index;
 
   i8 x_speed;
   i8 y_speed;
@@ -208,7 +212,7 @@ struct SMB_misc {
   u8 bbox_ctrl;
   struct SMB_boundingbox bbox;
 
-  u8 sprdata_offset;
+  u8 sprite_index;
 
   i8 x_speed;
   i8 y_speed;
@@ -226,7 +230,7 @@ struct SMB_bubble {
   u16 x;
   u16 y;
   u8 y_frac;
-  u8 sprdata_offset;
+  u8 sprite_index;
 };
 
 struct SMB_cannon {
@@ -378,9 +382,9 @@ struct SMB_vars {
   u8 SprShuffleAmtOffset;
   u8 SprShuffleAmt[3];
 
-  // Would be Actors[6].sprdata_offset, but it's not that long
+  // Would be Actors[6].sprite_index, but it's not that long
   // This is a workaround to correctly implement behavior in SpriteShuffler()
-  u8 Actor_sprdata_offset_extra;
+  u8 Actor_sprite_index_extra;
 
   u8 SavedJoypadBits1;
   u8 SavedJoypadBits2;

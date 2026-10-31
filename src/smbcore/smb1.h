@@ -583,10 +583,10 @@ void smb1_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 void smb1_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb1_ProcFirebar
 
-u8 smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
+void smb1_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
 #define DrawFirebar_Collision smb1_DrawFirebar_Collision
 
-u8 smb1_FirebarCollision(u8 param_1,u8 param_3,u8 param_4);
+void smb1_FirebarCollision(u8 param_3,u8 param_4);
 #define FirebarCollision smb1_FirebarCollision
 
 struct_r01r02r03 smb1_GetFirebarPosition(u8 param_1,u8 param_2);
@@ -840,12 +840,6 @@ void smb1_DrawBlock(const struct SMB_block *block);
 
 void smb1_DrawBrickChunks(const struct SMB_block *block);
 #define DrawBrickChunks smb1_DrawBrickChunks
-
-void smb1_DrawFireball(const struct SMB_fireball *fireball);
-#define DrawFireball smb1_DrawFireball
-
-void smb1_DrawFirebar(u8 param_1);
-#define DrawFirebar smb1_DrawFirebar
 
 void smb1_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb1_DrawExplosion_Fireball
