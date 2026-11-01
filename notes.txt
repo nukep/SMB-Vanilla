@@ -37,3 +37,9 @@ Lemme see if the test catches the kick sound issue i had earlier.
 
 I decided to bring in the skid and wind frequency tables into the code, because it might be fun to port those sfx back into SMB1 as an extra feature.
 I should probably do this for other sfx as well.
+
+I'll implement Square1/Square2/NoiseSfxHandler by detecting which sound to play, followed by actually playing it.
+I want to combine the start/continue parts of each sound effect together.
+
+There are sound effects that reuse the same "continue" logic. But I'll duplicate them for the greater good (it's not a lot of code, anyway).
+
