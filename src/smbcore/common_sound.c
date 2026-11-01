@@ -11,10 +11,10 @@
 static void SkipSoundSubroutines(void);
 static void Dump_Squ1_Regs(u8 param_1,u8 param_2);
 static void PlaySqu1Sfx(u8 param_1,u8 param_2,u8 param_3);
-static struct_az SetFreq_Squ1(u8 param_1);
-static struct_az Dump_Freq_Regs(u8 param_1, u8 channel);
+static u8 SetFreq_Squ1(u8 param_1);
+static u8 Dump_Freq_Regs(u8 param_1, u8 channel);
 static void PlaySqu2Sfx(u8 param_1,u8 param_2,u8 param_3);
-static struct_az SetFreq_Squ2(u8 param_1);
+static u8 SetFreq_Squ2(u8 param_1);
 static void SetFreq_Tri(u8 param_1);
 static void Square1SfxHandler(void);
 static void StopSquare1Sfx(void);
@@ -173,11 +173,9 @@ static void get_sq2_sfx_priority(int *sound, bool *started) {
 
 // SMB:f38d
 // SM2MAIN:d35d
-// Signature: [A, X] -> [A, Z]
-struct_az Dump_Freq_Regs(const u8 param_1, const u8 channel) {
+// Signature: [A, X] -> [A]
+u8 Dump_Freq_Regs(const u8 param_1, const u8 channel) {
   // channel is always 0, 4, or 8
-
-  struct_az ret;
 
   // apu_sq1_lo, apu_sq1_hi
   // apu_sq2_lo, apu_sq2_hi
@@ -194,13 +192,9 @@ struct_az Dump_Freq_Regs(const u8 param_1, const u8 channel) {
     default:
       break;
     }
-    ret.a = b;
-    ret.z = false;
-    return ret;
+    return b;
   } else {
-    ret.a = FreqRegLookupTbl[param_1 + 1];
-    ret.z = true;
-    return ret;
+    return 0;
   }
 }
 
@@ -417,8 +411,8 @@ void PlaySqu1Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
 
 // SMB:f38b
 // SM2MAIN:d35b
-// Signature: [A] -> [A, Z]
-struct_az SetFreq_Squ1(const u8 param_1) {
+// Signature: [A] -> [A]
+u8 SetFreq_Squ1(const u8 param_1) {
   return Dump_Freq_Regs(param_1, 0);
 }
 
@@ -433,8 +427,8 @@ void PlaySqu2Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
 
 // SMB:f3a9
 // SM2MAIN:d379
-// Signature: [A] -> [A, Z]
-struct_az SetFreq_Squ2(const u8 param_1) {
+// Signature: [A] -> [A]
+u8 SetFreq_Squ2(const u8 param_1) {
   return Dump_Freq_Regs(param_1, 4);
 }
 
@@ -801,8 +795,14 @@ void HandleAreaMusicLoopB(const u8 param_1) {
     LoadHeader(GroundMusicHeaderOfs);
     return;
   }
-  GroundMusicHeaderOfs = 0x11;
-  HandleAreaMusicLoopB(1);
+
+  // The below code is inlined from a branch equivalent to calling:
+  // HandleAreaMusicLoopB(1);
+
+  EventMusicBuffer = 0;
+  AreaMusicBuffer = 1;
+  GroundMusicHeaderOfs = 0x12;
+  LoadHeader(GroundMusicHeaderOfs);
 }
 
 // SMB:f6ed
@@ -856,62 +856,62 @@ void LoadHeader(const u8 param_1) {
   HandleSquare2Music();
 }
 
+static void EndOfMusicData(void) {
+  u8 bVar1 = EventMusicBuffer;
+  if (EventMusicBuffer == 0x40) {
+    bVar1 = AreaMusicBuffer_Alt;
+    if (AreaMusicBuffer_Alt != 0) {
+      HandleAreaMusicLoopB(bVar1);
+      return;
+    }
+  }
+  if ((bVar1 & 4) != 0) {
+    LoadEventMusic(bVar1 & 4);
+    return;
+  }
+
+  bVar1 = AreaMusicBuffer & 0x5f;
+  if (bVar1 == 0) {
+    AreaMusicBuffer = 0;
+    EventMusicBuffer = 0;
+    apu_tri_linear(0);
+    apu_sq1_vol(0x90);
+    apu_sq2_vol(0x90);
+  } else {
+    HandleAreaMusicLoopB(bVar1);
+  }
+}
+
 // SMB:f73a
 // SM2MAIN:d776
 // Signature: [] -> []
 void HandleSquare2Music(void) {
-  u8 bVar1;
-  struct_ay sVar4;
-  struct_az sVar5;
-  struct_axy sVar6;
-
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
-    bVar1 = MusicData[MusicOffset_Square2++];
-    if (bVar1 == 0) {
-      bVar1 = EventMusicBuffer;
-      if (EventMusicBuffer == 0x40) {
-        bVar1 = AreaMusicBuffer_Alt;
-        if (AreaMusicBuffer_Alt != 0) {
-          HandleAreaMusicLoopB(bVar1);
-          return;
-        }
-      }
-      if ((bVar1 & 4) != 0) {
-        LoadEventMusic(bVar1 & 4);
-        return;
-      }
-      bVar1 = AreaMusicBuffer & 0x5f;
-      if (bVar1 == 0) {
-        AreaMusicBuffer = 0;
-        EventMusicBuffer = 0;
-        apu_tri_linear(0);
-        apu_sq1_vol(0x90);
-        apu_sq2_vol(0x90);
-      } else {
-        HandleAreaMusicLoopB(bVar1);
-      }
+    u8 data = MusicData[MusicOffset_Square2++];
+    if (data == 0) {
+      EndOfMusicData();
       return;
     }
-    if (bVar1 >= 0x80) {
-      sVar4 = ProcessLengthData(bVar1);
+    if (data >= 0x80) {
+      const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
-      bVar1 = MusicData[MusicOffset_Square2++];
+      data = MusicData[MusicOffset_Square2++];
     }
     if (Square2SoundBuffer == 0) {
-      sVar5 = SetFreq_Squ2(bVar1);
+      const u8 sVar5 = SetFreq_Squ2(data);
 
-      if (!sVar5.z) {
-        sVar6 = LoadControlRegs();
+      if (sVar5 != 0) {
+        const struct_axy sVar6 = LoadControlRegs();
         Squ2_EnvelopeDataCtrl = sVar6.a;
         // Inlined: Dump_Sq2_Regs
         apu_sq2_vol(sVar6.x);
         apu_sq2_sweep(sVar6.y);
       } else {
-        Squ2_EnvelopeDataCtrl = sVar5.a;
+        Squ2_EnvelopeDataCtrl = sVar5;
         // Inlined: Dump_Sq2_Regs
         apu_sq2_vol(4);
-        apu_sq2_sweep(bVar1);
+        apu_sq2_sweep(data);
       }
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
@@ -924,17 +924,19 @@ void HandleSquare2Music(void) {
     }
   }
   HandleSquare1Music();
+  HandleTriangleMusic();
+  HandleNoiseMusic();
 }
 
 // SMB:f7bc
 // SM2MAIN:d7f8
 // Signature: [] -> []
 void HandleSquare1Music(void) {
-  struct_az sVar5;
+  // Note: Moved HandleTriangleMusic() tail call to caller
+
   struct_axy sVar6;
 
   if (MusicOffset_Square1 == 0) {
-    HandleTriangleMusic();
     return;
   }
 
@@ -954,15 +956,14 @@ void HandleSquare1Music(void) {
     Squ1_NoteLenCounter = sVar6.a;
 
     if (Square1SoundBuffer != 0) {
-      HandleTriangleMusic();
       return;
     }
 
-    sVar5 = SetFreq_Squ1(sVar6.x & 0x3e);
-    u8 a = sVar5.a;
+    const u8 sVar5 = SetFreq_Squ1(sVar6.x & 0x3e);
+    u8 a = sVar5;
     u8 x = 0;
     u8 y = sVar6.x & 0x3e;
-    if (!sVar5.z) {
+    if (sVar5 != 0) {
       sVar6 = LoadControlRegs();
       a = sVar6.a;
       x = sVar6.x;
@@ -973,7 +974,6 @@ void HandleSquare1Music(void) {
   }
 
   if (Square1SoundBuffer != 0) {
-    HandleTriangleMusic();
     return;
   }
 
@@ -985,7 +985,6 @@ void HandleSquare1Music(void) {
   }
 
   apu_sq1_sweep(AltRegContentFlag ? 0x94 : 0x7f);
-  HandleTriangleMusic();
 }
 
 // SMB:f81a
@@ -995,9 +994,10 @@ void HandleTriangleMusic(void) {
   u8 bVar2;
   struct_ay sVar3;
 
+  // Note: Moved HandleNoiseMusic() tail call to caller
+
   Tri_NoteLenCounter -= 1;
   if (Tri_NoteLenCounter != 0) {
-    HandleNoiseMusic();
     return;
   }
 
@@ -1011,7 +1011,6 @@ void HandleTriangleMusic(void) {
 
   if (bVar2 == 0) {
     apu_tri_linear(0);
-    HandleNoiseMusic();
     return;
   }
 
@@ -1026,8 +1025,6 @@ void HandleTriangleMusic(void) {
       apu_tri_linear(0x0f);
     }
   }
-
-  HandleNoiseMusic();
 }
 
 // SMB:f86d

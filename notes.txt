@@ -43,3 +43,19 @@ I want to combine the start/continue parts of each sound effect together.
 
 There are sound effects that reuse the same "continue" logic. But I'll duplicate them for the greater good (it's not a lot of code, anyway).
 
+
+There's a chain of
+HandleSquare2Music
+HandleSquare1Music
+HandleTriangleMusic
+HandleNoiseMusic
+
+Unfortunately, it's done as tail calls in the C code.
+It's what Ghidra did, I suppose.
+
+Dump_Freq_Regs would return z = (a == 0)
+let's simplify.
+Same with SetFreq_Squ1, SetFreq_Squ2
+
+
+
