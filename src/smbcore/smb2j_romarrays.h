@@ -1,7 +1,6 @@
 #ifndef SMBCORE_SMB2J_ROMARRAYS_H
 #define SMBCORE_SMB2J_ROMARRAYS_H
 
-#define WindFreqEnvData_IntendedLength 24
 #define EndOfCastleMusicEnvData_IntendedLength 4
 #define AreaMusicEnvData_IntendedLength 8
 #define WaterEventMusicEnvData_IntendedLength 40
@@ -79,9 +78,7 @@
 #define ExtraLifeFreqData                RAMARRAY_CONST(0xD4A4, 6)
 #define PowerUpGrabFreqData              RAMARRAY_CONST(0xD4AA, 30)
 #define PUp_VGrow_FreqData               RAMARRAY_CONST(0xD4C8, 32)
-#define WindFreqEnvData                  RAMARRAY_CONST(0xD5FB, WindFreqEnvData_IntendedLength+1)
 #define BrickShatterFreqData             RAMARRAY_CONST(0xD613, 16)
-#define SkidSfxFreqData                  RAMARRAY_CONST(0xD623, 6)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xD949, 0xD9EF - 0xD949)
 

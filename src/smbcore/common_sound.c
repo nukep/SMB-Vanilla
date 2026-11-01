@@ -8,14 +8,6 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
-
-#ifdef SMB2J_MODE
-static void PlaySkidSfx(void);
-static void ContinueSkidSfx(void);
-static void PlayWindSfx(void);
-static void ContinueWindSfx(void);
-#endif
-
 static void SkipSoundSubroutines(void);
 static void Dump_Squ1_Regs(u8 param_1,u8 param_2);
 static void PlaySqu1Sfx(u8 param_1,u8 param_2,u8 param_3);
@@ -29,13 +21,8 @@ static void StopSquare1Sfx(void);
 static void StopSquare2Sfx(void);
 static void Square2SfxHandler(void);
 
-static void PlayBrickShatter(void);
-static void ContinueBrickShatter(void);
 static void PlayNoiseSfx(u8 vol, u8 noise_period);
-static void DecrementSfx3Length(void);
 static void NoiseSfxHandler(void);
-static void PlayBowserFlame(void);
-static void ContinueBowserFlame(void);
 
 static void ContinueMusic(void);
 static void MusicHandler(void);
@@ -91,179 +78,227 @@ struct_az Dump_Freq_Regs(const u8 param_1, const u8 channel) {
 }
 
 
-// SMB:f63b, SM2MAIN:d644
-// Signature: [] -> []
-void PlayBrickShatter(void) {
-  // SMB2J set NoiseSoundBuffer here, but we moved that to the caller
-  Noise_SfxLenCounter = 0x20;
-  ContinueBrickShatter();
-}
-
-// SMB:f640, SM2MAIN:d64b
-// Signature: [] -> []
-void ContinueBrickShatter(void) {
-  if ((Noise_SfxLenCounter & 1) == 0) {
-    DecrementSfx3Length();
-  } else {
-    PlayNoiseSfx(BrickShatterEnvData[Noise_SfxLenCounter >> 1],
-                 BrickShatterFreqData[Noise_SfxLenCounter >> 1]);
-  }
-}
-
 // SMB:f64d, SM2MAIN:d658
 // Signature: [A, X] -> []
 void PlayNoiseSfx(const u8 vol, const u8 noise_period) {
   apu_noise_vol(vol);
   apu_noise_lo(noise_period);
   apu_noise_hi(0x18);
-  DecrementSfx3Length();
+  // Note: DecrementSfx3Length moved to caller
 }
-
-// SMB:f658, SM2MAIN:d663
-// Signature: [] -> []
-void DecrementSfx3Length(void) {
-  Noise_SfxLenCounter -= 1;
-  if (Noise_SfxLenCounter == 0) {
-    apu_noise_vol(0xf0);
-
-#ifdef SMB2J_MODE
-    apu_tri_linear(0);
-#endif
-
-    NoiseSoundBuffer = 0;
-  }
-}
-
-// SMB:f680, SM2MAIN:d695
-// Signature: [] -> []
-void PlayBowserFlame(void) {
-  // SMB2J set NoiseSoundBuffer here, but we moved that to the caller
-  Noise_SfxLenCounter = 0x40;
-  ContinueBowserFlame();
-}
-
-// SMB:f685, SM2MAIN:d69c
-// Signature: [] -> []
-void ContinueBowserFlame(void) {
-  const u8 idx = Noise_SfxLenCounter >> 1;
-
-  // NES note: The index is regularly 0, which underflows BowserFlameEnvData-1.
-  const u8 vol = BowserFlameEnvData_Minus1[idx];
-
-#ifdef SMB1_MODE
-  if (vol == 0) {
-    ContinueMusic();
-    return;
-  }
-#endif
-
-  PlayNoiseSfx(vol, 0xf);
-}
-
-#ifdef SMB2J_MODE
-
-// SM2MAIN:d629
-// Signature: [] -> []
-void PlaySkidSfx(void) {
-  // SMB2J set NoiseSoundBuffer here, but we moved that to the caller
-  Noise_SfxLenCounter = 6;
-  ContinueSkidSfx();
-}
-
-// SM2MAIN:d630
-// Signature: [] -> []
-void ContinueSkidSfx(void) {
-  apu_tri_lo(SkidSfxFreqData[Noise_SfxLenCounter - 1]);
-  apu_tri_linear(0x18);
-  apu_tri_hi(0x18);
-  DecrementSfx3Length();
-}
-
-// SM2MAIN:d6a8
-// Signature: [] -> []
-void PlayWindSfx(void) {
-  // SMB2J set NoiseSoundBuffer here, but we moved that to the caller
-  Noise_SfxLenCounter = 0xc0;
-
-  if (BIT(NoiseSoundQueue, 3)) {
-    // This should be unreachable. Nothing in the original game sets this bit.
-    // Probably a coding oversight from doing an extra `LSR` instruction to check the bit.
-    ContinueWindSfx();
-  }
-}
-
-// SM2MAIN:d6af
-// Signature: [] -> []
-void ContinueWindSfx(void) {
-  // SMBJ tested for the NoiseSoundQueue bit here, but it tests for either bit 2 or 3, depending on who called it.
-  // We moved these checks to the callers
-
-  // There's an off-by-1 bug where the index may be the likely intended length of the envelope table (24).
-  const u8 idx = Noise_SfxLenCounter >> 3;
-  const u8 env = WindFreqEnvData[idx];
-
-  PlayNoiseSfx((env >> 4) | 0x10, (env & 0xf) | 0x10);
-}
-#endif
 
 #ifdef SMB1_MODE
 
-// SMB:f667
-// Signature: [] -> []
-void NoiseSfxHandler(void) {
+static void get_noise_sound(int *continue_sound, bool *started) {
   // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
   const u8 nsq = NoiseSoundQueue;
+  const u8 nsb = NoiseSoundBuffer;
+
+  // We don't expect other bits to be set
+  expect_weak((nsq & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect_weak((nsb & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
 
   if (nsq != 0) {
     NoiseSoundBuffer = nsq;
-    if (BIT(nsq, 0)) { return PlayBrickShatter(); }
-    if (BIT(nsq, 1)) { return PlayBowserFlame(); }
   }
-  const u8 nsb = NoiseSoundBuffer;
-  if (nsb != 0) {
-    if (BIT(nsb, 0)) { return ContinueBrickShatter(); }
-    if (BIT(nsb, 1)) { return ContinueBowserFlame(); }
+  if (nsq != 0) {
+    if (nsq & SOUND_NOISE_BRICKSHATTER) {
+      NoiseSoundBuffer = nsq;
+      *continue_sound = SOUND_NOISE_BRICKSHATTER;
+      *started = true;
+    }
+    else if (nsq & SOUND_NOISE_BOWSERFLAME) {
+      NoiseSoundBuffer = nsq;
+      *continue_sound = SOUND_NOISE_BOWSERFLAME;
+      *started = true;
+    }
+  } else {
+    if (nsb & SOUND_NOISE_BRICKSHATTER) {
+      *continue_sound = SOUND_NOISE_BRICKSHATTER;
+      *started = false;
+      return;
+    }
+    if (nsb & SOUND_NOISE_BOWSERFLAME) {
+      *continue_sound = SOUND_NOISE_BOWSERFLAME;
+      *started = false;
+      return;
+    }
   }
 }
 
 #else
 
-// SM2MAIN:d677
-// Signature: [] -> []
-void NoiseSfxHandler(void) {
+static void get_noise_sound(int *continue_sound, bool *started) {
+  // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
+
   const u8 nsb = NoiseSoundBuffer;
   const u8 nsq = NoiseSoundQueue;
 
-  if (BIT(nsb, 7)) { return ContinueSkidSfx(); }
-  if (BIT(nsq, 7)) {
-    NoiseSoundBuffer = nsq;
-    return PlaySkidSfx();
+  // We don't expect other bits to be set
+  expect_weak((nsq & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect_weak((nsb & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+
+  if (nsb & SOUND_NOISE_SKID) {
+    *continue_sound = SOUND_NOISE_SKID;
+    *started = false;
+    return;
   }
 
-  // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
-
-  if (BIT(nsq, 0)) {
+  if (nsq & SOUND_NOISE_SKID) {
     NoiseSoundBuffer = nsq;
-    return PlayBrickShatter();
+    *continue_sound = SOUND_NOISE_SKID;
+    *started = true;
+    return;
   }
-  if (BIT(nsb, 0)) { return ContinueBrickShatter(); }
 
-  if (BIT(nsq, 1)) {
+  if (nsq & SOUND_NOISE_BRICKSHATTER) {
     NoiseSoundBuffer = nsq;
-    return PlayBowserFlame();
+    *continue_sound = SOUND_NOISE_BRICKSHATTER;
+    *started = true;
+    return;
   }
-  if (BIT(nsb, 1)) { return ContinueBowserFlame(); }
+
+  if (nsb & SOUND_NOISE_BRICKSHATTER) {
+    *continue_sound = SOUND_NOISE_BRICKSHATTER;
+    *started = false;
+    return;
+  }
+
+  if (nsq & SOUND_NOISE_BOWSERFLAME) {
+    NoiseSoundBuffer = nsq;
+    *continue_sound = SOUND_NOISE_BOWSERFLAME;
+    *started = true;
+    return;
+  }
+  if (nsb & SOUND_NOISE_BOWSERFLAME) {
+    *continue_sound = SOUND_NOISE_BOWSERFLAME;
+    *started = false;
+    return;
+  }
 
   // yes, these are in the opposite order
-  if (BIT(nsb, 2) && BIT(nsq, 2)) { return ContinueWindSfx(); }
-  if (BIT(nsq, 2)) {
+  if ((nsb & SOUND_NOISE_WIND) && (nsq & SOUND_NOISE_WIND)) {
+    *continue_sound = SOUND_NOISE_WIND;
+    *started = false;
+    return;
+  }
+
+  if (nsq & SOUND_NOISE_WIND) {
     NoiseSoundBuffer = nsq;
-    return PlayWindSfx();
+    *continue_sound = SOUND_NOISE_WIND;
+    *started = true;
+    return;
+  }
+}
+#endif
+
+// SMB:f667
+// SM2MAIN:d677
+// Signature: [] -> []
+void NoiseSfxHandler(void) {
+  int continue_sound = SOUND_NOISE_NONE;
+  bool started = false;
+
+  get_noise_sound(&continue_sound, &started);
+
+  bool dec_len = true;
+
+  switch (continue_sound) {
+  default: {
+    dec_len = false;
+    break;
+  }
+
+  case SOUND_NOISE_BRICKSHATTER: {
+    if (started) {
+      Noise_SfxLenCounter = 0x20;
+    }
+    // Inlined: ContinueBrickShatter
+    if ((Noise_SfxLenCounter & 1) != 0) {
+      PlayNoiseSfx(BrickShatterEnvData[Noise_SfxLenCounter >> 1], BrickShatterFreqData[Noise_SfxLenCounter >> 1]);
+    }
+    break;
+  }
+
+  case SOUND_NOISE_BOWSERFLAME: {
+    if (started) {
+      Noise_SfxLenCounter = 0x40;
+    }
+    // Inlined: ContinueBowserFlame
+    const u8 idx = Noise_SfxLenCounter >> 1;
+    // NES note: The index is regularly 0, which underflows BowserFlameEnvData-1.
+    const u8 vol = BowserFlameEnvData_Minus1[idx];
+
+#ifdef SMB1_MODE
+    if (vol == 0) {
+      ContinueMusic();
+      return;
+    }
+#endif
+
+    PlayNoiseSfx(vol, 0xf);
+    break;
+  }
+
+  case SOUND_NOISE_WIND: {
+    if (started) {
+      Noise_SfxLenCounter = 0xc0;
+      // Note: There's normally a test on bit 3 (0x08) for the NoiseSoundQueue variable, in PlayWindSfx (inlined here).
+      // If it were set, it'd continue the wind sound effect.
+      // This is probably a coding oversight from doing an extra `LSR` instruction to check the bit.
+      // This bit should never be set, so it's ignored in this port.
+
+      dec_len = false;
+    } else {
+      // Inlined: ContinueWindSfx
+      static const u8 freq_data[25] = {
+        0x37, 0x46, 0x55, 0x64, 0x74, 0x83, 0x93, 0xa2,
+        0xb1, 0xc0, 0xd0, 0xe0, 0xf1, 0xf1, 0xf2, 0xe2,
+        0xe2, 0xc3, 0xa3, 0x84, 0x64, 0x44, 0x35, 0x25,
+        0x01
+      };
+
+      // SMBJ tested for the NoiseSoundQueue bit here, but it tests for either bit 2 or 3, depending on who called it.
+      // We moved these checks to the callers
+
+      // There's an off-by-1 bug where the index may be the likely intended length of the envelope table (24).
+
+      const u8 idx = Noise_SfxLenCounter >> 3;
+      const u8 env = freq_data[idx];
+      PlayNoiseSfx((env >> 4) | 0x10, (env & 0xf) | 0x10);
+    }
+    break;
+  }
+
+  case SOUND_NOISE_SKID: {
+    if (started) {
+      Noise_SfxLenCounter = 6;
+    }
+    // Inlined: ContinueSkidSfx
+    static const u8 freq_data[6] = { 0x47, 0x49, 0x42, 0x4a, 0x43, 0x4b };
+    apu_tri_lo(freq_data[Noise_SfxLenCounter - 1]);
+    apu_tri_linear(0x18);
+    apu_tri_hi(0x18);
+    break;
+  }
+  }
+
+  if (dec_len) {
+    // Inlined: DecrementSfx3Length
+    Noise_SfxLenCounter -= 1;
+    if (Noise_SfxLenCounter == 0) {
+      apu_noise_vol(0xf0);
+
+#ifdef SMB2J_MODE
+      apu_tri_linear(0);
+#endif
+
+      NoiseSoundBuffer = 0;
+    }
   }
 }
 
-#endif
 
 
 // SMB:f2d0
@@ -404,13 +439,11 @@ void Square1SfxHandler(void) {
   const u8 ssb = Square1SoundBuffer;
 
   int continue_sound = SOUND_SQ1_NONE;
-  bool started = false;
 
   if (ssq != 0) {
     Square1SoundBuffer = ssq;
   }
   if (ssq & SOUND_SQ1_JUMP_SMALL) {
-    started = true;
     PlaySqu1Sfx(0x26, 0x82, 0xa7);
     Squ1_SfxLenCounter = 0x28;
     continue_sound = SOUND_SQ1_JUMP_SMALL;
@@ -490,11 +523,15 @@ void Square1SfxHandler(void) {
     }
     case SOUND_SQ1_KICK: {
       // Inlined: ContinueSmackEnemy
-      if (Squ1_SfxLenCounter == 8) {
-        apu_sq1_lo(0xa0);
-        apu_sq1_vol(0x9f);
-      } else {
-        apu_sq1_vol(0x90);
+      if (Squ1_SfxLenCounter != 0xe) {
+        // Don't run this if the sound was just queued
+
+        if (Squ1_SfxLenCounter == 8) {
+          apu_sq1_lo(0xa0);
+          apu_sq1_vol(0x9f);
+        } else {
+          apu_sq1_vol(0x90);
+        }
       }
       break;
     }

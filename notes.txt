@@ -18,3 +18,22 @@ AlternateSoundEngine:
 sm2data3 goes up to d29f
 which is right before the regular SoundEngine.
 
+
+I think the kick sound is broken somehow. It sounds off.
+Unfortunately the tests don't check the APU state.
+
+I could run a movie through an older revision, log its APU writes, then compare with writes from a newer revision.
+
+For now I'm doing a very very crude way of logging the APU writes.
+I'm comparing reference files with its sha1 hashes.
+
+in the movies directory, i'm getting all apu.txt files, and comparing it with apu.txt.2
+
+```
+for x in */apu.txt; do sha1sum -b $x $x.2; echo; done | python checkapu.py
+```
+
+Lemme see if the test catches the kick sound issue i had earlier.
+
+I decided to bring in the skid and wind frequency tables into the code, because it might be fun to port those sfx back into SMB1 as an extra feature.
+I should probably do this for other sfx as well.
