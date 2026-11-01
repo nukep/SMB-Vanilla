@@ -18,45 +18,16 @@ static void ContinueWindSfx(void);
 
 static void SkipSoundSubroutines(void);
 static void Dump_Squ1_Regs(u8 param_1,u8 param_2);
-static bool PlaySqu1Sfx(u8 param_1,u8 param_2,u8 param_3);
-static struct_axyz SetFreq_Squ1(u8 param_1);
-static struct_ayz Dump_Freq_Regs(u8 param_1, u8 channel);
-static void Dump_Sq2_Regs(u8 param_1,u8 param_2);
+static void PlaySqu1Sfx(u8 param_1,u8 param_2,u8 param_3);
+static struct_az SetFreq_Squ1(u8 param_1);
+static struct_az Dump_Freq_Regs(u8 param_1, u8 channel);
 static void PlaySqu2Sfx(u8 param_1,u8 param_2,u8 param_3);
-static struct_axyz SetFreq_Squ2(u8 param_1);
+static struct_az SetFreq_Squ2(u8 param_1);
 static void SetFreq_Tri(u8 param_1);
-static void PlayFlagpoleSlide(void);
-static void PlaySmallJump(void);
-static void PlayBigJump(void);
-static void ContinueSndJump(void);
-static void PlayFireballThrow(void);
-static void PlayBump(void);
-static void ContinueBumpThrow(void);
 static void Square1SfxHandler(void);
-static void PlaySwimStomp(void);
-static void ContinueSwimStomp(void);
-static void PlaySmackEnemy(void);
-static void ContinueSmackEnemy(void);
 static void StopSquare1Sfx(void);
-static void PlayPipeDownInj(void);
-static void ContinuePipeDownInj(void);
-static void PlayCoinGrab(void);
-static void PlayTimerTick(void);
-static void ContinueCGrabTTick(void);
-static void PlayBlast(void);
-static void ContinueBlast(void);
-static void PlayPowerUpGrab(void);
-static void ContinuePowerUpGrab(void);
-static void DecrementSfx2Length(void);
 static void StopSquare2Sfx(void);
 static void Square2SfxHandler(void);
-static void PlayBowserFall(void);
-static void ContinueBowserFall(void);
-static void PlayExtraLife(void);
-static void ContinueExtraLife(void);
-static void PlayGrowPowerUp(void);
-static void PlayGrowVine(void);
-static void ContinueGrowItems(void);
 
 static void PlayBrickShatter(void);
 static void ContinueBrickShatter(void);
@@ -78,7 +49,6 @@ static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
 static void HandleNoiseMusic(void);
-static void PlayBeat(u8 param_1,u8 param_2,u8 param_3);
 static struct_axy AlternateLengthHandler(u8 param_1);
 static struct_ay ProcessLengthData(u8 param_1);
 static struct_axy LoadControlRegs(void);
@@ -87,13 +57,13 @@ static u8 LoadEnvelopeData(u8 param_1);
 
 #define BIT(v, n) (((v) & (1 << n)) != 0)
 
-// SMB:f38d, SM2MAIN:d35d
-// Signature: [A, X] -> [A, Y, Z]
-
-struct_ayz Dump_Freq_Regs(const u8 param_1, const u8 channel) {
+// SMB:f38d
+// SM2MAIN:d35d
+// Signature: [A, X] -> [A, Z]
+struct_az Dump_Freq_Regs(const u8 param_1, const u8 channel) {
   // channel is always 0, 4, or 8
 
-  struct_ayz ret;
+  struct_az ret;
 
   // apu_sq1_lo, apu_sq1_hi
   // apu_sq2_lo, apu_sq2_hi
@@ -111,12 +81,10 @@ struct_ayz Dump_Freq_Regs(const u8 param_1, const u8 channel) {
       break;
     }
     ret.a = b;
-    ret.y = param_1;
     ret.z = false;
     return ret;
   } else {
     ret.a = FreqRegLookupTbl[param_1 + 1];
-    ret.y = param_1;
     ret.z = true;
     return ret;
   }
@@ -243,9 +211,9 @@ void ContinueWindSfx(void) {
 // SMB:f667
 // Signature: [] -> []
 void NoiseSfxHandler(void) {
-  const u8 nsq = NoiseSoundQueue;
-
   // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
+
+  const u8 nsq = NoiseSoundQueue;
 
   if (nsq != 0) {
     NoiseSoundBuffer = nsq;
@@ -390,59 +358,33 @@ void Dump_Squ1_Regs(const u8 param_1, const u8 param_2) {
 
 // SMB:f388
 // SM2MAIN:d358
-// Signature: [A, X, Y] -> [Z]
-bool PlaySqu1Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
-  struct_axyz sVar1;
-
+// Signature: [A, X, Y] -> []
+void PlaySqu1Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
   Dump_Squ1_Regs(param_2, param_3);
-  sVar1 = SetFreq_Squ1(param_1);
-  return sVar1.z;
+  SetFreq_Squ1(param_1);
 }
 
 // SMB:f38b
 // SM2MAIN:d35b
-// Signature: [A] -> [A, X, Y, Z]
-struct_axyz SetFreq_Squ1(const u8 param_1) {
-  struct_axyz sVar2;
-  struct_ayz sVar3;
-
-  sVar3 = Dump_Freq_Regs(param_1, 0);
-  sVar2.a = sVar3.a;
-  sVar2.x = 0;
-  sVar2.y = sVar3.y;
-  sVar2.z = sVar3.z;
-  return sVar2;
-}
-
-// SMB:f39f
-// SM2MAIN:d36f
-// Signature: [X, Y] -> []
-void Dump_Sq2_Regs(const u8 param_1, const u8 param_2) {
-  apu_sq2_vol(param_1);
-  apu_sq2_sweep(param_2);
+// Signature: [A] -> [A, Z]
+struct_az SetFreq_Squ1(const u8 param_1) {
+  return Dump_Freq_Regs(param_1, 0);
 }
 
 // SMB:f3a6
 // SM2MAIN:d376
 // Signature: [A, X, Y] -> []
 void PlaySqu2Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
-  Dump_Sq2_Regs(param_2, param_3);
+  apu_sq2_vol(param_2);
+  apu_sq2_sweep(param_3);
   SetFreq_Squ2(param_1);
 }
 
 // SMB:f3a9
 // SM2MAIN:d379
-// Signature: [A] -> [A, X, Y, Z]
-struct_axyz SetFreq_Squ2(const u8 param_1) {
-  struct_axyz sVar2;
-  struct_ayz sVar3;
-
-  sVar3 = Dump_Freq_Regs(param_1, 4);
-  sVar2.a = sVar3.a;
-  sVar2.x = 4;
-  sVar2.y = sVar3.y;
-  sVar2.z = sVar3.z;
-  return sVar2;
+// Signature: [A] -> [A, Z]
+struct_az SetFreq_Squ2(const u8 param_1) {
+  return Dump_Freq_Regs(param_1, 4);
 }
 
 // SMB:f3ad
@@ -452,202 +394,131 @@ void SetFreq_Tri(const u8 param_1) {
   Dump_Freq_Regs(param_1, 8);
 }
 
-// SMB:f3bf
-// SM2MAIN:d38f
-// Signature: [] -> []
-void PlayFlagpoleSlide(void) {
-  char cVar1;
-
-  Squ1_SfxLenCounter = 0x40;
-  SetFreq_Squ1(0x62);
-  cVar1 = 0;
-  Dump_Squ1_Regs(0x99, 0xbc);
-  if (cVar1 != 0) {
-    PlayFireballThrow();
-    return;
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
-// SMB:f3cd
-// SM2MAIN:d39d
-// Signature: [] -> []
-void PlaySmallJump(void) {
-  PlaySqu1Sfx(0x26, 0x82, 0xa7);
-  Squ1_SfxLenCounter = 0x28;
-  ContinueSndJump();
-}
-
-// SMB:f3d1
-// SM2MAIN:d3a1
-// Signature: [] -> []
-void PlayBigJump(void) {
-  PlaySqu1Sfx(0x18, 0x82, 0xa7);
-  Squ1_SfxLenCounter = 0x28;
-  ContinueSndJump();
-}
-
-// SMB:f3df
-// SM2MAIN:d3af
-// Signature: [] -> []
-void ContinueSndJump(void) {
-  u8 bVar1;
-  u8 bVar2;
-  char cVar3;
-
-  if (Squ1_SfxLenCounter == 0x25) {
-    bVar1 = 0x5f;
-    bVar2 = 0xf6;
-  } else {
-    if (Squ1_SfxLenCounter != 0x20) {
-      goto DecJpFPS;
-    }
-    bVar1 = 0x48;
-    bVar2 = 0xbc;
-  }
-  cVar3 = 0;
-  Dump_Squ1_Regs(bVar1, bVar2);
-  if (cVar3 != 0) {
-    PlayFireballThrow();
-    return;
-  }
-DecJpFPS:
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
-// SMB:f3f9
-// SM2MAIN:d3c9
-// Signature: [] -> []
-void PlayFireballThrow(void) {
-  Squ1_SfxLenCounter = 5;
-  PlaySqu1Sfx(0xc, 0x9e, 0x99);
-  ContinueBumpThrow();
-}
-
-// SMB:f3ff
-// SM2MAIN:d3cf
-// Signature: [] -> []
-void PlayBump(void) {
-  Squ1_SfxLenCounter = 10;
-  PlaySqu1Sfx(0xc, 0x9e, 0x93);
-  ContinueBumpThrow();
-}
-
-// SMB:f40d
-// SM2MAIN:d3dd
-// Signature: [] -> []
-void ContinueBumpThrow(void) {
-  if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_sweep(0xbb);
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
 // SMB:f41b
 // SM2MAIN:d3eb
 // Signature: [] -> []
 void Square1SfxHandler(void) {
-  const u8 ssq = Square1SoundQueue;
-
   // The original game modified (bit-shifted) Square1SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
+
+  const u8 ssq = Square1SoundQueue;
+  const u8 ssb = Square1SoundBuffer;
+
+  int continue_sound = SOUND_SQ1_NONE;
+  bool started = false;
 
   if (ssq != 0) {
     Square1SoundBuffer = ssq;
-    if (BIT(ssq, 7)) { return PlaySmallJump(); }
-    if (BIT(ssq, 0)) { return PlayBigJump(); }
-    if (BIT(ssq, 1)) { return PlayBump(); }
-    if (BIT(ssq, 2)) { return PlaySwimStomp(); }
-    if (BIT(ssq, 3)) { return PlaySmackEnemy(); }
-    if (BIT(ssq, 4)) { return PlayPipeDownInj(); }
-    if (BIT(ssq, 5)) { return PlayFireballThrow(); }
-    if (BIT(ssq, 6)) { return PlayFlagpoleSlide(); }
-    return;
+  }
+  if (ssq & SOUND_SQ1_JUMP_SMALL) {
+    started = true;
+    PlaySqu1Sfx(0x26, 0x82, 0xa7);
+    Squ1_SfxLenCounter = 0x28;
+    continue_sound = SOUND_SQ1_JUMP_SMALL;
+  } else if (ssq & SOUND_SQ1_JUMP_BIG) {
+    PlaySqu1Sfx(0x18, 0x82, 0xa7);
+    Squ1_SfxLenCounter = 0x28;
+    continue_sound = SOUND_SQ1_JUMP_BIG;
+  } else if (ssq & SOUND_SQ1_BUMP) {
+    Squ1_SfxLenCounter = 10;
+    PlaySqu1Sfx(0xc, 0x9e, 0x93);
+    continue_sound = SOUND_SQ1_BUMP;
+  } else if (ssq & SOUND_SQ1_SWIM_OR_SQUISH) {
+    Squ1_SfxLenCounter = 0xe;
+    PlaySqu1Sfx(0x26, 0x9e, 0x9c);
+    continue_sound = SOUND_SQ1_SWIM_OR_SQUISH;
+  } else if (ssq & SOUND_SQ1_KICK) {
+    Squ1_SfxLenCounter = 0xe;
+    PlaySqu1Sfx(0x28, 0x9f, 0xcb);
+    continue_sound = SOUND_SQ1_KICK;
+  } else if (ssq & SOUND_SQ1_PIPE_OR_INJURY) {
+    Squ1_SfxLenCounter = 0x2f;
+    continue_sound = SOUND_SQ1_PIPE_OR_INJURY;
+  } else if (ssq & SOUND_SQ1_FIREBALL) {
+    Squ1_SfxLenCounter = 5;
+    PlaySqu1Sfx(0xc, 0x9e, 0x99);
+    continue_sound = SOUND_SQ1_FIREBALL;
+  } else if (ssq & SOUND_SQ1_FLAGPOLE) {
+    Squ1_SfxLenCounter = 0x40;
+    SetFreq_Squ1(0x62);
+    Dump_Squ1_Regs(0x99, 0xbc);
+
+    continue_sound = SOUND_SQ1_FLAGPOLE;
+  } else {
+    if (ssb & SOUND_SQ1_JUMP_SMALL) { continue_sound = SOUND_SQ1_JUMP_SMALL; }
+    else if (ssb & SOUND_SQ1_JUMP_BIG) { continue_sound = SOUND_SQ1_JUMP_BIG; }
+    else if (ssb & SOUND_SQ1_BUMP) { continue_sound = SOUND_SQ1_BUMP; }
+    else if (ssb & SOUND_SQ1_SWIM_OR_SQUISH) { continue_sound = SOUND_SQ1_SWIM_OR_SQUISH; }
+    else if (ssb & SOUND_SQ1_KICK) { continue_sound = SOUND_SQ1_KICK; }
+    else if (ssb & SOUND_SQ1_PIPE_OR_INJURY) { continue_sound = SOUND_SQ1_PIPE_OR_INJURY; }
+    else if (ssb & SOUND_SQ1_FIREBALL) { continue_sound = SOUND_SQ1_FIREBALL; }
+    else if (ssb & SOUND_SQ1_FLAGPOLE) { continue_sound = SOUND_SQ1_FLAGPOLE; }
   }
 
-  // Square1SoundQueue is 0
-  // Continuing to play previous sfx
+  bool dec_sq1 = true;
 
-  const u8 ssb = Square1SoundBuffer;
-  if (ssb != 0) {
-    if (BIT(ssb, 7)) { return ContinueSndJump(); }
-    if (BIT(ssb, 0)) { return ContinueSndJump(); }
-    if (BIT(ssb, 1)) { return ContinueBumpThrow(); }
-    if (BIT(ssb, 2)) { return ContinueSwimStomp(); }
-    if (BIT(ssb, 3)) { return ContinueSmackEnemy(); }
-    if (BIT(ssb, 4)) { return ContinuePipeDownInj(); }
-    if (BIT(ssb, 5)) { return ContinueBumpThrow(); }
-    if (BIT(ssb, 6)) {
-      Squ1_SfxLenCounter -= 1;
-      if (Squ1_SfxLenCounter == 0) {
-        StopSquare1Sfx();
+  switch (continue_sound) {
+    default: {
+      dec_sq1 = false;
+      break;
+    }
+
+    case SOUND_SQ1_JUMP_SMALL:
+    case SOUND_SQ1_JUMP_BIG: {
+      // Inlined: ContinueSndJump
+      if (Squ1_SfxLenCounter == 0x25) {
+        Dump_Squ1_Regs(0x5f, 0xf6);
+      } else if (Squ1_SfxLenCounter == 0x20) {
+        Dump_Squ1_Regs(0x48, 0xbc);
       }
+      break;
+    }
+    case SOUND_SQ1_BUMP:
+    case SOUND_SQ1_FIREBALL: {
+      // Inlined: ContinueBumpThrow
+      if (Squ1_SfxLenCounter == 6) {
+        apu_sq1_sweep(0xbb);
+      }
+      break;
+    }
+    case SOUND_SQ1_SWIM_OR_SQUISH: {
+      // Inlined: ContinueSwimStomp
+      apu_sq1_vol(SwimStompEnvelopeData[Squ1_SfxLenCounter - 1]);
+      if (Squ1_SfxLenCounter == 6) {
+        apu_sq1_lo(0x9e);
+      }
+      break;
+    }
+    case SOUND_SQ1_KICK: {
+      // Inlined: ContinueSmackEnemy
+      if (Squ1_SfxLenCounter == 8) {
+        apu_sq1_lo(0xa0);
+        apu_sq1_vol(0x9f);
+      } else {
+        apu_sq1_vol(0x90);
+      }
+      break;
+    }
+    case SOUND_SQ1_PIPE_OR_INJURY: {
+      // Inlined: ContinuePipeDownInj
+
+      // Note: Starting at 0x2f, the pattern looks like this as it decrements to 0:
+      // ___1___1___________1___1___________1___1________
+      // ^ 0x2f                                         ^ 0x00
+      if ((Squ1_SfxLenCounter & 0xb) == 8) {
+        PlaySqu1Sfx(0x44, 0x9a, 0x91);
+      }
+      break;
+    }
+    case SOUND_SQ1_FLAGPOLE: {
+      break;
     }
   }
-}
 
-// SMB:f45b
-// SM2MAIN:d42b
-// Signature: [] -> []
-void PlaySwimStomp(void) {
-  Squ1_SfxLenCounter = 0xe;
-  PlaySqu1Sfx(0x26, 0x9e, 0x9c);
-  ContinueSwimStomp();
-}
-
-// SMB:f469
-// SM2MAIN:d439
-// Signature: [] -> []
-void ContinueSwimStomp(void) {
-  apu_sq1_vol(SwimStompEnvelopeData[Squ1_SfxLenCounter - 1]);
-  if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_lo(0x9e);
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
-// SMB:f47d
-// SM2MAIN:d44d
-// Signature: [] -> []
-void PlaySmackEnemy(void) {
-  bool bVar1;
-
-  Squ1_SfxLenCounter = 0xe;
-  bVar1 = PlaySqu1Sfx(0x28, 0x9f, 0xcb);
-  if (bVar1) {
-    ContinueSmackEnemy();
-    return;
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
-// SMB:f48d
-// SM2MAIN:d45d
-// Signature: [] -> []
-void ContinueSmackEnemy(void) {
-  if (Squ1_SfxLenCounter == 8) {
-    apu_sq1_lo(0xa0);
-    apu_sq1_vol(0x9f);
-  } else {
-    apu_sq1_vol(0x90);
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
+  if (dec_sq1) {
+    Squ1_SfxLenCounter -= 1;
+    if (Squ1_SfxLenCounter == 0) {
+      StopSquare1Sfx();
+    }
   }
 }
 
@@ -658,106 +529,6 @@ void StopSquare1Sfx(void) {
   Square1SoundBuffer = 0;
   apu_snd_chn(0xe);
   apu_snd_chn(0xf);
-}
-
-// SMB:f4b6
-// SM2MAIN:d486
-// Signature: [] -> []
-void PlayPipeDownInj(void) {
-  Squ1_SfxLenCounter = 0x2f;
-  ContinuePipeDownInj();
-}
-
-// SMB:f4bb
-// SM2MAIN:d48b
-// Signature: [] -> []
-void ContinuePipeDownInj(void) {
-  if ((((Squ1_SfxLenCounter & 1) == 0) && (((Squ1_SfxLenCounter >> 1) & 1) == 0))
-      && ((Squ1_SfxLenCounter >> 2 & 2) != 0)) {
-    PlaySqu1Sfx(0x44, 0x9a, 0x91);
-  }
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    StopSquare1Sfx();
-  }
-}
-
-// SMB:f518
-// SM2MAIN:d4e8
-// Signature: [] -> []
-void PlayCoinGrab(void) {
-  Squ2_SfxLenCounter = 0x35;
-  PlaySqu2Sfx(0x42, 0x8d, 0x7f);
-  ContinueCGrabTTick();
-}
-
-// SMB:f51e
-// SM2MAIN:d4ee
-// Signature: [] -> []
-void PlayTimerTick(void) {
-  Squ2_SfxLenCounter = 6;
-  PlaySqu2Sfx(0x42, 0x98, 0x7f);
-  ContinueCGrabTTick();
-}
-
-// SMB:f52c
-// SM2MAIN:d4fc
-// Signature: [] -> []
-void ContinueCGrabTTick(void) {
-  if (Squ2_SfxLenCounter == 0x30) {
-    apu_sq2_lo(0x54);
-  }
-  DecrementSfx2Length();
-}
-
-// SMB:f53a
-// SM2MAIN:d50a
-// Signature: [] -> []
-void PlayBlast(void) {
-  Squ2_SfxLenCounter = 0x20;
-  PlaySqu2Sfx(0x5e, 0x9f, 0x94);
-  DecrementSfx2Length();
-}
-
-// SMB:f545
-// SM2MAIN:d515
-// Signature: [] -> []
-void ContinueBlast(void) {
-  if (Squ2_SfxLenCounter == 0x18) {
-    PlaySqu2Sfx(0x18, 0x9f, 0x93);
-  }
-  DecrementSfx2Length();
-}
-
-// SMB:f552
-// SM2MAIN:d522
-// Signature: [] -> []
-void PlayPowerUpGrab(void) {
-  Squ2_SfxLenCounter = 0x36;
-  ContinuePowerUpGrab();
-}
-
-// SMB:f557
-// SM2MAIN:d527
-// Signature: [] -> []
-void ContinuePowerUpGrab(void) {
-  if ((Squ2_SfxLenCounter & 1) == 0) {
-    const u8 idx = Squ2_SfxLenCounter >> 1;
-    PlaySqu2Sfx(PowerUpGrabFreqData[idx - 1], 0x5d, 0x7f);
-  }
-
-  DecrementSfx2Length();
-}
-
-// SMB:f568
-// SM2MAIN:d538
-// Signature: [] -> []
-void DecrementSfx2Length(void) {
-  Squ2_SfxLenCounter -= 1;
-  if (Squ2_SfxLenCounter == 0) {
-    Square2SoundBuffer = 0;
-    StopSquare2Sfx();
-  }
 }
 
 // SMB:f571
@@ -772,110 +543,137 @@ void StopSquare2Sfx(void) {
 // SM2MAIN:d54c
 // Signature: [] -> []
 void Square2SfxHandler(void) {
-  if (BIT(Square2SoundBuffer, 6)) { return ContinueExtraLife(); }
-
   // The original game modified (bit-shifted) Square2SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
   const u8 ssq = Square2SoundQueue;
-
-  if (ssq != 0) {
-    Square2SoundBuffer = ssq;
-    if (BIT(ssq, 7)) { return PlayBowserFall(); }
-    if (BIT(ssq, 0)) { return PlayCoinGrab(); }
-    if (BIT(ssq, 1)) { return PlayGrowPowerUp(); }
-    if (BIT(ssq, 2)) { return PlayGrowVine(); }
-    if (BIT(ssq, 3)) { return PlayBlast(); }
-    if (BIT(ssq, 4)) { return PlayTimerTick(); }
-    if (BIT(ssq, 5)) { return PlayPowerUpGrab(); }
-    if (BIT(ssq, 6)) { return PlayExtraLife(); }
-  }
-
   const u8 ssb = Square2SoundBuffer;
 
-  if (ssb == 0) {
-    return;
+  int continue_sound = SOUND_SQ2_NONE;
+
+  if (ssb & SOUND_SQ2_1UP) {
+    continue_sound = SOUND_SQ2_1UP;
+  } else {
+    if (ssq != 0) {
+      Square2SoundBuffer = ssq;
+    }
+    if (ssq & SOUND_SQ2_BOWSERFALL) {
+      Squ2_SfxLenCounter = 0x38;
+      PlaySqu2Sfx(0x18, 0x9f, 0xc4);
+      continue_sound = SOUND_SQ2_BOWSERFALL;
+    } else if (ssq & SOUND_SQ2_COIN) {
+      Squ2_SfxLenCounter = 0x35;
+      PlaySqu2Sfx(0x42, 0x8d, 0x7f);
+      continue_sound = SOUND_SQ2_COIN;
+    } else if (ssq & SOUND_SQ2_POWERUP_BLOCK) {
+      Squ2_SfxLenCounter = 0x10;
+      apu_sq2_sweep(0x7f);
+      Sfx_SecondaryCounter = 0;
+      continue_sound = SOUND_SQ2_POWERUP_BLOCK;
+    } else if (ssq & SOUND_SQ2_VINE) {
+      Squ2_SfxLenCounter = 0x20;
+      apu_sq2_sweep(0x7f);
+      Sfx_SecondaryCounter = 0;
+      continue_sound = SOUND_SQ2_VINE;
+    } else if (ssq & SOUND_SQ2_KABOOM) {
+      Squ2_SfxLenCounter = 0x20;
+      PlaySqu2Sfx(0x5e, 0x9f, 0x94);
+      continue_sound = SOUND_SQ2_KABOOM;
+    } else if (ssq & SOUND_SQ2_TIMER_TICK) {
+      Squ2_SfxLenCounter = 6;
+      PlaySqu2Sfx(0x42, 0x98, 0x7f);
+      continue_sound = SOUND_SQ2_TIMER_TICK;
+    } else if (ssq & SOUND_SQ2_POWERUP_GRAB) {
+      Squ2_SfxLenCounter = 0x36;
+      continue_sound = SOUND_SQ2_POWERUP_GRAB;
+    } else if (ssq & SOUND_SQ2_1UP) {
+      Squ2_SfxLenCounter = 0x30;
+      continue_sound = SOUND_SQ2_1UP;
+    } else {
+      if (ssb & SOUND_SQ2_BOWSERFALL) { continue_sound = SOUND_SQ2_BOWSERFALL; }
+      else if (ssb & SOUND_SQ2_COIN) { continue_sound = SOUND_SQ2_COIN; }
+      else if (ssb & SOUND_SQ2_POWERUP_BLOCK) { continue_sound = SOUND_SQ2_POWERUP_BLOCK; }
+      else if (ssb & SOUND_SQ2_VINE) { continue_sound = SOUND_SQ2_VINE; }
+      else if (ssb & SOUND_SQ2_KABOOM) { continue_sound = SOUND_SQ2_KABOOM; }
+      else if (ssb & SOUND_SQ2_TIMER_TICK) { continue_sound = SOUND_SQ2_TIMER_TICK; }
+      else if (ssb & SOUND_SQ2_POWERUP_GRAB) { continue_sound = SOUND_SQ2_POWERUP_GRAB; }
+      else if (ssb & SOUND_SQ2_1UP) { continue_sound = SOUND_SQ2_1UP; }
+    }
   }
-  if (BIT(ssb, 7)) { return ContinueBowserFall(); }
-  if (BIT(ssb, 0)) { return ContinueCGrabTTick(); }
-  if (BIT(ssb, 1)) { return ContinueGrowItems(); }
-  if (BIT(ssb, 2)) { return ContinueGrowItems(); }
-  if (BIT(ssb, 3)) { return ContinueBlast(); }
-  if (BIT(ssb, 4)) { return ContinueCGrabTTick(); }
-  if (BIT(ssb, 5)) { return ContinuePowerUpGrab(); }
-  if (BIT(ssb, 6)) { return ContinueExtraLife(); }
-}
 
-// SMB:f5c8
-// SM2MAIN:d598
-// Signature: [] -> []
-void PlayBowserFall(void) {
-  Squ2_SfxLenCounter = 0x38;
-  PlaySqu2Sfx(0x18, 0x9f, 0xc4);
-  DecrementSfx2Length();
-}
+  bool stop_sq2 = false;
+  bool dec_sq2 = true;
 
-// SMB:f5d3
-// SM2MAIN:d5a3
-// Signature: [] -> []
-void ContinueBowserFall(void) {
-  if (Squ2_SfxLenCounter == 8) {
-    PlaySqu2Sfx(0x5a, 0x9f, 0xa4);
+  switch (continue_sound) {
+    default: {
+      dec_sq2 = false;
+      break;
+    }
+
+    case SOUND_SQ2_COIN:
+    case SOUND_SQ2_TIMER_TICK: {
+      // Inlined: ContinueCGrabTTick
+      if (Squ2_SfxLenCounter == 0x30) {
+        apu_sq2_lo(0x54);
+      }
+      break;
+    }
+
+    case SOUND_SQ2_POWERUP_BLOCK:
+    case SOUND_SQ2_VINE: {
+      // Inlined: ContinueGrowItems
+      Sfx_SecondaryCounter += 1;
+      if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
+        stop_sq2 = true;
+      } else {
+        apu_sq2_vol(0x9d);
+        SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
+      }
+      dec_sq2 = false;
+      break;
+    }
+    case SOUND_SQ2_KABOOM: {
+      // Inlined: ContinueBlast
+      if (Squ2_SfxLenCounter == 0x18) {
+        PlaySqu2Sfx(0x18, 0x9f, 0x93);
+      }
+      break;
+    }
+    case SOUND_SQ2_POWERUP_GRAB: {
+      // Inlined: ContinuePowerUpGrab
+      if ((Squ2_SfxLenCounter & 1) == 0) {
+        const u8 idx = Squ2_SfxLenCounter >> 1;
+        PlaySqu2Sfx(PowerUpGrabFreqData[idx - 1], 0x5d, 0x7f);
+      }
+      break;
+    }
+    case SOUND_SQ2_1UP: {
+      // Inlined: ContinueExtraLife
+      if ((Squ2_SfxLenCounter & 7) == 0) {
+        const u8 idx = Squ2_SfxLenCounter >> 3;
+        PlaySqu2Sfx(ExtraLifeFreqData[idx - 1], 0x82, 0x7f);
+      }
+      break;
+    }
+    case SOUND_SQ2_BOWSERFALL: {
+      // Inlined: ContinueBowserFall
+      if (Squ2_SfxLenCounter == 8) {
+        PlaySqu2Sfx(0x5a, 0x9f, 0xa4);
+      }
+      break;
+    }
   }
-  DecrementSfx2Length();
-}
 
-// SMB:f5e2
-// SM2MAIN:d5b2
-// Signature: [] -> []
-void PlayExtraLife(void) {
-  Squ2_SfxLenCounter = 0x30;
-  ContinueExtraLife();
-}
-
-// SMB:f5e7
-// SM2MAIN:d5b7
-// Signature: [] -> []
-void ContinueExtraLife(void) {
-  if ((Squ2_SfxLenCounter & 7) == 0) {
-    const u8 bVar1 = Squ2_SfxLenCounter >> 3;
-    PlaySqu2Sfx(ExtraLifeFreqData[bVar1 - 1], 0x82, 0x7f);
+  if (dec_sq2) {
+    Squ2_SfxLenCounter -= 1;
+    if (Squ2_SfxLenCounter == 0) {
+      stop_sq2 = true;
+    }
   }
 
-  DecrementSfx2Length();
-}
-
-// SMB:f5fc
-// SM2MAIN:d5cc
-// Signature: [] -> []
-void PlayGrowPowerUp(void) {
-  Squ2_SfxLenCounter = 0x10;
-  apu_sq2_sweep(0x7f);
-  Sfx_SecondaryCounter = 0;
-  ContinueGrowItems();
-}
-
-// SMB:f600
-// SM2MAIN:d5d0
-// Signature: [] -> []
-void PlayGrowVine(void) {
-  Squ2_SfxLenCounter = 0x20;
-  apu_sq2_sweep(0x7f);
-  Sfx_SecondaryCounter = 0;
-  ContinueGrowItems();
-}
-
-// SMB:f60f
-// SM2MAIN:d5df
-// Signature: [] -> []
-void ContinueGrowItems(void) {
-  Sfx_SecondaryCounter += 1;
-  if (Sfx_SecondaryCounter >> 1 != Squ2_SfxLenCounter) {
-    apu_sq2_vol(0x9d);
-    SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
-    return;
+  if (stop_sq2) {
+    Square2SoundBuffer = 0;
+    StopSquare2Sfx();
   }
-  Square2SoundBuffer = 0;
-  StopSquare2Sfx();
 }
 
 // SMB:f691
@@ -1009,7 +807,7 @@ void LoadHeader(const u8 param_1) {
 void HandleSquare2Music(void) {
   u8 bVar1;
   struct_ay sVar4;
-  struct_axyz sVar5;
+  struct_az sVar5;
   struct_axy sVar6;
 
   Squ2_NoteLenCounter -= 1;
@@ -1047,17 +845,19 @@ void HandleSquare2Music(void) {
     }
     if (Square2SoundBuffer == 0) {
       sVar5 = SetFreq_Squ2(bVar1);
-      u8 a = sVar5.a;
-      u8 x = sVar5.x;
-      u8 y = sVar5.y;
+
       if (!sVar5.z) {
         sVar6 = LoadControlRegs();
-        a = sVar6.a;
-        x = sVar6.x;
-        y = sVar6.y;
+        Squ2_EnvelopeDataCtrl = sVar6.a;
+        // Inlined: Dump_Sq2_Regs
+        apu_sq2_vol(sVar6.x);
+        apu_sq2_sweep(sVar6.y);
+      } else {
+        Squ2_EnvelopeDataCtrl = sVar5.a;
+        // Inlined: Dump_Sq2_Regs
+        apu_sq2_vol(4);
+        apu_sq2_sweep(bVar1);
       }
-      Squ2_EnvelopeDataCtrl = a;
-      Dump_Sq2_Regs(x, y);
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
@@ -1075,7 +875,7 @@ void HandleSquare2Music(void) {
 // SM2MAIN:d7f8
 // Signature: [] -> []
 void HandleSquare1Music(void) {
-  struct_axyz sVar5;
+  struct_az sVar5;
   struct_axy sVar6;
 
   if (MusicOffset_Square1 == 0) {
@@ -1105,8 +905,8 @@ void HandleSquare1Music(void) {
 
     sVar5 = SetFreq_Squ1(sVar6.x & 0x3e);
     u8 a = sVar5.a;
-    u8 x = sVar5.x;
-    u8 y = sVar5.y;
+    u8 x = 0;
+    u8 y = sVar6.x & 0x3e;
     if (!sVar5.z) {
       sVar6 = LoadControlRegs();
       a = sVar6.a;
@@ -1203,24 +1003,33 @@ void HandleNoiseMusic(void) {
   sVar3 = AlternateLengthHandler(MusicData[MusicOffset_Noise++]);
 
   Noise_BeatLenCounter = sVar3.a;
-  if ((sVar3.x & 0x3e) == 0x30) {
-    PlayBeat(0x1c, 3, 0x58);
-  } else if ((sVar3.x & 0x3e) == 0x20) {
-    PlayBeat(0x1c, 0xc, 0x18);
-  } else if ((sVar3.x & 0x10) != 0) {
-    PlayBeat(0x1c, 3, 0x18);
-  } else {
-    PlayBeat(0x10, sVar3.x, sVar3.y);
-  }
-}
 
-// SMB:f8bb
-// SM2MAIN:d8f7
-// Signature: [A, X, Y] -> []
-void PlayBeat(const u8 param_1, const u8 param_2, const u8 param_3) {
-  apu_noise_vol(param_1);
-  apu_noise_lo(param_2);
-  apu_noise_hi(param_3);
+  u8 vol;
+  u8 lo;
+  u8 hi;
+
+  if ((sVar3.x & 0x3e) == 0x30) {
+    vol = 0x1c;
+    lo = 3;
+    hi = 0x58;
+  } else if ((sVar3.x & 0x3e) == 0x20) {
+    vol = 0x1c;
+    lo = 0xc;
+    hi = 0x18;
+  } else if ((sVar3.x & 0x10) != 0) {
+    vol = 0x1c;
+    lo = 3;
+    hi = 0x18;
+  } else {
+    vol = 0x10;
+    lo = sVar3.x;
+    hi = sVar3.y;
+  }
+
+  // Inlined: PlayBeat
+  apu_noise_vol(vol);
+  apu_noise_lo(lo);
+  apu_noise_hi(hi);
 }
 
 // SMB:f8c5

@@ -1,0 +1,20 @@
+I want to finally implement the alternate sound engine for SMB2J, and fix the ending.
+It's broken.
+
+None of the existing sound variables show up in smb2jonly.c
+
+MusicOffset_Noise EventMusicBuffer PauseSoundBuffer Squ2_NoteLenBuffer Squ2_NoteLenCounter Squ2_EnvelopeDataCtrl Squ1_NoteLenCounter Squ1_EnvelopeDataCtrl Tri_NoteLenBuffer Tri_NoteLenCounter Noise_BeatLenCounter Squ1_SfxLenCounter Squ2_SfxLenCounter Sfx_SecondaryCounter Noise_SfxLenCounter DAC_Counter NoiseDataLoopbackOfs NoteLengthTblAdder AreaMusicBuffer_Alt PauseModeFlag GroundMusicHeaderOfs AltRegContentFlag
+
+
+Alt sound engine has `jsr Square2SfxHandler`. it seems to reuse the old engine's Square2SfxHandler.
+
+// SM2MAIN:d2a0
+up to about
+// SM2MAIN:d930  (just a bit beyond)
+
+
+AlternateSoundEngine:
+// SM2DATA3:cc5f
+sm2data3 goes up to d29f
+which is right before the regular SoundEngine.
+
