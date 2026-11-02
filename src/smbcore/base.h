@@ -7,14 +7,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 #ifdef _MSC_VER
-#  define NOINLINE __declspec(noinline)
-#  define NORETURN __declspec(noreturn)
 #  define likely(x)   (x)
 #  define unlikely(x) (x)
 #elif __GNUC__
-#  define NOINLINE __attribute__((noinline))
-#  define NORETURN __attribute__((noreturn))
 #  define likely(x)   (__builtin_expect(!!(x), 1))
 #  define unlikely(x) (__builtin_expect(!!(x), 0))
 #endif
@@ -44,7 +41,7 @@ static inline void assert_smb_crashbug(bool condition, const char *message) {
   }
 }
 
-static inline NORETURN void jmpengine_overflow(u8 index) {
+NORETURN static inline void jmpengine_overflow(u8 index) {
   error("JMPENGINE overflow! %02X\n", index);
   abort();
 }
