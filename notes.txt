@@ -143,3 +143,141 @@ expression a,b;
 + PlaySqu2Sfx(NOTE_CONST(c), a, b)
 ```
 
+
+I want to also tackle the assignments to the vol and sweep registers.
+apu_sq1_vol and apu_sq2_vol also take in pulse width.
+
+apu_sq1_vol(vol)
+    Dump_Squ1_Regs(vol, sweep)
+        PlaySqu1Sfx(note, vol, sweep)
+
+apu_sq2_vol(vol)
+    PlaySqu2Sfx(note, vol, sweep)
+
+apu_sq1_sweep(sweep)
+    Dump_Squ1_Regs(vol, sweep)
+        PlaySqu1Sfx(note, vol, sweep)
+
+apu_sq2_sweep(sweep)
+    PlaySqu2Sfx(note, vol, sweep)
+
+All VOL_CONST constants appear to be >= 16 and represented as hex, with one exception for
+VOL_CONST(4).
+
+The only SWEEP_CONST constant below 0x80 is 0x7f.
+This is presumably to disable sweep.
+
+
+From https://www.nesdev.org/wiki/APU_Pulse/Register_table
+
+7  bit  0
+---- ----
+DDLC VVVV
+|||| ||||
+|||| ++++- When C is set: channel volume value
+||||       When C is clear: envelope divider value
+|||+------ Constant volume flag (override envelope with V)
+||+------- Length counter halt flag and envelope loop flag
+++-------- Pulse width
+               0 = 12.5%
+               1 = 25.0%
+               2 = 50.0%
+               3 = 75.0%
+
+
+7  bit  0
+---- ----
+EPPP NSSS
+|||| ||||
+|||| |+++- Bit shift count
+|||| +---- Negate flag
+||||           0: add to period, sweeping toward lower frequencies
+||||           1: subtract from period, sweeping toward higher frequencies
+|+++------ Clock counter divider value
++--------- Enable flag
+
+
+```
+@ r @
+constant c;
+@@
+
+VOL_CONST(c)
+
+@ script:python s @
+
+c << r.c;
+result;
+
+@@
+
+parsed = int(c, 16)
+
+pulse_width = parsed >> 6
+len_counter_halt_flag = (parsed & 0x20) != 0
+const_volume_flag = (parsed & 0x10) != 0
+vol = parsed & 0xf
+
+s = f'PULSEWIDTH{pulse_width}'
+
+if len_counter_halt_flag:
+    s += ' | PULSE_LENGTH_COUNTER_HALT'
+
+if const_volume_flag:
+    s += f' | PULSEVOL({vol})'
+else:
+    s += f' | PULSEENV({vol})'
+
+coccinelle.result = cocci.make_expr(s)
+
+@ t @
+constant r.c;
+expression s.result;
+@@
+
+- VOL_CONST(c)
++ result
+```
+
+
+```
+@ r @
+constant c;
+@@
+
+SWEEP_CONST(c)
+
+@ script:python s @
+
+c << r.c;
+result;
+
+@@
+
+parsed = int(c, 16)
+
+enable = (parsed & 0x80) != 0
+clockdiv = (parsed >> 4) & 0x7
+negate = (parsed & 0x08) != 0
+shift = (parsed & 7)
+
+if negate:
+    s = f'SWEEP_UP({clockdiv}, {shift})'
+else:
+    s = f'SWEEP_DOWN({clockdiv}, {shift})'
+
+if not enable:
+    s = 'INVALID'
+
+print(s)
+
+coccinelle.result = cocci.make_expr(s)
+
+@ t @
+constant r.c;
+expression s.result;
+@@
+
+- SWEEP_CONST(c)
++ result
+```

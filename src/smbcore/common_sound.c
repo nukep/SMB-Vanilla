@@ -8,6 +8,28 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
+#define PULSEWIDTH0 0x00
+#define PULSEWIDTH1 0x40
+#define PULSEWIDTH2 0x80
+#define PULSEWIDTH3 0xC0
+#define PULSE_LENGTH_COUNTER_HALT 0x20
+
+// Volume is between 0 and 15 inclusive. Lower is quieter.
+#define PULSEVOL(v) (0x10 | ((v) & 0xf))
+
+// Envelope is between 0 and 15 inclusive. Lower is shorter.
+#define PULSEENV(v) (0x00 | ((v) & 0xf))
+
+#define SWEEP_DISABLE 0x7f
+
+// Sweep up by decrementing the period value, resulting in higher frequencies over time.
+// clockdiv and bitshiftcount are between 0 and 7 inclusive.
+#define SWEEP_UP(clockdiv, bitshiftcount)   (0x80 | ((clockdiv & 7) << 4) | 0x08 | ((bitshiftcount) & 7))
+
+// Sweep down by incrementing the period value, resulting in lower frequencies over time.
+// clockdiv and bitshiftcount are between 0 and 7 inclusive.
+#define SWEEP_DOWN(clockdiv, bitshiftcount) (0x80 | ((clockdiv & 7) << 4) | 0x00 | ((bitshiftcount) & 7))
+
 static u8 Dump_Freq_Regs(const u8 note, const u8 channel);
 static u8 SetFreq_Squ1(const u8 note);
 static u8 SetFreq_Squ2(const u8 note);
@@ -255,14 +277,14 @@ MAYBE_UNUSED static inline void sound_noise_skid(const bool started) {
 // Combines: PlaySmallJump, ContinueSndJump
 static inline void sound_sq1_jump_small(const bool started) {
   if (started) {
-    PlaySqu1Sfx(NOTE_A_4, 0x82, 0xa7);
+    PlaySqu1Sfx(NOTE_A_4, PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
     Squ1_SfxLenCounter = 0x28;
   }
 
   if (Squ1_SfxLenCounter == 0x25) {
-    Dump_Squ1_Regs(0x5f, 0xf6);
+    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
   } else if (Squ1_SfxLenCounter == 0x20) {
-    Dump_Squ1_Regs(0x48, 0xbc);
+    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
   }
 
   sq1_dec_len();
@@ -271,14 +293,14 @@ static inline void sound_sq1_jump_small(const bool started) {
 // Combines: PlayBigJump, ContinueSndJump
 static inline void sound_sq1_jump_big(const bool started) {
   if (started) {
-    PlaySqu1Sfx(NOTE_D_4, 0x82, 0xa7);
+    PlaySqu1Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
     Squ1_SfxLenCounter = 0x28;
   }
 
   if (Squ1_SfxLenCounter == 0x25) {
-    Dump_Squ1_Regs(0x5f, 0xf6);
+    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
   } else if (Squ1_SfxLenCounter == 0x20) {
-    Dump_Squ1_Regs(0x48, 0xbc);
+    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
   }
 
   sq1_dec_len();
@@ -288,11 +310,11 @@ static inline void sound_sq1_jump_big(const bool started) {
 static inline void sound_sq1_bump(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 10;
-    PlaySqu1Sfx(NOTE_G_3, 0x9e, 0x93);
+    PlaySqu1Sfx(NOTE_G_3, PULSEWIDTH2 | PULSEVOL(14), SWEEP_DOWN(1, 3));
   }
 
   if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_sweep(0xbb);
+    apu_sq1_sweep(SWEEP_UP(3, 3));
   }
 
   sq1_dec_len();
@@ -302,7 +324,7 @@ static inline void sound_sq1_bump(const bool started) {
 static inline void sound_sq1_swim_or_squish(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(NOTE_A_4, 0x9e, 0x9c);
+    PlaySqu1Sfx(NOTE_A_4, PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 4));
   }
 
   apu_sq1_vol(SwimStompEnvelopeData[Squ1_SfxLenCounter - 1]);
@@ -317,11 +339,11 @@ static inline void sound_sq1_swim_or_squish(const bool started) {
 static inline void sound_sq1_fireball(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 5;
-    PlaySqu1Sfx(NOTE_G_3, 0x9e, 0x99);
+    PlaySqu1Sfx(NOTE_G_3, PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 1));
   }
 
   if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_sweep(0xbb);
+    apu_sq1_sweep(SWEEP_UP(3, 3));
   }
 
   sq1_dec_len();
@@ -331,13 +353,13 @@ static inline void sound_sq1_fireball(const bool started) {
 static inline void sound_sq1_kick(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(NOTE_As4, 0x9f, 0xcb);
+    PlaySqu1Sfx(NOTE_As4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_UP(4, 3));
   } else {
     if (Squ1_SfxLenCounter == 8) {
       apu_sq1_lo(0xa0);
-      apu_sq1_vol(0x9f);
+      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(15));
     } else {
-      apu_sq1_vol(0x90);
+      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
     }
   }
 
@@ -354,7 +376,7 @@ static inline void sound_sq1_pipe_or_injury(const bool started) {
   // ___1___1___________1___1___________1___1________
   // ^ 0x2f                                         ^ 0x00
   if ((Squ1_SfxLenCounter & 0xb) == 8) {
-    PlaySqu1Sfx(NOTE_E_6, 0x9a, 0x91);
+    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEVOL(10), SWEEP_DOWN(1, 1));
   }
 
   sq1_dec_len();
@@ -365,7 +387,7 @@ static inline void sound_sq1_flagpole(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0x40;
     SetFreq_Squ1(NOTE_A_3);
-    Dump_Squ1_Regs(0x99, 0xbc);
+    Dump_Squ1_Regs(PULSEWIDTH2 | PULSEVOL(9), SWEEP_UP(3, 4));
   }
 
   sq1_dec_len();
@@ -375,7 +397,7 @@ static inline void sound_sq1_flagpole(const bool started) {
 static inline void sound_sq2_coin(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x35;
-    PlaySqu2Sfx(NOTE_B_5, 0x8d, 0x7f);
+    PlaySqu2Sfx(NOTE_B_5, PULSEWIDTH2 | PULSEENV(13), SWEEP_DISABLE);
   }
 
   if (Squ2_SfxLenCounter == 0x30) {
@@ -389,7 +411,7 @@ static inline void sound_sq2_coin(const bool started) {
 static inline void sound_sq2_timer_tick(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 6;
-    PlaySqu2Sfx(NOTE_B_5, 0x98, 0x7f);
+    PlaySqu2Sfx(NOTE_B_5, PULSEWIDTH2 | PULSEVOL(8), SWEEP_DISABLE);
   }
 
   if (Squ2_SfxLenCounter == 0x30) {
@@ -403,7 +425,7 @@ static inline void sound_sq2_timer_tick(const bool started) {
 static inline void sound_sq2_powerup_block(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x10;
-    apu_sq2_sweep(0x7f);
+    apu_sq2_sweep(SWEEP_DISABLE);
     Sfx_SecondaryCounter = 0;
   }
 
@@ -411,7 +433,7 @@ static inline void sound_sq2_powerup_block(const bool started) {
   if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
     sq2_stop();
   } else {
-    apu_sq2_vol(0x9d);
+    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
     SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
   }
 }
@@ -420,7 +442,7 @@ static inline void sound_sq2_powerup_block(const bool started) {
 static inline void sound_sq2_vine(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x20;
-    apu_sq2_sweep(0x7f);
+    apu_sq2_sweep(SWEEP_DISABLE);
     Sfx_SecondaryCounter = 0;
   }
 
@@ -428,7 +450,7 @@ static inline void sound_sq2_vine(const bool started) {
   if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
     sq2_stop();
   } else {
-    apu_sq2_vol(0x9d);
+    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
     SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
   }
 }
@@ -437,11 +459,11 @@ static inline void sound_sq2_vine(const bool started) {
 static inline void sound_sq2_kaboom(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x20;
-    PlaySqu2Sfx(NOTE_D_3, 0x9f, 0x94);
+    PlaySqu2Sfx(NOTE_D_3, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 4));
   }
 
   if (Squ2_SfxLenCounter == 0x18) {
-    PlaySqu2Sfx(NOTE_D_4, 0x9f, 0x93);
+    PlaySqu2Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 3));
   }
 
   sq2_dec_len();
@@ -455,7 +477,7 @@ static inline void sound_sq2_powerup_grab(const bool started) {
 
   if ((Squ2_SfxLenCounter & 1) == 0) {
     const u8 idx = Squ2_SfxLenCounter >> 1;
-    PlaySqu2Sfx(PowerUpGrabFreqData[idx - 1], 0x5d, 0x7f);
+    PlaySqu2Sfx(PowerUpGrabFreqData[idx - 1], PULSEWIDTH1 | PULSEVOL(13), SWEEP_DISABLE);
   }
 
   sq2_dec_len();
@@ -469,7 +491,7 @@ static inline void sound_sq2_1up(const bool started) {
 
   if ((Squ2_SfxLenCounter & 7) == 0) {
     const u8 idx = Squ2_SfxLenCounter >> 3;
-    PlaySqu2Sfx(ExtraLifeFreqData[idx - 1], 0x82, 0x7f);
+    PlaySqu2Sfx(ExtraLifeFreqData[idx - 1], PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
   }
 
   sq2_dec_len();
@@ -479,11 +501,11 @@ static inline void sound_sq2_1up(const bool started) {
 static inline void sound_sq2_bowserfall(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x38;
-    PlaySqu2Sfx(NOTE_D_4, 0x9f, 0xc4);
+    PlaySqu2Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(4, 4));
   }
 
   if (Squ2_SfxLenCounter == 8) {
-    PlaySqu2Sfx(NOTE_G_2, 0x9f, 0xa4);
+    PlaySqu2Sfx(NOTE_G_2, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(2, 4));
   }
 
   sq2_dec_len();
@@ -719,13 +741,13 @@ void SoundEngine(void) {
     apu_snd_chn(0xf);
     Squ1_SfxLenCounter = 0x2a;
 
-    PlaySqu1Sfx(NOTE_E_6, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
   } else if (Squ1_SfxLenCounter == 0x24) {
-    PlaySqu1Sfx(NOTE_C_6, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_C_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
   } else if (Squ1_SfxLenCounter == 0x1e) {
-    PlaySqu1Sfx(NOTE_E_6, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
   } else if (Squ1_SfxLenCounter == 0x18) {
-    PlaySqu1Sfx(NOTE_C_6, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_C_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
   }
 
   Squ1_SfxLenCounter -= 1;
@@ -972,8 +994,8 @@ static void EndOfMusicData(void) {
     AreaMusicBuffer = 0;
     EventMusicBuffer = 0;
     apu_tri_linear(0);
-    apu_sq1_vol(0x90);
-    apu_sq2_vol(0x90);
+    apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
+    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(0));
   } else {
     HandleAreaMusicLoopB(bVar1);
   }
@@ -1007,7 +1029,7 @@ void HandleSquare2Music(void) {
       } else {
         Squ2_EnvelopeDataCtrl = sVar5;
         // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(4);
+        apu_sq2_vol(PULSEWIDTH0 | PULSEENV(4));
         apu_sq2_sweep(data);
       }
     }
@@ -1015,7 +1037,7 @@ void HandleSquare2Music(void) {
   }
   if ((Square2SoundBuffer == 0) && ((EventMusicBuffer & 0x91) == 0)) {
     apu_sq2_vol(LoadEnvelopeData(Squ2_EnvelopeDataCtrl));
-    apu_sq2_sweep(0x7f);
+    apu_sq2_sweep(SWEEP_DISABLE);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
@@ -1040,8 +1062,8 @@ void HandleSquare1Music(void) {
   Squ1_NoteLenCounter -= 1;
   if (Squ1_NoteLenCounter == 0) {
     while (MusicData[MusicOffset_Square1] == 0) {
-      apu_sq1_vol(0x83);
-      apu_sq1_sweep(0x94);
+      apu_sq1_vol(PULSEWIDTH2 | PULSEENV(3));
+      apu_sq1_sweep(SWEEP_DOWN(1, 4));
 
       // NES note: The original would set to 0x94
       AltRegContentFlag = true;
@@ -1081,7 +1103,11 @@ void HandleSquare1Music(void) {
     }
   }
 
-  apu_sq1_sweep(AltRegContentFlag ? 0x94 : 0x7f);
+  if (AltRegContentFlag) {
+    apu_sq1_sweep(SWEEP_DOWN(1, 4));
+  } else {
+    apu_sq1_sweep(SWEEP_DISABLE);
+  }
 }
 
 // SMB:f81a
