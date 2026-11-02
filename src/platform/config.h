@@ -2,6 +2,8 @@
 #define CONFIG_H
 
 #include "thirdparty/ini.h"
+#include "smbcore/base_public.h"
+
 #include <stdbool.h>
 #include <string.h>
 #include <inttypes.h>
@@ -49,7 +51,7 @@ struct config {
 #include "config.inc"
 };
 
-static bool config_init(struct config *cfg) {
+SMB_BOOLFUNC static bool config_init(struct config *cfg) {
   memset(cfg, 0, sizeof(struct config));
   size_t strbufs_limit = 4096;
   cfg->_strbufs.buf = malloc(strbufs_limit);

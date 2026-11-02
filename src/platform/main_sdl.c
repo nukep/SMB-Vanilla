@@ -22,7 +22,7 @@
 
 #include "config.h"
 
-static bool io_readtobuffer(const char *filename, size_t size, void *buf) {
+SMB_BOOLFUNC static bool io_readtobuffer(const char *filename, size_t size, void *buf) {
   FILE *f = fopen(filename, "rb");
   if (!f) {
     log_error("%s", strerror(errno));
@@ -39,7 +39,7 @@ static bool io_readtobuffer(const char *filename, size_t size, void *buf) {
   return true;
 }
 
-static bool io_writefrombuffer(const char *filename, size_t size, void *buf) {
+SMB_BOOLFUNC static bool io_writefrombuffer(const char *filename, size_t size, void *buf) {
   FILE *f = fopen(filename, "wb");
   if (!f) {
     log_error("%s", strerror(errno));
@@ -129,11 +129,11 @@ void draw_tile(void *userdata, const struct SMB_tile tile) {
   }
 }
 
-bool load_palette(u8 *rgb_palette, const char *filename) {
+SMB_BOOLFUNC bool load_palette(u8 *rgb_palette, const char *filename) {
   return io_readtobuffer(filename, (size_t)0x40*3, rgb_palette);
 }
 
-bool dump_ppuram(struct SMB_state *state, const char *filename) {
+SMB_BOOLFUNC bool dump_ppuram(struct SMB_state *state, const char *filename) {
   return io_writefrombuffer(filename, 0x4000, SMB_ppuram(state));
 }
 
@@ -178,8 +178,10 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
   if (isdown) {
     switch (sc) {
     case SDL_SCANCODE_0:
-      // dump the PPU
-      dump_ppuram(smb_state, fe->cfg->debug.dump_ppu_filename);
+      if (dump_ppuram(smb_state, fe->cfg->debug.dump_ppu_filename)) {
+        log_info("PPU dumped\n");
+      }
+
       // TODO - implement dumping SMB_vars fields
       break;
 
@@ -733,7 +735,9 @@ exit:
     free(fe.smb_raster);
   }
   if (fe.assets) {
-    SMB_assets_fini(fe.assets);
+    if (!SMB_assets_fini(fe.assets)) {
+      log_error("Could not finalize assets");
+    }
     free(fe.assets);
   }
   if (fe.movie) {

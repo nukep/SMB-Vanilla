@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
+#define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
+
 struct testrunner_userdata {
   struct SMB_assets *assets;
   struct SMB_state *smb_state;
@@ -268,7 +271,7 @@ int main(int argc, char *argv[]) {
   struct SMB_assets *assets = malloc(SMB_assets_size());
 
   if (!SMB_assets_init_from_rom_file(assets, rom_filename)) {
-    // Could not open file
+    log_error("Could not open ROM");
     return 1;
   }
 
@@ -282,7 +285,10 @@ int main(int argc, char *argv[]) {
   opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
 
-  SMB_state_init(smb_state, &opts);
+  if (!SMB_state_init(smb_state, &opts)) {
+    log_error("Could not initialize game");
+    return 1;
+  }
 
   struct Movie movie;
   char buttons_filename[1024];

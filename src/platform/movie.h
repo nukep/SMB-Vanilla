@@ -1,6 +1,7 @@
 #ifndef MOVIE_H
 #define MOVIE_H
 
+#include "smbcore/base_public.h"
 #include <stdbool.h>
 #include <stdio.h>
 
@@ -18,10 +19,10 @@ struct Movie {
 extern "C" {
 #endif
 
-bool movie_init(struct Movie *m, const char *buttons_filename, const char *ramseq_filename);
+SMB_BOOLFUNC bool movie_init(struct Movie *m, const char *buttons_filename, const char *ramseq_filename);
 void movie_fini(struct Movie *m);
-bool movie_next(struct Movie *m, struct MovieButtons *buttons, void *ram);
-bool movie_readram(struct Movie *m, void *ram);
+SMB_BOOLFUNC bool movie_next(struct Movie *m, struct MovieButtons *buttons, void *ram);
+SMB_BOOLFUNC bool movie_readram(struct Movie *m, void *ram);
 
 #ifdef __cplusplus
 }

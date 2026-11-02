@@ -1,14 +1,13 @@
 #ifndef RENDER_RASTER
 #define RENDER_RASTER
 
-#include <stdbool.h>
-#include <stdlib.h>
+#include "smbcore/base_public.h"
 
 struct SMBraster;
 
 size_t SMBraster_size(void);
 
-bool SMBraster_init(struct SMBraster *r);
+SMB_BOOLFUNC bool SMBraster_init(struct SMBraster *r);
 void SMBraster_fini(struct SMBraster *r);
 
 // Upload a list of 64 RGB values. The data is copied.

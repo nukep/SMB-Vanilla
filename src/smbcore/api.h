@@ -65,11 +65,11 @@ struct SMB_istream_buffer_obj {
 struct SMB_assets;
 
 size_t SMB_assets_size(void);
-bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path);
-bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj);
-bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata);
+SMB_BOOLFUNC bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path);
+SMB_BOOLFUNC bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj);
+SMB_BOOLFUNC bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata);
 int SMB_assets_which_game(struct SMB_assets *assets);
-bool SMB_assets_fini(struct SMB_assets *assets);
+SMB_BOOLFUNC bool SMB_assets_fini(struct SMB_assets *assets);
 
 struct SMB_state_options {
   // This is a reference. The caller must initialize and finalize this object.
@@ -94,7 +94,7 @@ struct SMB_state_options {
 struct SMB_state;
 
 size_t SMB_state_size(void);
-bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts);
+SMB_BOOLFUNC bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts);
 int SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 void SMB_tick(struct SMB_state *state);
@@ -103,7 +103,7 @@ struct SMB_vars *SMB_get_vars(struct SMB_state *state);
 
 struct SMB_vars;
 
-bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
+SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
 
 #ifdef __cplusplus
 }

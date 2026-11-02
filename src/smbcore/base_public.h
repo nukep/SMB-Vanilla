@@ -62,4 +62,6 @@ typedef size_t usize;
 #  endif
 #endif
 
+#define SMB_BOOLFUNC NODISCARD("Boolean indicates error state (true if success, false if failure)")
+
 #endif
