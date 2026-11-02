@@ -13,19 +13,7 @@ struct testrunner_userdata {
 
   bool mode_failframe;
   int failframe_result;
-
-  bool apu_log_file_write;
-  FILE *apu_log_file;
 };
-
-static void apu_write_register(void *userdata, u16 addr, u8 data) {
-  struct testrunner_userdata *ud = userdata;
-  if (ud->apu_log_file) {
-    if (ud->apu_log_file_write) {
-      fprintf(ud->apu_log_file, "%04X = %02X\n", addr, data);
-    }
-  }
-}
 
 void joy1(void *userdata, struct SMB_buttons *buttons) {
   struct testrunner_userdata *ud = userdata;
@@ -279,19 +267,12 @@ int main(int argc, char *argv[]) {
   userdata.smb_state = smb_state;
   userdata.mode_failframe = mode_failframe;
 
-  char apu_log_filename[256];
-  snprintf(apu_log_filename, sizeof(apu_log_filename), "%sapu.txt.2", movie_prefix);
-
-  userdata.apu_log_file_write = true;
-  userdata.apu_log_file = fopen(apu_log_filename, "w");
-
   struct SMB_state_options opts = {0};
   opts.assets = assets;
   opts.userdata = &userdata;
   opts.joy1 = joy1;
   opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
-  opts.apu_write_register = apu_write_register;
 
   SMB_state_init(smb_state, &opts);
 
@@ -319,10 +300,6 @@ int main(int argc, char *argv[]) {
   }
 
   movie_fini(&movie);
-
-  if (userdata.apu_log_file) {
-    fclose(userdata.apu_log_file);
-  }
 
   return success ? 0 : 1;
 }
