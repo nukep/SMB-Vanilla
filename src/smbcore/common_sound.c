@@ -20,6 +20,14 @@
 // Envelope is between 0 and 15 inclusive. Lower is shorter.
 #define PULSEENV(v) (0x00 | ((v) & 0xf))
 
+#define NOISE_LENGTH_COUNTER_HALT 0x20
+
+// Volume is between 0 and 15 inclusive. Lower is quieter.
+#define NOISEVOL(v) (0x10 | ((v) & 0xf))
+
+// Envelope is between 0 and 15 inclusive. Lower is shorter.
+#define NOISEENV(v) (0x00 | ((v) & 0xf))
+
 #define SWEEP_DISABLE 0x7f
 
 // Sweep up by decrementing the period value, resulting in higher frequencies over time.
@@ -201,12 +209,26 @@ static inline void sq2_dec_len(void) {
 
 // Combines: PlayBrickShatter, ContinueBrickShatter
 static inline void sound_noise_brickshatter(const bool started) {
+  // From BrickShatterEnvData
+  // Might be different from PAL (TODO: check)
+  static const u8 volumes[0x10] = {
+    0x5, 0x6, 0x6, 0x7, 0x7, 0x8, 0x9, 0x9,
+    0xa, 0xa, 0xc, 0xd, 0xd, 0xe, 0xe, 0xf,
+  };
+
+  // From BrickShatterFreqData
+  // Might be different from PAL (TODO: check)
+  static const u8 periods[0x10] = {
+    0x1, 0xe, 0xe, 0xd, 0xb, 0x6, 0xc, 0xf,
+    0xa, 0x9, 0x3, 0xd, 0x8, 0xd, 0x6, 0xc,
+  };
+
   if (started) {
     Noise_SfxLenCounter = 0x20;
   }
 
   if ((Noise_SfxLenCounter & 1) != 0) {
-    PlayNoiseSfx(BrickShatterEnvData[Noise_SfxLenCounter >> 1], BrickShatterFreqData[Noise_SfxLenCounter >> 1]);
+    PlayNoiseSfx(NOISEVOL(volumes[Noise_SfxLenCounter >> 1]), periods[Noise_SfxLenCounter >> 1]);
   }
 
   noise_dec_len();
@@ -214,22 +236,44 @@ static inline void sound_noise_brickshatter(const bool started) {
 
 // Combines: PlayBowserFlame, ContinueBowserFlame
 static inline void sound_noise_bowserflame(const bool started) {
+  // From BowserFlameEnvData
+  // Might be different from PAL (TODO: check)
+  static const u8 volumes[0x20] = {
+    0x5, 0x6, 0x6, 0x7, 0x7, 0x8, 0x9, 0x9,
+    0xa, 0xa, 0xc, 0xd, 0xd, 0xe, 0xe, 0xf,
+    0xf, 0xf, 0xf, 0xe, 0xd, 0xc, 0xe, 0xf,
+    0xf, 0xe, 0xd, 0xc, 0xa, 0x8, 0x6, 0x4,
+  };
+
   if (started) {
     Noise_SfxLenCounter = 0x40;
   }
 
   const u8 idx = Noise_SfxLenCounter >> 1;
-  // NES note: The index is regularly 0, which underflows BowserFlameEnvData-1.
-  const u8 vol = BowserFlameEnvData_Minus1[idx];
 
-#ifdef SMB1_MODE
-  if (vol == 0) {
-    ContinueMusic();
-    return;
+  u8 vol;
+
+  if (idx == 0) {
+    // NES note: The index is regularly 0, which underflows BowserFlameEnvData-1.
+    // This is the last item of WaterEventMusEnvData.
+    // This value is 0x93 in unmodified ROMs.
+    vol = WaterEventMusEnvData[WaterEventMusicEnvData_IntendedLength-1];
+  } else {
+    vol = NOISEVOL(volumes[idx-1]);
   }
-#endif
 
-  PlayNoiseSfx(vol, 0xf);
+  // NES note: there's a check in the original SMB1 to jump to ContinueMusic if vol == 0.
+  // This never happens in unmodified ROMs, so it's absent in this port.
+
+  // #ifdef SMB1_MODE
+  //   if (vol == 0) {
+  //     ContinueMusic();
+  //     return;
+  //   }
+  // #endif
+
+  const u8 noise_period = 0xf;
+  PlayNoiseSfx(vol, noise_period);
 
   noise_dec_len();
 }
@@ -254,7 +298,7 @@ MAYBE_UNUSED static inline void sound_noise_wind(const bool started) {
 
     const u8 idx = Noise_SfxLenCounter >> 3;
     const u8 env = freq_data[idx];
-    PlayNoiseSfx((env >> 4) | 0x10, (env & 0xf) | 0x10);
+    PlayNoiseSfx(NOISEVOL(env >> 4), (env & 0xf) | 0x10);
 
     noise_dec_len();
   }
@@ -1178,31 +1222,31 @@ void HandleNoiseMusic(void) {
   Noise_BeatLenCounter = sVar3.a;
 
   u8 vol;
-  u8 lo;
-  u8 hi;
+  u8 noise_period;
+  u8 length_counter;
 
   if ((data & 0x3e) == 0x30) {
-    vol = 0x1c;
-    lo = 3;
-    hi = 0x58;
+    vol = 12;
+    noise_period = 3;
+    length_counter = 0x58;
   } else if ((data & 0x3e) == 0x20) {
-    vol = 0x1c;
-    lo = 0xc;
-    hi = 0x18;
+    vol = 12;
+    noise_period = 12;
+    length_counter = 0x18;
   } else if ((data & 0x10) != 0) {
-    vol = 0x1c;
-    lo = 3;
-    hi = 0x18;
+    vol = 12;
+    noise_period = 3;
+    length_counter = 0x18;
   } else {
-    vol = 0x10;
-    lo = data;
-    hi = sVar3.y;
+    vol = 0;
+    noise_period = data;
+    length_counter = sVar3.y;
   }
 
   // Inlined: PlayBeat
-  apu_noise_vol(vol);
-  apu_noise_lo(lo);
-  apu_noise_hi(hi);
+  apu_noise_vol(NOISEVOL(vol));
+  apu_noise_lo(noise_period);
+  apu_noise_hi(length_counter);
 }
 
 // SMB:f8c5

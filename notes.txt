@@ -281,3 +281,18 @@ expression s.result;
 - SWEEP_CONST(c)
 + result
 ```
+
+apu_noise_vol(vol)
+    PlayNoiseSfx(vol, noise_period)
+
+apu_noise_lo(noise_period)
+    PlayNoiseSfx(vol, noise_period)
+
+Note: PlayNoiseSfx calls apu_noise_hi(0x18), and apu_noise_lo(noise_period).
+apu_noise_hi is actually just setting the length counter load value.
+
+I want to bring these in. They cooperate closely with the sfx functions, so I don't see much reason to load them from the ROM right now.
+BrickShatterEnvData
+BrickShatterFreqData
+BowserFlameEnvData_Minus1
+

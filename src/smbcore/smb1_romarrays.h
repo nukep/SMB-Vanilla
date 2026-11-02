@@ -49,7 +49,6 @@
 #define ExtraLifeFreqData                RAMARRAY_CONST(0xF4D4, 6)
 #define PowerUpGrabFreqData              RAMARRAY_CONST(0xF4DA, 30)
 #define PUp_VGrow_FreqData               RAMARRAY_CONST(0xF4F8, 32)
-#define BrickShatterFreqData             RAMARRAY_CONST(0xF62B, 16)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xF90D, 0xF9B8 - 0xF90D)
 #define MusicLengthLookupTbl             RAMARRAY_CONST(0xFF66, 48)
@@ -57,9 +56,6 @@
 #define EndOfCastleMusicEnvData          RAMARRAY_CONST(0xFF96, EndOfCastleMusicEnvData_IntendedLength+1)
 #define AreaMusicEnvData                 RAMARRAY_CONST(0xFF9A, AreaMusicEnvData_IntendedLength+1)
 #define WaterEventMusEnvData             RAMARRAY_CONST(0xFFA2, WaterEventMusicEnvData_IntendedLength+1)
-
-#define BowserFlameEnvData_Minus1        RAMARRAY_CONST(0xFFCA-1, 32+1)
-#define BrickShatterEnvData              RAMARRAY_CONST(0xFFEA, 16)
 
 #endif
 
