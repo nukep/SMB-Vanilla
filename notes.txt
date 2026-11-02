@@ -100,3 +100,46 @@ I want to be sure I'm mapping each item in that frequency table correctly, so I 
 
 Some of these notes are not on an exact note.
 
+I want to go in and identify the frequency table offsets, and replace them with the newly defined constants.
+
+SetFreq_Squ1(off)
+SetFreq_Squ2(off)
+SetFreq_Tri(off)
+
+PlaySqu1Sfx(off, b, c)
+PlaySqu2Sfx(off, b, c)
+
+```
+@@
+constant c;
+@@
+- SetFreq_Squ1(c)
++ SetFreq_Squ1(NOTE_CONST(c))
+
+@@
+constant c;
+@@
+- SetFreq_Squ2(c)
++ SetFreq_Squ2(NOTE_CONST(c))
+
+@@
+constant c;
+@@
+- SetFreq_Tri(c)
++ SetFreq_Tri(NOTE_CONST(c))
+
+@@
+constant c;
+expression a,b;
+@@
+- PlaySqu1Sfx(c, a, b)
++ PlaySqu1Sfx(NOTE_CONST(c), a, b)
+
+@@
+constant c;
+expression a,b;
+@@
+- PlaySqu2Sfx(c, a, b)
++ PlaySqu2Sfx(NOTE_CONST(c), a, b)
+```
+

@@ -8,15 +8,15 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
-static u8 Dump_Freq_Regs(u8 param_1, u8 channel);
-static u8 SetFreq_Squ1(u8 param_1);
-static u8 SetFreq_Squ2(u8 param_1);
-static void SetFreq_Tri(u8 param_1);
+static u8 Dump_Freq_Regs(const u8 note, const u8 channel);
+static u8 SetFreq_Squ1(const u8 note);
+static u8 SetFreq_Squ2(const u8 note);
+static void SetFreq_Tri(const u8 note);
 
 static void SkipSoundSubroutines(void);
-static void Dump_Squ1_Regs(u8 param_1,u8 param_2);
-static void PlaySqu1Sfx(u8 param_1,u8 param_2,u8 param_3);
-static void PlaySqu2Sfx(u8 param_1,u8 param_2,u8 param_3);
+static void Dump_Squ1_Regs(const u8 volume, const u8 sweep);
+static void PlaySqu1Sfx(const u8 note, const u8 volume, const u8 sweep);
+static void PlaySqu2Sfx(const u8 note, const u8 volume, const u8 sweep);
 static void Square1SfxHandler(void);
 static void StopSquare1Sfx(void);
 static void StopSquare2Sfx(void);
@@ -255,7 +255,7 @@ MAYBE_UNUSED static inline void sound_noise_skid(const bool started) {
 // Combines: PlaySmallJump, ContinueSndJump
 static inline void sound_sq1_jump_small(const bool started) {
   if (started) {
-    PlaySqu1Sfx(0x26, 0x82, 0xa7);
+    PlaySqu1Sfx(NOTE_A_4, 0x82, 0xa7);
     Squ1_SfxLenCounter = 0x28;
   }
 
@@ -271,7 +271,7 @@ static inline void sound_sq1_jump_small(const bool started) {
 // Combines: PlayBigJump, ContinueSndJump
 static inline void sound_sq1_jump_big(const bool started) {
   if (started) {
-    PlaySqu1Sfx(0x18, 0x82, 0xa7);
+    PlaySqu1Sfx(NOTE_D_4, 0x82, 0xa7);
     Squ1_SfxLenCounter = 0x28;
   }
 
@@ -288,7 +288,7 @@ static inline void sound_sq1_jump_big(const bool started) {
 static inline void sound_sq1_bump(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 10;
-    PlaySqu1Sfx(0xc, 0x9e, 0x93);
+    PlaySqu1Sfx(NOTE_G_3, 0x9e, 0x93);
   }
 
   if (Squ1_SfxLenCounter == 6) {
@@ -302,7 +302,7 @@ static inline void sound_sq1_bump(const bool started) {
 static inline void sound_sq1_swim_or_squish(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(0x26, 0x9e, 0x9c);
+    PlaySqu1Sfx(NOTE_A_4, 0x9e, 0x9c);
   }
 
   apu_sq1_vol(SwimStompEnvelopeData[Squ1_SfxLenCounter - 1]);
@@ -317,7 +317,7 @@ static inline void sound_sq1_swim_or_squish(const bool started) {
 static inline void sound_sq1_fireball(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 5;
-    PlaySqu1Sfx(0xc, 0x9e, 0x99);
+    PlaySqu1Sfx(NOTE_G_3, 0x9e, 0x99);
   }
 
   if (Squ1_SfxLenCounter == 6) {
@@ -331,7 +331,7 @@ static inline void sound_sq1_fireball(const bool started) {
 static inline void sound_sq1_kick(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(0x28, 0x9f, 0xcb);
+    PlaySqu1Sfx(NOTE_As4, 0x9f, 0xcb);
   } else {
     if (Squ1_SfxLenCounter == 8) {
       apu_sq1_lo(0xa0);
@@ -354,7 +354,7 @@ static inline void sound_sq1_pipe_or_injury(const bool started) {
   // ___1___1___________1___1___________1___1________
   // ^ 0x2f                                         ^ 0x00
   if ((Squ1_SfxLenCounter & 0xb) == 8) {
-    PlaySqu1Sfx(0x44, 0x9a, 0x91);
+    PlaySqu1Sfx(NOTE_E_6, 0x9a, 0x91);
   }
 
   sq1_dec_len();
@@ -364,7 +364,7 @@ static inline void sound_sq1_pipe_or_injury(const bool started) {
 static inline void sound_sq1_flagpole(const bool started) {
   if (started) {
     Squ1_SfxLenCounter = 0x40;
-    SetFreq_Squ1(0x62);
+    SetFreq_Squ1(NOTE_A_3);
     Dump_Squ1_Regs(0x99, 0xbc);
   }
 
@@ -375,7 +375,7 @@ static inline void sound_sq1_flagpole(const bool started) {
 static inline void sound_sq2_coin(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x35;
-    PlaySqu2Sfx(0x42, 0x8d, 0x7f);
+    PlaySqu2Sfx(NOTE_B_5, 0x8d, 0x7f);
   }
 
   if (Squ2_SfxLenCounter == 0x30) {
@@ -389,7 +389,7 @@ static inline void sound_sq2_coin(const bool started) {
 static inline void sound_sq2_timer_tick(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 6;
-    PlaySqu2Sfx(0x42, 0x98, 0x7f);
+    PlaySqu2Sfx(NOTE_B_5, 0x98, 0x7f);
   }
 
   if (Squ2_SfxLenCounter == 0x30) {
@@ -437,11 +437,11 @@ static inline void sound_sq2_vine(const bool started) {
 static inline void sound_sq2_kaboom(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x20;
-    PlaySqu2Sfx(0x5e, 0x9f, 0x94);
+    PlaySqu2Sfx(NOTE_D_3, 0x9f, 0x94);
   }
 
   if (Squ2_SfxLenCounter == 0x18) {
-    PlaySqu2Sfx(0x18, 0x9f, 0x93);
+    PlaySqu2Sfx(NOTE_D_4, 0x9f, 0x93);
   }
 
   sq2_dec_len();
@@ -479,11 +479,11 @@ static inline void sound_sq2_1up(const bool started) {
 static inline void sound_sq2_bowserfall(const bool started) {
   if (started) {
     Squ2_SfxLenCounter = 0x38;
-    PlaySqu2Sfx(0x18, 0x9f, 0xc4);
+    PlaySqu2Sfx(NOTE_D_4, 0x9f, 0xc4);
   }
 
   if (Squ2_SfxLenCounter == 8) {
-    PlaySqu2Sfx(0x5a, 0x9f, 0xa4);
+    PlaySqu2Sfx(NOTE_G_2, 0x9f, 0xa4);
   }
 
   sq2_dec_len();
@@ -633,7 +633,7 @@ void Square2SfxHandler(void) {
 // SMB:f38d
 // SM2MAIN:d35d
 // Signature: [A, X] -> [A]
-u8 Dump_Freq_Regs(const u8 data, const u8 channel) {
+u8 Dump_Freq_Regs(const u8 note, const u8 channel) {
   // channel is always 0, 4, or 8
 
   // apu_sq1_lo, apu_sq1_hi
@@ -641,15 +641,15 @@ u8 Dump_Freq_Regs(const u8 data, const u8 channel) {
   // apu_tri_lo, apu_tri_hi
 
   // These checks weren't in the original, but adding them for safety
-  expect_weak((data % 2) == 0);
-  if ((data % 2) != 0) {
+  expect_weak((note % 2) == 0);
+  if ((note % 2) != 0) {
     return 0;
   }
-  if (data >= NUM_FREQ_REG_LOOKUP*2 - 1) {
+  if (note >= NUM_FREQ_REG_LOOKUP*2 - 1) {
     return 0;
   }
 
-  const u8 offset = data / 2;
+  const u8 offset = note / 2;
 
   // TODO: use PAL if playing PAL version of the game
 
@@ -719,17 +719,13 @@ void SoundEngine(void) {
     apu_snd_chn(0xf);
     Squ1_SfxLenCounter = 0x2a;
 
-    // Pause sound, 1/4 (E note)
-    PlaySqu1Sfx(0x44, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_E_6, 0x84, 0x7f);
   } else if (Squ1_SfxLenCounter == 0x24) {
-    // Pause sound, 2/4 (C note)
-    PlaySqu1Sfx(0x64, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_C_6, 0x84, 0x7f);
   } else if (Squ1_SfxLenCounter == 0x1e) {
-    // Pause sound, 3/4 (E note)
-    PlaySqu1Sfx(0x44, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_E_6, 0x84, 0x7f);
   } else if (Squ1_SfxLenCounter == 0x18) {
-    // Pause sound, 4/4 (C note)
-    PlaySqu1Sfx(0x64, 0x84, 0x7f);
+    PlaySqu1Sfx(NOTE_C_6, 0x84, 0x7f);
   }
 
   Squ1_SfxLenCounter -= 1;
@@ -766,47 +762,47 @@ void SkipSoundSubroutines(void) {
 // SMB:f381
 // SM2MAIN:d351
 // Signature: [X, Y] -> []
-void Dump_Squ1_Regs(const u8 param_1, const u8 param_2) {
-  apu_sq1_sweep(param_2);
-  apu_sq1_vol(param_1);
+void Dump_Squ1_Regs(const u8 volume, const u8 sweep) {
+  apu_sq1_sweep(sweep);
+  apu_sq1_vol(volume);
 }
 
 // SMB:f388
 // SM2MAIN:d358
 // Signature: [A, X, Y] -> []
-void PlaySqu1Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
-  Dump_Squ1_Regs(param_2, param_3);
-  SetFreq_Squ1(param_1);
+void PlaySqu1Sfx(const u8 note, const u8 volume, const u8 sweep) {
+  Dump_Squ1_Regs(volume, sweep);
+  SetFreq_Squ1(note);
 }
 
 // SMB:f38b
 // SM2MAIN:d35b
 // Signature: [A] -> [A]
-u8 SetFreq_Squ1(const u8 param_1) {
-  return Dump_Freq_Regs(param_1, 0);
+u8 SetFreq_Squ1(const u8 note) {
+  return Dump_Freq_Regs(note, 0);
 }
 
 // SMB:f3a6
 // SM2MAIN:d376
 // Signature: [A, X, Y] -> []
-void PlaySqu2Sfx(const u8 param_1, const u8 param_2, const u8 param_3) {
-  apu_sq2_vol(param_2);
-  apu_sq2_sweep(param_3);
-  SetFreq_Squ2(param_1);
+void PlaySqu2Sfx(const u8 note, const u8 volume, const u8 sweep) {
+  apu_sq2_vol(volume);
+  apu_sq2_sweep(sweep);
+  SetFreq_Squ2(note);
 }
 
 // SMB:f3a9
 // SM2MAIN:d379
 // Signature: [A] -> [A]
-u8 SetFreq_Squ2(const u8 param_1) {
-  return Dump_Freq_Regs(param_1, 4);
+u8 SetFreq_Squ2(const u8 note) {
+  return Dump_Freq_Regs(note, 4);
 }
 
 // SMB:f3ad
 // SM2MAIN:d37d
 // Signature: [A] -> []
-void SetFreq_Tri(const u8 param_1) {
-  Dump_Freq_Regs(param_1, 8);
+void SetFreq_Tri(const u8 note) {
+  Dump_Freq_Regs(note, 8);
 }
 
 // SMB:f4a7
