@@ -59,7 +59,7 @@ static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
 static void HandleNoiseMusic(void);
-static struct_axy AlternateLengthHandler(u8 param_1);
+static struct_ay AlternateLengthHandler(u8 param_1);
 static struct_ay ProcessLengthData(u8 param_1);
 static struct_axy LoadControlRegs(void);
 static u8 LoadEnvelopeData(u8 param_1);
@@ -1053,8 +1053,6 @@ void HandleSquare2Music(void) {
 void HandleSquare1Music(void) {
   // Note: Moved HandleTriangleMusic() tail call to caller
 
-  struct_axy sVar6;
-
   if (MusicOffset_Square1 == 0) {
     return;
   }
@@ -1071,25 +1069,25 @@ void HandleSquare1Music(void) {
       MusicOffset_Square1 += 1;
     }
 
-    sVar6 = AlternateLengthHandler(MusicData[MusicOffset_Square1++]);
+    const u8 data = MusicData[MusicOffset_Square1++];
+
+    const struct_ay sVar6 = AlternateLengthHandler(data);
     Squ1_NoteLenCounter = sVar6.a;
 
     if (Square1SoundBuffer != 0) {
       return;
     }
 
-    const u8 sVar5 = SetFreq_Squ1(sVar6.x & 0x3e);
-    u8 a = sVar5;
-    u8 x = 0;
-    u8 y = sVar6.x & 0x3e;
+    const u8 sVar5 = SetFreq_Squ1(data & 0x3e);
     if (sVar5 != 0) {
-      sVar6 = LoadControlRegs();
-      a = sVar6.a;
-      x = sVar6.x;
-      y = sVar6.y;
+      const struct_axy sVar7 = LoadControlRegs();
+      Squ1_EnvelopeDataCtrl = sVar7.a;
+      Dump_Squ1_Regs(sVar7.x, sVar7.y);
+    } else {
+      const u8 y = data & 0x3e;
+      Squ1_EnvelopeDataCtrl = 0;
+      Dump_Squ1_Regs(PULSEWIDTH0 | PULSEENV(0), y);
     }
-    Squ1_EnvelopeDataCtrl = a;
-    Dump_Squ1_Regs(x, y);
   }
 
   if (Square1SoundBuffer != 0) {
@@ -1154,8 +1152,6 @@ void HandleTriangleMusic(void) {
 // SM2MAIN:d8a9
 // Signature: [] -> []
 void HandleNoiseMusic(void) {
-  struct_axy sVar3;
-
   if ((AreaMusicBuffer & 0xf3) == 0) {
     return;
   }
@@ -1175,7 +1171,9 @@ void HandleNoiseMusic(void) {
     MusicOffset_Noise = NoiseDataLoopbackOfs;
   }
 
-  sVar3 = AlternateLengthHandler(MusicData[MusicOffset_Noise++]);
+  const u8 data = MusicData[MusicOffset_Noise++];
+
+  const struct_ay sVar3 = AlternateLengthHandler(data);
 
   Noise_BeatLenCounter = sVar3.a;
 
@@ -1183,21 +1181,21 @@ void HandleNoiseMusic(void) {
   u8 lo;
   u8 hi;
 
-  if ((sVar3.x & 0x3e) == 0x30) {
+  if ((data & 0x3e) == 0x30) {
     vol = 0x1c;
     lo = 3;
     hi = 0x58;
-  } else if ((sVar3.x & 0x3e) == 0x20) {
+  } else if ((data & 0x3e) == 0x20) {
     vol = 0x1c;
     lo = 0xc;
     hi = 0x18;
-  } else if ((sVar3.x & 0x10) != 0) {
+  } else if ((data & 0x10) != 0) {
     vol = 0x1c;
     lo = 3;
     hi = 0x18;
   } else {
     vol = 0x10;
-    lo = sVar3.x;
+    lo = data;
     hi = sVar3.y;
   }
 
@@ -1209,19 +1207,12 @@ void HandleNoiseMusic(void) {
 
 // SMB:f8c5
 // SM2MAIN:d901
-// Signature: [A] -> [A, X, Y]
-struct_axy AlternateLengthHandler(const u8 param_1) {
-  struct_ay sVar1;
-  struct_axy sVar2;
-
+// Signature: [A] -> [A, Y]
+struct_ay AlternateLengthHandler(const u8 param_1) {
   // Given the bitfield: abcdefgh
   // computes the value: 00000hab
 
-  sVar1 = ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
-  sVar2.y = sVar1.y;
-  sVar2.a = sVar1.a;
-  sVar2.x = param_1;
-  return sVar2;
+  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
 }
 
 // SMB:f8cb
