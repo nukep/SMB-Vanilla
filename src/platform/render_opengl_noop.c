@@ -11,7 +11,7 @@ struct SMBgl {
   char unused;
 };
 
-size_t SMBgl_size(void) {
+usize SMBgl_size(void) {
  return sizeof(struct SMBgl); 
 }
 
@@ -25,15 +25,15 @@ void SMBgl_fini(struct SMBgl *gl) {
  (void)gl; 
 }
 
-void SMBgl_provide_palette_lookup(struct SMBgl *gl, const unsigned char *rgb) {
+void SMBgl_provide_palette_lookup(struct SMBgl *gl, const u8 *rgb) {
  (void)gl; (void)rgb; 
 }
 
-void SMBgl_update_palette(struct SMBgl *gl, const unsigned char *palette_indices) {
+void SMBgl_update_palette(struct SMBgl *gl, const u8 *palette_indices) {
  (void)gl; (void)palette_indices; 
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const unsigned char *chrrom) {
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom) {
  (void)gl; (void)chrrom; 
 }
 

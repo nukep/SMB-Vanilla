@@ -22,7 +22,7 @@
 
 #include "config.h"
 
-SMB_BOOLFUNC static bool io_readtobuffer(const char *filename, size_t size, void *buf) {
+SMB_BOOLFUNC static bool io_readtobuffer(const char *filename, usize size, void *buf) {
   FILE *f = fopen(filename, "rb");
   if (!f) {
     log_error("%s", strerror(errno));
@@ -39,7 +39,7 @@ SMB_BOOLFUNC static bool io_readtobuffer(const char *filename, size_t size, void
   return true;
 }
 
-SMB_BOOLFUNC static bool io_writefrombuffer(const char *filename, size_t size, void *buf) {
+SMB_BOOLFUNC static bool io_writefrombuffer(const char *filename, usize size, void *buf) {
   FILE *f = fopen(filename, "wb");
   if (!f) {
     log_error("%s", strerror(errno));
@@ -130,7 +130,7 @@ void draw_tile(void *userdata, const struct SMB_tile tile) {
 }
 
 SMB_BOOLFUNC bool load_palette(u8 *rgb_palette, const char *filename) {
-  return io_readtobuffer(filename, (size_t)0x40*3, rgb_palette);
+  return io_readtobuffer(filename, (usize)0x40*3, rgb_palette);
 }
 
 SMB_BOOLFUNC bool dump_ppuram(struct SMB_state *state, const char *filename) {
@@ -664,7 +664,7 @@ int main(int argc, char *argv[]) {
   /******** Step through the movie, if one is provided ********/
 
   if (cfg.movie_prefix) {
-    static const size_t filename_size = 1024;
+    static const usize filename_size = 1024;
     char *buttons_filename = 0;
 
     buttons_filename = malloc(filename_size);

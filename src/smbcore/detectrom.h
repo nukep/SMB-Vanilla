@@ -4,8 +4,8 @@
 #include "api.h"
 
 struct detectrom_result_slice {
-  size_t offset;
-  size_t length;
+  usize offset;
+  usize length;
 };
 
 struct detectrom_result {

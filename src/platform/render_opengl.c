@@ -50,10 +50,10 @@ struct SMBgl {
   GLint gl_pos_attrib;
   struct pattern_buffer *gl_update_texture;
   struct gl_vbo_item *vbo_buffer;
-  size_t vbo_cur;
+  usize vbo_cur;
 };
 
-size_t SMBgl_size(void) {
+usize SMBgl_size(void) {
   return sizeof(struct SMBgl);
 }
 
@@ -79,7 +79,7 @@ bool SMBgl_init(struct SMBgl *gl, SMBgl_GetProcAddress_f get_proc_address) {
   glGenVertexArrays(1, &gl->glvao);
   glGenBuffers(1, &gl->glvbo);
 
-  size_t stride = sizeof(struct gl_vbo_item);
+  usize stride = sizeof(struct gl_vbo_item);
   glBindVertexArray(gl->glvao);
   glBindBuffer(GL_ARRAY_BUFFER, gl->glvbo);
   glEnableVertexAttribArray(ATTRIB_POS_LOCATION);
@@ -106,7 +106,7 @@ void SMBgl_fini(struct SMBgl *gl) {
   glDeleteProgram(gl->gl_shader_program);
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const unsigned char *chrrom) {
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom) {
   // every time we update the pattern table, we queue an upload of a GL texture
   // (this practically only happens when the game loads, and during the SMB2J ending)
 
@@ -135,7 +135,7 @@ void SMBgl_update_pattern_tables(struct SMBgl *gl, const unsigned char *chrrom) 
   }
 }
 
-void SMBgl_provide_palette_lookup(struct SMBgl *gl, const unsigned char *rgb) {
+void SMBgl_provide_palette_lookup(struct SMBgl *gl, const u8 *rgb) {
   memcpy(gl->palette, rgb, sizeof(gl->palette));
 }
 
@@ -261,7 +261,7 @@ bool SMBgl_render_frame(struct SMBgl *gl) {
   glBufferData(GL_ARRAY_BUFFER, sizeof(gl->vbo_buffer[0])*gl->vbo_cur, gl->vbo_buffer, GL_STREAM_DRAW);
 
   glBindVertexArray(gl->glvao);
-  for (size_t i = 0; i < gl->vbo_cur; i+=4) {
+  for (usize i = 0; i < gl->vbo_cur; i+=4) {
     glDrawArrays(GL_TRIANGLE_STRIP, i, 4);
   }
 

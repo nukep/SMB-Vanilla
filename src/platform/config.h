@@ -10,13 +10,13 @@
 
 struct strbufs {
   char *buf;
-  size_t cur;
-  size_t limit;
+  usize cur;
+  usize limit;
 };
 
 static const char *strbufs_alloc(struct strbufs *sb, const char *str) {
-  size_t len = strlen(str);
-  size_t newcur = sb->cur + len + 1;
+  usize len = strlen(str);
+  usize newcur = sb->cur + len + 1;
 
   if (newcur > sb->limit) {
     return 0;
@@ -34,7 +34,7 @@ static const char *strbufs_alloc(struct strbufs *sb, const char *str) {
 #define section(section, ...) struct cfgsection_##section { __VA_ARGS__ } section
 #define cstr(key) const char *key;
 #define cbool(key) bool key;
-#define cint(key) int32_t key;
+#define cint(key) i32 key;
 #define clist(key, f, dtype, count) dtype key[count]; bool key##_present;
 
 struct config {
@@ -44,7 +44,7 @@ struct config {
   // e.g. static const-char's, argv's in main(), and data in _strbufs
 
   const char *movie_prefix;
-  unsigned int movie_skip_to_before_frame;
+  u32 movie_skip_to_before_frame;
   int world;
   int level;
 
@@ -53,7 +53,7 @@ struct config {
 
 SMB_BOOLFUNC static bool config_init(struct config *cfg) {
   memset(cfg, 0, sizeof(struct config));
-  size_t strbufs_limit = 4096;
+  usize strbufs_limit = 4096;
   cfg->_strbufs.buf = malloc(strbufs_limit);
   cfg->_strbufs.cur = 0;
   cfg->_strbufs.limit = cfg->_strbufs.buf ? strbufs_limit : 0;
@@ -103,7 +103,7 @@ static bool parse_cli_args(int argc, char *argv[], struct config *cfg) {
     if (PEEK_EQ("--movie-skip") || PEEK_EQ("-ms")) {
       POP();
       POP();
-      unsigned int val;
+      u32 val;
       if (sscanf(ptr, "%u", &val) == 1) {
         cfg->movie_skip_to_before_frame = val;
       } else {
@@ -140,7 +140,7 @@ static bool parse_cli_args(int argc, char *argv[], struct config *cfg) {
 #undef PEEK_IS_NONFLAG
 #undef PEEK_EQ
 
-static bool read_i32(const char *s, int32_t *v) {
+static bool read_i32(const char *s, i32 *v) {
   int read = 0;
   if (sscanf(s, "%" SCNd32 "%n", v, &read) != 1) {
     return false;
@@ -153,12 +153,12 @@ static bool read_i32(const char *s, int32_t *v) {
 }
 
 
-static size_t parse_comma_delimited(const char *input, void* (*map)(const char*, void*), void *output, size_t max_count) {
+static usize parse_comma_delimited(const char *input, void* (*map)(const char*, void*), void *output, usize max_count) {
   char buf[16] = {0};
   const char *s = input;
   bool done = false;
-  size_t i;
-  size_t off = 0;
+  usize i;
+  usize off = 0;
   while (!done) {
     // trim whitespace from the beginning
     while (*s == ' ') {
@@ -216,7 +216,7 @@ static void *read_key_binding(const char *key, void *buf) {
 
 #define cint(key)                           \
   if (strcmp(name, #key) == 0) {            \
-    int32_t v = 0;                          \
+    i32 v = 0;                          \
     if (!read_i32(value, &v)) { return 0; } \
     p->key = v;                             \
   }

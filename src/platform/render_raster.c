@@ -16,13 +16,13 @@ struct Tile {
 
 struct SMBraster {
   struct Pixel *pixels;
-  size_t pixels_stride;
+  usize pixels_stride;
   u8 palette_indices[32];
   struct Pixel palette[0x40];
   struct Tile tiles[0x200];
 };
 
-size_t SMBraster_size(void) {
+usize SMBraster_size(void) {
   return sizeof(struct SMBraster);
 }
 
@@ -35,15 +35,15 @@ void SMBraster_fini(struct SMBraster *r) {
 }
 
 // Upload a list of 64 RGB values. The data is copied.
-void SMBraster_provide_palette_lookup(struct SMBraster *r, const unsigned char *rgb) {
+void SMBraster_provide_palette_lookup(struct SMBraster *r, const u8 *rgb) {
   memcpy(r->palette, rgb, sizeof(r->palette));
 }
 
-void SMBraster_update_palette(struct SMBraster *r, const unsigned char *palette_indices) {
+void SMBraster_update_palette(struct SMBraster *r, const u8 *palette_indices) {
   memcpy(r->palette_indices, palette_indices, 32);
 }
 
-void SMBraster_update_pattern_tables(struct SMBraster *r, const unsigned char *chrrom) {
+void SMBraster_update_pattern_tables(struct SMBraster *r, const u8 *chrrom) {
   for (int tileidx = 0; tileidx < 512; tileidx++) {
     struct Tile *t = r->tiles + tileidx;
     const u8 *buf = chrrom + tileidx * 0x10;
@@ -93,7 +93,7 @@ void SMBraster_draw_tile(struct SMBraster *r, const struct SMB_tile tile) {
 }
 
 
-void SMBraster_set_buffer(struct SMBraster *r, unsigned char *rgb_pixels, int stride) {
+void SMBraster_set_buffer(struct SMBraster *r, u8 *rgb_pixels, int stride) {
   r->pixels = (struct Pixel *)rgb_pixels;
   r->pixels_stride = stride;
 }

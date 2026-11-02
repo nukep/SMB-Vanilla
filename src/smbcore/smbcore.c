@@ -79,7 +79,7 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
   struct SMB_assets *assets = state->opts.assets;
 
   if (file_id == SMB2J_FILE_CHAR1) {
-    const size_t size = 0x2000;
+    const usize size = 0x2000;
     if (!assets_read(assets, assets->smb2j_char1_offset, state->chrrom, size)) {
       return false;
     }
@@ -89,8 +89,8 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
 
   if (file_id == SMB2J_FILE_CHAR2) {
     // Patch over the existing CHR
-    const size_t size = 0x40;
-    const size_t patch_offset = 0x0760;
+    const usize size = 0x40;
+    const usize patch_offset = 0x0760;
     if (!assets_read(assets, assets->smb2j_char2_offset, state->chrrom + patch_offset, size)) {
       return false;
     }
@@ -145,16 +145,16 @@ bool load_smb2j(struct SMB_state *state) {
   return true;
 }
 
-size_t SMB_assets_size(void) { return sizeof(struct SMB_assets); }
+usize SMB_assets_size(void) { return sizeof(struct SMB_assets); }
 
 
-static bool file_istream_read(void *userdata, size_t offset, u8 *buf, size_t size) {
+static bool file_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
   FILE *f = userdata;
   fseek(f, (long)offset, SEEK_SET);
   return fread(buf, size, 1, f) == 1;
 }
 
-static bool file_istream_size(void *userdata, size_t *size) {
+static bool file_istream_size(void *userdata, usize *size) {
   FILE *f = userdata;
 
   // Get current cursor
@@ -167,7 +167,7 @@ static bool file_istream_size(void *userdata, size_t *size) {
   // Resume to previous cursor
   fseek(f, prev, SEEK_SET);
 
-  *size = (size_t)len;
+  *size = (usize)len;
 
   return true;
 }
@@ -194,10 +194,10 @@ bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path) 
   return SMB_assets_init_from_rom_stream(assets, &FILE_ISTREAM, f);
 }
 
-static bool buffer_istream_read(void *userdata, size_t offset, u8 *buf, size_t size) {
+static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
   struct SMB_istream_buffer_obj *obj = userdata;
 
-  size_t remaining = obj->size - offset;
+  usize remaining = obj->size - offset;
 
   if (remaining < size) {
     // Error. Reading would go past the buffer size
@@ -209,7 +209,7 @@ static bool buffer_istream_read(void *userdata, size_t offset, u8 *buf, size_t s
   return true;
 }
 
-static bool buffer_istream_size(void *userdata, size_t *size) {
+static bool buffer_istream_size(void *userdata, usize *size) {
   struct SMB_istream_buffer_obj *obj = userdata;
 
   *size = obj->size;
@@ -280,7 +280,7 @@ bool SMB_assets_fini(struct SMB_assets *assets) {
   return true;
 }
 
-size_t SMB_state_size(void) { return sizeof(struct SMB_state); }
+usize SMB_state_size(void) { return sizeof(struct SMB_state); }
 
 bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts) {
   SMB_STATE = state;
@@ -375,7 +375,7 @@ static inline void draw_nametable_tile(int x, int y, u16 ppu_offset, int tilex,
   int j = tilex;
   int i = tiley;
   int off = i * 32 + j;
-  int tileidx = PPURAM(ppu_offset + off) + 0x100;
+  u32 tileidx = PPURAM(ppu_offset + off) + 0x100;
   // Find which part of the pallete to use
   // Look it up in the attribute table
 

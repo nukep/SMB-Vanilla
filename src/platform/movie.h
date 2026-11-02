@@ -12,7 +12,7 @@ struct MovieButtons {
 struct Movie {
   FILE *buttons_file;
   FILE *ramseq_file;
-  size_t counter;
+  usize counter;
 };
 
 #ifdef __cplusplus

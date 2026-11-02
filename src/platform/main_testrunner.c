@@ -33,7 +33,7 @@ bool smb2j_save_games_beaten(void *userdata, u8 games_beaten) {
   return true;
 }
 
-uint32_t framecounter = 0;
+u32 framecounter = 0;
 bool success = true;
 
 const int max_errorcount = 100;
@@ -54,7 +54,7 @@ static void report_var(const char *name, int expected, int actual) {
   }
 }
 
-bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32_t upto_frame) {
+bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 upto_frame) {
   u8 ram[0x800];
   struct MovieButtons movie_buttons;
 
@@ -240,7 +240,7 @@ int main(int argc, char *argv[]) {
 
   const char *rom_filename = argv[1];
   const char *movie_prefix = argv[2];
-  uint32_t upto_frame = 0;
+  u32 upto_frame = 0;
   bool mode_failframe = false;
 
   if (argc > 3) {

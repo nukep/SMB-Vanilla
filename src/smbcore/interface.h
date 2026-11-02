@@ -16,15 +16,15 @@ struct SMB_assets {
   void *stream_userdata;
   int which_game;
 
-  size_t smb1_prg_offset;
-  size_t smb1_chr_offset;
+  usize smb1_prg_offset;
+  usize smb1_chr_offset;
 
-  size_t smb2j_char1_offset;
-  size_t smb2j_char2_offset;
-  size_t smb2j_main_offset;
-  size_t smb2j_data2_offset;
-  size_t smb2j_data3_offset;
-  size_t smb2j_data4_offset;
+  usize smb2j_char1_offset;
+  usize smb2j_char2_offset;
+  usize smb2j_main_offset;
+  usize smb2j_data2_offset;
+  usize smb2j_data3_offset;
+  usize smb2j_data4_offset;
 };
 
 struct SMB_state {
@@ -195,10 +195,10 @@ public:
 
 #endif
 
-static inline bool assets_read(struct SMB_assets *assets, size_t offset, u8 *buf, size_t size) {
+static inline bool assets_read(struct SMB_assets *assets, usize offset, u8 *buf, usize size) {
   return assets->stream->read(assets->stream_userdata, offset, buf, size);
 }
-static inline bool assets_get_size(struct SMB_assets *assets, size_t *out) {
+static inline bool assets_get_size(struct SMB_assets *assets, usize *out) {
   return assets->stream->size(assets->stream_userdata, out);
 }
 

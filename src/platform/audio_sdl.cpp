@@ -19,8 +19,8 @@
 
 // The caller for NesAudioImpl assumes signed 16-bit samples,
 // so let's assert that Nes_Snd_Emu indeed uses this.
-static_assert(std::is_same_v<blip_sample_t, std::int16_t>,
-              "blip_sample_t should be int16_t");
+static_assert(std::is_same_v<blip_sample_t, i16>,
+              "blip_sample_t should be i16");
 
 class NesAudioImpl {
 private:
@@ -45,7 +45,7 @@ private:
 
 public:
 
-  NesAudioImpl(int32_t samplerate) : _clock(0), _frame(0), _valid(false) {
+  NesAudioImpl(i32 samplerate) : _clock(0), _frame(0), _valid(false) {
     _buf.clock_rate(1789773);
     std::error_condition error = _buf.set_sample_rate(samplerate);
 
@@ -68,7 +68,7 @@ public:
     return this->_valid;
   }
 
-  void write_register(uint16_t addr, uint8_t data) {
+  void write_register(u16 addr, u8 data) {
     this->_apu.write_register(this->_clock, addr, data);
 #ifdef USE_FDS_AUDIO
     this->_fds_apu.write(this->_clock, addr, data);
@@ -80,7 +80,7 @@ public:
     this->_clock += 4;
   }
 
-  int end_frame_then_read_i16(int16_t *out, size_t count) {
+  int end_frame_then_read_i16(i16 *out, usize count) {
     this->_clock = 0;
 
     // Toggle between 29780 and 29701 clocks per frame on NTSC
@@ -108,13 +108,13 @@ struct SMB_audio {
   SDL_AudioStream *audio_stream;
 #endif
 
-  uint64_t max_samples_to_be_queued;
-  int16_t *readsamples_tmpbuf;
-  size_t readsamples_tmpbuf_count;
+  u64 max_samples_to_be_queued;
+  i16 *readsamples_tmpbuf;
+  usize readsamples_tmpbuf_count;
 };
 
 
-bool SMB_audio_init(struct SMB_audio *audio, int32_t samplerate, int32_t maxlatency_ms) {
+bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) {
   audio->nesaudio = new NesAudioImpl(samplerate);
 
   if (!audio->nesaudio->valid()) {
@@ -123,11 +123,11 @@ bool SMB_audio_init(struct SMB_audio *audio, int32_t samplerate, int32_t maxlate
     return false;
   }
 
-  audio->max_samples_to_be_queued = ((uint64_t)samplerate * maxlatency_ms / 1000);
+  audio->max_samples_to_be_queued = ((u64)samplerate * maxlatency_ms / 1000);
 
   // should be enough for 60fps, but adding more for contingency
   audio->readsamples_tmpbuf_count = (samplerate * 2 / 60);
-  audio->readsamples_tmpbuf = (int16_t*)malloc(audio->readsamples_tmpbuf_count * sizeof(int16_t));
+  audio->readsamples_tmpbuf = (i16*)malloc(audio->readsamples_tmpbuf_count * sizeof(i16));
 
 #ifdef USE_SDL2
   if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
@@ -189,17 +189,17 @@ void SMB_audio_fini(struct SMB_audio *audio) {
   delete audio->nesaudio;
 }
 
-size_t SMB_audio_size() {
+usize SMB_audio_size() {
   return sizeof(struct SMB_audio);
 }
 
-void SMB_audio_write_register(struct SMB_audio *audio, uint16_t addr, uint8_t data) {
+void SMB_audio_write_register(struct SMB_audio *audio, u16 addr, u8 data) {
   audio->nesaudio->write_register(addr, data);
 }
 
 void SMB_audio_end_frame(struct SMB_audio *audio) {
-  int16_t *buf = audio->readsamples_tmpbuf;
-  size_t buf_count = audio->readsamples_tmpbuf_count;
+  i16 *buf = audio->readsamples_tmpbuf;
+  usize buf_count = audio->readsamples_tmpbuf_count;
 
   int count = audio->nesaudio->end_frame_then_read_i16(buf, buf_count);
 
@@ -207,7 +207,7 @@ void SMB_audio_end_frame(struct SMB_audio *audio) {
   // If too much audio is queued, we have an audio overrun. Or informally: "audio lag".
 
 #ifdef USE_SDL2
-  uint32_t queued_bytes = SDL_GetQueuedAudioSize(audio->audio_device_id);
+  u32 queued_bytes = SDL_GetQueuedAudioSize(audio->audio_device_id);
   bool too_much_queued = queued_bytes > (audio->max_samples_to_be_queued * sizeof(buf[0]));
 
   if (!too_much_queued) {

@@ -1,11 +1,13 @@
 #ifndef PALETTE_BUILTIN_H
 #define PALETTE_BUILTIN_H
 
+#include "smbcore/base_public.h"
+
 #define NUM_PALETTE_ENTRIES 64
 
 // This is the default palette from the Mesen emulator
 
-static const unsigned char PALETTE_BUILTIN[NUM_PALETTE_ENTRIES][3] = {
+static const u8 PALETTE_BUILTIN[NUM_PALETTE_ENTRIES][3] = {
   {0x66, 0x66, 0x66},
   {0x00, 0x2a, 0x88},
   {0x14, 0x12, 0xa7},

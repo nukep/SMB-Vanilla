@@ -5475,7 +5475,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
     }
 
     const u8 bVar5 = EnemyDataOffset + 1;
-    if ((char)EnemyData[bVar5] < 0 && !EnemyObjectPageSel) {
+    if ((i8)EnemyData[bVar5] < 0 && !EnemyObjectPageSel) {
       EnemyObjectPageSel = true;
       EnemyObjectPageLoc += 1;
     }
@@ -5918,7 +5918,7 @@ void SmallBBox(struct SMB_actor *actor) {
 // SM2MAIN:8f35
 // Signature: [X] -> []
 void InitRedPTroopa(struct SMB_actor *actor) {
-  char cVar1 = 0x30;
+  i8 cVar1 = 0x30;
   actor->redptroopa_orig_x = (actor->y & 0xff);
   if ((actor->y & 0xff) >= 0x80) {
     cVar1 = -0x20;
@@ -7335,7 +7335,7 @@ void MoveFlyGreenPTroopa(struct SMB_actor *actor) {
   // Inlined: XMoveCntr_GreenPTroopa
   XMoveCntr_Platform(0x13, actor);
   MoveWithXMCntrs(actor);
-  char cVar2 = 1;
+  i8 cVar2 = 1;
   if ((FrameCounter & 3) == 0) {
     if ((FrameCounter & 0x40) == 0) {
       cVar2 = -1;

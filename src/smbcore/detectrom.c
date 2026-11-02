@@ -4,7 +4,7 @@
 #include <string.h>
 
 
-static bool is_fds_verification_at(const struct SMB_istream_class *s, void *stream_userdata, size_t offset) {
+static bool is_fds_verification_at(const struct SMB_istream_class *s, void *stream_userdata, usize offset) {
   static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
 
   u8 headerbuf[16];

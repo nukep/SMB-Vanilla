@@ -9,10 +9,10 @@ extern "C" {
 
 struct SMB_audio;
 
-SMB_BOOLFUNC bool SMB_audio_init(struct SMB_audio *audio, int32_t samplerate, int32_t maxlatency_ms);
+SMB_BOOLFUNC bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms);
 void SMB_audio_fini(struct SMB_audio *audio);
-size_t SMB_audio_size();
-void SMB_audio_write_register(struct SMB_audio *audio, uint16_t addr, uint8_t data);
+usize SMB_audio_size();
+void SMB_audio_write_register(struct SMB_audio *audio, u16 addr, u8 data);
 void SMB_audio_end_frame(struct SMB_audio *audio);
 
 #ifdef __cplusplus

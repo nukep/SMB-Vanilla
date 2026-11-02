@@ -26,12 +26,12 @@ struct SMB_buttons {
 #define TILE_TYPE_BG 1
 
 struct SMB_tile {
-  int tileidx;
-  int paletteidx;
+  u32 tileidx;
+  u8 paletteidx;
   bool flip_horz;
   bool flip_vert;
-  int x;
-  int y;
+  i32 x;
+  i32 y;
 
   u8 extra_type;
   union {
@@ -46,11 +46,11 @@ struct SMB_tile {
 struct SMB_istream_class {
   // Reads `size` bytes into `buf`, by reading the stream at address `offset`.
   // Returns true if successful, false on error
-  bool (*read)(void *userdata, size_t offset, u8 *buf, size_t size);
+  bool (*read)(void *userdata, usize offset, u8 *buf, usize size);
 
   // Gets the size of the stream, by setting it to `size`.
   // Returns true if successful, false on error
-  bool (*size)(void *userdata, size_t *size);
+  bool (*size)(void *userdata, usize *size);
 
   // Destroys the userdata of the stream
   // Returns true if successful, false on error
@@ -59,12 +59,12 @@ struct SMB_istream_class {
 
 struct SMB_istream_buffer_obj {
   const u8 *data;
-  size_t size;
+  usize size;
 };
 
 struct SMB_assets;
 
-size_t SMB_assets_size(void);
+usize SMB_assets_size(void);
 SMB_BOOLFUNC bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path);
 SMB_BOOLFUNC bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj);
 SMB_BOOLFUNC bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata);
@@ -93,7 +93,7 @@ struct SMB_state_options {
 
 struct SMB_state;
 
-size_t SMB_state_size(void);
+usize SMB_state_size(void);
 SMB_BOOLFUNC bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts);
 int SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
