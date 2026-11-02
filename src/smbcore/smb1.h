@@ -922,4 +922,7 @@ void smb1_GetAreaDataAddrs(void);
 void smb1_SoundEngine(void);
 #define SoundEngine smb1_SoundEngine
 
+void smb1_Square2SfxHandler(void);
+#define Square2SfxHandler smb1_Square2SfxHandler
+
 #endif

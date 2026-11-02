@@ -1,0 +1,147 @@
+I want to finally implement the alternate sound engine for SMB2J, and fix the ending.
+It's broken.
+
+None of the existing sound variables show up in smb2jonly.c
+
+MusicOffset_Noise EventMusicBuffer PauseSoundBuffer Squ2_NoteLenBuffer Squ2_NoteLenCounter Squ2_EnvelopeDataCtrl Squ1_NoteLenCounter Squ1_EnvelopeDataCtrl Tri_NoteLenBuffer Tri_NoteLenCounter Noise_BeatLenCounter Squ1_SfxLenCounter Squ2_SfxLenCounter Sfx_SecondaryCounter Noise_SfxLenCounter DAC_Counter NoiseDataLoopbackOfs NoteLengthTblAdder AreaMusicBuffer_Alt PauseModeFlag GroundMusicHeaderOfs AltRegContentFlag
+
+
+Alt sound engine has `jsr Square2SfxHandler`. it seems to reuse the old engine's Square2SfxHandler.
+
+Alt sound engine does not overlap with code from the old sound engine.
+    SoundEngine: SM2MAIN:d2a0 up to about SM2MAIN:d930  (just a bit beyond)
+
+    AlternateSoundEngine: SM2DATA3:cc5f
+    sm2data3 goes up to d29f
+    which is right before the regular SoundEngine.
+
+So I just finished refactoring much of the existing sound engine.
+It helps to have more clarity of how it works before trying to get the alternate sound engine implemented.
+
+The good news, it's not as scary as it looked. The Ghidra output was just terrible.
+
+breath first search approach to implementation.
+
+Labels that are different between old and alt:
+                                    smb1 vs smb2jalt  overlaps
+not equal: MusicData                $f5   vs $66      Miscs[2].x_speed and Miscs[3].x_speed
+not equal: MusicDataHigh            $f6   vs $67
+not equal: MusicDataLow             $f5   vs $66
+
+not equal: MusicOffset_Noise        $07b0 vs $060d    Block_Buffers[0x109...] (the second page of blocks)
+not equal: MusicOffset_Square1      $f8   vs $060b
+not equal: MusicOffset_Square2      $f7   vs $060a
+not equal: MusicOffset_Triangle     $f9   vs $060c
+not equal: NoiseDataLoopbackOfs     $07c1 vs $061b
+not equal: Noise_BeatLenCounter     $07ba vs $0617
+not equal: NoteLengthTblAdder       $07c4 vs $0609
+not equal: Squ1_EnvelopeDataCtrl    $07b7 vs $0614
+not equal: Squ1_NoteLenCounter      $07b6 vs $0613
+not equal: Squ2_EnvelopeDataCtrl    $07b5 vs $0612
+not equal: Squ2_NoteLenBuffer       $07b3 vs $0610
+not equal: Squ2_NoteLenCounter      $07b4 vs $0611
+not equal: Tri_NoteLenBuffer        $07b8 vs $0615
+not equal: Tri_NoteLenCounter       $07b9 vs $0616
+
+labels defined by other labels:
+    smb1:
+    MHD                   = MusicHeaderData
+    MusicHeaderOffsetData = MusicHeaderData - 1
+    SwimTileRepOffset     = PlayerGraphicsTable + $9e
+
+    smb2j:
+    MHD = MusicHeaderOffsetData
+
+New labels in SMB2J only:
+    3  GameOverMode
+    0x0068  WaveformData
+    0x006A  FDSSND_VolumeEnvData
+    0x006C  FDSSND_SweepModData
+    0x05F1  FDSSND_LenCounter
+    0x05F2  FDSSND_LenBuffer
+    0x05F3  FDSSND_MasterEnvTimer
+    0x05F6  FDSSND_ModTableNumber
+    0x05F7  FDSSND_MasterEnvSet
+    0x05F8  FDSSND_VolumeEnvTimer
+    0x05F9  FDSSND_VolumeEnvOffset
+    0x05FA  FDSSND_SweepModTimer
+    0x05FB  FDSSND_SweepModOffset
+    0x0608  AltMusicBuffer
+    0x060E  WaveformID
+    0x061D  PatternNumber
+    0x061F  MusicOffset_FDSSND
+    0x0719  MsgCounter
+    0x0722  IRQUpdateFlag
+    0x0749  MsgFractional
+    0x0753  SelectedPlayer
+    0x0761  EndControlCntr
+    0x0762  BlueColorOfs
+    0x0762  MRetainerOffset
+    0x0763  BlueDelayFlag
+    0x0763  CurrentFlashMRet
+    0x0764  MushroomRetDelay
+    0x077A  NameTableSelect
+    0x077B  IRQAckFlag
+    0x07F5  FantasyW9MsgFlag
+    0x07F7  FileListNumber
+    0x07FA  CompletedWorlds
+    0x07FB  HardWorldFlag
+    0x07FC  DiskIOTask
+    0x4020  FDS_IRQTIMER_LOW
+    0x4021  FDS_IRQTIMER_HIGH
+    0x4022  FDS_IRQTIMER_CTRL
+    0x4025  FDS_CTRL_REG
+    0x4030  FDS_STATUS
+    0x4032  FDS_DRIVE_STATUS
+    0x4040  FDSSND_WAVERAM
+    0x4080  FDSSND_VOLUMECTRL
+    0x4082  FDSSND_FREQLOW
+    0x4083  FDSSND_FREQHIGH
+    0x4084  FDSSND_SWEEPCTRL
+    0x4085  FDSSND_SWEEPBIAS
+    0x4086  FDSSND_MODFREQLOW
+    0x4087  FDSSND_MODFREQHIGH
+    0x4088  FDSSND_MODTBLAPPEND
+    0x4089  FDSSND_WAVEENABLEWR
+    0xE149  FDSBIOS_DELAY
+    0xE1F8  FDSBIOS_LOADFILES
+    0xE239  FDSBIOS_WRITEFILE
+
+
+TODO: initialize all the _smb2jalt variables to zero, explicitly
+
+LoadPatternHeader
+  HandleSquare2Music (shared labels but different)
+
+
+SMB2J only labels:
+* AlternateSoundEngine
+* RunAltSoundRoutines
+* AltMusicHandler
+* PlayMusic
+* NextPattern
+* LoadPatternHeader  (resembles LoadHeader)
+* ProcessWaveformData
+* GetWaveformHeader
+* FindHeader
+* GetWaveformData
+    WaveformData is a pointer
+
+FDSSND_EnvModStart
+NextPatternJump
+InitialEnvData
+CheckForCutoff
+ModTableData
+VolumeEnvTiming
+SetFreq_FDS
+SweepModCtrl
+StopMusic
+FDSSND_NoteHandler
+EndPattern
+RunFDSChannel
+FDSSND_EnvModRun
+LengthDecoder
+HandleFDSMusic
+VolumeEnvCtrl
+GetModulationTable
+

@@ -563,6 +563,26 @@ struct SMB_vars {
   bool HardWorldFlag;
   u8 DiskIOTask;
   u8 NotColdFlag;
+
+  // SMB2J ending alternate sound engine only
+
+  const u8 *MusicData_smb2jalt;
+  u8 MusicOffset_Noise_smb2jalt;
+  u8 MusicOffset_Square1_smb2jalt;
+  u8 MusicOffset_Square2_smb2jalt;
+  u8 MusicOffset_Triangle_smb2jalt;
+  u8 NoiseDataLoopbackOfs_smb2jalt;
+  u8 Noise_BeatLenCounter_smb2jalt;
+  u8 NoteLengthTblAdder_smb2jalt;
+  u8 Squ1_EnvelopeDataCtrl_smb2jalt;
+  u8 Squ1_NoteLenCounter_smb2jalt;
+  u8 Squ2_EnvelopeDataCtrl_smb2jalt;
+  u8 Squ2_NoteLenBuffer_smb2jalt;
+  u8 Squ2_NoteLenCounter_smb2jalt;
+  u8 Tri_NoteLenBuffer_smb2jalt;
+  u8 Tri_NoteLenCounter_smb2jalt;
+
+
 };
 
 #endif
