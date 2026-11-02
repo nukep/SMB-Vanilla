@@ -57,5 +57,13 @@ Dump_Freq_Regs would return z = (a == 0)
 let's simplify.
 Same with SetFreq_Squ1, SetFreq_Squ2
 
+Do some vim macro magic.
 
+register a = sound name
+register b = body
+marker a = insert at this point
+
+macro q = extract case into function. cursor on case name.
+
+mb"ayiwj0"byi{ca{a(started);break;jwviwgu'aistatic inline void a(const bool started)bbbbbviwguA {}O"bpvi{<ddk$%kddoma`b
 
