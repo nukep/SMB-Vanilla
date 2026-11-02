@@ -82,7 +82,6 @@
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xD949, 0xD9EF - 0xD949)
 
-#define FreqRegLookupTbl                 RAMARRAY_CONST(0xDF00, 102)
 #define MusicLengthLookupTbl             RAMARRAY_CONST(0xDF66, 48)
 
 #define EndOfCastleMusicEnvData          RAMARRAY_CONST(0xDF96, EndOfCastleMusicEnvData_IntendedLength+1)

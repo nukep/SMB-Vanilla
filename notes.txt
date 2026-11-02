@@ -67,3 +67,36 @@ macro q = extract case into function. cursor on case name.
 
 mb"ayiwj0"byi{ca{a(started);break;jwviwgu'aistatic inline void a(const bool started)bbbbbviwguA {}O"bpvi{<ddk$%kddoma`b
 
+
+
+Identifying the notes in FreqRegLookupTbl
+
+4 is a special "do nothing" note as far as i can tell.
+
+The first 6 notes of the overworld song:
+E5 E5 E5 C5 E5 G5
+52 52 52 44 52 58
+
+E5 = 52 = { 0x00, 0xa9 }
+C5 = 44 = { 0x00, 0xd5 }
+G5 = 58 = { 0x00, 0x8e }
+
+There is a formula for this somewhere.
+
+References:
+https://www.mattmontag.com/uncategorized/nes-apu-note-table
+https://www.nesdev.org/wiki/APU_period_table
+
+
+APU regs in order:
+vol, sweep, lo, hi
+e.g. 4000 4001 4002 4003
+
+table is {hi, lo}
+
+these seem to be 16 bit values.
+
+I want to be sure I'm mapping each item in that frequency table correctly, so I need to reverse the period into a corresponding note.
+
+Some of these notes are not on an exact note.
+

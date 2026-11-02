@@ -52,7 +52,6 @@
 #define BrickShatterFreqData             RAMARRAY_CONST(0xF62B, 16)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xF90D, 0xF9B8 - 0xF90D)
-#define FreqRegLookupTbl                 RAMARRAY_CONST(0xFF00, 102)
 #define MusicLengthLookupTbl             RAMARRAY_CONST(0xFF66, 48)
 
 #define EndOfCastleMusicEnvData          RAMARRAY_CONST(0xFF96, EndOfCastleMusicEnvData_IntendedLength+1)
