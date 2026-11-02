@@ -45,10 +45,6 @@
 
 #define EnemyGraphicsTable               RAMARRAY_CONST(0xE73E, 258)
 #define EnemyAttributeData               RAMARRAY_CONST(0xE85B, 27)
-#define SwimStompEnvelopeData            RAMARRAY_CONST(0xF3B1, 14)
-#define ExtraLifeFreqData                RAMARRAY_CONST(0xF4D4, 6)
-#define PowerUpGrabFreqData              RAMARRAY_CONST(0xF4DA, 30)
-#define PUp_VGrow_FreqData               RAMARRAY_CONST(0xF4F8, 32)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xF90D, 0xF9B8 - 0xF90D)
 #define MusicLengthLookupTbl             RAMARRAY_CONST(0xFF66, 48)

@@ -74,10 +74,6 @@
 #define PlayerNameMario                  RAMARRAY_CONST(0xC5EB, 5)
 #define PlayerNameLuigi                  RAMARRAY_CONST(0xC5F0, 5)
 #define TitleScreenGfxData               RAMARRAY(0xC62B, 357)
-#define SwimStompEnvelopeData            RAMARRAY_CONST(0xD381, 14)
-#define ExtraLifeFreqData                RAMARRAY_CONST(0xD4A4, 6)
-#define PowerUpGrabFreqData              RAMARRAY_CONST(0xD4AA, 30)
-#define PUp_VGrow_FreqData               RAMARRAY_CONST(0xD4C8, 32)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xD949, 0xD9EF - 0xD949)
 

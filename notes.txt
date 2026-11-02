@@ -296,3 +296,9 @@ BrickShatterEnvData
 BrickShatterFreqData
 BowserFlameEnvData_Minus1
 
+I'll bring in other non-noise lookups too:
+SwimStompEnvelopeData
+PUp_VGrow_FreqData
+PowerUpGrabFreqData
+ExtraLifeFreqData
+

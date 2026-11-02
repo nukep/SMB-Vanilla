@@ -8,6 +8,8 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
+#define NOTE_CONST(x) x
+
 #define PULSEWIDTH0 0x00
 #define PULSEWIDTH1 0x40
 #define PULSEWIDTH2 0x80
@@ -366,12 +368,18 @@ static inline void sound_sq1_bump(const bool started) {
 
 // Combines: PlaySwimStomp, ContinueSwimStomp
 static inline void sound_sq1_swim_or_squish(const bool started) {
+  // From SwimStompEnvelopeData
+  static const u8 volumes[0xe] = {
+    0xf, 0xb, 0x8, 0x6, 0x5, 0x4, 0x2, 0x0,
+    0x0, 0xa, 0x7, 0x5, 0x3, 0x2
+  };
+
   if (started) {
     Squ1_SfxLenCounter = 0xe;
     PlaySqu1Sfx(NOTE_A_4, PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 4));
   }
 
-  apu_sq1_vol(SwimStompEnvelopeData[Squ1_SfxLenCounter - 1]);
+  apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(volumes[Squ1_SfxLenCounter - 1]));
   if (Squ1_SfxLenCounter == 6) {
     apu_sq1_lo(0x9e);
   }
@@ -465,6 +473,14 @@ static inline void sound_sq2_timer_tick(const bool started) {
   sq2_dec_len();
 }
 
+// From PUp_VGrow_FreqData
+static const u8 POWERUP_BLOCK_OR_VINE_NOTES[0x20] = {
+  NOTE_C_4, NOTE_none, NOTE_G_4, NOTE_Gs4, NOTE_Cs4, NOTE_none, NOTE_Gs4, NOTE_A_4,
+  NOTE_D_4, NOTE_none, NOTE_A_4, NOTE_As4, NOTE_Ds4, NOTE_none, NOTE_As4, NOTE_B_4,
+  NOTE_E_4, NOTE_none, NOTE_B_4, NOTE_C_5, NOTE_F_4, NOTE_none, NOTE_C_5, NOTE_Cs5,
+  NOTE_Fs4, NOTE_none, NOTE_Cs5, NOTE_D_5, NOTE_G_4, NOTE_none, NOTE_D_5, NOTE_Ds5,
+};
+
 // Combines: PlayGrowPowerUp, ContinueGrowItems
 static inline void sound_sq2_powerup_block(const bool started) {
   if (started) {
@@ -478,7 +494,7 @@ static inline void sound_sq2_powerup_block(const bool started) {
     sq2_stop();
   } else {
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
-    SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
+    SetFreq_Squ2(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
   }
 }
 
@@ -495,7 +511,7 @@ static inline void sound_sq2_vine(const bool started) {
     sq2_stop();
   } else {
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
-    SetFreq_Squ2(PUp_VGrow_FreqData[Sfx_SecondaryCounter >> 1]);
+    SetFreq_Squ2(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
   }
 }
 
@@ -515,13 +531,21 @@ static inline void sound_sq2_kaboom(const bool started) {
 
 // Combines: PlayPowerUpGrab, ContinuePowerUpGrab
 static inline void sound_sq2_powerup_grab(const bool started) {
+  // From PowerUpGrabFreqData
+  // Note: this array is played in reverse
+  static const u8 notes[0x36] = {
+    NOTE_F_6, NOTE_As6, NOTE_F_6, NOTE_D_6, NOTE_As5, NOTE_F_5, NOTE_As5, NOTE_F_5, NOTE_D_5,
+    NOTE_As4, NOTE_Ds6, NOTE_Gs6, NOTE_Ds6, NOTE_C_6, NOTE_Gs5, NOTE_Ds5, NOTE_Gs5, NOTE_Ds5,
+    NOTE_C_5, NOTE_Gs4, NOTE_G_5, NOTE_C_6, NOTE_G_5, NOTE_E_5, NOTE_C_5, NOTE_G_4, NOTE_C_5,
+  };
+
   if (started) {
     Squ2_SfxLenCounter = 0x36;
   }
 
   if ((Squ2_SfxLenCounter & 1) == 0) {
     const u8 idx = Squ2_SfxLenCounter >> 1;
-    PlaySqu2Sfx(PowerUpGrabFreqData[idx - 1], PULSEWIDTH1 | PULSEVOL(13), SWEEP_DISABLE);
+    PlaySqu2Sfx(notes[idx - 1], PULSEWIDTH1 | PULSEVOL(13), SWEEP_DISABLE);
   }
 
   sq2_dec_len();
@@ -529,13 +553,20 @@ static inline void sound_sq2_powerup_grab(const bool started) {
 
 // Combines: PlayExtraLife, ContinueExtraLife
 static inline void sound_sq2_1up(const bool started) {
+  // From ExtraLifeFreqData
+  // Note: this array is played in reverse
+  static const u8 notes[6] = {
+    NOTE_G_7, NOTE_D_7, NOTE_C_7, NOTE_E_7, NOTE_G_6, NOTE_E_6
+  };
+
   if (started) {
-    Squ2_SfxLenCounter = 0x30;
+    Squ2_SfxLenCounter = 6 << 3;
   }
 
   if ((Squ2_SfxLenCounter & 7) == 0) {
     const u8 idx = Squ2_SfxLenCounter >> 3;
-    PlaySqu2Sfx(ExtraLifeFreqData[idx - 1], PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
+    expect(idx > 0);
+    PlaySqu2Sfx(notes[idx - 1], PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
   }
 
   sq2_dec_len();
