@@ -60,7 +60,11 @@
 
 
 static void NextPattern(void);
+static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
+static void HandleTriangleMusic(void);
+static void HandleFDSMusic(void);
+static void HandleNoiseMusic(void);
 
 static struct_ay ProcessLengthData(const u8 param_1) {
   u8 offset;
@@ -146,7 +150,8 @@ static void HandleSquare2Music(void) {
 
   HandleSquare1Music();
   HandleTriangleMusic();
-  // HandleNoiseMusic();
+  HandleFDSMusic();
+  HandleNoiseMusic();
 }
 
 void HandleSquare1Music(void) {
@@ -186,6 +191,247 @@ void HandleSquare1Music(void) {
   // DeathMAltReg (old)
 
   apu_sq1_sweep(SWEEP_DISABLE);
+}
+
+void HandleTriangleMusic(void) {
+  u8 bVar2;
+  struct_ay sVar3;
+
+  // Note: Moved HandleNoiseMusic() tail call to caller
+
+  if (MusicOffset_Triangle == 0) {
+    return;
+  }
+
+  Tri_NoteLenCounter -= 1;
+  if (Tri_NoteLenCounter != 0) {
+    return;
+  }
+
+  bVar2 = MusicData[MusicOffset_Triangle++];
+  if (bVar2 >= 0x80) {
+    sVar3 = ProcessLengthData(bVar2);
+    Tri_NoteLenBuffer = sVar3.a;
+    bVar2 = MusicData[MusicOffset_Triangle++];
+  }
+
+  if (bVar2 == 0) {
+    apu_tri_linear(0);
+    return;
+  }
+
+  // TriNoteHandler
+  SetFreq_Tri(bVar2);
+  Tri_NoteLenCounter = Tri_NoteLenBuffer;
+  if (Tri_NoteLenBuffer >= 0x12){
+    // LongN
+    apu_tri_linear(0xff);
+  } else {
+    apu_tri_linear(0x18);
+  }
+}
+
+// Signature: [A] -> [A]
+static u8 SetFreq_FDS(u8 a) {
+  u8 x = 0x80;
+  fdssnd_freqhigh(0x80);
+  u8 y = a;
+  a = FDSFreqLookupTbl[y];
+  fdssnd_freqhigh(a);
+  a = FDSFreqLookupTbl[y+1];
+  fdssnd_freqlow(a);
+
+  return a;
+}
+
+// Signature: [] -> ?
+static void GetModulationTable(void) {
+  u8 a,x,y;
+  u8 r02;
+  a = 0x80;
+  fdssnd_modfreqhigh(a);
+  a = 0x00;
+  fdssnd_sweepbias(a);
+  x = 0x20;
+  y = FDSSND_ModTableNumber;
+  r02 = y;
+
+MTableL:
+  a = r02;
+  a >>= 1;
+  y = a;
+  a = ModTableData[y];
+  if (r02 & 1) {
+    goto OddT;
+  }
+
+  a >>= 4;
+OddT:
+  a &= 0xf;
+  fdssnd_modtblappend(a);
+  r02 += 1;
+  x -= 1;
+  if (x != 0) {
+    goto MTableL;
+  }
+}
+
+static void HandleFDSMusic(void) {
+  u8 a, x, y;
+  a = MusicOffset_FDSSND;
+  if (a == 0) { return; }
+
+  a = FDSSND_LenCounter;
+  if (a - 2 != 0) {
+    goto RunFDSChannel;
+  }
+  a = 0x00;
+  fdssnd_volumectrl(0);
+
+RunFDSChannel:
+  FDSSND_LenCounter -= 1;
+  if (FDSSND_LenCounter != 0) {
+    goto FDSSND_EnvModRun;
+  }
+  y = MusicOffset_FDSSND;
+  MusicOffset_FDSSND += 1;
+  a = MusicData[y];
+  if (a < 0x80) {
+    goto FDSSND_NoteHandler;
+  }
+  struct_ay result = ProcessLengthData(a);
+  FDSSND_LenBuffer = result.a;
+  y = MusicOffset_FDSSND;
+  MusicOffset_FDSSND += 1;
+  a = MusicData[y];
+
+FDSSND_NoteHandler:
+  y = SetFreq_FDS(a);
+  if (y != 0) {
+    goto FDSSND_EnvModStart;
+  }
+  x = 0x80;
+  fdssnd_volumectrl(0x80);
+  goto InitialEnvData;
+
+FDSSND_EnvModStart:
+  GetModulationTable();
+  y = FDSSND_MasterEnvSet;
+
+InitialEnvData:
+  FDSSND_MasterEnvTimer = y;
+  y = 0x00;
+  FDSSND_VolumeEnvOffset = 0x00;
+  FDSSND_SweepModOffset = 0x00;
+  a = FDSSND_VolumeEnvData[y];
+  fdssnd_volumectrl(a);
+  a = FDSSND_SweepModData[y];
+  fdssnd_sweepctrl(a);
+  a = 0x00;
+  fdssnd_sweepbias(0x00);
+  y += 1;
+  a = FDSSND_VolumeEnvData[y];
+  FDSSND_VolumeEnvTimer = a;
+  a = FDSSND_SweepModData[y];
+  FDSSND_SweepModTimer = a;
+  FDSSND_VolumeEnvOffset = y;
+  FDSSND_SweepModOffset = y;
+  a = FDSSND_LenBuffer;
+  FDSSND_LenCounter = a;
+
+FDSSND_EnvModRun:
+  a = FDSSND_MasterEnvTimer;
+  if (a == 0) {
+    return;
+  }
+  FDSSND_MasterEnvTimer -= 1;
+  FDSSND_VolumeEnvTimer -= 1;
+  if (FDSSND_VolumeEnvTimer != 0) {
+    goto SweepModCtrl;
+  }
+
+VolumeEnvCtrl:
+  FDSSND_VolumeEnvOffset += 1;
+  y = FDSSND_VolumeEnvOffset;
+  a = FDSSND_VolumeEnvData[y];
+  if (a < 0x80) {
+    goto VolumeEnvTiming;
+  }
+  fdssnd_volumectrl(a);
+  goto VolumeEnvCtrl;
+
+VolumeEnvTiming:
+  fdssnd_volumectrl(a);
+  y += 1;
+  a = FDSSND_VolumeEnvData[y];
+  FDSSND_VolumeEnvTimer = a;
+  FDSSND_VolumeEnvOffset = y;
+
+SweepModCtrl:
+  FDSSND_SweepModTimer -= 1;
+  if (FDSSND_SweepModTimer != 0) {
+    return;
+  }
+  FDSSND_SweepModOffset += 1;
+  y = FDSSND_SweepModOffset;
+  a = FDSSND_SweepModData[y];
+  fdssnd_sweepctrl(a);
+  y += 1;
+  a = FDSSND_SweepModData[y];
+  fdssnd_modfreqlow(a);
+  y += 1;
+  a = FDSSND_SweepModData[y];
+  fdssnd_modfreqhigh(a);
+  y += 1;
+  a = FDSSND_SweepModData[y];
+  FDSSND_SweepModTimer = a;
+  FDSSND_SweepModOffset = y;
+}
+
+void HandleNoiseMusic(void) {
+  Noise_BeatLenCounter -= 1;
+
+  if (Noise_BeatLenCounter != 0) {
+    return;
+  }
+
+  // the original game would loop here forever if MusicData[MusicOffset_Noise] == 0 and MusicData[NoiseDataLoopbackOfs] == 0
+  // we're getting rid of the loop for readability
+
+  if (MusicData[MusicOffset_Noise] == 0) {
+    assert_smb_crashbug(MusicData[NoiseDataLoopbackOfs] != 0, "An infinite loop would've occurred in the original game");
+
+    MusicOffset_Noise = NoiseDataLoopbackOfs;
+  }
+
+  const u8 data = MusicData[MusicOffset_Noise++];
+
+  const struct_ay sVar3 = LengthDecoder(data);
+
+  Noise_BeatLenCounter = sVar3.a;
+
+  u8 vol;
+  u8 noise_period;
+  u8 length_counter;
+
+  if ((data & 0x3e) != 0) {
+    vol = NOISEVOL(12);
+    noise_period = 3;
+    length_counter = 0x18;
+  } else {
+    vol = data & 0x3e;
+    noise_period = data;
+    length_counter = sVar3.y;
+  }
+
+  // a = vol
+  // x = noise_period
+  // y = length_counter
+
+  // Inlined: PlayBeat
+  apu_noise_vol(vol);
+  apu_noise_lo(noise_period);
+  apu_noise_hi(length_counter);
 }
 
 static void GetWaveformData(const u8 *WaveformData) {

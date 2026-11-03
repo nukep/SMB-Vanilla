@@ -85,12 +85,17 @@ LoadPatternHeader
   HandleSquare2Music (shared labels but different)
     * Sq2NoteHandler (shared labels but different)
     * MiscSqu2MusicTasks (slbd)
+    * NoDecEnv1 (slbd)
   * HandleSquare1Music (slbd)
+    * MiscSqu1MusicTasks (slbd)
+    * NoDecEnv2 (slbd)
     * LengthDecoder
       takes the place of AlternateLengthHandler
       x = a
-  HandleTriangleMusic (slbd)
-
+  * HandleTriangleMusic (slbd)
+    * TriNoteHandler (slbd)
+  * HandleFDSMusic
+  * HandleNoiseMusic
 
 
 SMB2J only labels:
@@ -110,17 +115,21 @@ SMB2J only labels:
 * StopMusic
 * LengthDecoder
 
+HandleFDSMusic
+  * SetFreq_FDS
+  * GetModulationTable
+
+* SetFreq_FDS
+* GetModulationTable
+
 FDSSND_EnvModStart
 InitialEnvData
 CheckForCutoff
 ModTableData
 VolumeEnvTiming
-SetFreq_FDS
 SweepModCtrl
 FDSSND_NoteHandler
 RunFDSChannel
 FDSSND_EnvModRun
-HandleFDSMusic
 VolumeEnvCtrl
-GetModulationTable
 
