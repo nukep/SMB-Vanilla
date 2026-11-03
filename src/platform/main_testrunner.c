@@ -147,12 +147,12 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, uint32
       // The original clears these by the next frame anyway.
       const bool drawing_titlescreen = movie_vars.VRAM_Buffer_AddrCtrl == 5;
 
-      bool sm2data3_loaded = false;
+      bool altsoundengine_loaded = false;
 
       if (which_game == GAME_SMB2J) {
         // Set this based on if the port believes SM2DATA3 is loaded.
         // This is used to test against the SMB2J ending.
-        sm2data3_loaded = compareto->Sm2Data3Loaded;
+        altsoundengine_loaded = compareto->AltSoundEngineLoaded;
       }
 
 #include "testrunner_cmpvals.inc"

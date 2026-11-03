@@ -4,7 +4,7 @@
 // V_u8        (FrameCounter)
 // V_u8        (A_B_Buttons)
 // V_u8        (Up_Down_Buttons)
-// V_u8        (Left_Right_Buttons)
+V_u8        (Left_Right_Buttons)
 // V_u8        (PreviousA_B_Buttons)
 // V_u8        (GameEngineSubroutine)
 
@@ -104,7 +104,7 @@ V_struct_begin(2, Blocks, struct SMB_block)
   // V_soa_bool(is_metatile_replacement_queued)
 V_struct_end
 
-if (!sm2data3_loaded) {
+if (!altsoundengine_loaded) {
   // The SMB2J ending reuses the memory for the Misc entities
 
   V_struct_begin(9, Miscs, struct SMB_misc)
@@ -151,7 +151,7 @@ V_u8        (Player.facing_dir)
 
 V_u8        (Player.moving_dir)
 
-if (!sm2data3_loaded) {
+if (!altsoundengine_loaded) {
   // The SMB2J ending reuses memory that overlaps with the hi byte of Player.x. (FDSSND_SweepModData)
 
   V_u16       (Player.x)
@@ -261,7 +261,7 @@ V_u8        (Player.collision_bits)
 
 V_u8        (Player.bbox_ctrl)
 
-if (!sm2data3_loaded) {
+if (!altsoundengine_loaded) {
   V_u8_array  (0x1A0, Block_Buffers)
 } else {
   // The SMB2J ending reuses the memory for the second page of the block buffer
@@ -486,7 +486,7 @@ if (which_game == GAME_SMB2J) {
   V_u8        (DiskIOTask)
   V_u8        (NotColdFlag)
 
-  if (sm2data3_loaded) {
+  if (altsoundengine_loaded) {
     // Test the ending
 
     V_u8(MusicOffset_Noise_smb2jalt)

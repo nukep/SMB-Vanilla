@@ -3,9 +3,6 @@ It's broken.
 
 None of the existing sound variables show up in smb2jonly.c
 
-MusicOffset_Noise EventMusicBuffer PauseSoundBuffer Squ2_NoteLenBuffer Squ2_NoteLenCounter Squ2_EnvelopeDataCtrl Squ1_NoteLenCounter Squ1_EnvelopeDataCtrl Tri_NoteLenBuffer Tri_NoteLenCounter Noise_BeatLenCounter Squ1_SfxLenCounter Squ2_SfxLenCounter Sfx_SecondaryCounter Noise_SfxLenCounter DAC_Counter NoiseDataLoopbackOfs NoteLengthTblAdder AreaMusicBuffer_Alt PauseModeFlag GroundMusicHeaderOfs AltRegContentFlag
-
-
 Alt sound engine has `jsr Square2SfxHandler`. it seems to reuse the old engine's Square2SfxHandler.
 
 Alt sound engine does not overlap with code from the old sound engine.
@@ -20,125 +17,8 @@ It helps to have more clarity of how it works before trying to get the alternate
 
 The good news, it's not as scary as it looked. The Ghidra output was just terrible.
 
-breath first search approach to implementation.
 
-Labels that are different between old and alt:
-                                    smb1 vs smb2jalt  overlaps
-not equal: MusicData                $f5   vs $66      Miscs[2].x_speed and Miscs[3].x_speed
-not equal: MusicDataHigh            $f6   vs $67
-not equal: MusicDataLow             $f5   vs $66
-
-not equal: MusicOffset_Noise        $07b0 vs $060d    Block_Buffers[0x109...] (the second page of blocks)
-not equal: MusicOffset_Square1      $f8   vs $060b
-not equal: MusicOffset_Square2      $f7   vs $060a
-not equal: MusicOffset_Triangle     $f9   vs $060c
-not equal: NoiseDataLoopbackOfs     $07c1 vs $061b
-not equal: Noise_BeatLenCounter     $07ba vs $0617
-not equal: NoteLengthTblAdder       $07c4 vs $0609
-not equal: Squ1_EnvelopeDataCtrl    $07b7 vs $0614
-not equal: Squ1_NoteLenCounter      $07b6 vs $0613
-not equal: Squ2_EnvelopeDataCtrl    $07b5 vs $0612
-not equal: Squ2_NoteLenBuffer       $07b3 vs $0610
-not equal: Squ2_NoteLenCounter      $07b4 vs $0611
-not equal: Tri_NoteLenBuffer        $07b8 vs $0615
-not equal: Tri_NoteLenCounter       $07b9 vs $0616
-
-labels defined by other labels:
-    smb1:
-    MHD                   = MusicHeaderData
-    MusicHeaderOffsetData = MusicHeaderData - 1
-    SwimTileRepOffset     = PlayerGraphicsTable + $9e
-
-    smb2j:
-    MHD = MusicHeaderOffsetData
-
-Macro to add label: z
-Cursor under item in table below.
-
-
-New labels in SMB2J only:
-    addr    name                        type    overlaps
-    0x0068  WaveformData                *u8     Miscs[4].x_speed, Miscs[5].x_speed
-    0x006A  FDSSND_VolumeEnvData        *u8     Miscs[6].x_speed, Miscs[7].x_speed
-    0x006C  FDSSND_SweepModData         *u8     Miscs[8].x_speed, Miscs[9].x_speed, Player.x (the hi byte)
-    0x05F1  FDSSND_LenCounter           u8
-    0x05F2  FDSSND_LenBuffer            u8
-    0x05F3  FDSSND_MasterEnvTimer       u8
-    0x05F6  FDSSND_ModTableNumber       u8
-    0x05F7  FDSSND_MasterEnvSet         u8
-    0x05F8  FDSSND_VolumeEnvTimer       u8
-    0x05F9  FDSSND_VolumeEnvOffset      u8
-    0x05FA  FDSSND_SweepModTimer        u8
-    0x05FB  FDSSND_SweepModOffset       u8
-    0x0608  AltMusicBuffer              u8
-    0x060E  WaveformID                  u8
-    0x061D  PatternNumber               u8
-    0x061F  MusicOffset_FDSSND          u8
-
-The only ROM arrays with the same names but different addresses are:
-    MusicHeaderData
-    MusicLengthLookupTbl
-
-TODO: initialize all the _smb2jalt variables to zero, explicitly
-
-LoadPatternHeader
-  HandleSquare2Music (shared labels but different)
-    * Sq2NoteHandler (shared labels but different)
-    * MiscSqu2MusicTasks (slbd)
-    * NoDecEnv1 (slbd)
-  * HandleSquare1Music (slbd)
-    * MiscSqu1MusicTasks (slbd)
-    * NoDecEnv2 (slbd)
-    * LengthDecoder
-      takes the place of AlternateLengthHandler
-      x = a
-  * HandleTriangleMusic (slbd)
-    * TriNoteHandler (slbd)
-  * HandleFDSMusic
-  * HandleNoiseMusic
-
-SMB2J only labels:
-* AlternateSoundEngine
-* RunAltSoundRoutines
-* AltMusicHandler
-* PlayMusic
-* NextPattern
-* LoadPatternHeader  (resembles LoadHeader)
-* ProcessWaveformData
-* GetWaveformHeader
-* FindHeader
-* GetWaveformData
-    WaveformData is a pointer
-* EndPattern
-* NextPatternJump
-* StopMusic
-* LengthDecoder
-
-* HandleFDSMusic
-  * SetFreq_FDS
-  * GetModulationTable
-  * FDSSND_EnvModStart
-  * InitialEnvData
-  * CheckForCutoff
-  * VolumeEnvTiming
-  * SweepModCtrl
-  * FDSSND_NoteHandler
-  * RunFDSChannel
-  * FDSSND_EnvModRun
-  * VolumeEnvCtrl
-
-* SetFreq_FDS
-* GetModulationTable
-
-All of the shared labels are finished now.
-I'll copy over the missing functions (which might use variables/lookups with the same name, but point to different data).
-
-I covered all labels! (as far as I can tell)
-
-... this almost certainly won't work right away.
-
-The test movies I have don't go to the ending, so those will still pass.
-
+Running it for the first time after implementing the alternate sound engine.
 That actually worked surprisingly well.
 It sounds right.
 
@@ -147,8 +27,10 @@ There's an issue when the game goes back to the title screen or goes to the Fant
 TODO: Testing the SMB2J ending sequence (not just the music) may require additional accomodations to the test harness.
 It depends on how many games you've beaten.
 Also cover ones where the player beats the Fantasy World 9 levels.
+
 I also recall an end sequence with an arch of toads surrounding the player and the princess, which I don't see.
 Unsure which condition that is.
+(update: was caused by AltMusicBuffer not properly being read in RunMushroomRetainers)
 
 
 Sequence of events, in order:
@@ -220,3 +102,110 @@ Strategy:
 
 FDSSND_SweepModData overlaps with the hi byte of Player.x (but not the lo byte).
 
+The SMB2J movies pass until it returns to the title screen, or until it shows the "Fantasy World 9" screen.
+
+Before the Fantasy World 9 screen, I hear a blip of the "game over" music before it goes silent again.
+This is indeed the actual behavior in the original. I just tested it in FCEUX.
+
+
+Caused by frame 32785: Vars not equal: Sprite_Data[0x0d]: 0x02 expected vs 0x4C actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x11]: 0x03 expected vs 0x4D actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x15]: 0x04 expected vs 0x4A actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x19]: 0x05 expected vs 0x4A actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x1a]: 0x00 expected vs 0x40 actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x1d]: 0x06 expected vs 0x4B actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x21]: 0x07 expected vs 0x4B actual
+Caused by frame 32785: Vars not equal: Sprite_Data[0x22]: 0x00 expected vs 0x40 actual
+Caused by frame 32785: Vars not equal: Player.anim_ctrl: 0x01 expected vs 0x00 actual
+Caused by frame 32785: Vars not equal: Player.anim_timer: 0x07 expected vs 0x00 actual
+
+
+sprites at 0d 11 15 19 1d 21 have the tiles "2" "3" "4" "5" "6" "7" in the movie.
+
+i.e.
+it's using player frame 0 in the movie, vs the last one in the port.
+PLAYERFRAME_BIG_WALK_0 in the movie, vs PLAYERFRAME_BIG_STAND in the port.
+
+PLAYERFRAME_BIG_WALK_0 is used if one of:
+- Player.state == PLAYERSTATE_UNK_2 and !Player.is_small
+- Player.state == PLAYERSTATE_UNK_0 and !Player.is_crouching and (Player.x_speed != 0 || Left_Right_Buttons != 0) and ...
+
+PLAYERFRAME_BIG_STAND is used if:
+- Player.state == PLAYERSTATE_UNK_0 and !Player.is_crouching and !(Player.x_speed != 0 || Left_Right_Buttons != 0)
+
+It might be the Left_Right_Buttons variable.
+The tests don't check it.
+
+AH. That variable is corrupted by the FDS BIOS.
+But I do account for it in LoadFiles.
+
+I guess I don't for the other file numbers, though. That's why it'd fail when going to the title screen.
+
+Even if I set Left_Right_Buttons = 0xFF on FileListNumber == 0, it later gets set to 0 and still fails the test.
+
+
+The errors occur before LoadFiles() with 0 is called.
+
+There could be other FDS BIOS calls that corrupt that memory.
+
+It's being written to again in E4FE, which is a FDS BIOS address.
+But what calls it?
+
+F3 e4 79 e2 4e e2 c0
+61 c7        return to c761, after jsr FDSBIOS_WRITEFILE in UpdateGamesBeaten
+9a 62        return to 629a, after JSR 62bc (JSR VictoryModeSubroutines)
+8d 61
+21
+5d 60
+
+So saving the number of games beaten to SM2SAVE corrupts memory, probably.
+This corresponds to smb2j_save_games_beaten().
+
+
+load files: 1
+load files: 2
+Caused by frame 88201: Vars not equal: Squ2_NoteLenBuffer_smb2jalt: 0x62 expected vs 0x00 actual
+Caused by frame 88201: Vars not equal: Squ2_NoteLenCounter_smb2jalt: 0x62 expected vs 0x00 actual
+
+The "Fantasy World 9" worlds still load SM2DATA3, and use Player.x, Misc.x_speed, etc.
+
+
+movie-smb2j-allitems
+  clear blockbuffers: 0 0
+  load files: 2
+  alt sound engine loaded
+  alt sound engine REVERTED
+  clear blockbuffers: 1 0
+  Caused by frame 88201: Vars not equal: Squ2_NoteLenBuffer_smb2jalt: 0x62 expected vs 0x00 actual
+
+movie-smb2j-warps-luigi
+  clear blockbuffers: 0 0
+  load files: 2
+  alt sound engine loaded
+  alt sound engine REVERTED
+  load files: 0
+  Caused by frame 32786: Vars not equal: Miscs[02].x_speed: 0x00 expected vs 0xFFFFFFF0 act
+  ual
+
+movie-smb2j-worldsad-warps-mario
+  clear blockbuffers: 0 0
+  load files: 2
+  alt sound engine loaded
+  alt sound engine REVERTED
+  load files: 0
+  Caused by frame 26362: Vars not equal: Miscs[02].x_speed: 0x00 expected vs 0xFFFFFFF0 actual
+
+movie-smb2j-worldsad-warps-luigi
+  clear blockbuffers: 0 0
+  load files: 2
+  alt sound engine loaded
+  alt sound engine REVERTED
+  load files: 0
+  Caused by frame 26824: Vars not equal: Miscs[03].x_speed: 0x00 expected vs 0x10 actual
+
+movie-smb2j-allitems:
+likely caused by the testrunner comparing the wrong values (sm2data3 is loaded, alt sound engine is not)
+
+the rest:
+likely caused by reused memory from the ending being interpreted through other variables.
+both sm2data3 and alt sound engine were recently unloaded.

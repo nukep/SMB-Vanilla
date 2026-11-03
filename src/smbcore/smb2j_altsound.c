@@ -26,37 +26,21 @@
 #undef Tri_NoteLenBuffer
 #undef Tri_NoteLenCounter
 
-
-#define MusicData                        VAR(MusicData_smb2jalt)
-#define MusicOffset_Noise                VAR(MusicOffset_Noise_smb2jalt)
-#define MusicOffset_Square1              VAR(MusicOffset_Square1_smb2jalt)
-#define MusicOffset_Square2              VAR(MusicOffset_Square2_smb2jalt)
-#define MusicOffset_Triangle             VAR(MusicOffset_Triangle_smb2jalt)
-#define NoiseDataLoopbackOfs             VAR(NoiseDataLoopbackOfs_smb2jalt)
-#define Noise_BeatLenCounter             VAR(Noise_BeatLenCounter_smb2jalt)
-#define NoteLengthTblAdder               VAR(NoteLengthTblAdder_smb2jalt)
-#define Squ1_EnvelopeDataCtrl            VAR(Squ1_EnvelopeDataCtrl_smb2jalt)
-#define Squ1_NoteLenCounter              VAR(Squ1_NoteLenCounter_smb2jalt)
-#define Squ2_EnvelopeDataCtrl            VAR(Squ2_EnvelopeDataCtrl_smb2jalt)
-#define Squ2_NoteLenBuffer               VAR(Squ2_NoteLenBuffer_smb2jalt)
-#define Squ2_NoteLenCounter              VAR(Squ2_NoteLenCounter_smb2jalt)
-#define Tri_NoteLenBuffer                VAR(Tri_NoteLenBuffer_smb2jalt)
-#define Tri_NoteLenCounter               VAR(Tri_NoteLenCounter_smb2jalt)
-
-#define FDSSND_VolumeEnvData      VAR(FDSSND_VolumeEnvData)
-#define FDSSND_SweepModData       VAR(FDSSND_SweepModData)
-#define FDSSND_LenCounter         VAR(FDSSND_LenCounter)
-#define FDSSND_LenBuffer          VAR(FDSSND_LenBuffer)
-#define FDSSND_MasterEnvTimer     VAR(FDSSND_MasterEnvTimer)
-#define FDSSND_ModTableNumber     VAR(FDSSND_ModTableNumber)
-#define FDSSND_MasterEnvSet       VAR(FDSSND_MasterEnvSet)
-#define FDSSND_VolumeEnvTimer     VAR(FDSSND_VolumeEnvTimer)
-#define FDSSND_VolumeEnvOffset    VAR(FDSSND_VolumeEnvOffset)
-#define FDSSND_SweepModTimer      VAR(FDSSND_SweepModTimer)
-#define FDSSND_SweepModOffset     VAR(FDSSND_SweepModOffset)
-#define WaveformID                VAR(WaveformID)
-#define PatternNumber             VAR(PatternNumber)
-#define MusicOffset_FDSSND        VAR(MusicOffset_FDSSND)
+#define MusicData                        MusicData_smb2jalt
+#define MusicOffset_Noise                MusicOffset_Noise_smb2jalt
+#define MusicOffset_Square1              MusicOffset_Square1_smb2jalt
+#define MusicOffset_Square2              MusicOffset_Square2_smb2jalt
+#define MusicOffset_Triangle             MusicOffset_Triangle_smb2jalt
+#define NoiseDataLoopbackOfs             NoiseDataLoopbackOfs_smb2jalt
+#define Noise_BeatLenCounter             Noise_BeatLenCounter_smb2jalt
+#define NoteLengthTblAdder               NoteLengthTblAdder_smb2jalt
+#define Squ1_EnvelopeDataCtrl            Squ1_EnvelopeDataCtrl_smb2jalt
+#define Squ1_NoteLenCounter              Squ1_NoteLenCounter_smb2jalt
+#define Squ2_EnvelopeDataCtrl            Squ2_EnvelopeDataCtrl_smb2jalt
+#define Squ2_NoteLenBuffer               Squ2_NoteLenBuffer_smb2jalt
+#define Squ2_NoteLenCounter              Squ2_NoteLenCounter_smb2jalt
+#define Tri_NoteLenBuffer                Tri_NoteLenBuffer_smb2jalt
+#define Tri_NoteLenCounter               Tri_NoteLenCounter_smb2jalt
 
 
 #define PULSEWIDTH0 0x00

@@ -16,12 +16,17 @@ struct_ayz LoadFiles(void) {
   u8 files = 0;
   bool success = false;
 
+  trace_tmp("load files: %d", FileListNumber);
+
   switch (FileListNumber) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { goto end; }
 
     Sm2Data3Loaded = false;
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
 
@@ -33,6 +38,9 @@ struct_ayz LoadFiles(void) {
 
     // SM2DATA3 should not be loaded
     expect(!Sm2Data3Loaded);
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
     success = true;
     files = 1;
@@ -79,6 +87,9 @@ struct_ayz LoadFiles(void) {
 
     // SM2DATA3 should not be loaded
     expect(!Sm2Data3Loaded);
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
     success = true;
     files = 1;
@@ -243,6 +254,11 @@ void NMI(void) {
 void UpdateGamesBeaten(void) {
   // The FDS version would use an FDS BIOS subroutine
   bool const success = smb2j_save_games_beaten(GamesBeatenCount);
+
+  // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
+  // TODO: identify which ones are corrupted
+  Left_Right_Buttons = 0xff;
+
   u8 const error_code = 0;
 
   if (!success) {
@@ -1052,6 +1068,7 @@ void ScreenSubsForFinalRoom(void) {
     // This port replaces it with a boolean check
     expect(Sm2Data3Loaded);
     AltSoundEngineLoaded = true;
+    trace_tmp("alt sound engine loaded");
 
     // TODO: replace with named constant once fds sound engine code is implemented
     AreaMusicQueue = 1;
@@ -1226,6 +1243,7 @@ void RunMushroomRetainers(void) {
 void BackToNormal(void) {
   // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
   AltSoundEngineLoaded = false;
+  trace_tmp("alt sound engine REVERTED");
 
   DiskIOTask = 0;
   if (!HardWorldFlag && CompletedWorlds == 0xff) {
