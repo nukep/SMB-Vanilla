@@ -97,7 +97,6 @@ LoadPatternHeader
   * HandleFDSMusic
   * HandleNoiseMusic
 
-
 SMB2J only labels:
 * AlternateSoundEngine
 * RunAltSoundRoutines
@@ -115,21 +114,29 @@ SMB2J only labels:
 * StopMusic
 * LengthDecoder
 
-HandleFDSMusic
+* HandleFDSMusic
   * SetFreq_FDS
   * GetModulationTable
+  * FDSSND_EnvModStart
+  * InitialEnvData
+  * CheckForCutoff
+  * VolumeEnvTiming
+  * SweepModCtrl
+  * FDSSND_NoteHandler
+  * RunFDSChannel
+  * FDSSND_EnvModRun
+  * VolumeEnvCtrl
 
 * SetFreq_FDS
 * GetModulationTable
 
-FDSSND_EnvModStart
-InitialEnvData
-CheckForCutoff
-ModTableData
-VolumeEnvTiming
-SweepModCtrl
-FDSSND_NoteHandler
-RunFDSChannel
-FDSSND_EnvModRun
-VolumeEnvCtrl
+All of the shared labels are finished now.
+I'll copy over the missing functions (which might use variables/lookups with the same name, but point to different data).
+
+I covered all labels! (as far as I can tell)
+
+... this almost certainly won't work right away.
+
+The test movies I have don't go to the ending, so those will still pass.
+
 
