@@ -375,7 +375,6 @@ enum SMB_vram_addrctrl {
 
   ADDRCTRL_SMB2J_MENUCURSORTEMPLATE,
 
-  // Note: These two are used in SMB2J subroutines that are not ported over yet
   ADDRCTRL_SMB2J_FANTASYWORLD9,
   ADDRCTRL_SMB2J_SUPERPLAYER,
 #endif

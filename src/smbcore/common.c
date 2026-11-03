@@ -1829,18 +1829,44 @@ void ScreenRoutines(void) {
   }
 #ifdef SMB2J_MODE
   if (param_1 == SRT_UNK_15) {
-    // Inlined: DemoReset
-    DemoTimer = 0x18;
-    LoadAreaPointer();
-    InitializeArea();
+    // Loading SM2DATA3 (FileListNumber 2) overwrites DemoReset
+    // This check is a workaround
+    if (FileListNumber != 2) {
+      // Inlined: DemoReset
+      DemoTimer = 0x18;
+      LoadAreaPointer();
+      InitializeArea();
 
-    // TODO: figure out for sure which opermode this is in
-    switch (OperMode) {
-    case OM_UNK_0: OperMode_Task = OMT_0_UNK_2; break;
-    case OM_UNK_1: OperMode_Task = OMT_1_UNK_2; break;
-    case OM_UNK_3: OperMode_Task = OMT_3_UNK_2; break;
-    default: unreachable(); break;
+      // TODO: figure out for sure which opermode this is in
+      switch (OperMode) {
+      case OM_UNK_0: OperMode_Task = OMT_0_UNK_2; break;
+      case OM_UNK_1: OperMode_Task = OMT_1_UNK_2; break;
+      case OM_UNK_3: OperMode_Task = OMT_3_UNK_2; break;
+      default: unreachable(); break;
+      }
+    } else {
+      // SM2DATA3
+      // Inlined: PrintWorld9Msgs
+
+      if (OperMode == 3) {
+        // Inlined: W9GameOver
+        ScreenTimer = 0x20;
+        VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
+        OperMode_Task += 1;
+        return;
+      }
+
+      if (FantasyW9MsgFlag == 0) {
+        VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FANTASYWORLD9;
+        ScreenTimer = 0x10;
+        FantasyW9MsgFlag += 1;
+      }
+
+      DisableScreenFlag = 0;
+
+      ScreenRoutineTask = SRT_UNK_7;
     }
+
     return;
   }
 #endif
