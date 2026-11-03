@@ -1,4 +1,13 @@
 #include "ctx.h"
+#include "interface.h"
+#include "vars_redefs.h"
+
+#undef MusicLengthLookupTbl
+#undef MusicHeaderData
+
+#define MusicLengthLookupTbl AltSound_MusicLengthLookupTbl
+#define MusicHeaderData AltSound_MusicHeaderData
+
 
 #undef MusicData
 #undef MusicOffset_Noise
@@ -33,9 +42,58 @@
 #define Tri_NoteLenBuffer                VAR(Tri_NoteLenBuffer_smb2jalt)
 #define Tri_NoteLenCounter               VAR(Tri_NoteLenCounter_smb2jalt)
 
+#define FDSSND_VolumeEnvData      VAR(FDSSND_VolumeEnvData)
+#define FDSSND_SweepModData       VAR(FDSSND_SweepModData)
+#define FDSSND_LenCounter         VAR(FDSSND_LenCounter)
+#define FDSSND_LenBuffer          VAR(FDSSND_LenBuffer)
+#define FDSSND_MasterEnvTimer     VAR(FDSSND_MasterEnvTimer)
+#define FDSSND_ModTableNumber     VAR(FDSSND_ModTableNumber)
+#define FDSSND_MasterEnvSet       VAR(FDSSND_MasterEnvSet)
+#define FDSSND_VolumeEnvTimer     VAR(FDSSND_VolumeEnvTimer)
+#define FDSSND_VolumeEnvOffset    VAR(FDSSND_VolumeEnvOffset)
+#define FDSSND_SweepModTimer      VAR(FDSSND_SweepModTimer)
+#define FDSSND_SweepModOffset     VAR(FDSSND_SweepModOffset)
+#define AltMusicBuffer            VAR(AltMusicBuffer)
+#define WaveformID                VAR(WaveformID)
+#define PatternNumber             VAR(PatternNumber)
+#define MusicOffset_FDSSND        VAR(MusicOffset_FDSSND)
 
-static void EndPattern(void) {
 
+static void NextPattern(void);
+static void HandleSquare1Music(void);
+
+static struct_ay ProcessLengthData(const u8 param_1) {
+  u8 offset;
+
+  struct_ay sVar2;
+
+  offset = (param_1 & 7) + NoteLengthTblAdder;
+
+  sVar2.a = MusicLengthLookupTbl[offset];
+  sVar2.y = offset;
+  return sVar2;
+}
+
+static struct_ay LengthDecoder(const u8 param_1) {
+  // Given the bitfield: abcdefgh
+  // computes the value: 00000hab
+
+  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
+}
+
+static void StopMusic(void) {
+  AltMusicBuffer = 0;
+  apu_tri_linear(0);
+  MusicData = 0;
+  MusicOffset_Square2 = 0;
+  MusicOffset_Square1 = 0;
+  MusicOffset_Triangle = 0;
+  MusicOffset_Noise = 0;
+  apu_sq1_vol(0x90);
+  apu_sq2_vol(0x90);
+  fdssnd_volumectrl(0x80);
+
+  // a = 0x80;
 }
 
 static void HandleSquare2Music(void) {
@@ -43,23 +101,31 @@ static void HandleSquare2Music(void) {
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
     if (data == 0) {
-      EndPattern();
+      // Inlined: EndPattern
+      u8 a = AltMusicBuffer;
+      if (a != 0) {
+        NextPattern();
+        return;
+      }
+      StopMusic();
       return;
     }
     if (data >= 0x80) {
+      // Squ2LengthHandler
       const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
       data = MusicData[MusicOffset_Square2++];
     }
+    // Sq2NoteHandler
     if (Square2SoundBuffer == 0) {
       const u8 sVar5 = SetFreq_Squ2(data);
 
       if (sVar5 != 0) {
-        const struct_axy sVar6 = LoadControlRegs();
-        Squ2_EnvelopeDataCtrl = sVar6.a;
+        // Rest
+        Squ2_EnvelopeDataCtrl = 0x10;
         // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(sVar6.x);
-        apu_sq2_sweep(sVar6.y);
+        apu_sq2_vol(0x82);
+        apu_sq2_sweep(0x7f);
       } else {
         Squ2_EnvelopeDataCtrl = sVar5;
         // Inlined: Dump_Sq2_Regs
@@ -69,17 +135,57 @@ static void HandleSquare2Music(void) {
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
-  if ((Square2SoundBuffer == 0) && ((EventMusicBuffer & 0x91) == 0)) {
-    apu_sq2_vol(LoadEnvelopeData(Squ2_EnvelopeDataCtrl));
-    apu_sq2_sweep(SWEEP_DISABLE);
+  // MiscSqu2MusicTasks
+  if (Square2SoundBuffer == 0) {
+    // NoDecEnv1
+    apu_sq2_vol(VictoryMusEnvData[Squ2_EnvelopeDataCtrl]);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
+
   HandleSquare1Music();
   HandleTriangleMusic();
-  HandleNoiseMusic();
+  // HandleNoiseMusic();
+}
 
+void HandleSquare1Music(void) {
+  // Note: Moved HandleTriangleMusic() tail call to caller
+
+  if (MusicOffset_Square1 == 0) {
+    return;
+  }
+
+  Squ1_NoteLenCounter -= 1;
+  if (Squ1_NoteLenCounter == 0) {
+
+    u8 data = MusicData[MusicOffset_Square1++];
+    struct_ay sVar6 = LengthDecoder(data);
+    Squ1_NoteLenCounter = sVar6.a;
+
+    const u8 sVar5 = SetFreq_Squ1(data & 0x3e);
+    if (sVar5 != 0) {
+      Squ1_EnvelopeDataCtrl = 0x10;
+      Dump_Squ1_Regs(0x82, 0x7f);
+    } else {
+      const u8 y = data & 0x3e;
+      Squ1_EnvelopeDataCtrl = 0;
+      Dump_Squ1_Regs(PULSEWIDTH0 | PULSEENV(0), y);
+    }
+  }
+
+  // MiscSqu1MusicTasks
+
+  if ((EventMusicBuffer & 0x91) == 0) {
+    // NoDecEnv2
+    apu_sq1_vol(VictoryMusicEnvData[Squ1_EnvelopeDataCtrl]);
+    if (Squ1_EnvelopeDataCtrl != 0) {
+      Squ1_EnvelopeDataCtrl -= 1;
+    }
+  }
+  // DeathMAltReg (old)
+
+  apu_sq1_sweep(SWEEP_DISABLE);
 }
 
 static void GetWaveformData(const u8 *WaveformData) {
@@ -140,10 +246,15 @@ FindHeader:
   const u8 *WaveformData = rom_ptr((hi << 8) | lo);
 
   FDSSND_MasterEnvSet = WaveformHeaderData[y];
-  FDSSND_VolumeEnvData[0] = WaveformHeaderData[y+1];
-  FDSSND_VolumeEnvData[1] = WaveformHeaderData[y+2];
-  FDSSND_SweepModData[0] = WaveformHeaderData[y+3];
-  FDSSND_SweepModData[1] = WaveformHeaderData[y+4];
+
+  lo = WaveformHeaderData[y+1];
+  hi = WaveformHeaderData[y+2];
+  FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo);
+
+  lo = WaveformHeaderData[y+3];
+  hi = WaveformHeaderData[y+4];
+  FDSSND_SweepModData = rom_ptr((hi << 8) | lo);
+
   FDSSND_ModTableNumber = WaveformHeaderData[y+5];
   a = WaveformHeaderData[y+5];
 

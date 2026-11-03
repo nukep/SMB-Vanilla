@@ -52,66 +52,45 @@ labels defined by other labels:
     smb2j:
     MHD = MusicHeaderOffsetData
 
-New labels in SMB2J only:
-    3  GameOverMode
-    0x0068  WaveformData
-    0x006A  FDSSND_VolumeEnvData
-    0x006C  FDSSND_SweepModData
-    0x05F1  FDSSND_LenCounter
-    0x05F2  FDSSND_LenBuffer
-    0x05F3  FDSSND_MasterEnvTimer
-    0x05F6  FDSSND_ModTableNumber
-    0x05F7  FDSSND_MasterEnvSet
-    0x05F8  FDSSND_VolumeEnvTimer
-    0x05F9  FDSSND_VolumeEnvOffset
-    0x05FA  FDSSND_SweepModTimer
-    0x05FB  FDSSND_SweepModOffset
-    0x0608  AltMusicBuffer
-    0x060E  WaveformID
-    0x061D  PatternNumber
-    0x061F  MusicOffset_FDSSND
-    0x0719  MsgCounter
-    0x0722  IRQUpdateFlag
-    0x0749  MsgFractional
-    0x0753  SelectedPlayer
-    0x0761  EndControlCntr
-    0x0762  BlueColorOfs
-    0x0762  MRetainerOffset
-    0x0763  BlueDelayFlag
-    0x0763  CurrentFlashMRet
-    0x0764  MushroomRetDelay
-    0x077A  NameTableSelect
-    0x077B  IRQAckFlag
-    0x07F5  FantasyW9MsgFlag
-    0x07F7  FileListNumber
-    0x07FA  CompletedWorlds
-    0x07FB  HardWorldFlag
-    0x07FC  DiskIOTask
-    0x4020  FDS_IRQTIMER_LOW
-    0x4021  FDS_IRQTIMER_HIGH
-    0x4022  FDS_IRQTIMER_CTRL
-    0x4025  FDS_CTRL_REG
-    0x4030  FDS_STATUS
-    0x4032  FDS_DRIVE_STATUS
-    0x4040  FDSSND_WAVERAM
-    0x4080  FDSSND_VOLUMECTRL
-    0x4082  FDSSND_FREQLOW
-    0x4083  FDSSND_FREQHIGH
-    0x4084  FDSSND_SWEEPCTRL
-    0x4085  FDSSND_SWEEPBIAS
-    0x4086  FDSSND_MODFREQLOW
-    0x4087  FDSSND_MODFREQHIGH
-    0x4088  FDSSND_MODTBLAPPEND
-    0x4089  FDSSND_WAVEENABLEWR
-    0xE149  FDSBIOS_DELAY
-    0xE1F8  FDSBIOS_LOADFILES
-    0xE239  FDSBIOS_WRITEFILE
+Macro to add label: z
+Cursor under item in table below.
 
+
+New labels in SMB2J only:
+    addr    name                        type    overlaps
+    0x0068  WaveformData                *u8     Miscs[4].x_speed, Miscs[5].x_speed
+    0x006A  FDSSND_VolumeEnvData        *u8     Miscs[6].x_speed, Miscs[7].x_speed
+    0x006C  FDSSND_SweepModData         *u8     Miscs[8].x_speed, Miscs[9].x_speed
+    0x05F1  FDSSND_LenCounter           u8
+    0x05F2  FDSSND_LenBuffer            u8
+    0x05F3  FDSSND_MasterEnvTimer       u8
+    0x05F6  FDSSND_ModTableNumber       u8
+    0x05F7  FDSSND_MasterEnvSet         u8
+    0x05F8  FDSSND_VolumeEnvTimer       u8
+    0x05F9  FDSSND_VolumeEnvOffset      u8
+    0x05FA  FDSSND_SweepModTimer        u8
+    0x05FB  FDSSND_SweepModOffset       u8
+    0x0608  AltMusicBuffer              u8
+    0x060E  WaveformID                  u8
+    0x061D  PatternNumber               u8
+    0x061F  MusicOffset_FDSSND          u8
+
+The only ROM arrays with the same names but different addresses are:
+    MusicHeaderData
+    MusicLengthLookupTbl
 
 TODO: initialize all the _smb2jalt variables to zero, explicitly
 
 LoadPatternHeader
   HandleSquare2Music (shared labels but different)
+    * Sq2NoteHandler (shared labels but different)
+    * MiscSqu2MusicTasks (slbd)
+  * HandleSquare1Music (slbd)
+    * LengthDecoder
+      takes the place of AlternateLengthHandler
+      x = a
+  HandleTriangleMusic (slbd)
+
 
 
 SMB2J only labels:
@@ -126,21 +105,21 @@ SMB2J only labels:
 * FindHeader
 * GetWaveformData
     WaveformData is a pointer
+* EndPattern
+* NextPatternJump
+* StopMusic
+* LengthDecoder
 
 FDSSND_EnvModStart
-NextPatternJump
 InitialEnvData
 CheckForCutoff
 ModTableData
 VolumeEnvTiming
 SetFreq_FDS
 SweepModCtrl
-StopMusic
 FDSSND_NoteHandler
-EndPattern
 RunFDSChannel
 FDSSND_EnvModRun
-LengthDecoder
 HandleFDSMusic
 VolumeEnvCtrl
 GetModulationTable

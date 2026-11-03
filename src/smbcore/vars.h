@@ -583,6 +583,22 @@ struct SMB_vars {
   u8 Tri_NoteLenCounter_smb2jalt;
 
 
+  const u8 *FDSSND_VolumeEnvData;
+  const u8 *FDSSND_SweepModData;
+  u8 FDSSND_LenCounter;
+  u8 FDSSND_LenBuffer;
+  u8 FDSSND_MasterEnvTimer;
+  u8 FDSSND_ModTableNumber;
+  u8 FDSSND_MasterEnvSet;
+  u8 FDSSND_VolumeEnvTimer;
+  u8 FDSSND_VolumeEnvOffset;
+  u8 FDSSND_SweepModTimer;
+  u8 FDSSND_SweepModOffset;
+  u8 AltMusicBuffer;
+  u8 WaveformID;
+  u8 PatternNumber;
+  u8 MusicOffset_FDSSND;
+
 };
 
 #endif
