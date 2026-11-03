@@ -139,4 +139,14 @@ I covered all labels! (as far as I can tell)
 
 The test movies I have don't go to the ending, so those will still pass.
 
+That actually worked surprisingly well.
+It sounds right.
+
+There's an issue when the game goes back to the title screen. One of the FDS channels stays on and sustains the same note forever.
+
+TODO: Testing the SMB2J ending sequence (not just the music) may require additional accomodations to the test harness.
+It depends on how many games you've beaten.
+Also cover ones where the player beats the Fantasy World 9 levels.
+I also recall an end sequence with an arch of toads surrounding the player and the princess, which I don't see.
+Unsure which condition that is.
 

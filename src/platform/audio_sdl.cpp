@@ -12,6 +12,9 @@
 #include <stdio.h>
 
 #include "nes_apu/Nes_Apu.h"
+#ifdef USE_FDS_AUDIO
+#include "nes_apu/Nes_Fds_Apu.h"
+#endif
 
 
 // The caller for NesAudioImpl assumes signed 16-bit samples,
@@ -26,6 +29,10 @@ private:
   // Note: apu references buf
   Nes_Apu _apu;
 
+#ifdef USE_FDS_AUDIO
+  Nes_Fds_Apu _fds_apu;
+#endif
+
   blip_time_t _clock;
   int _frame;
 
@@ -38,7 +45,7 @@ private:
 
 public:
 
-  NesAudioImpl(int32_t samplerate) : _buf(), _apu(), _clock(0), _frame(0), _valid(false) {
+  NesAudioImpl(int32_t samplerate) : _clock(0), _frame(0), _valid(false) {
     _buf.clock_rate(1789773);
     std::error_condition error = _buf.set_sample_rate(samplerate);
 
@@ -50,6 +57,10 @@ public:
     _apu.dmc_reader = NesAudioImpl::null_dmc_reader;
     _apu.set_output(&_buf);
 
+#ifdef USE_FDS_AUDIO
+    _fds_apu.set_output(&_buf);
+#endif
+
     _valid = true;
   }
 
@@ -59,6 +70,9 @@ public:
 
   void write_register(uint16_t addr, uint8_t data) {
     this->_apu.write_register(this->_clock, addr, data);
+#ifdef USE_FDS_AUDIO
+    this->_fds_apu.write(this->_clock, addr, data);
+#endif
 
     // In the NES game, the clocks at which APU registers are written are more spread apart
     // and are sensitive to the logic of the sound engine.
@@ -75,6 +89,9 @@ public:
     blip_time_t frame_length = this->_frame == 0 ? 29780 : 29781;
 
     this->_apu.end_frame(frame_length);
+#ifdef USE_FDS_AUDIO
+    this->_fds_apu.end_frame(frame_length);
+#endif
     this->_buf.end_frame(frame_length);
 
     return this->_buf.read_samples(out, count);

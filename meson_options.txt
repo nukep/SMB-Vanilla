@@ -4,6 +4,9 @@ option('opengl', type: 'boolean', value: true,
 option('sdl2', type: 'boolean', value: false,
        description: 'Use SDL2 instead of SDL3')
 
+option('fds_audio', type: 'boolean', value: true,
+       description: 'Use the FDS audio chip for the SMB2J ending')
+
 option('optimize_aggressively', type: 'boolean', value: false,
        description: 'Enable aggressive optimizations. Not recommended.')
 
