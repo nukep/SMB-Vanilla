@@ -1114,8 +1114,8 @@ void PrintVictoryMsgsForWorld8(void) {
 // Signature: [] -> []
 void EraseEndingCounters(void) {
   EndControlCntr = 0;
-  BlueColorOfs = 0;
-  BlueDelayFlag = 0;
+  MRetainerOffset = 0;
+  CurrentFlashMRet = 0;
 }
 
 
@@ -1206,11 +1206,7 @@ void EraseLivesLines(void) {
 void RunMushroomRetainers(void) {
   MushroomRetainersForW8();
 
-  // The "absolute" x coordinate is not put in here, but it's on an odd page (+ 16).
-  const u16 mt_x = 16 + 8;
-  const u16 mt_y = 3;
-
-  if (get_metatile(mt_x, mt_y) != MT_0) {
+  if (AltMusicBuffer) {
     return;
   }
 
@@ -1289,34 +1285,46 @@ void MushroomRetainersForW8(void) {
     MushroomRetDelay -= 1;
     return;
   }
+
   MoveSpritesOffscreen();
-  if (BlueColorOfs == 7) {
+
+  if (MRetainerOffset == 7) {
     if (((EndControlCntr & 0x1f) == 0)) {
-      BlueDelayFlag += 1;
-      if (BlueDelayFlag >= 0xb) {
-        BlueDelayFlag = 4;
+      CurrentFlashMRet += 1;
+      if (CurrentFlashMRet >= 0xb) {
+        CurrentFlashMRet = 4;
       }
     }
   } else if ((EndControlCntr & 0x1f) == 0) {
-    BlueColorOfs += 1;
+    MRetainerOffset += 1;
     Square2SoundQueue = SOUND_SQ2_COIN;
   }
-  const u8 bVar1 = BlueColorOfs;
+
+  const u8 bVar1 = MRetainerOffset;
+
+  // DrawMRetainers
+
   EndControlCntr += 1;
   const u8 bStack0000 = WorldNumber;
-  do {
-    expect(BlueDelayFlag < 10);
 
-    if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
-      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[BlueColorOfs]);
-      (&Actors[0])->id = A_RETAINER;
-      set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
-      Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
+  do {
+    // DrawMRetLoop
+
+    if (CurrentFlashMRet < 4 || FlashMRSpriteDataOfs[CurrentFlashMRet - 4] != MRSpriteDataOfs[MRetainerOffset]) {
+      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[MRetainerOffset]);
+      Actors[0].id = A_RETAINER;
+
+      set_16_lo(&Actors[0].y, MRetainerYPos[MRetainerOffset]);
+
+      Enemy_Rel_XPos = MRetainerXPos[MRetainerOffset];
+
       WorldNumber = 0;
+
       EnemyGfxHandler(&Actors[0]);
     }
-  } while (BlueColorOfs -= 1, BlueColorOfs != 0);
-  BlueColorOfs = bVar1;
+  } while (MRetainerOffset -= 1, MRetainerOffset != 0);
+
+  MRetainerOffset = bVar1;
   WorldNumber = bStack0000;
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;

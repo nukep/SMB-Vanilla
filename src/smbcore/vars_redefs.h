@@ -288,6 +288,8 @@
 #define EndControlCntr                   VAR(EndControlCntr)
 #define BlueColorOfs                     VAR(BlueColorOfs)
 #define BlueDelayFlag                    VAR(BlueDelayFlag)
+#define MRetainerOffset                  VAR(MRetainerOffset)
+#define CurrentFlashMRet                 VAR(CurrentFlashMRet)
 #define MushroomRetDelay                 VAR(MushroomRetDelay)
 #define IRQAckFlag                       VAR(IRQAckFlag)
 #define FantasyW9MsgFlag                 VAR(FantasyW9MsgFlag)
@@ -302,6 +304,9 @@
 
 #define AltSoundEngineLoaded             VAR(AltSoundEngineLoaded)
 #define Sm2Data3Loaded                   VAR(Sm2Data3Loaded)
+
+#define AltMusicBuffer            VAR(AltMusicBuffer)
+
 #endif
 
 

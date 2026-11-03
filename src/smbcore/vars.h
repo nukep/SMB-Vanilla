@@ -550,8 +550,14 @@ struct SMB_vars {
   u8 FDSBIOS_IRQFlag;
   u8 IRQUpdateFlag;
   u8 EndControlCntr;
-  u8 BlueColorOfs;
-  u8 BlueDelayFlag;
+  union {
+    u8 BlueColorOfs;
+    u8 MRetainerOffset;
+  };
+  union {
+    u8 BlueDelayFlag;
+    u8 CurrentFlashMRet;
+  };
   u8 MushroomRetDelay;
   u8 IRQAckFlag;
   u8 FantasyW9MsgFlag;

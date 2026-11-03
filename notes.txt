@@ -192,3 +192,23 @@ Alt ending (after World D)
 TODO:
 It's probably worth creating these states later on, in a future enhancement where we're not just patching RAM on file loads.
 
+
+The FadeToBlue() call seems to be running a lot, without it actually fading the bg to blue.
+I did change the rendering code recently to only acknowledge one of the palette indices for the background.
+
+So it's writing to 3F00, but the renderer only uses 3F10 - because the rest of the game writes to that address.
+
+RunMushroomRetainers misinterpreted an access to the block buffer.
+
+BlueDelayFlag and CurrentFlashMRet share the same address
+BlueColorOfs and MRetainerOffset are the same.
+
+I wanted to figure out why the expect(CurrentFlashMRet < 10) check was there.
+It's been a while since I added that.
+I think it's because of this access:
+FlashMRSpriteDataOfs[CurrentFlashMRet - 4]
+
+The disassembly says it's 6 items long, but I think the access bleeds into the adjacent array.
+The check is wrong, but the C code appears correct. It does indeed access FlashMRSpriteDataOfs[10].
+
+

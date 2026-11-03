@@ -947,7 +947,16 @@ void update_screen(const u8 *buf, const u16 buf_length) {
       for (int i = 0; i < count; i++) {
         u8 val;
         READ(val);
-        PPURAM(ppuaddr) = val;
+
+        if (likely(ppuaddr != 0x3f00)) {
+          PPURAM(ppuaddr) = val;
+        } else {
+          // Workaround for SMB2J ending
+          // The ending fades the BG to blue using PPU address $3F00,
+          // despite the rest of the using $3F10 to set the BG color.
+          PPURAM(0x3f10) = val;
+        }
+
         ppuaddr += draw_vert ? 32 : 1;
         ppuaddr &= 0x3fff;
       }
