@@ -60,7 +60,7 @@ New labels in SMB2J only:
     addr    name                        type    overlaps
     0x0068  WaveformData                *u8     Miscs[4].x_speed, Miscs[5].x_speed
     0x006A  FDSSND_VolumeEnvData        *u8     Miscs[6].x_speed, Miscs[7].x_speed
-    0x006C  FDSSND_SweepModData         *u8     Miscs[8].x_speed, Miscs[9].x_speed
+    0x006C  FDSSND_SweepModData         *u8     Miscs[8].x_speed, Miscs[9].x_speed, Player.x (the hi byte)
     0x05F1  FDSSND_LenCounter           u8
     0x05F2  FDSSND_LenBuffer            u8
     0x05F3  FDSSND_MasterEnvTimer       u8
@@ -211,4 +211,12 @@ FlashMRSpriteDataOfs[CurrentFlashMRet - 4]
 The disassembly says it's 6 items long, but I think the access bleeds into the adjacent array.
 The check is wrong, but the C code appears correct. It does indeed access FlashMRSpriteDataOfs[10].
 
+I should update the testrunner to test the ending.
+
+Strategy:
+- deserialize into the smb2j ending vars, regardless of the game's claimed state
+- the test will only compare with those variables depending on the port's state
+  (e.g. if the _port_ thinks it's in the smb2j ending, not if the movie's ram thinks it is)
+
+FDSSND_SweepModData overlaps with the hi byte of Player.x (but not the lo byte).
 

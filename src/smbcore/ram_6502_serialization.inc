@@ -442,4 +442,38 @@ V_u8        (0x07FA, CompletedWorlds)
 V_bool      (0x07FB, HardWorldFlag)
 V_u8        (0x07FC, DiskIOTask)
 V_u8        (0x07FD, NotColdFlag)
+
+// SMB2J ending vars
+// Deserialize these unconditionally
+// (the test runner checks them conditionally, when the port determines it's in the SMB2J ending)
+
+V_u8        (0x060D, MusicOffset_Noise_smb2jalt)
+V_u8        (0x060B, MusicOffset_Square1_smb2jalt)
+V_u8        (0x060A, MusicOffset_Square2_smb2jalt)
+V_u8        (0x060C, MusicOffset_Triangle_smb2jalt)
+V_u8        (0x061B, NoiseDataLoopbackOfs_smb2jalt)
+V_u8        (0x0617, Noise_BeatLenCounter_smb2jalt)
+V_u8        (0x0609, NoteLengthTblAdder_smb2jalt)
+V_u8        (0x0614, Squ1_EnvelopeDataCtrl_smb2jalt)
+V_u8        (0x0613, Squ1_NoteLenCounter_smb2jalt)
+V_u8        (0x0612, Squ2_EnvelopeDataCtrl_smb2jalt)
+V_u8        (0x0610, Squ2_NoteLenBuffer_smb2jalt)
+V_u8        (0x0611, Squ2_NoteLenCounter_smb2jalt)
+V_u8        (0x0615, Tri_NoteLenBuffer_smb2jalt)
+V_u8        (0x0616, Tri_NoteLenCounter_smb2jalt)
+
+V_u8        (0x05F1, FDSSND_LenCounter)
+V_u8        (0x05F2, FDSSND_LenBuffer)
+V_u8        (0x05F3, FDSSND_MasterEnvTimer)
+V_u8        (0x05F6, FDSSND_ModTableNumber)
+V_u8        (0x05F7, FDSSND_MasterEnvSet)
+V_u8        (0x05F8, FDSSND_VolumeEnvTimer)
+V_u8        (0x05F9, FDSSND_VolumeEnvOffset)
+V_u8        (0x05FA, FDSSND_SweepModTimer)
+V_u8        (0x05FB, FDSSND_SweepModOffset)
+V_u8        (0x0608, AltMusicBuffer)
+V_u8        (0x060E, WaveformID)
+V_u8        (0x061D, PatternNumber)
+V_u8        (0x061F, MusicOffset_FDSSND)
+
 #endif
