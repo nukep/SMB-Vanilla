@@ -299,6 +299,9 @@
 #define HardWorldFlag                    VAR(HardWorldFlag)
 #define DiskIOTask                       VAR(DiskIOTask)
 #define NotColdFlag                      VAR(NotColdFlag)
+
+#define AltSoundEngineLoaded             VAR(AltSoundEngineLoaded)
+#define Sm2Data3Loaded                   VAR(Sm2Data3Loaded)
 #endif
 
 

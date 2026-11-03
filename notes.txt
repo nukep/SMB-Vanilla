@@ -142,11 +142,53 @@ The test movies I have don't go to the ending, so those will still pass.
 That actually worked surprisingly well.
 It sounds right.
 
-There's an issue when the game goes back to the title screen. One of the FDS channels stays on and sustains the same note forever.
+There's an issue when the game goes back to the title screen or goes to the Fantasy World 9 levels. One of the FDS channels stays on and sustains the same note forever.
 
 TODO: Testing the SMB2J ending sequence (not just the music) may require additional accomodations to the test harness.
 It depends on how many games you've beaten.
 Also cover ones where the player beats the Fantasy World 9 levels.
 I also recall an end sequence with an arch of toads surrounding the player and the princess, which I don't see.
 Unsure which condition that is.
+
+
+Sequence of events, in order:
+jumptable_VictoryModeSubroutines_forW8:
+  OMT_2_W8SMB2J_UNK_5: LoadEnding()
+  OMT_2_W8SMB2J_UNK_6: ScreenSubsForFinalRoom(), ScreenRoutineTask == SRT_W8SMB2J_UNK_6
+    (this is where the sound engine JSR instruction is patched)
+
+There's a brief window where sm3data is loaded, but the alternate sound engine is not patched.
+IMO it's best to handle that with two variables.
+
+There are several possible configurations of effective loaded files, some of which are unreachable.
+e.g. loading SM2DATA4 on top of SM2DATA3.
+
+For a typical run, SM2DATA2 is already loaded by the time SM2DATA3 is loaded.
+
+SM2DATA4 is the hard worlds, and SM2DATA3 is also loaded on top of that.
+
+If the game resumes back to the title screen, then SM2MAIN is loaded, reverting everything.
+
+We can assume:
+if SM2DATA3 gets loaded, then one of SM2DATA2 or SM2DATA4 was already loaded.
+
+I can identify 5 distinct states:
+
+Title screen + Worlds 1-4
+  SM2MAIN
+
+Worlds 4-8
+  SM2MAIN + SM2DATA2
+
+Normal ending (after World 8)
+  SM2MAIN + SM2DATA2 + SM2DATA3
+
+Worlds A-D
+  SM2MAIN + SM2DATA4
+
+Alt ending (after World D)
+  SM2MAIN + SM2DATA4 + SM2DATA3
+
+TODO:
+It's probably worth creating these states later on, in a future enhancement where we're not just patching RAM on file loads.
 

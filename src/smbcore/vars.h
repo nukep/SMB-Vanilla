@@ -566,6 +566,9 @@ struct SMB_vars {
 
   // SMB2J ending alternate sound engine only
 
+  bool AltSoundEngineLoaded;
+  bool Sm2Data3Loaded;
+
   const u8 *MusicData_smb2jalt;
   u8 MusicOffset_Noise_smb2jalt;
   u8 MusicOffset_Square1_smb2jalt;

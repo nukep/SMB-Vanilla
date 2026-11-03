@@ -756,15 +756,6 @@ static void AltMusicHandler(void) {
   }
 }
 
-static void RunAltSoundRoutines(void) {
-  apu_framecounter_ctrl(0xff);
-  apu_snd_chn(0xf);
-  Square2SfxHandler();
-  AltMusicHandler();
-  AreaMusicQueue = 0;
-  Square2SoundQueue = 0;
-}
-
 // SM2DATA3:cc5f
 // Signature: [] -> []
 void AlternateSoundEngine(void) {
@@ -774,6 +765,10 @@ void AlternateSoundEngine(void) {
     return;
   }
 
-  RunAltSoundRoutines();
-
+  apu_framecounter_ctrl(0xff);
+  apu_snd_chn(0xf);
+  Square2SfxHandler();
+  AltMusicHandler();
+  AreaMusicQueue = 0;
+  Square2SoundQueue = 0;
 }

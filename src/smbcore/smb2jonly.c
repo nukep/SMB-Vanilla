@@ -1,6 +1,7 @@
 #include "ctx.h"
 #include "vars.h"
 #include "util.h"
+#include "vars_redefs.h"
 
 
 // read $4032
@@ -19,12 +20,20 @@ struct_ayz LoadFiles(void) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { goto end; }
+
+    Sm2Data3Loaded = false;
+
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+
     success = true;
     files = 3;
     break;
   case 1: // Worlds 5-8: SM2DATA2
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA2)) { goto end; }
+
+    // SM2DATA3 should not be loaded
+    expect(!Sm2Data3Loaded);
+
     success = true;
     files = 1;
     break;
@@ -32,6 +41,8 @@ struct_ayz LoadFiles(void) {
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR2)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA3)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+    Sm2Data3Loaded = true;
+
     success = true;
     files = 3;
 
@@ -65,6 +76,10 @@ struct_ayz LoadFiles(void) {
     break;
   case 3: // Worlds A-D: SM2DATA4
     smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA4);
+
+    // SM2DATA3 should not be loaded
+    expect(!Sm2Data3Loaded);
+
     success = true;
     files = 1;
     break;
@@ -182,7 +197,7 @@ void NMI(void) {
   }
 
   // NES note: SMB2J patches the JSR instruction here when saving the princess
-  if (AlternateSoundEngineEnabled) {
+  if (AltSoundEngineLoaded) {
     AlternateSoundEngine();
   } else {
     SoundEngine();
@@ -1033,8 +1048,11 @@ void ScreenSubsForFinalRoom(void) {
     // Inlined: PrintStatusBarNumbers
     draw_timer_digits();
 
-    SoundEngineJsrOperandHi = 0xcc;
-    SoundEngineJsrOperandLo = 0x5f;
+    // NES note: This would patch the JSR SoundEngine instruction
+    // This port replaces it with a boolean check
+    expect(Sm2Data3Loaded);
+    AltSoundEngineLoaded = true;
+
     // TODO: replace with named constant once fds sound engine code is implemented
     AreaMusicQueue = 1;
     Left_Right_Buttons = BUTTON_NONE;
@@ -1210,9 +1228,8 @@ void RunMushroomRetainers(void) {
 // SM2DATA3:c76a
 // Signature: [] -> []
 void BackToNormal(void) {
-  // Revert "JSR SoundEngine" in the NMI back to the original address
-  SoundEngineJsrOperandHi = 0xd2;
-  SoundEngineJsrOperandLo = 0xa0;
+  // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
+  AltSoundEngineLoaded = false;
 
   DiskIOTask = 0;
   if (!HardWorldFlag && CompletedWorlds == 0xff) {

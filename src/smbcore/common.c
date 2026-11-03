@@ -1829,9 +1829,9 @@ void ScreenRoutines(void) {
   }
 #ifdef SMB2J_MODE
   if (param_1 == SRT_UNK_15) {
-    // Loading SM2DATA3 (FileListNumber 2) overwrites DemoReset
-    // This check is a workaround
-    if (FileListNumber != 2) {
+    // Loading SM2DATA3 overwrites DemoReset
+
+    if (!Sm2Data3Loaded) {
       // Inlined: DemoReset
       DemoTimer = 0x18;
       LoadAreaPointer();

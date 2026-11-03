@@ -98,7 +98,7 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
     return true;
   }
 
-#define FILE_ENTRY(id, name, size, patch_offset) \
+#define FILE_ENTRY(id, name, patch_offset, size) \
   if (file_id == id) { \
     if (!assets_read(assets, assets->name, state->rammem + patch_offset, size)) { \
       return false; \
@@ -106,10 +106,27 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
     return true; \
   }
 
-  FILE_ENTRY(SMB2J_FILE_MAIN,  smb2j_main_offset,  0x8000, 0x6000);
-  FILE_ENTRY(SMB2J_FILE_DATA2, smb2j_data2_offset, 0x0E2F, 0xC470);
-  FILE_ENTRY(SMB2J_FILE_DATA3, smb2j_data3_offset, 0x0CCF, 0xC5D0);
-  FILE_ENTRY(SMB2J_FILE_DATA4, smb2j_data4_offset, 0x0F4C, 0xC2B4);
+  /* File address ranges, and diagram:
+   *
+   * SM2MAIN  [6000,e000)
+   * SM2DATA2 [c470,d29f)
+   * SM2DATA3 [c5d0,d29f)
+   * SM2DATA4 [c2b4,d200)
+   * SM2SAVE  [d29f,d2a0)   (1 byte)
+   *
+   * [ SM2MAIN                        )
+   *             [ SM2DATA2     )
+   *                 [ SM2DATA3 )
+   *          [ SM2DATA4   )
+   *                            [S)
+   *
+   * Note: S is SM2SAVE
+   */
+
+  FILE_ENTRY(SMB2J_FILE_MAIN,  smb2j_main_offset , 0x6000, 0x8000);
+  FILE_ENTRY(SMB2J_FILE_DATA2, smb2j_data2_offset, 0xC470, 0x0E2F);
+  FILE_ENTRY(SMB2J_FILE_DATA3, smb2j_data3_offset, 0xC5D0, 0x0CCF);
+  FILE_ENTRY(SMB2J_FILE_DATA4, smb2j_data4_offset, 0xC2B4, 0x0F4C);
 
 #undef FILE_ENTRY
 
