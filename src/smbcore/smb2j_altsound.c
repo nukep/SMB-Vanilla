@@ -50,7 +50,7 @@ static void HandleTriangleMusic(void);
 static void HandleFDSMusic(void);
 static void HandleNoiseMusic(void);
 
-static void NextPattern(void);
+static bool NextPattern(void);
 static struct_ay LengthDecoder(const u8 param_1);
 static struct_ay ProcessLengthData(const u8 param_1);
 
@@ -68,20 +68,88 @@ static void StopMusic(void) {
   fdssnd_volumectrl(0x80);
 }
 
+static bool load_next_music_or_end(void) {
+  // Note: extracted from the original's HandleSquare2Music, and AltMusicHandler
+
+  if (AreaMusicQueue != 0) {
+    PatternNumber = 0;
+    AltMusicBuffer = AreaMusicQueue;
+
+    const bool play_music = NextPattern();
+    if (!play_music) {
+      return false;
+    }
+  }
+
+  if (Squ2_NoteLenCounter == 1) {
+    while (true) {
+      if (MusicData[MusicOffset_Square2] != 0) {
+        break;
+      }
+
+      Squ2_NoteLenCounter -= 1;
+      MusicOffset_Square2 += 1;
+      // Inlined: EndPattern
+
+      if (AltMusicBuffer != 0) {
+        const bool play_music = NextPattern();
+        if (play_music) {
+          // This is always set after calling NextPattern for the true case
+          expect(Squ2_NoteLenCounter == 1);
+          expect(MusicOffset_Square2 == 0);
+          continue;
+        }
+      }
+
+      return false;
+    }
+  }
+
+  return true;
+}
+
+static void LoadHeader(const u8 y) {
+  // also known as LoadPatternHeader
+  // Get the offset of the header within the data
+
+  const u8 off = MusicHeaderOffsetData[y - 1];
+
+  NoteLengthTblAdder = MusicHeaderData[off - 11];
+  const u8 lo        = MusicHeaderData[off - 10];
+  const u8 hi        = MusicHeaderData[off - 9];
+  MusicOffset_Triangle = MusicHeaderData[off - 8];
+  MusicOffset_Square1  = MusicHeaderData[off - 7];
+  MusicOffset_Noise    = MusicHeaderData[off - 6];
+
+  const u16 addr = (hi << 8) | lo;
+  MusicData = rom_ptr(addr);
+
+  MusicOffset_FDSSND = MusicHeaderData[off - 5];
+  WaveformID = MusicHeaderData[off - 4];
+  u8 r01 = WaveformID;
+  ProcessWaveformData(r01);
+
+  Squ2_NoteLenCounter = 1;
+  Squ1_NoteLenCounter = 1;
+  Tri_NoteLenCounter = 1;
+  Noise_BeatLenCounter = 1;
+  FDSSND_LenCounter = 1;
+  MusicOffset_Square2 = 0;
+  apu_snd_chn(0xb);
+  apu_snd_chn(0xf);
+  NoiseDataLoopbackOfs = MusicOffset_Noise;
+
+  // Note: HandleSquare2Music tail call moved to caller
+}
+
 static void HandleSquare2Music(void) {
+  // Note: some of this is moved to load_next_music_or_end()
+
+  // Note: Moved HandleSquare1Music() tail call to caller
+
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
-    if (data == 0) {
-      // Inlined: EndPattern
-      u8 a = AltMusicBuffer;
-      if (a != 0) {
-        NextPattern();
-        return;
-      }
-      StopMusic();
-      return;
-    }
     if (data >= 0x80) {
       const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
@@ -101,19 +169,13 @@ static void HandleSquare2Music(void) {
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
-  // MiscSqu2MusicTasks
+
   if (Square2SoundBuffer == 0) {
-    // NoDecEnv1
     apu_sq2_vol(VictoryMusEnvData[Squ2_EnvelopeDataCtrl]);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
-
-  HandleSquare1Music();
-  HandleTriangleMusic();
-  HandleFDSMusic();
-  HandleNoiseMusic();
 }
 
 void HandleSquare1Music(void) {
@@ -127,6 +189,7 @@ void HandleSquare1Music(void) {
   if (Squ1_NoteLenCounter == 0) {
 
     u8 data = MusicData[MusicOffset_Square1++];
+
     struct_ay sVar6 = LengthDecoder(data);
     Squ1_NoteLenCounter = sVar6.a;
 
@@ -142,16 +205,12 @@ void HandleSquare1Music(void) {
     }
   }
 
-  // MiscSqu1MusicTasks
-
   if ((EventMusicBuffer & 0x91) == 0) {
-    // NoDecEnv2
     apu_sq1_vol(VictoryMusEnvData[Squ1_EnvelopeDataCtrl]);
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
     }
   }
-  // DeathMAltReg (old)
 
   apu_sq1_sweep(SWEEP_DISABLE);
 }
@@ -183,11 +242,9 @@ void HandleTriangleMusic(void) {
     return;
   }
 
-  // TriNoteHandler
   tri_playnote(bVar2);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
   if (Tri_NoteLenBuffer >= 0x12){
-    // LongN
     apu_tri_linear(0xff);
   } else {
     apu_tri_linear(0x18);
@@ -386,10 +443,6 @@ void HandleNoiseMusic(void) {
     length_counter = sVar3.y;
   }
 
-  // a = vol
-  // x = noise_period
-  // y = length_counter
-
   // Inlined: PlayBeat
   apu_noise_vol(vol);
   apu_noise_lo(noise_period);
@@ -491,67 +544,17 @@ FindHeader:
   fdssnd_waveenablewr(2);
 }
 
-static void LoadPatternHeader(const u8 y) {
-  // Get the offset of the header within the data
-
-  const u8 off = MusicHeaderOffsetData[y - 1];
-
-  NoteLengthTblAdder = MusicHeaderData[off - 11];
-  const u8 lo        = MusicHeaderData[off - 10];
-  const u8 hi        = MusicHeaderData[off - 9];
-  MusicOffset_Triangle = MusicHeaderData[off - 8];
-  MusicOffset_Square1  = MusicHeaderData[off - 7];
-  MusicOffset_Noise    = MusicHeaderData[off - 6];
-
-  const u16 addr = (hi << 8) | lo;
-  MusicData = rom_ptr(addr);
-
-  MusicOffset_FDSSND = MusicHeaderData[off - 5];
-  WaveformID = MusicHeaderData[off - 4];
-  u8 r01 = WaveformID;
-  ProcessWaveformData(r01);
-
-  Squ2_NoteLenCounter = 1;
-  Squ1_NoteLenCounter = 1;
-  Tri_NoteLenCounter = 1;
-  Noise_BeatLenCounter = 1;
-  FDSSND_LenCounter = 1;
-  MusicOffset_Square2 = 0;
-  apu_snd_chn(0xb);
-  apu_snd_chn(0xf);
-  NoiseDataLoopbackOfs = MusicOffset_Noise;
-  HandleSquare2Music();
-}
-
-static void NextPattern(void) {
+static bool NextPattern(void) {
   PatternNumber += 1;
-  u8 y = PatternNumber;
   if (PatternNumber != 0xc) {
-    LoadPatternHeader(PatternNumber);
-    return;
+    LoadHeader(PatternNumber);
+    return true;
   }
-  StopMusic();
-}
 
-static void PlayMusic(u8 a) {
-  u8 y = 0;
-  PatternNumber = 0;
-  AltMusicBuffer = a;
+  return false;
 
-  NextPattern();
-}
-
-static void AltMusicHandler(void) {
-  u8 a = AreaMusicQueue;
-  if (a != 0) {
-    PlayMusic(a);
-    return;
-  }
-  a = AltMusicBuffer;
-  if (a != 0) {
-    // Inlined: ContinueMusic
-    HandleSquare2Music();
-  }
+  // Note: HandleSquare2Music and StopMusic tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
 }
 
 // SM2DATA3:cc5f
@@ -566,7 +569,21 @@ void AlternateSoundEngine(void) {
   apu_framecounter_ctrl(0xff);
   apu_snd_chn(0xf);
   Square2SfxHandler();
-  AltMusicHandler();
+
+  if (AreaMusicQueue != 0 || AltMusicBuffer != 0) {
+    const bool play_music = load_next_music_or_end();
+
+    if (play_music) {
+      HandleSquare2Music();
+      HandleSquare1Music();
+      HandleTriangleMusic();
+      HandleFDSMusic();
+      HandleNoiseMusic();
+    } else {
+      StopMusic();
+    }
+  }
+
   AreaMusicQueue = 0;
   Square2SoundQueue = 0;
 }

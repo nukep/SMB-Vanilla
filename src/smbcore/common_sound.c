@@ -11,7 +11,7 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
-static bool HandleSquare2Music(void);
+static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
 static void HandleNoiseMusic(void);
@@ -773,16 +773,16 @@ static bool EndOfMusicData(void) {
 
   bVar1 = AreaMusicBuffer & 0x5f;
 
-  if (bVar1 == 0) {
+  if (bVar1 != 0) {
+    HandleAreaMusicLoopB(bVar1);
+    return true;
+  } else {
     AreaMusicBuffer = 0;
     EventMusicBuffer = 0;
     apu_tri_linear(0);
     apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(0));
     return false;
-  } else {
-    HandleAreaMusicLoopB(bVar1);
-    return true;
   }
 
   // Note: HandleSquare2Music tail call moved to caller
@@ -791,22 +791,15 @@ static bool EndOfMusicData(void) {
 
 // SMB:f73a
 // SM2MAIN:d776
-bool HandleSquare2Music(void) {
-  // Original: [] -> []
+// Signature: [] -> []
+void HandleSquare2Music(void) {
+  // Note: some of this is moved to load_next_music_or_end()
+
   // Note: Moved HandleSquare1Music() tail call to caller
-  // This was called conditionally, so a boolean return value indicates this.
 
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
-    if (data == 0) {
-      const bool play_music = EndOfMusicData();
-      if (play_music) {
-        // recursive call. TODO: convert to loop.
-        return HandleSquare2Music();
-      }
-      return false;
-    }
     if (data >= 0x80) {
       const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
@@ -835,8 +828,6 @@ bool HandleSquare2Music(void) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
-
-  return true;
 }
 
 // SMB:f7bc
@@ -1157,6 +1148,31 @@ static bool handle_pause(void) {
   return true;
 }
 
+static bool load_next_music_or_end(void) {
+  // Note: extracted from the original's HandleSquare2Music
+
+  if (Squ2_NoteLenCounter == 1) {
+    while (true) {
+      if (MusicData[MusicOffset_Square2] != 0) {
+        break;
+      }
+
+      Squ2_NoteLenCounter -= 1;
+      MusicOffset_Square2 += 1;
+
+      const bool play_music = EndOfMusicData();
+      if (!play_music) {
+        return false;
+      }
+
+      // This is always set after calling EndOfMusicData for the true case
+      expect(Squ2_NoteLenCounter == 1);
+      expect(MusicOffset_Square2 == 0);
+    }
+  }
+  return true;
+}
+
 // SMB:f2d0
 // SM2MAIN:d2a0
 // Signature: [] -> []
@@ -1179,9 +1195,9 @@ void SoundEngine(void) {
     const bool play_music = MusicHandler();
 
     if (play_music) {
-      const bool play_music_2 = HandleSquare2Music();
-
+      const bool play_music_2 = load_next_music_or_end();
       if (play_music_2) {
+        HandleSquare2Music();
         HandleSquare1Music();
         HandleTriangleMusic();
         HandleNoiseMusic();
