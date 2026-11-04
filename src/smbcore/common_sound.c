@@ -11,7 +11,7 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
-static void HandleSquare2Music(void);
+static bool HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
 static void HandleNoiseMusic(void);
@@ -23,12 +23,9 @@ static void StopSquare2Sfx(void);
 static void PlayNoiseSfx(u8 vol, u8 noise_period);
 static void NoiseSfxHandler(void);
 
-static void ContinueMusic(void);
-static void MusicHandler(void);
+static bool MusicHandler(void);
 static void LoadEventMusic(u8 param_1);
-static void LoadAreaMusic(u8 param_1);
 static void HandleAreaMusicLoopB(u8 param_1);
-static void FindAreaMusicHeader(u8 param_1);
 static void FindEventMusicHeader(u8 param_1,u8 param_2);
 static void LoadHeader(u8 param_1);
 static struct_ay AlternateLengthHandler(u8 param_1);
@@ -412,15 +409,8 @@ static inline void sound_noise_bowserflame(const bool started) {
     vol = NOISEVOL(volumes[idx-1]);
   }
 
-  // NES note: there's a check in the original SMB1 to jump to ContinueMusic if vol == 0.
+  // NES note: there's a check in the original SMB1 to jump to HandleSquare2Music if vol == 0.
   // This never happens in unmodified ROMs, so it's absent in this port.
-
-  // #ifdef SMB1_MODE
-  //   if (vol == 0) {
-  //     ContinueMusic();
-  //     return;
-  //   }
-  // #endif
 
   const u8 noise_period = 0xf;
   PlayNoiseSfx(vol, noise_period);
@@ -638,28 +628,34 @@ void PlayNoiseSfx(const u8 vol, const u8 noise_period) {
 }
 
 
-// SMB:f691
-// SM2MAIN:d6cd
-// Signature: [] -> []
-void ContinueMusic(void) {
-  HandleSquare2Music();
-}
-
 // SMB:f694
 // SM2MAIN:d6d0
-// Signature: [] -> []
-void MusicHandler(void) {
+bool MusicHandler(void) {
+  // Original signature: [] -> []
+
   if (EventMusicQueue != MUSIC_EVENT_NONE) {
-    LoadEventMusic(EventMusicQueue);
-    return;
+    const u8 emq = EventMusicQueue;
+    LoadEventMusic(emq);
+    FindEventMusicHeader(emq, 0);
+    return true;
   }
   if (AreaMusicQueue != MUSIC_AREA_NONE) {
-    LoadAreaMusic(AreaMusicQueue);
-    return;
+    // Inlined: LoadAreaMusic
+    if (AreaMusicQueue == 4) {
+      StopSquare1Sfx();
+    }
+    GroundMusicHeaderOfs = 0x10;
+    HandleAreaMusicLoopB(AreaMusicQueue);
+    return true;
   }
   if (EventMusicBuffer != 0 || AreaMusicBuffer != 0) {
-    ContinueMusic();
+    return true;
   }
+
+  // Note: HandleSquare2Music tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
+
+  return false;
 }
 
 // SMB:f6a4
@@ -679,18 +675,8 @@ void LoadEventMusic(const u8 param_1) {
     // Make the music play faster!
     NoteLengthTblAdder = 8;
   }
-  FindEventMusicHeader(param_1, 0);
-}
 
-// SMB:f6c8
-// SM2MAIN:d704
-// Signature: [A] -> []
-void LoadAreaMusic(const u8 param_1) {
-  if (param_1 == 4) {
-    StopSquare1Sfx();
-  }
-  GroundMusicHeaderOfs = 0x10;
-  HandleAreaMusicLoopB(param_1);
+  // Note: moved FindEventMusicHeader tail call to caller
 }
 
 // SMB:f6d4
@@ -700,7 +686,9 @@ void HandleAreaMusicLoopB(const u8 param_1) {
   EventMusicBuffer = 0;
   AreaMusicBuffer = param_1;
   if (param_1 != 1) {
-    FindAreaMusicHeader(param_1);
+    // Inlined: FindAreaMusicHeader
+    MusicOffset_Square2 = 8;
+    FindEventMusicHeader(param_1, 8);
     return;
   }
   GroundMusicHeaderOfs += 1;
@@ -716,14 +704,8 @@ void HandleAreaMusicLoopB(const u8 param_1) {
   AreaMusicBuffer = 1;
   GroundMusicHeaderOfs = 0x12;
   LoadHeader(GroundMusicHeaderOfs);
-}
 
-// SMB:f6ed
-// SM2MAIN:d729
-// Signature: [A] -> []
-void FindAreaMusicHeader(const u8 param_1) {
-  MusicOffset_Square2 = 8;
-  FindEventMusicHeader(param_1, 8);
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
 // SMB:f6f1
@@ -737,6 +719,8 @@ void FindEventMusicHeader(const u8 param_1, const u8 param_2) {
 
   // 1 to 16 (inclusive) in practice
   LoadHeader(param_2 + find_first_bit_position(param_1));
+
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
 // SMB:f6f5
@@ -766,45 +750,62 @@ void LoadHeader(const u8 param_1) {
   apu_snd_chn(0xb);
   apu_snd_chn(0xf);
   NoiseDataLoopbackOfs = MusicOffset_Noise;
-  HandleSquare2Music();
+
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
-static void EndOfMusicData(void) {
+static bool EndOfMusicData(void) {
   u8 bVar1 = EventMusicBuffer;
+
   if (EventMusicBuffer == 0x40) {
     bVar1 = AreaMusicBuffer_Alt;
     if (AreaMusicBuffer_Alt != 0) {
       HandleAreaMusicLoopB(bVar1);
-      return;
+      return true;
     }
   }
+
   if ((bVar1 & 4) != 0) {
     LoadEventMusic(bVar1 & 4);
-    return;
+    FindEventMusicHeader(bVar1 & 4, 0);
+    return true;
   }
 
   bVar1 = AreaMusicBuffer & 0x5f;
+
   if (bVar1 == 0) {
     AreaMusicBuffer = 0;
     EventMusicBuffer = 0;
     apu_tri_linear(0);
     apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(0));
+    return false;
   } else {
     HandleAreaMusicLoopB(bVar1);
+    return true;
   }
+
+  // Note: HandleSquare2Music tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
 }
 
 // SMB:f73a
 // SM2MAIN:d776
-// Signature: [] -> []
-void HandleSquare2Music(void) {
+bool HandleSquare2Music(void) {
+  // Original: [] -> []
+  // Note: Moved HandleSquare1Music() tail call to caller
+  // This was called conditionally, so a boolean return value indicates this.
+
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
     if (data == 0) {
-      EndOfMusicData();
-      return;
+      const bool play_music = EndOfMusicData();
+      if (play_music) {
+        // recursive call. TODO: convert to loop.
+        return HandleSquare2Music();
+      }
+      return false;
     }
     if (data >= 0x80) {
       const struct_ay sVar4 = ProcessLengthData(data);
@@ -826,6 +827,7 @@ void HandleSquare2Music(void) {
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
+
   if ((Square2SoundBuffer == 0) && ((EventMusicBuffer & 0x91) == 0)) {
     apu_sq2_vol(LoadEnvelopeData(Squ2_EnvelopeDataCtrl));
     apu_sq2_sweep(SWEEP_DISABLE);
@@ -833,9 +835,8 @@ void HandleSquare2Music(void) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
-  HandleSquare1Music();
-  HandleTriangleMusic();
-  HandleNoiseMusic();
+
+  return true;
 }
 
 // SMB:f7bc
@@ -1174,7 +1175,19 @@ void SoundEngine(void) {
     Square1SfxHandler();
     Square2SfxHandler();
     NoiseSfxHandler();
-    MusicHandler();
+
+    const bool play_music = MusicHandler();
+
+    if (play_music) {
+      const bool play_music_2 = HandleSquare2Music();
+
+      if (play_music_2) {
+        HandleSquare1Music();
+        HandleTriangleMusic();
+        HandleNoiseMusic();
+      }
+    }
+
     AreaMusicQueue = MUSIC_AREA_NONE;
     EventMusicQueue = MUSIC_EVENT_NONE;
   }
