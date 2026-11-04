@@ -522,7 +522,7 @@ struct SMB_vars {
   u8 NoiseDataLoopbackOfs;
   u8 NoteLengthTblAdder;
   u8 AreaMusicBuffer_Alt;
-  bool PauseModeFlag;            // this behaves like a boolean. the original would set values to 0 1 2.
+  bool PauseModeFlag;            // If the music is paused
   u8 GroundMusicHeaderOfs;
   bool AltRegContentFlag;        // this behaves like a boolean. the original sets to 0 and 0x94
 

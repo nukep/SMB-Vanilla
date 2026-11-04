@@ -1317,7 +1317,9 @@ void PauseRoutine(void) {
     } else if ((GamePauseStatus & 0x80) == 0) {
       GamePauseTimer = 0x2b;
       PauseSoundQueue = GamePauseStatus + 1;
-      GamePauseStatus = (GamePauseStatus ^ 1) | 0x80;
+
+      GamePauseStatus ^= 1;
+      GamePauseStatus |= 0x80;
     }
   }
 }
