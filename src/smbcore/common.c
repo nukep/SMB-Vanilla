@@ -4108,8 +4108,9 @@ void RunGameTimer(void) {
     }
     break;
 
-  default: break;
   }
+
+  default: break;
   }
 }
 

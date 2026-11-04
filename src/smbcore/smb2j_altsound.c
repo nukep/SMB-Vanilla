@@ -462,14 +462,13 @@ RunFDSChannel:
   y = MusicOffset_FDSSND;
   MusicOffset_FDSSND += 1;
   a = MusicData[y];
-  if (a < 0x80) {
-    goto FDSSND_NoteHandler;
+  if (a >= 0x80) {
+    struct_ay result = ProcessLengthData(a);
+    FDSSND_LenBuffer = result.a;
+    y = MusicOffset_FDSSND;
+    MusicOffset_FDSSND += 1;
+    a = MusicData[y];
   }
-  struct_ay result = ProcessLengthData(a);
-  FDSSND_LenBuffer = result.a;
-  y = MusicOffset_FDSSND;
-  MusicOffset_FDSSND += 1;
-  a = MusicData[y];
 
 FDSSND_NoteHandler:
   y = SetFreq_FDS(a);
