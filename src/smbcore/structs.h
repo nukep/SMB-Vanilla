@@ -33,12 +33,10 @@ struct struct_yr06r07 {
 
 // SOUND
 
-typedef struct struct_axyz struct_axyz;
+typedef struct struct_az struct_az;
 
-struct struct_axyz {
+struct struct_az {
   u8 a;
-  u8 x;
-  u8 y;
   bool z;
 };
 
