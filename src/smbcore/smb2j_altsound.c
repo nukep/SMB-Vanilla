@@ -55,76 +55,6 @@ static struct_ay LengthDecoder(const u8 param_1);
 static struct_ay ProcessLengthData(const u8 param_1);
 
 
-// SMB:f38d
-// SM2MAIN:d35d
-// Signature: [A, X] -> [A]
-u8 Dump_Freq_Regs(const u8 note, const u8 channel) {
-  // channel is always 0, 4, or 8
-
-  // apu_sq1_lo, apu_sq1_hi
-  // apu_sq2_lo, apu_sq2_hi
-  // apu_tri_lo, apu_tri_hi
-
-  // These checks weren't in the original, but adding them for safety
-  expect_weak((note % 2) == 0);
-  if ((note % 2) != 0) {
-    return 0;
-  }
-  if (note >= NUM_FREQ_REG_LOOKUP*2 - 1) {
-    return 0;
-  }
-
-  const u8 offset = note / 2;
-
-  // TODO: use PAL if playing PAL version of the game
-
-  if ((FREQ_REG_LOOKUP_NTSC[offset] & 0xff) != 0) {
-    const u8 a = FREQ_REG_LOOKUP_NTSC[offset] & 0xff;
-    const u8 b = (FREQ_REG_LOOKUP_NTSC[offset] >> 8) | 8;
-
-    switch (channel) {
-    case 0: apu_sq1_lo(a); apu_sq1_hi(b); break;
-    case 4: apu_sq2_lo(a); apu_sq2_hi(b); break;
-    case 8: apu_tri_lo(a); apu_tri_hi(b); break;
-    default:
-      break;
-    }
-    return b;
-  } else {
-    return 0;
-  }
-}
-
-// SMB:f381
-// SM2MAIN:d351
-// Signature: [X, Y] -> []
-void Dump_Squ1_Regs(const u8 volume, const u8 sweep) {
-  apu_sq1_sweep(sweep);
-  apu_sq1_vol(volume);
-}
-
-// SMB:f38b
-// SM2MAIN:d35b
-// Signature: [A] -> [A]
-u8 SetFreq_Squ1(const u8 note) {
-  return Dump_Freq_Regs(note, 0);
-}
-
-// SMB:f3a9
-// SM2MAIN:d379
-// Signature: [A] -> [A]
-u8 SetFreq_Squ2(const u8 note) {
-  return Dump_Freq_Regs(note, 4);
-}
-
-// SMB:f3ad
-// SM2MAIN:d37d
-// Signature: [A] -> []
-void SetFreq_Tri(const u8 note) {
-  Dump_Freq_Regs(note, 8);
-}
-
-
 static void StopMusic(void) {
   AltMusicBuffer = 0;
   apu_tri_linear(0);
@@ -158,18 +88,15 @@ static void HandleSquare2Music(void) {
       data = MusicData[MusicOffset_Square2++];
     }
     if (Square2SoundBuffer == 0) {
-      const u8 sVar5 = SetFreq_Squ2(data);
-
-      if (sVar5 != 0) {
+      // Note: the original checked if the low byte of the note period is 0.
+      // This is the same as checking for a specific note.
+      if (data != NOTE_none) {
+        sq2_playnote(data);
         Squ2_EnvelopeDataCtrl = 0x10;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(0x82);
-        apu_sq2_sweep(0x7f);
+        sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
       } else {
-        Squ2_EnvelopeDataCtrl = sVar5;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(PULSEWIDTH0 | PULSEENV(4));
-        apu_sq2_sweep(data);
+        Squ2_EnvelopeDataCtrl = 0;
+        sq2_set_vol_sweep(PULSEWIDTH0 | PULSEENV(4), SWEEP_DISABLE_QUIRK);
       }
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
@@ -203,14 +130,15 @@ void HandleSquare1Music(void) {
     struct_ay sVar6 = LengthDecoder(data);
     Squ1_NoteLenCounter = sVar6.a;
 
-    const u8 sVar5 = SetFreq_Squ1(data & 0x3e);
-    if (sVar5 != 0) {
+    // Note: the original checked if the low byte of the note period is 0.
+    // This is the same as checking for a specific note.
+    if ((data & 0x3e) != NOTE_none) {
+      sq1_playnote(data & 0x3e);
       Squ1_EnvelopeDataCtrl = 0x10;
-      Dump_Squ1_Regs(0x82, 0x7f);
+      sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
-      const u8 y = data & 0x3e;
       Squ1_EnvelopeDataCtrl = 0;
-      Dump_Squ1_Regs(PULSEWIDTH0 | PULSEENV(0), y);
+      sq1_set_vol_sweep(PULSEWIDTH0 | PULSEENV(0), SWEEP_DISABLE_QUIRK);
     }
   }
 
@@ -256,7 +184,7 @@ void HandleTriangleMusic(void) {
   }
 
   // TriNoteHandler
-  SetFreq_Tri(bVar2);
+  tri_playnote(bVar2);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
   if (Tri_NoteLenBuffer >= 0x12){
     // LongN

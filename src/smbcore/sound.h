@@ -2,6 +2,7 @@
 #define SMBCORE_SOUND_H
 
 #include "base.h"
+#include "interface.h"
 
 #define NUM_FREQ_REG_LOOKUP 51
 
@@ -100,6 +101,23 @@ MAYBE_UNUSED static const u16 FREQ_REG_LOOKUP_PAL[NUM_FREQ_REG_LOOKUP] = {
   0x02be, 0x0298, 0x01d5, 0x0062,
 };
 
+static inline u16 note_to_period_ntsc(const u8 note) {
+  // Note: Extracted from Dump_Freq_Regs
+
+  // These checks weren't in the original, but adding them for safety
+  expect_weak((note % 2) == 0);
+  if ((note % 2) != 0) {
+    return 0;
+  }
+  if (note >= NUM_FREQ_REG_LOOKUP*2 - 1) {
+    return 0;
+  }
+
+  const u8 offset = note / 2;
+
+  return FREQ_REG_LOOKUP_NTSC[offset];
+}
+
 
 #define PULSEWIDTH0 0x00
 #define PULSEWIDTH1 0x40
@@ -123,6 +141,9 @@ MAYBE_UNUSED static const u16 FREQ_REG_LOOKUP_PAL[NUM_FREQ_REG_LOOKUP] = {
 
 #define SWEEP_DISABLE 0x7f
 
+// Semantically the same as SWEEP_DISABLE, but writes a different value to the APU
+#define SWEEP_DISABLE_QUIRK 0x04
+
 // Sweep up by decrementing the period value, resulting in higher frequencies over time.
 // clockdiv and bitshiftcount are between 0 and 7 inclusive.
 #define SWEEP_UP(clockdiv, bitshiftcount)   (0x80 | ((clockdiv & 7) << 4) | 0x08 | ((bitshiftcount) & 7))
@@ -131,5 +152,77 @@ MAYBE_UNUSED static const u16 FREQ_REG_LOOKUP_PAL[NUM_FREQ_REG_LOOKUP] = {
 // clockdiv and bitshiftcount are between 0 and 7 inclusive.
 #define SWEEP_DOWN(clockdiv, bitshiftcount) (0x80 | ((clockdiv & 7) << 4) | 0x00 | ((bitshiftcount) & 7))
 
+
+// SMB:f38b
+// SM2MAIN:d35b
+// Signature: [A] -> []
+static inline void sq1_playnote(const u8 note) {
+  // Based on SetFreq_Squ1
+
+  if (note == NOTE_none) {
+    return;
+  }
+
+  const u16 period = note_to_period_ntsc(note);
+
+  const u8 a = period & 0xff;
+  const u8 b = (period >> 8) | 8;
+  apu_sq1_lo(a);
+  apu_sq1_hi(b);
+}
+
+// SMB:f3a9
+// SM2MAIN:d379
+// Signature: [A] -> []
+static inline void sq2_playnote(const u8 note) {
+  // Based on SetFreq_Squ2
+
+  if (note == NOTE_none) {
+    return;
+  }
+
+  const u16 period = note_to_period_ntsc(note);
+
+  const u8 a = period & 0xff;
+  const u8 b = (period >> 8) | 8;
+  apu_sq2_lo(a);
+  apu_sq2_hi(b);
+}
+
+// SMB:f3ad
+// SM2MAIN:d37d
+// Signature: [A] -> []
+static inline void tri_playnote(const u8 note) {
+  // Based on SetFreq_Tri
+
+  if (note == NOTE_none) {
+    return;
+  }
+
+  const u16 period = note_to_period_ntsc(note);
+
+  const u8 a = period & 0xff;
+  const u8 b = (period >> 8) | 8;
+  apu_tri_lo(a);
+  apu_tri_hi(b);
+}
+
+// SMB:f381
+// SM2MAIN:d351
+// Signature: [X, Y] -> []
+static inline void sq1_set_vol_sweep(const u8 volume, const u8 sweep) {
+  // Also known as: Dump_Squ1_Regs
+  apu_sq1_sweep(sweep);
+  apu_sq1_vol(volume);
+}
+
+// SMB:f39f
+// SM2MAIN:d36f
+// Signature: [X, Y] -> []
+static inline void sq2_set_vol_sweep(const u8 volume, const u8 sweep) {
+  // Also known as: Dump_Sq2_Regs
+  apu_sq2_vol(volume);
+  apu_sq2_sweep(sweep);
+}
 
 #endif
