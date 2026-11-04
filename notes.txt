@@ -209,3 +209,12 @@ likely caused by the testrunner comparing the wrong values (sm2data3 is loaded, 
 the rest:
 likely caused by reused memory from the ending being interpreted through other variables.
 both sm2data3 and alt sound engine were recently unloaded.
+
+A = AltSoundEngineLoaded
+M = Testrunner_Smb2jMemoryTainted
+
+A    M
+0    0    no issue
+1    1    don't compare player.x, misc, blockbuffer. compare alt variables.
+0    1    don't compare player.x, misc, blockbuffer. don't compare alt variables.
+1    0    unreachable

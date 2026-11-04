@@ -523,8 +523,6 @@ static void clear_blockbuffers(void) {
 
 #ifdef SMB2J_MODE
   // These overlap with the Block_Buffers array in the original
-  trace_tmp("clear blockbuffers: %d %d", Sm2Data3Loaded, AltSoundEngineLoaded);
-
   MusicOffset_Noise_smb2jalt = 0;
   MusicOffset_Square1_smb2jalt = 0;
   MusicOffset_Square2_smb2jalt = 0;
@@ -824,6 +822,8 @@ void InitializeMemory_boot(const bool warm) {
   clear_extra2();
   initialize_timers();
   initialize_sound_memory();
+
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
 
   OperMode = OM_UNK_0;
   OperMode_Task = OMT_0_UNK_0;
@@ -2334,6 +2334,8 @@ void InitializeGame(void) {
   clear_extra2();
   initialize_sound_memory();
 
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
+
   DemoTimer = 0x18;
   LoadAreaPointer();
   InitializeArea();
@@ -2352,6 +2354,8 @@ void InitializeArea(void) {
   clear_blockbuffers();
   clear_extra1();
   initialize_timers();
+
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
 
   ScreenLeft = HalfwayPage << 8;
   if (AltEntranceControl != 0) {

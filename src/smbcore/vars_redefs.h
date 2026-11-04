@@ -337,6 +337,8 @@
 #define PatternNumber             VAR(PatternNumber)
 #define MusicOffset_FDSSND        VAR(MusicOffset_FDSSND)
 
+#define Testrunner_Smb2jMemoryTainted VAR(Testrunner_Smb2jMemoryTainted)
+
 #endif
 
 

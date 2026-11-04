@@ -575,6 +575,14 @@ struct SMB_vars {
   bool AltSoundEngineLoaded;
   bool Sm2Data3Loaded;
 
+  // Used by the test runner only.
+  // When it's set, the test runner ignores certain values in memory.
+  // This is set from the start of the SMB2J ending sequence, until the title screen or "Fantasy World 9" screen.
+  // The original SMB2J ending sequence reuses memory from other parts of the game.
+  // However, this port separates them into distinct variables, so the tests on them will fail.
+  // The game doesn't read the reused memory during this moment, so it doesn't affect the correctness of the game.
+  bool Testrunner_Smb2jMemoryTainted;
+
   const u8 *MusicData_smb2jalt;
   u8 MusicOffset_Noise_smb2jalt;
   u8 MusicOffset_Square1_smb2jalt;

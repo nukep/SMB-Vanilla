@@ -7,6 +7,20 @@
 #include "ctx.h"
 #include "types.h"
 
+// See Testrunner_Smb2jMemoryTainted for details
+static inline void TESTRUNNER_TAINTSMB2JMEMORY(void) {
+#ifdef SMB2J_MODE
+  Testrunner_Smb2jMemoryTainted = true;
+#endif
+}
+
+// See Testrunner_Smb2jMemoryTainted for details
+static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
+#ifdef SMB2J_MODE
+  Testrunner_Smb2jMemoryTainted = false;
+#endif
+}
+
 static inline int SPROFF_TO_SPRIDX(u8 offset) {
   expect(offset % 4 == 0);
 

@@ -16,8 +16,6 @@ struct_ayz LoadFiles(void) {
   u8 files = 0;
   bool success = false;
 
-  trace_tmp("load files: %d", FileListNumber);
-
   switch (FileListNumber) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
@@ -1068,7 +1066,8 @@ void ScreenSubsForFinalRoom(void) {
     // This port replaces it with a boolean check
     expect(Sm2Data3Loaded);
     AltSoundEngineLoaded = true;
-    trace_tmp("alt sound engine loaded");
+
+    TESTRUNNER_TAINTSMB2JMEMORY();
 
     // TODO: replace with named constant once fds sound engine code is implemented
     AreaMusicQueue = 1;
@@ -1243,7 +1242,6 @@ void RunMushroomRetainers(void) {
 void BackToNormal(void) {
   // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
   AltSoundEngineLoaded = false;
-  trace_tmp("alt sound engine REVERTED");
 
   DiskIOTask = 0;
   if (!HardWorldFlag && CompletedWorlds == 0xff) {
