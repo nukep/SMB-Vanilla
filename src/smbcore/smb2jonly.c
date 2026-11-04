@@ -1,6 +1,7 @@
 #include "ctx.h"
 #include "vars.h"
 #include "util.h"
+#include "vars_redefs.h"
 
 
 // read $4032
@@ -19,12 +20,26 @@ struct_ayz LoadFiles(void) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { goto end; }
+
+    Sm2Data3Loaded = false;
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
+
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+
     success = true;
     files = 3;
     break;
   case 1: // Worlds 5-8: SM2DATA2
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA2)) { goto end; }
+
+    // SM2DATA3 should not be loaded
+    expect(!Sm2Data3Loaded);
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
+
     success = true;
     files = 1;
     break;
@@ -32,6 +47,8 @@ struct_ayz LoadFiles(void) {
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR2)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA3)) { goto end; }
     if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+    Sm2Data3Loaded = true;
+
     success = true;
     files = 3;
 
@@ -65,6 +82,13 @@ struct_ayz LoadFiles(void) {
     break;
   case 3: // Worlds A-D: SM2DATA4
     smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA4);
+
+    // SM2DATA3 should not be loaded
+    expect(!Sm2Data3Loaded);
+
+    // TODO - check for other values
+    Left_Right_Buttons = 0xFF;        // RAM 0x0c
+
     success = true;
     files = 1;
     break;
@@ -182,7 +206,7 @@ void NMI(void) {
   }
 
   // NES note: SMB2J patches the JSR instruction here when saving the princess
-  if (AlternateSoundEngineEnabled) {
+  if (AltSoundEngineLoaded) {
     AlternateSoundEngine();
   } else {
     SoundEngine();
@@ -228,6 +252,11 @@ void NMI(void) {
 void UpdateGamesBeaten(void) {
   // The FDS version would use an FDS BIOS subroutine
   bool const success = smb2j_save_games_beaten(GamesBeatenCount);
+
+  // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
+  // TODO: identify which ones are corrupted
+  Left_Right_Buttons = 0xff;
+
   u8 const error_code = 0;
 
   if (!success) {
@@ -1033,8 +1062,13 @@ void ScreenSubsForFinalRoom(void) {
     // Inlined: PrintStatusBarNumbers
     draw_timer_digits();
 
-    SoundEngineJsrOperandHi = 0xcc;
-    SoundEngineJsrOperandLo = 0x5f;
+    // NES note: This would patch the JSR SoundEngine instruction
+    // This port replaces it with a boolean check
+    expect(Sm2Data3Loaded);
+    AltSoundEngineLoaded = true;
+
+    TESTRUNNER_TAINTSMB2JMEMORY();
+
     // TODO: replace with named constant once fds sound engine code is implemented
     AreaMusicQueue = 1;
     Left_Right_Buttons = BUTTON_NONE;
@@ -1096,8 +1130,8 @@ void PrintVictoryMsgsForWorld8(void) {
 // Signature: [] -> []
 void EraseEndingCounters(void) {
   EndControlCntr = 0;
-  BlueColorOfs = 0;
-  BlueDelayFlag = 0;
+  MRetainerOffset = 0;
+  CurrentFlashMRet = 0;
 }
 
 
@@ -1188,11 +1222,7 @@ void EraseLivesLines(void) {
 void RunMushroomRetainers(void) {
   MushroomRetainersForW8();
 
-  // The "absolute" x coordinate is not put in here, but it's on an odd page (+ 16).
-  const u16 mt_x = 16 + 8;
-  const u16 mt_y = 3;
-
-  if (get_metatile(mt_x, mt_y) != MT_0) {
+  if (AltMusicBuffer) {
     return;
   }
 
@@ -1210,9 +1240,8 @@ void RunMushroomRetainers(void) {
 // SM2DATA3:c76a
 // Signature: [] -> []
 void BackToNormal(void) {
-  // Revert "JSR SoundEngine" in the NMI back to the original address
-  SoundEngineJsrOperandHi = 0xd2;
-  SoundEngineJsrOperandLo = 0xa0;
+  // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
+  AltSoundEngineLoaded = false;
 
   DiskIOTask = 0;
   if (!HardWorldFlag && CompletedWorlds == 0xff) {
@@ -1272,34 +1301,46 @@ void MushroomRetainersForW8(void) {
     MushroomRetDelay -= 1;
     return;
   }
+
   MoveSpritesOffscreen();
-  if (BlueColorOfs == 7) {
+
+  if (MRetainerOffset == 7) {
     if (((EndControlCntr & 0x1f) == 0)) {
-      BlueDelayFlag += 1;
-      if (BlueDelayFlag >= 0xb) {
-        BlueDelayFlag = 4;
+      CurrentFlashMRet += 1;
+      if (CurrentFlashMRet >= 0xb) {
+        CurrentFlashMRet = 4;
       }
     }
   } else if ((EndControlCntr & 0x1f) == 0) {
-    BlueColorOfs += 1;
+    MRetainerOffset += 1;
     Square2SoundQueue = SOUND_SQ2_COIN;
   }
-  const u8 bVar1 = BlueColorOfs;
+
+  const u8 bVar1 = MRetainerOffset;
+
+  // DrawMRetainers
+
   EndControlCntr += 1;
   const u8 bStack0000 = WorldNumber;
-  do {
-    expect(BlueDelayFlag < 10);
 
-    if ((BlueDelayFlag < 4) || (FlashMRSpriteDataOfs[BlueDelayFlag - 4] != MRSpriteDataOfs[BlueColorOfs])) {
-      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[BlueColorOfs]);
-      (&Actors[0])->id = A_RETAINER;
-      set_16_lo(&Actors[0].y, MRetainerYPos[BlueColorOfs]);
-      Enemy_Rel_XPos = MRetainerXPos[BlueColorOfs];
+  do {
+    // DrawMRetLoop
+
+    if (CurrentFlashMRet < 4 || FlashMRSpriteDataOfs[CurrentFlashMRet - 4] != MRSpriteDataOfs[MRetainerOffset]) {
+      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[MRetainerOffset]);
+      Actors[0].id = A_RETAINER;
+
+      set_16_lo(&Actors[0].y, MRetainerYPos[MRetainerOffset]);
+
+      Enemy_Rel_XPos = MRetainerXPos[MRetainerOffset];
+
       WorldNumber = 0;
+
       EnemyGfxHandler(&Actors[0]);
     }
-  } while (BlueColorOfs -= 1, BlueColorOfs != 0);
-  BlueColorOfs = bVar1;
+  } while (MRetainerOffset -= 1, MRetainerOffset != 0);
+
+  MRetainerOffset = bVar1;
   WorldNumber = bStack0000;
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;

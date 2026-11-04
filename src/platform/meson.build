@@ -23,6 +23,13 @@ if not use_sdl3
   use_sdl_args += ['-DUSE_SDL2']
 endif
 
+use_fds_audio = get_option('fds_audio')
+
+fds_args = []
+if use_fds_audio
+  fds_args += ['-DUSE_FDS_AUDIO']
+endif
+
 executable('smbvanilla',
            ['main_sdl.c',
             'audio_sdl.cpp',
@@ -35,8 +42,8 @@ executable('smbvanilla',
            include_directories: ['../../Nes_Snd_Emu', '..'] + opengl_include_dirs,
            link_with: [smbcore, nessndemu],
            dependencies: [sdl],
-           c_args:   use_sdl_args + opengl_args,
-           cpp_args: use_sdl_args + opengl_args)
+           c_args:   use_sdl_args + opengl_args + fds_args,
+           cpp_args: use_sdl_args + opengl_args + fds_args)
 
 
 executable('smbvanilla_testrunner',

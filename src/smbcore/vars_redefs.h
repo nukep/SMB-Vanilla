@@ -288,6 +288,8 @@
 #define EndControlCntr                   VAR(EndControlCntr)
 #define BlueColorOfs                     VAR(BlueColorOfs)
 #define BlueDelayFlag                    VAR(BlueDelayFlag)
+#define MRetainerOffset                  VAR(MRetainerOffset)
+#define CurrentFlashMRet                 VAR(CurrentFlashMRet)
 #define MushroomRetDelay                 VAR(MushroomRetDelay)
 #define IRQAckFlag                       VAR(IRQAckFlag)
 #define FantasyW9MsgFlag                 VAR(FantasyW9MsgFlag)
@@ -299,6 +301,44 @@
 #define HardWorldFlag                    VAR(HardWorldFlag)
 #define DiskIOTask                       VAR(DiskIOTask)
 #define NotColdFlag                      VAR(NotColdFlag)
+
+#define AltSoundEngineLoaded             VAR(AltSoundEngineLoaded)
+#define Sm2Data3Loaded                   VAR(Sm2Data3Loaded)
+
+#define MusicData_smb2jalt               VAR(MusicData_smb2jalt)
+#define MusicOffset_Noise_smb2jalt       VAR(MusicOffset_Noise_smb2jalt)
+#define MusicOffset_Square1_smb2jalt     VAR(MusicOffset_Square1_smb2jalt)
+#define MusicOffset_Square2_smb2jalt     VAR(MusicOffset_Square2_smb2jalt)
+#define MusicOffset_Triangle_smb2jalt    VAR(MusicOffset_Triangle_smb2jalt)
+#define NoiseDataLoopbackOfs_smb2jalt    VAR(NoiseDataLoopbackOfs_smb2jalt)
+#define Noise_BeatLenCounter_smb2jalt    VAR(Noise_BeatLenCounter_smb2jalt)
+#define NoteLengthTblAdder_smb2jalt      VAR(NoteLengthTblAdder_smb2jalt)
+#define Squ1_EnvelopeDataCtrl_smb2jalt   VAR(Squ1_EnvelopeDataCtrl_smb2jalt)
+#define Squ1_NoteLenCounter_smb2jalt     VAR(Squ1_NoteLenCounter_smb2jalt)
+#define Squ2_EnvelopeDataCtrl_smb2jalt   VAR(Squ2_EnvelopeDataCtrl_smb2jalt)
+#define Squ2_NoteLenBuffer_smb2jalt      VAR(Squ2_NoteLenBuffer_smb2jalt)
+#define Squ2_NoteLenCounter_smb2jalt     VAR(Squ2_NoteLenCounter_smb2jalt)
+#define Tri_NoteLenBuffer_smb2jalt       VAR(Tri_NoteLenBuffer_smb2jalt)
+#define Tri_NoteLenCounter_smb2jalt      VAR(Tri_NoteLenCounter_smb2jalt)
+
+#define FDSSND_VolumeEnvData      VAR(FDSSND_VolumeEnvData)
+#define FDSSND_SweepModData       VAR(FDSSND_SweepModData)
+#define FDSSND_LenCounter         VAR(FDSSND_LenCounter)
+#define FDSSND_LenBuffer          VAR(FDSSND_LenBuffer)
+#define FDSSND_MasterEnvTimer     VAR(FDSSND_MasterEnvTimer)
+#define FDSSND_ModTableNumber     VAR(FDSSND_ModTableNumber)
+#define FDSSND_MasterEnvSet       VAR(FDSSND_MasterEnvSet)
+#define FDSSND_VolumeEnvTimer     VAR(FDSSND_VolumeEnvTimer)
+#define FDSSND_VolumeEnvOffset    VAR(FDSSND_VolumeEnvOffset)
+#define FDSSND_SweepModTimer      VAR(FDSSND_SweepModTimer)
+#define FDSSND_SweepModOffset     VAR(FDSSND_SweepModOffset)
+#define AltMusicBuffer            VAR(AltMusicBuffer)
+#define WaveformID                VAR(WaveformID)
+#define PatternNumber             VAR(PatternNumber)
+#define MusicOffset_FDSSND        VAR(MusicOffset_FDSSND)
+
+#define Testrunner_Smb2jMemoryTainted VAR(Testrunner_Smb2jMemoryTainted)
+
 #endif
 
 

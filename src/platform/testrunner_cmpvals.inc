@@ -4,7 +4,7 @@
 // V_u8        (FrameCounter)
 // V_u8        (A_B_Buttons)
 // V_u8        (Up_Down_Buttons)
-// V_u8        (Left_Right_Buttons)
+V_u8        (Left_Right_Buttons)
 // V_u8        (PreviousA_B_Buttons)
 // V_u8        (GameEngineSubroutine)
 
@@ -104,24 +104,29 @@ V_struct_begin(2, Blocks, struct SMB_block)
   // V_soa_bool(is_metatile_replacement_queued)
 V_struct_end
 
-V_struct_begin(9, Miscs, struct SMB_misc)
-  V_soa_u8    (state)
-  V_soa_u16   (x)
-  V_soa_u16   (y)
-  V_soa_i8    (x_speed)
-  V_soa_i8    (y_speed)
-  V_soa_u8    (bbox_ctrl)
-  V_soa_u8    (hammerenemy_offset)
-  V_soa_bool  (collision_flag)
-  // V_soa_u8    (sprdata_offset)
+if (!Testrunner_Smb2jMemoryTainted) {
+  // The SMB2J ending reuses the memory for the Misc entities
 
-  // Checked conditionally
-  if (!drawing_titlescreen) {
-    V_soa_u8    (x_frac)
-    V_soa_u8    (y_frac)
-    V_soa_i8    (y_speed_frac)
-  }
-V_struct_end
+  V_struct_begin(9, Miscs, struct SMB_misc)
+    V_soa_u8    (state)
+    V_soa_u16   (x)
+    V_soa_u16   (y)
+    V_soa_i8    (x_speed)
+    V_soa_i8    (y_speed)
+    V_soa_u8    (bbox_ctrl)
+    V_soa_u8    (hammerenemy_offset)
+    V_soa_bool  (collision_flag)
+    // V_soa_u8    (sprdata_offset)
+
+    // Checked conditionally
+    if (!drawing_titlescreen) {
+      V_soa_u8    (x_frac)
+      V_soa_u8    (y_frac)
+      V_soa_i8    (y_speed_frac)
+    }
+  V_struct_end
+}
+
 
 V_struct_begin(3, Bubbles, struct SMB_bubble)
   V_soa_u16   (x)
@@ -146,7 +151,11 @@ V_u8        (Player.facing_dir)
 
 V_u8        (Player.moving_dir)
 
-V_u16       (Player.x)
+if (!Testrunner_Smb2jMemoryTainted) {
+  // The SMB2J ending reuses memory that overlaps with the hi byte of Player.x. (FDSSND_SweepModData)
+
+  V_u16       (Player.x)
+}
 
 V_u16       (Player.y)
 
@@ -252,7 +261,13 @@ V_u8        (Player.collision_bits)
 
 V_u8        (Player.bbox_ctrl)
 
-V_u8_array  (0x1A0, Block_Buffers)
+if (!Testrunner_Smb2jMemoryTainted) {
+  V_u8_array  (0x1A0, Block_Buffers)
+} else {
+  // The SMB2J ending reuses the memory for the second page of the block buffer
+  // Just test the first page
+  V_u8_array  (0x0D0, Block_Buffers)
+}
 
 V_u8        (BlockBufferColumnPos)
 V_u8_array  (13, MetatileBuffer)
@@ -470,4 +485,39 @@ if (which_game == GAME_SMB2J) {
   V_bool      (HardWorldFlag)
   V_u8        (DiskIOTask)
   V_u8        (NotColdFlag)
+
+  if (AltSoundEngineLoaded) {
+    // Test the ending
+
+    V_u8(MusicOffset_Noise_smb2jalt)
+    V_u8(MusicOffset_Square1_smb2jalt)
+    V_u8(MusicOffset_Square2_smb2jalt)
+    V_u8(MusicOffset_Triangle_smb2jalt)
+    V_u8(NoiseDataLoopbackOfs_smb2jalt)
+    V_u8(Noise_BeatLenCounter_smb2jalt)
+    V_u8(NoteLengthTblAdder_smb2jalt)
+    V_u8(Squ1_EnvelopeDataCtrl_smb2jalt)
+    V_u8(Squ1_NoteLenCounter_smb2jalt)
+    V_u8(Squ2_EnvelopeDataCtrl_smb2jalt)
+    V_u8(Squ2_NoteLenBuffer_smb2jalt)
+    V_u8(Squ2_NoteLenCounter_smb2jalt)
+    V_u8(Tri_NoteLenBuffer_smb2jalt)
+    V_u8(Tri_NoteLenCounter_smb2jalt)
+
+    // Note: FDSSND_VolumeEnvData, FDSSND_SweepModData are pointers, so they're not compared
+
+    V_u8(FDSSND_LenCounter)
+    V_u8(FDSSND_LenBuffer)
+    V_u8(FDSSND_MasterEnvTimer)
+    V_u8(FDSSND_ModTableNumber)
+    V_u8(FDSSND_MasterEnvSet)
+    V_u8(FDSSND_VolumeEnvTimer)
+    V_u8(FDSSND_VolumeEnvOffset)
+    V_u8(FDSSND_SweepModTimer)
+    V_u8(FDSSND_SweepModOffset)
+    V_u8(AltMusicBuffer)
+    V_u8(WaveformID)
+    V_u8(PatternNumber)
+    V_u8(MusicOffset_FDSSND)
+  }
 }

@@ -34,6 +34,9 @@
 #  define warning(...)
 #endif
 
+// Use for debugging only. Occurrences of this should not stay in the code.
+#define trace_tmp(fmt, ...) fprintf(stderr, fmt "\n", ##__VA_ARGS__)
+
 static inline void assert_smb_crashbug(bool condition, const char *message) {
   if (unlikely(!condition)) {
     error("%s\n", message);

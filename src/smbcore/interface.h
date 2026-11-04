@@ -288,6 +288,21 @@ APU_REG(apu_dmc_len, 0x4013)
 APU_REG(apu_snd_chn, 0x4015)
 APU_REG(apu_framecounter_ctrl, 0x4017)
 
+APU_REG(fdssnd_volumectrl,   0x4080)
+APU_REG(fdssnd_freqlow,      0x4082)
+APU_REG(fdssnd_freqhigh,     0x4083)
+APU_REG(fdssnd_sweepctrl,    0x4084)
+APU_REG(fdssnd_sweepbias,    0x4085)
+APU_REG(fdssnd_modfreqlow,   0x4086)
+APU_REG(fdssnd_modfreqhigh,  0x4087)
+APU_REG(fdssnd_modtblappend, 0x4088)
+APU_REG(fdssnd_waveenablewr, 0x4089)
+
+static inline void fdssnd_waveram(u8 offset, u8 x) {
+  apu_write_register(0x4040 + offset, x);
+}
+
+
 #undef APU_REG
 
 // A note about ppu_screen_on() and ppu_screen_off():

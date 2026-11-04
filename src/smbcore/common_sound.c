@@ -52,7 +52,6 @@ static void PlaySqu2Sfx(const u8 note, const u8 volume, const u8 sweep);
 static void Square1SfxHandler(void);
 static void StopSquare1Sfx(void);
 static void StopSquare2Sfx(void);
-static void Square2SfxHandler(void);
 
 static void PlayNoiseSfx(u8 vol, u8 noise_period);
 static void NoiseSfxHandler(void);
@@ -1372,17 +1371,3 @@ u8 LoadEnvelopeData(u8 idx) {
 #undef CAP_IDX_TO
 }
 
-
-#ifdef SMB2J_MODE
-// SM2DATA3:cc5f
-// Signature: [] -> []
-void AlternateSoundEngine(void) {
-  // TODO - implement this
-  static bool visited = false;
-  if (!visited) {
-    warning("AlternateSoundEngine is unimplemented. There'd normally be FDS music playing, but the chip's not supported right now. The ending sequence is broken, too. Sorry!\n");
-    visited = true;
-  }
-  // SoundEngine();
-}
-#endif

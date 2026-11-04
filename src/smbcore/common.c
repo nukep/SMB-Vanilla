@@ -520,6 +520,38 @@ static void clear_blockbuffers(void) {
   for (int i = 0; i < 0x1a0; i++) {
     Block_Buffers[i] = MT_0;
   }
+
+#ifdef SMB2J_MODE
+  // These overlap with the Block_Buffers array in the original
+  MusicOffset_Noise_smb2jalt = 0;
+  MusicOffset_Square1_smb2jalt = 0;
+  MusicOffset_Square2_smb2jalt = 0;
+  MusicOffset_Triangle_smb2jalt = 0;
+  NoiseDataLoopbackOfs_smb2jalt = 0;
+  Noise_BeatLenCounter_smb2jalt = 0;
+  NoteLengthTblAdder_smb2jalt = 0;
+  Squ1_EnvelopeDataCtrl_smb2jalt = 0;
+  Squ1_NoteLenCounter_smb2jalt = 0;
+  Squ2_EnvelopeDataCtrl_smb2jalt = 0;
+  Squ2_NoteLenBuffer_smb2jalt = 0;
+  Squ2_NoteLenCounter_smb2jalt = 0;
+  Tri_NoteLenBuffer_smb2jalt = 0;
+  Tri_NoteLenCounter_smb2jalt = 0;
+
+  FDSSND_LenCounter = 0;
+  FDSSND_LenBuffer = 0;
+  FDSSND_MasterEnvTimer = 0;
+  FDSSND_ModTableNumber = 0;
+  FDSSND_MasterEnvSet = 0;
+  FDSSND_VolumeEnvTimer = 0;
+  FDSSND_VolumeEnvOffset = 0;
+  FDSSND_SweepModTimer = 0;
+  FDSSND_SweepModOffset = 0;
+  AltMusicBuffer = 0;
+  WaveformID = 0;
+  PatternNumber = 0;
+  MusicOffset_FDSSND = 0;
+#endif
 }
 
 // Sets all variables that would be in $6a0-$74b inclusive to 0.
@@ -791,6 +823,8 @@ void InitializeMemory_boot(const bool warm) {
   initialize_timers();
   initialize_sound_memory();
 
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
+
   OperMode = OM_UNK_0;
   OperMode_Task = OMT_0_UNK_0;
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
@@ -947,7 +981,16 @@ void update_screen(const u8 *buf, const u16 buf_length) {
       for (int i = 0; i < count; i++) {
         u8 val;
         READ(val);
-        PPURAM(ppuaddr) = val;
+
+        if (likely(ppuaddr != 0x3f00)) {
+          PPURAM(ppuaddr) = val;
+        } else {
+          // Workaround for SMB2J ending
+          // The ending fades the BG to blue using PPU address $3F00,
+          // despite the rest of the using $3F10 to set the BG color.
+          PPURAM(0x3f10) = val;
+        }
+
         ppuaddr += draw_vert ? 32 : 1;
         ppuaddr &= 0x3fff;
       }
@@ -1829,9 +1872,9 @@ void ScreenRoutines(void) {
   }
 #ifdef SMB2J_MODE
   if (param_1 == SRT_UNK_15) {
-    // Loading SM2DATA3 (FileListNumber 2) overwrites DemoReset
-    // This check is a workaround
-    if (FileListNumber != 2) {
+    // Loading SM2DATA3 overwrites DemoReset
+
+    if (!Sm2Data3Loaded) {
       // Inlined: DemoReset
       DemoTimer = 0x18;
       LoadAreaPointer();
@@ -2291,6 +2334,8 @@ void InitializeGame(void) {
   clear_extra2();
   initialize_sound_memory();
 
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
+
   DemoTimer = 0x18;
   LoadAreaPointer();
   InitializeArea();
@@ -2309,6 +2354,8 @@ void InitializeArea(void) {
   clear_blockbuffers();
   clear_extra1();
   initialize_timers();
+
+  TESTRUNNER_UNTAINTSMB2JMEMORY();
 
   ScreenLeft = HalfwayPage << 8;
   if (AltEntranceControl != 0) {
@@ -4061,8 +4108,9 @@ void RunGameTimer(void) {
     }
     break;
 
-  default: break;
   }
+
+  default: break;
   }
 }
 

@@ -1041,6 +1041,9 @@ void smb2j_AltHard_GetAreaDataAddrs(void);
 void smb2j_SoundEngine(void);
 #define SoundEngine smb2j_SoundEngine
 
+void smb2j_Square2SfxHandler(void);
+#define Square2SfxHandler smb2j_Square2SfxHandler
+
 void smb2j_AlternateSoundEngine(void);
 #define AlternateSoundEngine smb2j_AlternateSoundEngine
 

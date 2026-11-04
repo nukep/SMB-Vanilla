@@ -550,8 +550,14 @@ struct SMB_vars {
   u8 FDSBIOS_IRQFlag;
   u8 IRQUpdateFlag;
   u8 EndControlCntr;
-  u8 BlueColorOfs;
-  u8 BlueDelayFlag;
+  union {
+    u8 BlueColorOfs;
+    u8 MRetainerOffset;
+  };
+  union {
+    u8 BlueDelayFlag;
+    u8 CurrentFlashMRet;
+  };
   u8 MushroomRetDelay;
   u8 IRQAckFlag;
   u8 FantasyW9MsgFlag;
@@ -563,6 +569,53 @@ struct SMB_vars {
   bool HardWorldFlag;
   u8 DiskIOTask;
   u8 NotColdFlag;
+
+  // SMB2J ending alternate sound engine only
+
+  bool AltSoundEngineLoaded;
+  bool Sm2Data3Loaded;
+
+  // Used by the test runner only.
+  // When it's set, the test runner ignores certain values in memory.
+  // This is set from the start of the SMB2J ending sequence, until the title screen or "Fantasy World 9" screen.
+  // The original SMB2J ending sequence reuses memory from other parts of the game.
+  // However, this port separates them into distinct variables, so the tests on them will fail.
+  // The game doesn't read the reused memory during this moment, so it doesn't affect the correctness of the game.
+  bool Testrunner_Smb2jMemoryTainted;
+
+  const u8 *MusicData_smb2jalt;
+  u8 MusicOffset_Noise_smb2jalt;
+  u8 MusicOffset_Square1_smb2jalt;
+  u8 MusicOffset_Square2_smb2jalt;
+  u8 MusicOffset_Triangle_smb2jalt;
+  u8 NoiseDataLoopbackOfs_smb2jalt;
+  u8 Noise_BeatLenCounter_smb2jalt;
+  u8 NoteLengthTblAdder_smb2jalt;
+  u8 Squ1_EnvelopeDataCtrl_smb2jalt;
+  u8 Squ1_NoteLenCounter_smb2jalt;
+  u8 Squ2_EnvelopeDataCtrl_smb2jalt;
+  u8 Squ2_NoteLenBuffer_smb2jalt;
+  u8 Squ2_NoteLenCounter_smb2jalt;
+  u8 Tri_NoteLenBuffer_smb2jalt;
+  u8 Tri_NoteLenCounter_smb2jalt;
+
+
+  const u8 *FDSSND_VolumeEnvData;
+  const u8 *FDSSND_SweepModData;
+  u8 FDSSND_LenCounter;
+  u8 FDSSND_LenBuffer;
+  u8 FDSSND_MasterEnvTimer;
+  u8 FDSSND_ModTableNumber;
+  u8 FDSSND_MasterEnvSet;
+  u8 FDSSND_VolumeEnvTimer;
+  u8 FDSSND_VolumeEnvOffset;
+  u8 FDSSND_SweepModTimer;
+  u8 FDSSND_SweepModOffset;
+  u8 AltMusicBuffer;
+  u8 WaveformID;
+  u8 PatternNumber;
+  u8 MusicOffset_FDSSND;
+
 };
 
 #endif
