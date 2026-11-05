@@ -4,11 +4,8 @@
 #include "vars_redefs.h"
 
 #undef MusicLengthLookupTbl
-#undef MusicHeaderData
 
 #define MusicLengthLookupTbl AltSound_MusicLengthLookupTbl
-#define MusicHeaderData AltSound_MusicHeaderData
-#define MusicHeaderOffsetData AltSound_MusicHeaderOffsetData
 
 
 #undef MusicData
@@ -53,20 +50,8 @@ static void HandleNoiseMusic(void);
 static bool NextPattern(void);
 static struct_ay LengthDecoder(const u8 param_1);
 static struct_ay ProcessLengthData(const u8 param_1);
+static void ProcessWaveformData(const u8 r01);
 
-
-static void StopMusic(void) {
-  AltMusicBuffer = 0;
-  apu_tri_linear(0);
-  MusicData = 0;
-  MusicOffset_Square2 = 0;
-  MusicOffset_Square1 = 0;
-  MusicOffset_Triangle = 0;
-  MusicOffset_Noise = 0;
-  apu_sq1_vol(0x90);
-  apu_sq2_vol(0x90);
-  fdssnd_volumectrl(0x80);
-}
 
 static bool load_next_music_or_end(void) {
   // Note: extracted from the original's HandleSquare2Music, and AltMusicHandler
@@ -112,20 +97,20 @@ static void LoadHeader(const u8 y) {
   // also known as LoadPatternHeader
   // Get the offset of the header within the data
 
-  const u8 off = MusicHeaderOffsetData[y - 1];
+  const u8 off = MusicHeaderData_smb2jalt[y - 1];
 
-  NoteLengthTblAdder = MusicHeaderData[off - 11];
-  const u8 lo        = MusicHeaderData[off - 10];
-  const u8 hi        = MusicHeaderData[off - 9];
-  MusicOffset_Triangle = MusicHeaderData[off - 8];
-  MusicOffset_Square1  = MusicHeaderData[off - 7];
-  MusicOffset_Noise    = MusicHeaderData[off - 6];
+  NoteLengthTblAdder = MusicHeaderData_smb2jalt[off];
+  const u8 lo        = MusicHeaderData_smb2jalt[off + 1];
+  const u8 hi        = MusicHeaderData_smb2jalt[off + 2];
+  MusicOffset_Triangle = MusicHeaderData_smb2jalt[off + 3];
+  MusicOffset_Square1  = MusicHeaderData_smb2jalt[off + 4];
+  MusicOffset_Noise    = MusicHeaderData_smb2jalt[off + 5];
 
   const u16 addr = (hi << 8) | lo;
   MusicData = rom_ptr(addr);
 
-  MusicOffset_FDSSND = MusicHeaderData[off - 5];
-  WaveformID = MusicHeaderData[off - 4];
+  MusicOffset_FDSSND = MusicHeaderData_smb2jalt[off + 6];
+  WaveformID = MusicHeaderData_smb2jalt[off + 7];
   u8 r01 = WaveformID;
   ProcessWaveformData(r01);
 
@@ -556,6 +541,21 @@ static bool NextPattern(void) {
   // Note: HandleSquare2Music and StopMusic tail call moved to caller
   // This was called conditionally, so a boolean return value indicates this.
 }
+
+
+static void StopMusic(void) {
+  AltMusicBuffer = 0;
+  apu_tri_linear(0);
+  MusicData = 0;
+  MusicOffset_Square2 = 0;
+  MusicOffset_Square1 = 0;
+  MusicOffset_Triangle = 0;
+  MusicOffset_Noise = 0;
+  apu_sq1_vol(0x90);
+  apu_sq2_vol(0x90);
+  fdssnd_volumectrl(0x80);
+}
+
 
 // SM2DATA3:cc5f
 // Signature: [] -> []
