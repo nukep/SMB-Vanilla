@@ -472,7 +472,6 @@ V_u8        (0x05F9, FDSSND_VolumeEnvOffset)
 V_u8        (0x05FA, FDSSND_SweepModTimer)
 V_u8        (0x05FB, FDSSND_SweepModOffset)
 V_u8        (0x0608, AltMusicBuffer)
-V_u8        (0x060E, WaveformID)
 V_u8        (0x061D, PatternNumber)
 V_u8        (0x061F, MusicOffset_FDSSND)
 

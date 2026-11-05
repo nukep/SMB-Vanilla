@@ -612,7 +612,6 @@ struct SMB_vars {
   u8 FDSSND_SweepModTimer;
   u8 FDSSND_SweepModOffset;
   u8 AltMusicBuffer;
-  u8 WaveformID;
   u8 PatternNumber;
   u8 MusicOffset_FDSSND;
 

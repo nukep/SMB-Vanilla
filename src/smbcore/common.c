@@ -548,7 +548,6 @@ static void clear_blockbuffers(void) {
   FDSSND_SweepModTimer = 0;
   FDSSND_SweepModOffset = 0;
   AltMusicBuffer = 0;
-  WaveformID = 0;
   PatternNumber = 0;
   MusicOffset_FDSSND = 0;
 #endif

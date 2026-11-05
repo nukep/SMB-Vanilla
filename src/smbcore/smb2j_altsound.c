@@ -52,6 +52,75 @@ static struct_ay LengthDecoder(const u8 param_1);
 static struct_ay ProcessLengthData(const u8 param_1);
 static void ProcessWaveformData(const u8 r01);
 
+#define NUM_FDS_FREQ_LOOKUP 30
+
+// Ranges from C#3 to C#6
+//
+// Missing notes:
+// D#3, E_3, F#3, G_3, G#3, A_3
+// C#4
+// B_5
+enum {
+  FDSNOTE_Cs3 = 0x00,    // C#3
+  FDSNOTE_D_3 = 0x02,    // D_3
+  FDSNOTE_F_3 = 0x04,    // F_3
+  FDSNOTE_As3 = 0x06,    // A#3
+  FDSNOTE_B_3 = 0x08,    // B_3
+  FDSNOTE_C_4 = 0x0A,    // C_4
+  FDSNOTE_D_4 = 0x0C,    // D_4
+  FDSNOTE_Ds4 = 0x0E,    // D#4
+  FDSNOTE_E_4 = 0x10,    // E_4
+  FDSNOTE_F_4 = 0x12,    // F_4
+  FDSNOTE_Fs4 = 0x14,    // F#4
+  FDSNOTE_G_4 = 0x16,    // G_4
+  FDSNOTE_Gs4 = 0x18,    // G#4
+  FDSNOTE_A_4 = 0x1A,    // A_4
+  FDSNOTE_As4 = 0x1C,    // A#4
+  FDSNOTE_B_4 = 0x1E,    // B_4
+  FDSNOTE_C_5 = 0x20,    // C_5
+  FDSNOTE_Cs5 = 0x22,    // C#5
+  FDSNOTE_D_5 = 0x24,    // D_5
+  FDSNOTE_Ds5 = 0x26,    // D#5
+  FDSNOTE_E_5 = 0x28,    // E_5
+  FDSNOTE_F_5 = 0x2A,    // F_5
+  FDSNOTE_Fs5 = 0x2C,    // F#5
+  FDSNOTE_G_5 = 0x2E,    // G_5
+  FDSNOTE_Gs5 = 0x30,    // G#5
+  FDSNOTE_A_5 = 0x32,    // A_5
+  FDSNOTE_As5 = 0x34,    // A#5
+  FDSNOTE_C_6 = 0x36,    // C_6
+  FDSNOTE_Cs6 = 0x38,    // C#6
+  FDSNOTE_none = 0x3A,
+};
+
+// From FDSFreqLookupTbl
+static const u16 FDS_FREQ_LOOKUP[NUM_FDS_FREQ_LOOKUP] = {
+    0x0144, 0x0158, 0x0199, 0x0222,
+    0x0242, 0x0265, 0x02b0, 0x02d9,
+    0x0304, 0x0332, 0x0363, 0x0396,
+    0x03cd, 0x0407, 0x0444, 0x0485,
+    0x04ca, 0x0513, 0x0560, 0x05b2,
+    0x0608, 0x0664, 0x06c6, 0x072d,
+    0x079a, 0x080e, 0x0888, 0x0995,
+    0x0a26, 0x0000
+};
+
+static inline u16 fds_note_to_freq(const u8 fds_note) {
+  // Based on SetFreq_FDS
+
+  // These checks weren't in the original, but adding them for safety
+  expect_weak((fds_note % 2) == 0);
+  if ((fds_note % 2) != 0) {
+    return 0;
+  }
+  if (fds_note >= NUM_FDS_FREQ_LOOKUP*2 - 1) {
+    return 0;
+  }
+  const u8 offset = fds_note / 2;
+
+  return FDS_FREQ_LOOKUP[offset];
+}
+
 
 static bool load_next_music_or_end(void) {
   // Note: extracted from the original's HandleSquare2Music, and AltMusicHandler
@@ -110,9 +179,10 @@ static void LoadHeader(const u8 y) {
   MusicData = rom_ptr(addr);
 
   MusicOffset_FDSSND = MusicHeaderData_smb2jalt[off + 6];
-  WaveformID = MusicHeaderData_smb2jalt[off + 7];
-  u8 r01 = WaveformID;
-  ProcessWaveformData(r01);
+
+  const u8 waveform_id = MusicHeaderData_smb2jalt[off + 7];
+
+  ProcessWaveformData(waveform_id);
 
   Squ2_NoteLenCounter = 1;
   Squ1_NoteLenCounter = 1;
@@ -236,160 +306,109 @@ void HandleTriangleMusic(void) {
   }
 }
 
-// Signature: [A] -> [A]
-static u8 SetFreq_FDS(u8 a) {
-  u8 x = 0x80;
-  fdssnd_freqhigh(0x80);
-  u8 y = a;
-  a = FDSFreqLookupTbl[y];
-  fdssnd_freqhigh(a);
-  a = FDSFreqLookupTbl[y+1];
-  fdssnd_freqlow(a);
+// Signature: [A] -> []
+static void fds_playnote(const u8 fds_note) {
+  // Based on SetFreq_FDS
 
-  return a;
+  u16 freq = fds_note_to_freq(fds_note);
+
+  fdssnd_freqhigh(0x80);
+  fdssnd_freqhigh(freq >> 8);
+  fdssnd_freqlow(freq & 0xff);
 }
 
 // Signature: [] -> ?
 static void GetModulationTable(void) {
-  u8 a,x,y;
-  u8 r02;
-  a = 0x80;
-  fdssnd_modfreqhigh(a);
-  a = 0x00;
-  fdssnd_sweepbias(a);
-  x = 0x20;
-  y = FDSSND_ModTableNumber;
-  r02 = y;
+  fdssnd_modfreqhigh(0x80);
+  fdssnd_sweepbias(0);
 
-MTableL:
-  a = r02;
-  a >>= 1;
-  y = a;
-  a = ModTableData[y];
-  if (r02 & 1) {
-    goto OddT;
-  }
+  // Should be an even number
+  expect(FDSSND_ModTableNumber % 2 == 0);
 
-  a >>= 4;
-OddT:
-  a &= 0xf;
-  fdssnd_modtblappend(a);
-  r02 += 1;
-  x -= 1;
-  if (x != 0) {
-    goto MTableL;
+  u8 n = FDSSND_ModTableNumber / 2;
+
+  for (int i = 0; i < 16; i++) {
+    const u8 data = ModTableData[n + i];
+    fdssnd_modtblappend(data >> 4);
+    fdssnd_modtblappend(data & 0xf);
   }
 }
 
 static void HandleFDSMusic(void) {
-  u8 a, x, y;
-  a = MusicOffset_FDSSND;
-  if (a == 0) { return; }
-
-  a = FDSSND_LenCounter;
-  if (a - 2 != 0) {
-    goto RunFDSChannel;
-  }
-  a = 0x00;
-  fdssnd_volumectrl(0);
-
-RunFDSChannel:
-  FDSSND_LenCounter -= 1;
-  if (FDSSND_LenCounter != 0) {
-    goto FDSSND_EnvModRun;
-  }
-  y = MusicOffset_FDSSND;
-  MusicOffset_FDSSND += 1;
-  a = MusicData[y];
-  if (a >= 0x80) {
-    struct_ay result = ProcessLengthData(a);
-    FDSSND_LenBuffer = result.a;
-    y = MusicOffset_FDSSND;
-    MusicOffset_FDSSND += 1;
-    a = MusicData[y];
-  }
-
-FDSSND_NoteHandler:
-  y = SetFreq_FDS(a);
-  if (y != 0) {
-    goto FDSSND_EnvModStart;
-  }
-  x = 0x80;
-  fdssnd_volumectrl(0x80);
-  goto InitialEnvData;
-
-FDSSND_EnvModStart:
-  GetModulationTable();
-  y = FDSSND_MasterEnvSet;
-
-InitialEnvData:
-  FDSSND_MasterEnvTimer = y;
-  y = 0x00;
-  FDSSND_VolumeEnvOffset = 0x00;
-  FDSSND_SweepModOffset = 0x00;
-  a = FDSSND_VolumeEnvData[y];
-  fdssnd_volumectrl(a);
-  a = FDSSND_SweepModData[y];
-  fdssnd_sweepctrl(a);
-  a = 0x00;
-  fdssnd_sweepbias(0x00);
-  y += 1;
-  a = FDSSND_VolumeEnvData[y];
-  FDSSND_VolumeEnvTimer = a;
-  a = FDSSND_SweepModData[y];
-  FDSSND_SweepModTimer = a;
-  FDSSND_VolumeEnvOffset = y;
-  FDSSND_SweepModOffset = y;
-  a = FDSSND_LenBuffer;
-  FDSSND_LenCounter = a;
-
-FDSSND_EnvModRun:
-  a = FDSSND_MasterEnvTimer;
-  if (a == 0) {
+  if (MusicOffset_FDSSND == 0) {
     return;
   }
+
+  if (FDSSND_LenCounter == 2) {
+    fdssnd_volumectrl(0);
+  }
+
+  FDSSND_LenCounter -= 1;
+  if (FDSSND_LenCounter == 0) {
+    u8 data = MusicData[MusicOffset_FDSSND++];
+    if (data >= 0x80) {
+      struct_ay result = ProcessLengthData(data);
+      FDSSND_LenBuffer = result.a;
+      data = MusicData[MusicOffset_FDSSND++];
+    }
+
+    // Note: the original checked if the low byte of the note frequency is 0.
+    // This is the same as checking for a specific note.
+    fds_playnote(data);
+
+    if (data != FDSNOTE_none) {
+      GetModulationTable();
+      FDSSND_MasterEnvTimer = FDSSND_MasterEnvSet;
+    } else {
+      // This is never encountered in unmodified ROMs
+      fdssnd_volumectrl(0x80);
+      FDSSND_MasterEnvTimer = 0;
+    }
+
+    fdssnd_volumectrl(FDSSND_VolumeEnvData[0]);
+    fdssnd_sweepctrl(FDSSND_SweepModData[0]);
+    fdssnd_sweepbias(0);
+
+    FDSSND_VolumeEnvTimer = FDSSND_VolumeEnvData[1];
+    FDSSND_SweepModTimer = FDSSND_SweepModData[1];
+    FDSSND_VolumeEnvOffset = 1;
+    FDSSND_SweepModOffset = 1;
+    FDSSND_LenCounter = FDSSND_LenBuffer;
+  }
+
+  if (FDSSND_MasterEnvTimer == 0) {
+    return;
+  }
+
   FDSSND_MasterEnvTimer -= 1;
   FDSSND_VolumeEnvTimer -= 1;
-  if (FDSSND_VolumeEnvTimer != 0) {
-    goto SweepModCtrl;
+  if (FDSSND_VolumeEnvTimer == 0) {
+    while (true) {
+      FDSSND_VolumeEnvOffset += 1;
+      u8 data = FDSSND_VolumeEnvData[FDSSND_VolumeEnvOffset];
+      fdssnd_volumectrl(data);
+      if (data < 0x80) {
+        break;
+      }
+    }
+
+    FDSSND_VolumeEnvOffset += 1;
+    FDSSND_VolumeEnvTimer = FDSSND_VolumeEnvData[FDSSND_VolumeEnvOffset];
   }
 
-VolumeEnvCtrl:
-  FDSSND_VolumeEnvOffset += 1;
-  y = FDSSND_VolumeEnvOffset;
-  a = FDSSND_VolumeEnvData[y];
-  if (a < 0x80) {
-    goto VolumeEnvTiming;
-  }
-  fdssnd_volumectrl(a);
-  goto VolumeEnvCtrl;
-
-VolumeEnvTiming:
-  fdssnd_volumectrl(a);
-  y += 1;
-  a = FDSSND_VolumeEnvData[y];
-  FDSSND_VolumeEnvTimer = a;
-  FDSSND_VolumeEnvOffset = y;
-
-SweepModCtrl:
   FDSSND_SweepModTimer -= 1;
   if (FDSSND_SweepModTimer != 0) {
     return;
   }
+
   FDSSND_SweepModOffset += 1;
-  y = FDSSND_SweepModOffset;
-  a = FDSSND_SweepModData[y];
-  fdssnd_sweepctrl(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  fdssnd_modfreqlow(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  fdssnd_modfreqhigh(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  FDSSND_SweepModTimer = a;
-  FDSSND_SweepModOffset = y;
+  fdssnd_sweepctrl(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  fdssnd_modfreqlow(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  fdssnd_modfreqhigh(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  FDSSND_SweepModTimer = FDSSND_SweepModData[FDSSND_SweepModOffset];
 }
 
 void HandleNoiseMusic(void) {
@@ -453,79 +472,66 @@ static struct_ay ProcessLengthData(const u8 param_1) {
   return sVar2;
 }
 
-static void GetWaveformData(const u8 *WaveformData) {
-  u8 a;
+// Write the waveform data to FDS RAM
+static void write_waveform(const u8 *waveform_data) {
+  // Also known as GetWaveformData
+
   fdssnd_waveenablewr(0x80);
+
+  // Write a symmetric wave
+
   fdssnd_waveram(0, 0);
-  u8 y = 0x00;
-  u8 x = 0x3f;
 
-GWDLoop:
-  a = WaveformData[y];
-  fdssnd_waveram(y+1, a);
-  y += 1;
-  if (y == 0x20) {
-    goto SetWMVol;
-  }
-  fdssnd_waveram(x, a);
-  x -= 1;
-  if (x != 0) {
-    goto GWDLoop;
+  // Write from the outer offsets,:
+  // 1 63 2 62 3 61 ... 31 33 32
+
+  for (int i = 0; i < 31; i++) {
+    const u8 a = waveform_data[i];
+    fdssnd_waveram(i+1, a);
+    fdssnd_waveram(63-i, a);
   }
 
-SetWMVol:
+  fdssnd_waveram(32, waveform_data[31]);
 
-  a = AltMusicBuffer & 0x40;
-  if (a == 0) {
-    a = 0x03;
+  if ((AltMusicBuffer & 0x40) == 0) {
+    fdssnd_waveenablewr(0x03);
   } else {
-    a = 0x00;
+    fdssnd_waveenablewr(0x00);
   }
-  fdssnd_waveenablewr(a);
 }
 
-static void ProcessWaveformData(const u8 r01) {
-  u8 a = r01;
-  if (r01 == 0) {
+// Signature: [r01] -> []
+static void ProcessWaveformData(const u8 waveform_id) {
+  if (waveform_id == 0) {
     return;
   }
 
-  u8 y = 0;
-  bool c = 0;
+  // 0..7 inclusive
+  const u8 header_offset = find_first_bit_position(waveform_id) - 1;
 
-FindHeader:
+  const u8 data_offset = WaveformEntries[header_offset];
 
-  y += 1;
+  u8 lo = WaveformEntries[data_offset];
+  u8 hi = WaveformEntries[data_offset+1];
 
-  c = a & 1;
-  a >>= 1;
-  if (!c) {
-    goto FindHeader;
-  }
+  const u8 *waveform_data = rom_ptr((hi << 8) | lo);
 
-  y = WaveformHeaderOffsets[y-1];
+  FDSSND_MasterEnvSet = WaveformEntries[data_offset+2];
 
-  u8 lo = WaveformHeaderData[y-2];
-  u8 hi = WaveformHeaderData[y-1];
-
-  const u8 *WaveformData = rom_ptr((hi << 8) | lo);
-
-  FDSSND_MasterEnvSet = WaveformHeaderData[y];
-
-  lo = WaveformHeaderData[y+1];
-  hi = WaveformHeaderData[y+2];
+  lo = WaveformEntries[data_offset+3];
+  hi = WaveformEntries[data_offset+4];
   FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo);
 
-  lo = WaveformHeaderData[y+3];
-  hi = WaveformHeaderData[y+4];
+  lo = WaveformEntries[data_offset+5];
+  hi = WaveformEntries[data_offset+6];
   FDSSND_SweepModData = rom_ptr((hi << 8) | lo);
 
-  FDSSND_ModTableNumber = WaveformHeaderData[y+5];
-  a = WaveformHeaderData[y+5];
+  FDSSND_ModTableNumber = WaveformEntries[data_offset+7];
+  // Should be an even number
+  expect(FDSSND_ModTableNumber % 2 == 0);
 
-  GetWaveformData(WaveformData);
+  write_waveform(waveform_data);
 
-  a = 2;
   fdssnd_waveenablewr(2);
 }
 
