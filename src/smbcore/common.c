@@ -307,10 +307,10 @@ static void clear_zero_one_pages(void) {
   rEF = 0;
 
   NoteLenLookupTblOfs = 0;
-  Square1SoundBuffer = 0;
-  Square2SoundBuffer = 0;
-  NoiseSoundBuffer = 0;
-  AreaMusicBuffer = 0;
+  Square1SoundBuffer = SOUND_SQ1_NONE;
+  Square2SoundBuffer = SOUND_SQ2_NONE;
+  NoiseSoundBuffer = SOUND_NOISE_NONE;
+  AreaMusicBuffer = MUSIC_AREA_NONE;
   MusicOffset_Square2 = 0;
   MusicOffset_Square1 = 0;
   MusicOffset_Triangle = 0;
@@ -547,7 +547,7 @@ static void clear_blockbuffers(void) {
   FDSSND_VolumeEnvOffset = 0;
   FDSSND_SweepModTimer = 0;
   FDSSND_SweepModOffset = 0;
-  AltMusicBuffer = 0;
+  AltMusicBuffer = MUSIC_AREA_NONE;
   PatternNumber = 0;
   MusicOffset_FDSSND = 0;
 #endif
@@ -632,7 +632,7 @@ static void clear_extra1(void) {
   PlayerEntranceCtrl = 0;
   FireballThrowingTimer = 0;
   DeathMusicLoaded = false;
-  FlagpoleSoundQueue = 0;
+  FlagpoleSoundQueue = SOUND_SQ1_NONE;
   Player.is_crouching = false;
   GameTimerSetting = 0;
   DisableCollisionDet = false;
@@ -744,7 +744,7 @@ static inline void initialize_sound_memory(void) {
   // This doesn't assign zero to the gaps, but those gap addresses are unused anyway
 
   MusicOffset_Noise     = 0;
-  EventMusicBuffer      = 0;
+  EventMusicBuffer      = MUSIC_EVENT_NONE;
   PauseSoundBuffer      = 0;
   Squ2_NoteLenBuffer    = 0;
   Squ2_NoteLenCounter   = 0;
@@ -761,7 +761,7 @@ static inline void initialize_sound_memory(void) {
   DAC_Counter           = 0;
   NoiseDataLoopbackOfs  = 0;
   NoteLengthTblAdder    = 0;
-  AreaMusicBuffer_Alt   = 0;
+  AreaMusicBuffer_Alt   = MUSIC_AREA_NONE;
   PauseModeFlag         = false;
   GroundMusicHeaderOfs  = 0;
   AltRegContentFlag     = false;
@@ -3232,7 +3232,7 @@ void PlayerCtrlRoutine(void) {
         cVar1 = 0x600;
       }
       if ((i16)(Player.y - cVar1) >= 0) {
-        if (EventMusicBuffer == 0) {
+        if (EventMusicBuffer == MUSIC_EVENT_NONE) {
           GameEngineSubroutine = GR_UNK_6;
         }
       }
@@ -8208,7 +8208,7 @@ void RunStarFlagObj(struct SMB_actor *actor) {
     // DelayToAreaEnd
 
     DrawStarFlag(actor);
-    if ((actor->interval_timer == 0) && (EventMusicBuffer == 0)) {
+    if ((actor->interval_timer == 0) && (EventMusicBuffer == MUSIC_EVENT_NONE)) {
       StarFlagTaskControl = STARFLAGTASK_UNK_5;
     }
     break;

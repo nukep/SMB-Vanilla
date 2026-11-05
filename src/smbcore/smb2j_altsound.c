@@ -125,7 +125,7 @@ static inline u16 fds_note_to_freq(const u8 fds_note) {
 static bool load_next_music_or_end(void) {
   // Note: extracted from the original's HandleSquare2Music, and AltMusicHandler
 
-  if (AreaMusicQueue != 0) {
+  if (AreaMusicQueue != MUSIC_AREA_NONE) {
     PatternNumber = 0;
     AltMusicBuffer = AreaMusicQueue;
 
@@ -145,7 +145,7 @@ static bool load_next_music_or_end(void) {
       MusicOffset_Square2 += 1;
       // Inlined: EndPattern
 
-      if (AltMusicBuffer != 0) {
+      if (AltMusicBuffer != MUSIC_AREA_NONE) {
         const bool play_music = NextPattern();
         if (play_music) {
           // This is always set after calling NextPattern for the true case
@@ -210,7 +210,7 @@ static void HandleSquare2Music(void) {
       Squ2_NoteLenBuffer = sVar4.a;
       data = MusicData[MusicOffset_Square2++];
     }
-    if (Square2SoundBuffer == 0) {
+    if (Square2SoundBuffer == SOUND_SQ2_NONE) {
       // Note: the original checked if the low byte of the note period is 0.
       // This is the same as checking for a specific note.
       if (data != NOTE_none) {
@@ -225,7 +225,7 @@ static void HandleSquare2Music(void) {
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
 
-  if (Square2SoundBuffer == 0) {
+  if (Square2SoundBuffer == SOUND_SQ2_NONE) {
     apu_sq2_vol(VictoryMusEnvData[Squ2_EnvelopeDataCtrl]);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
@@ -260,7 +260,9 @@ void HandleSquare1Music(void) {
     }
   }
 
-  if ((EventMusicBuffer & 0x91) == 0) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+
+  if (EventMusicBuffer != MUSIC_EVENT_STOP && EventMusicBuffer != MUSIC_EVENT_DEATH) {
     apu_sq1_vol(VictoryMusEnvData[Squ1_EnvelopeDataCtrl]);
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
@@ -493,7 +495,10 @@ static void write_waveform(const u8 *waveform_data) {
 
   fdssnd_waveram(32, waveform_data[31]);
 
-  if ((AltMusicBuffer & 0x40) == 0) {
+  // This is always the case. The check below might be leftover code.
+  expect_weak((AltMusicBuffer & 0x40) == 0);
+
+  if ((AltMusicBuffer & MUSIC_AREA_STAR) == 0) {
     fdssnd_waveenablewr(0x03);
   } else {
     fdssnd_waveenablewr(0x00);
@@ -550,7 +555,7 @@ static bool NextPattern(void) {
 
 
 static void StopMusic(void) {
-  AltMusicBuffer = 0;
+  AltMusicBuffer = MUSIC_AREA_NONE;
   apu_tri_linear(0);
   MusicData = 0;
   MusicOffset_Square2 = 0;
@@ -576,7 +581,7 @@ void AlternateSoundEngine(void) {
   apu_snd_chn(0xf);
   Square2SfxHandler();
 
-  if (AreaMusicQueue != 0 || AltMusicBuffer != 0) {
+  if (AreaMusicQueue != MUSIC_AREA_NONE || AltMusicBuffer != MUSIC_AREA_NONE) {
     const bool play_music = load_next_music_or_end();
 
     if (play_music) {
@@ -590,6 +595,6 @@ void AlternateSoundEngine(void) {
     }
   }
 
-  AreaMusicQueue = 0;
-  Square2SoundQueue = 0;
+  AreaMusicQueue = MUSIC_AREA_NONE;
+  Square2SoundQueue = SOUND_SQ2_NONE;
 }

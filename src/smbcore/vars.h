@@ -292,19 +292,19 @@ struct SMB_vars {
   u8 rEF;
 
   u8 NoteLenLookupTblOfs;
-  u8 Square1SoundBuffer;
-  u8 Square2SoundBuffer;
-  u8 NoiseSoundBuffer;
-  u8 AreaMusicBuffer;
+  enum SMB_sound_sq1 Square1SoundBuffer;
+  enum SMB_sound_sq2 Square2SoundBuffer;
+  enum SMB_sound_noise NoiseSoundBuffer;
+  enum SMB_musicarea AreaMusicBuffer;
   u8 MusicOffset_Square2;
   u8 MusicOffset_Square1;
   u8 MusicOffset_Triangle;
   u8 PauseSoundQueue;
-  u8 AreaMusicQueue;
-  u8 EventMusicQueue;
-  u8 NoiseSoundQueue;
-  u8 Square2SoundQueue;
-  u8 Square1SoundQueue;
+  enum SMB_musicarea AreaMusicQueue;
+  enum SMB_musicevent EventMusicQueue;
+  enum SMB_sound_noise NoiseSoundQueue;
+  enum SMB_sound_sq2 Square2SoundQueue;
+  enum SMB_sound_sq1 Square1SoundQueue;
   u8 VerticalFlipFlag;
   u16 FlagpoleFNum_Y_f;
   u8 FlagpoleScore;
@@ -402,7 +402,7 @@ struct SMB_vars {
   u8 PlayerEntranceCtrl;
   u8 FireballThrowingTimer;
   bool DeathMusicLoaded;
-  u8 FlagpoleSoundQueue;
+  enum SMB_sound_sq1 FlagpoleSoundQueue;
   u8 GameTimerSetting;
   bool DisableCollisionDet;
   u8 DemoAction;
@@ -504,7 +504,7 @@ struct SMB_vars {
   u8 PseudoRandomBitReg[7];
 
   u8 MusicOffset_Noise;
-  u8 EventMusicBuffer;
+  enum SMB_musicevent EventMusicBuffer;
   u8 PauseSoundBuffer;
   u8 Squ2_NoteLenBuffer;
   u8 Squ2_NoteLenCounter;
@@ -521,7 +521,7 @@ struct SMB_vars {
   u8 DAC_Counter;
   u8 NoiseDataLoopbackOfs;
   u8 NoteLengthTblAdder;
-  u8 AreaMusicBuffer_Alt;
+  enum SMB_musicarea AreaMusicBuffer_Alt;
   bool PauseModeFlag;            // If the music is paused
   u8 GroundMusicHeaderOfs;
   bool AltRegContentFlag;        // this behaves like a boolean. the original sets to 0 and 0x94
@@ -611,7 +611,7 @@ struct SMB_vars {
   u8 FDSSND_VolumeEnvOffset;
   u8 FDSSND_SweepModTimer;
   u8 FDSSND_SweepModOffset;
-  u8 AltMusicBuffer;
+  enum SMB_musicarea AltMusicBuffer;
   u8 PatternNumber;
   u8 MusicOffset_FDSSND;
 

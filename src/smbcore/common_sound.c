@@ -1,3 +1,4 @@
+#include "consts.h"
 #include "ctx.h"
 #include "sound.h"
 #include "interface.h"
@@ -24,13 +25,13 @@ static void PlayNoiseSfx(u8 vol, u8 noise_period);
 static void NoiseSfxHandler(void);
 
 static bool MusicHandler(void);
-static void LoadEventMusic(u8 param_1);
-static void HandleAreaMusicLoopB(u8 param_1);
+static void LoadEventMusic(const enum SMB_musicevent music);
+static void HandleAreaMusicLoopB(const enum SMB_musicarea music);
 static void FindEventMusicHeader(u8 param_1,u8 param_2);
 static void LoadHeader(u8 param_1);
 static struct_ay AlternateLengthHandler(u8 param_1);
 static struct_ay ProcessLengthData(u8 param_1);
-static struct_axy LoadControlRegs(void);
+static u8 get_eventmusic_envelope_length(void);
 static u8 LoadEnvelopeData(u8 param_1);
 
 
@@ -44,7 +45,7 @@ static inline void sq1_dec_len(void) {
 
 static inline void sq2_stop(void) {
   // Inlined: EmptySfx2Buffer
-  Square2SoundBuffer = 0;
+  Square2SoundBuffer = SOUND_SQ2_NONE;
   StopSquare2Sfx();
 }
 
@@ -66,7 +67,7 @@ static inline void noise_dec_len(void) {
     apu_tri_linear(0);
 #endif
 
-    NoiseSoundBuffer = 0;
+    NoiseSoundBuffer = SOUND_NOISE_NONE;
   }
 }
 
@@ -472,10 +473,10 @@ MAYBE_UNUSED static inline void sound_noise_skid(const bool started) {
 void Square1SfxHandler(void) {
   // The original game modified (bit-shifted) Square1SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
-  const u8 ssq = Square1SoundQueue;
-  const u8 ssb = Square1SoundBuffer;
+  const enum SMB_sound_sq1 ssq = Square1SoundQueue;
+  const enum SMB_sound_sq1 ssb = Square1SoundBuffer;
 
-  if (ssq != 0) {
+  if (ssq != SOUND_SQ1_NONE) {
     Square1SoundBuffer = ssq;
   }
 
@@ -505,12 +506,12 @@ void Square1SfxHandler(void) {
 void Square2SfxHandler(void) {
   // The original game modified (bit-shifted) Square2SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
-  const u8 ssq = Square2SoundQueue;
-  const u8 ssb = Square2SoundBuffer;
+  const enum SMB_sound_sq2 ssq = Square2SoundQueue;
+  const enum SMB_sound_sq2 ssb = Square2SoundBuffer;
 
   CONTINUE_SOUND(ssb, SOUND_SQ2_1UP, sound_sq2_1up);
 
-  if (ssq != 0) {
+  if (ssq != SOUND_SQ2_NONE) {
     Square2SoundBuffer = ssq;
   }
 
@@ -540,15 +541,14 @@ void Square2SfxHandler(void) {
 void NoiseSfxHandler(void) {
   // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
-  const u8 nsq = NoiseSoundQueue;
-  const u8 nsb = NoiseSoundBuffer;
+  const enum SMB_sound_noise nsq = NoiseSoundQueue;
+  const enum SMB_sound_noise nsb = NoiseSoundBuffer;
 
 #ifdef SMB1_MODE
-  // We don't expect other bits to be set
-  expect_weak((nsq & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
-  expect_weak((nsb & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect(sound_noise_is_valid_smb1(nsq));
+  expect(sound_noise_is_valid_smb1(nsb));
 
-  if (nsq != 0) {
+  if (nsq != SOUND_NOISE_NONE) {
     NoiseSoundBuffer = nsq;
   }
 
@@ -561,9 +561,8 @@ void NoiseSfxHandler(void) {
 #ifdef SMB2J_MODE
   // SMB2J's noise sound priority is a bit screwier for some reason
 
-  // We don't expect other bits to be set
-  expect_weak((nsq & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
-  expect_weak((nsb & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect(sound_noise_is_valid_smb2j(nsq));
+  expect(sound_noise_is_valid_smb2j(nsb));
 
   CONTINUE_SOUND(nsb, SOUND_NOISE_SKID, sound_noise_skid);
 
@@ -603,7 +602,7 @@ void NoiseSfxHandler(void) {
 // SM2MAIN:d477
 // Signature: [] -> []
 void StopSquare1Sfx(void) {
-  Square1SoundBuffer = 0;
+  Square1SoundBuffer = SOUND_SQ1_NONE;
   apu_snd_chn(0xe);
   apu_snd_chn(0xf);
 }
@@ -634,21 +633,21 @@ bool MusicHandler(void) {
   // Original signature: [] -> []
 
   if (EventMusicQueue != MUSIC_EVENT_NONE) {
-    const u8 emq = EventMusicQueue;
+    const enum SMB_musicevent emq = EventMusicQueue;
     LoadEventMusic(emq);
     FindEventMusicHeader(emq, 0);
     return true;
   }
   if (AreaMusicQueue != MUSIC_AREA_NONE) {
     // Inlined: LoadAreaMusic
-    if (AreaMusicQueue == 4) {
+    if (AreaMusicQueue == MUSIC_AREA_UNDERGROUND) {
       StopSquare1Sfx();
     }
     GroundMusicHeaderOfs = 0x10;
     HandleAreaMusicLoopB(AreaMusicQueue);
     return true;
   }
-  if (EventMusicBuffer != 0 || AreaMusicBuffer != 0) {
+  if (EventMusicBuffer != MUSIC_EVENT_NONE || AreaMusicBuffer != MUSIC_AREA_NONE) {
     return true;
   }
 
@@ -661,17 +660,17 @@ bool MusicHandler(void) {
 // SMB:f6a4
 // SM2MAIN:d6e0
 // Signature: [A] -> []
-void LoadEventMusic(const u8 param_1) {
-  EventMusicBuffer = param_1;
-  if (param_1 == 1) {
+void LoadEventMusic(const enum SMB_musicevent music) {
+  EventMusicBuffer = music;
+  if (music == MUSIC_EVENT_DEATH) {
     StopSquare1Sfx();
     StopSquare2Sfx();
   }
   AreaMusicBuffer_Alt = AreaMusicBuffer;
   NoteLengthTblAdder = 0;
-  AreaMusicBuffer = 0;
+  AreaMusicBuffer = MUSIC_AREA_NONE;
 
-  if (param_1 == MUSIC_EVENT_TIMERUNNINGOUT) {
+  if (music == MUSIC_EVENT_TIMERUNNINGOUT) {
     // Make the music play faster!
     NoteLengthTblAdder = 8;
   }
@@ -682,13 +681,13 @@ void LoadEventMusic(const u8 param_1) {
 // SMB:f6d4
 // SM2MAIN:d710
 // Signature: [A] -> []
-void HandleAreaMusicLoopB(const u8 param_1) {
-  EventMusicBuffer = 0;
-  AreaMusicBuffer = param_1;
-  if (param_1 != 1) {
+void HandleAreaMusicLoopB(const enum SMB_musicarea music) {
+  EventMusicBuffer = MUSIC_EVENT_NONE;
+  AreaMusicBuffer = music;
+  if (music != MUSIC_AREA_GROUND) {
     // Inlined: FindAreaMusicHeader
     MusicOffset_Square2 = 8;
-    FindEventMusicHeader(param_1, 8);
+    FindEventMusicHeader(music, 8);
     return;
   }
   GroundMusicHeaderOfs += 1;
@@ -700,8 +699,8 @@ void HandleAreaMusicLoopB(const u8 param_1) {
   // The below code is inlined from a branch equivalent to calling:
   // HandleAreaMusicLoopB(1);
 
-  EventMusicBuffer = 0;
-  AreaMusicBuffer = 1;
+  EventMusicBuffer = MUSIC_EVENT_NONE;
+  AreaMusicBuffer = MUSIC_AREA_GROUND;
   GroundMusicHeaderOfs = 0x12;
   LoadHeader(GroundMusicHeaderOfs);
 
@@ -755,30 +754,30 @@ void LoadHeader(const u8 param_1) {
 }
 
 static bool EndOfMusicData(void) {
-  u8 bVar1 = EventMusicBuffer;
+  expect(musicevent_is_valid(EventMusicBuffer));
 
-  if (EventMusicBuffer == 0x40) {
-    bVar1 = AreaMusicBuffer_Alt;
-    if (AreaMusicBuffer_Alt != 0) {
-      HandleAreaMusicLoopB(bVar1);
+  if (EventMusicBuffer == MUSIC_EVENT_TIMERUNNINGOUT) {
+    const enum SMB_musicarea music = AreaMusicBuffer_Alt;
+    if (music != MUSIC_AREA_NONE) {
+      HandleAreaMusicLoopB(music);
       return true;
     }
-  }
-
-  if ((bVar1 & 4) != 0) {
-    LoadEventMusic(bVar1 & 4);
-    FindEventMusicHeader(bVar1 & 4, 0);
+  } else if (EventMusicBuffer == MUSIC_EVENT_PRINCESS) {
+    LoadEventMusic(MUSIC_EVENT_PRINCESS);
+    FindEventMusicHeader(MUSIC_EVENT_PRINCESS, 0);
     return true;
   }
 
-  bVar1 = AreaMusicBuffer & 0x5f;
+  expect(musicarea_is_valid(AreaMusicBuffer));
 
-  if (bVar1 != 0) {
-    HandleAreaMusicLoopB(bVar1);
+  const enum SMB_musicarea music = AreaMusicBuffer;
+
+  if (music != MUSIC_AREA_NONE && music != MUSIC_AREA_SILENCE && music != MUSIC_AREA_PIPEINTRO) {
+    HandleAreaMusicLoopB(music);
     return true;
   } else {
-    AreaMusicBuffer = 0;
-    EventMusicBuffer = 0;
+    AreaMusicBuffer = MUSIC_AREA_NONE;
+    EventMusicBuffer = MUSIC_EVENT_NONE;
     apu_tri_linear(0);
     apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(0));
@@ -805,14 +804,13 @@ void HandleSquare2Music(void) {
       Squ2_NoteLenBuffer = sVar4.a;
       data = MusicData[MusicOffset_Square2++];
     }
-    if (Square2SoundBuffer == 0) {
+    if (Square2SoundBuffer == SOUND_SQ2_NONE) {
       // Note: the original checked if the low byte of the note period is 0.
       // This is the same as checking for a specific note.
       if (data != NOTE_none) {
         sq2_playnote(data);
-        const struct_axy sVar6 = LoadControlRegs();
-        Squ2_EnvelopeDataCtrl = sVar6.a;
-        sq2_set_vol_sweep(sVar6.x, sVar6.y);
+        Squ2_EnvelopeDataCtrl = get_eventmusic_envelope_length();
+        sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
       } else {
         Squ2_EnvelopeDataCtrl = 0;
         sq2_set_vol_sweep(PULSEWIDTH0 | PULSEENV(4), SWEEP_DISABLE_QUIRK);
@@ -821,7 +819,11 @@ void HandleSquare2Music(void) {
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
 
-  if ((Square2SoundBuffer == 0) && ((EventMusicBuffer & 0x91) == 0)) {
+  const enum SMB_musicevent music = EventMusicBuffer;
+
+  expect(musicevent_is_valid(music));
+
+  if (Square2SoundBuffer == SOUND_SQ2_NONE && music != MUSIC_EVENT_STOP && music != MUSIC_EVENT_DEATH) {
     apu_sq2_vol(LoadEnvelopeData(Squ2_EnvelopeDataCtrl));
     apu_sq2_sweep(SWEEP_DISABLE);
     if (Squ2_EnvelopeDataCtrl != 0) {
@@ -857,7 +859,7 @@ void HandleSquare1Music(void) {
     const struct_ay sVar6 = AlternateLengthHandler(data);
     Squ1_NoteLenCounter = sVar6.a;
 
-    if (Square1SoundBuffer != 0) {
+    if (Square1SoundBuffer != SOUND_SQ1_NONE) {
       return;
     }
 
@@ -865,20 +867,21 @@ void HandleSquare1Music(void) {
     // This is the same as checking for a specific note.
     if ((data & 0x3e) != NOTE_none) {
       sq1_playnote(data & 0x3e);
-      const struct_axy sVar7 = LoadControlRegs();
-      Squ1_EnvelopeDataCtrl = sVar7.a;
-      sq1_set_vol_sweep(sVar7.x, sVar7.y);
+      Squ1_EnvelopeDataCtrl = get_eventmusic_envelope_length();
+      sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
       Squ1_EnvelopeDataCtrl = 0;
       sq1_set_vol_sweep(PULSEWIDTH0 | PULSEENV(0), SWEEP_DISABLE_QUIRK);
     }
   }
 
-  if (Square1SoundBuffer != 0) {
+  if (Square1SoundBuffer != SOUND_SQ1_NONE) {
     return;
   }
 
-  if ((EventMusicBuffer & 0x91) == 0) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+
+  if (EventMusicBuffer != MUSIC_EVENT_STOP && EventMusicBuffer != MUSIC_EVENT_DEATH) {
     apu_sq1_vol(LoadEnvelopeData(Squ1_EnvelopeDataCtrl));
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
@@ -921,10 +924,20 @@ void HandleTriangleMusic(void) {
 
   tri_playnote(bVar2);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
-  if (((EventMusicBuffer & 0x6e) != 0) || ((AreaMusicBuffer & 10) != 0)) {
+
+  expect(musicevent_is_valid(EventMusicBuffer));
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  const enum SMB_musicevent em = EventMusicBuffer;
+  const enum SMB_musicarea am = AreaMusicBuffer;
+
+  const bool cond1 = em == MUSIC_EVENT_STOP || em == MUSIC_EVENT_DEATH || em == MUSIC_EVENT_NONE;
+  const bool cond2 = am == MUSIC_AREA_CASTLE || am == MUSIC_AREA_WATER;
+
+  if (!cond1 || cond2) {
     if (Tri_NoteLenBuffer >= 0x12){
       apu_tri_linear(0xff);
-    } else if ((EventMusicBuffer & 8) == 0) {
+    } else if (EventMusicBuffer != MUSIC_EVENT_BOWSERVICTORY) {
       apu_tri_linear(0x1f);
     } else {
       apu_tri_linear(0x0f);
@@ -936,7 +949,15 @@ void HandleTriangleMusic(void) {
 // SM2MAIN:d8a9
 // Signature: [] -> []
 void HandleNoiseMusic(void) {
-  if ((AreaMusicBuffer & 0xf3) == 0) {
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (AreaMusicBuffer == MUSIC_AREA_CASTLE) {
+    return;
+  }
+  if (AreaMusicBuffer == MUSIC_AREA_UNDERGROUND) {
+    return;
+  }
+  if (AreaMusicBuffer == MUSIC_AREA_NONE) {
     return;
   }
 
@@ -1023,24 +1044,26 @@ struct_ay ProcessLengthData(const u8 param_1) {
 
 // SMB:f8d8
 // SM2MAIN:d914
-// Signature: [] -> [A, X, Y]
-struct_axy LoadControlRegs(void) {
-  u8 a;
+static u8 get_eventmusic_envelope_length(void) {
+  // Based on LoadControlRegs
 
-  if ((EventMusicBuffer & 8) != 0) {
-    a = EndOfCastleMusicEnvData_IntendedLength;
-  } else if ((AreaMusicBuffer & 0x7d) != 0) {
-    a = AreaMusicEnvData_IntendedLength;
-  } else {
-    a = WaterEventMusicEnvData_IntendedLength;
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (EventMusicBuffer == MUSIC_EVENT_BOWSERVICTORY) {
+    return EndOfCastleMusicEnvData_IntendedLength;
   }
 
-  struct_axy ret;
-  ret.a = a;
-  ret.x = 0x82;
-  ret.y = 0x7f;
+  switch (AreaMusicBuffer) {
+  case MUSIC_AREA_NONE:
+  case MUSIC_AREA_SILENCE:
+  case MUSIC_AREA_WATER:
+    return WaterEventMusicEnvData_IntendedLength;
 
-  return ret;
+  default:
+    return AreaMusicEnvData_IntendedLength;
+  }
+
+  // Note: the original LoadControlRegs sets X and Y. This is moved to the caller.
 }
 
 // SMB:f8f4
@@ -1049,7 +1072,7 @@ struct_axy LoadControlRegs(void) {
 u8 LoadEnvelopeData(u8 idx) {
   // NES note: The array index regularly goes beyond what's likely their intended bounds.
   // Usually one item beyond.
-  // When a square note starts, the envelope index is initialized by LoadControlRegs, which sets it to the array's length.
+  // When a square note starts, the envelope index is initialized by get_eventmusic_envelope_length, which sets it to the array's length.
   // This cases an off-by-1 bug, where the first envelope value played is from the adjacent array.
   //
   // Attempting to "fix" it by capping the index changes the sound, so we're keeping the oversight in.
@@ -1066,18 +1089,24 @@ u8 LoadEnvelopeData(u8 idx) {
 #  define CAP_IDX_TO(N)
 #endif
 
-  if ((EventMusicBuffer & 8) != 0) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (EventMusicBuffer == MUSIC_EVENT_BOWSERVICTORY) {
     CAP_IDX_TO(EndOfCastleMusicEnvData_IntendedLength);
-
     return EndOfCastleMusicEnvData[idx];
-  } else if ((AreaMusicBuffer & 0x7d) != 0) {
-    CAP_IDX_TO(AreaMusicEnvData_IntendedLength);
+  }
 
-    return AreaMusicEnvData[idx];
-  } else {
+  switch (AreaMusicBuffer) {
+  case MUSIC_AREA_NONE:
+  case MUSIC_AREA_SILENCE:
+  case MUSIC_AREA_WATER:
     CAP_IDX_TO(WaterEventMusicEnvData_IntendedLength);
-
     return WaterEventMusEnvData[idx];
+
+  default:
+    CAP_IDX_TO(AreaMusicEnvData_IntendedLength);
+    return AreaMusicEnvData[idx];
   }
 
 #undef CAP_IDX_TO
@@ -1124,9 +1153,9 @@ static bool handle_pause(void) {
       // This port tests with non-zero.
       PauseModeFlag = true;
 
-      Square1SoundBuffer = 0;
-      Square2SoundBuffer = 0;
-      NoiseSoundBuffer = 0;
+      Square1SoundBuffer = SOUND_SQ1_NONE;
+      Square2SoundBuffer = SOUND_SQ2_NONE;
+      NoiseSoundBuffer = SOUND_NOISE_NONE;
       apu_snd_chn(0);
       apu_snd_chn(0xf);
 
@@ -1215,13 +1244,28 @@ void SoundEngine(void) {
   NoiseSoundQueue = SOUND_NOISE_NONE;
   PauseSoundQueue = 0;
 
-  const u8 prev_counter = DAC_Counter;
+  // Ramp up the DMC from 0x00 to 0x30 when playing ground or water music,
+  // then back down from 0x30 to 0x00 otherwise.
+  //
+  // This effectively makes the triangle and noise channels quieter:
+  // https://www.nesdev.org/wiki/APU_Mixer
+  //
+  // There's a formula for the mixer that explains this in technical detail:
+  // https://www.slack.net/~ant/nes-emu/apu_ref.txt
 
-  if ((AreaMusicBuffer & 3) != 0 && DAC_Counter < 0x30) {
-    DAC_Counter += 1;
-  } else if ((AreaMusicBuffer & 3) == 0 && DAC_Counter > 0) {
-    DAC_Counter -= 1;
+  apu_dmc_raw(DAC_Counter);
+
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  const bool ground_or_water_music = AreaMusicBuffer == MUSIC_AREA_GROUND || AreaMusicBuffer == MUSIC_AREA_WATER;
+
+  if (ground_or_water_music) {
+    if (DAC_Counter < 0x30) {
+      DAC_Counter += 1;
+    }
+  } else {
+    if (DAC_Counter > 0) {
+      DAC_Counter -= 1;
+    }
   }
-
-  apu_dmc_raw(prev_counter);
 }

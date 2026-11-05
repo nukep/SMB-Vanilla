@@ -263,4 +263,22 @@ static inline u8 find_first_bit_position(u8 bits) {
 #endif
 }
 
+static inline u8 count_bits(u8 bits) {
+#if defined(__has_builtin) && __has_builtin(__builtin_popcount)
+  return __builtin_popcount(bits);
+#else
+  // C impl
+
+  u8 count = 0;
+
+  for (int i = 0; i < 8; i++) {
+    if (bits & (1 << i)) {
+      count += 1;
+    }
+  }
+
+  return count;
+#endif
+}
+
 #endif
