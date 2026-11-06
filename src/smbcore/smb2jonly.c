@@ -1069,8 +1069,8 @@ void ScreenSubsForFinalRoom(void) {
 
     TESTRUNNER_TAINTSMB2JMEMORY();
 
-    // TODO: replace with named constant once fds sound engine code is implemented
-    AreaMusicQueue = 1;
+    AreaMusicQueue = MUSIC_AREA_SMB2JENDING;
+
     Left_Right_Buttons = BUTTON_NONE;
     NameTableSelect = 0;
     IRQUpdateFlag = 0;
@@ -1222,7 +1222,7 @@ void EraseLivesLines(void) {
 void RunMushroomRetainers(void) {
   MushroomRetainersForW8();
 
-  if (AltMusicBuffer) {
+  if (AltMusicBuffer != MUSIC_AREA_NONE) {
     return;
   }
 

@@ -1,13 +1,11 @@
 #include "ctx.h"
+#include "sound.h"
 #include "interface.h"
 #include "vars_redefs.h"
 
 #undef MusicLengthLookupTbl
-#undef MusicHeaderData
 
 #define MusicLengthLookupTbl AltSound_MusicLengthLookupTbl
-#define MusicHeaderData AltSound_MusicHeaderData
-#define MusicHeaderOffsetData AltSound_MusicHeaderOffsetData
 
 
 #undef MusicData
@@ -43,281 +41,196 @@
 #define Tri_NoteLenCounter               Tri_NoteLenCounter_smb2jalt
 
 
-#define PULSEWIDTH0 0x00
-#define PULSEWIDTH1 0x40
-#define PULSEWIDTH2 0x80
-#define PULSEWIDTH3 0xC0
-#define PULSE_LENGTH_COUNTER_HALT 0x20
-
-// Volume is between 0 and 15 inclusive. Lower is quieter.
-#define PULSEVOL(v) (0x10 | ((v) & 0xf))
-
-// Envelope is between 0 and 15 inclusive. Lower is shorter.
-#define PULSEENV(v) (0x00 | ((v) & 0xf))
-
-#define NOISE_LENGTH_COUNTER_HALT 0x20
-
-// Volume is between 0 and 15 inclusive. Lower is quieter.
-#define NOISEVOL(v) (0x10 | ((v) & 0xf))
-
-// Envelope is between 0 and 15 inclusive. Lower is shorter.
-#define NOISEENV(v) (0x00 | ((v) & 0xf))
-
-#define SWEEP_DISABLE 0x7f
-
-// Sweep up by decrementing the period value, resulting in higher frequencies over time.
-// clockdiv and bitshiftcount are between 0 and 7 inclusive.
-#define SWEEP_UP(clockdiv, bitshiftcount)   (0x80 | ((clockdiv & 7) << 4) | 0x08 | ((bitshiftcount) & 7))
-
-// Sweep down by incrementing the period value, resulting in lower frequencies over time.
-// clockdiv and bitshiftcount are between 0 and 7 inclusive.
-#define SWEEP_DOWN(clockdiv, bitshiftcount) (0x80 | ((clockdiv & 7) << 4) | 0x00 | ((bitshiftcount) & 7))
-
-static void NextPattern(void);
 static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
 static void HandleFDSMusic(void);
 static void HandleNoiseMusic(void);
 
-#define NUM_FREQ_REG_LOOKUP 51
+static bool NextPattern(void);
+static struct_ay LengthDecoder(const u8 param_1);
+static struct_ay ProcessLengthData(const u8 param_1);
+static void ProcessWaveformData(const u8 r01);
 
-// Ranges from G_2 to G_7
+#define NUM_FDS_FREQ_LOOKUP 30
+
+// Ranges from C#3 to C#6
 //
 // Missing notes:
-// G#2, A_2, A#2, B_2
-// C#3
-// F#6, A_6, B_6
-// C#7, D#7, F_7, F#7
+// D#3, E_3, F#3, G_3, G#3, A_3
+// C#4
+// B_5
 enum {
-  NOTE_Gs5_variant = 0x00, // G#5  -30 cents NTSC,  F#5  +43 cents PAL
-  NOTE_D_7 = 0x02,    // D_7   -14 cents NTSC    +9 cents PAL
-  NOTE_none = 0x04,
-
-  NOTE_E_3 = 0x06,    // E_3    -1 cents NTSC   +10 cents PAL
-  NOTE_F_3 = 0x08,    // F_3    -1 cents NTSC    +9 cents PAL
-  NOTE_Fs3 = 0x0a,    // F#3    -1 cents NTSC    +8 cents PAL
-  NOTE_G_3 = 0x0c,    // G_3    -1 cents NTSC   +10 cents PAL
-  NOTE_Gs3 = 0x0e,    // G#3    -1 cents NTSC    +8 cents PAL
-  NOTE_As3 = 0x10,    // A#3    +0 cents NTSC   +11 cents PAL
-  NOTE_B_3 = 0x12,    // B_3    +0 cents NTSC   +12 cents PAL
-  NOTE_C_4 = 0x14,    // C_4    -2 cents NTSC   +10 cents PAL
-  NOTE_Cs4 = 0x16,    // C#4    -2 cents NTSC    +9 cents PAL
-  NOTE_D_4 = 0x18,    // D_4    +0 cents NTSC    +9 cents PAL
-  NOTE_Ds4 = 0x1a,    // D#4    -2 cents NTSC   +10 cents PAL
-  NOTE_E_4 = 0x1c,    // E_4    -3 cents NTSC    +7 cents PAL
-  NOTE_F_4 = 0x1e,    // F_4    -4 cents NTSC    +9 cents PAL
-  NOTE_Fs4 = 0x20,    // F#4    -4 cents NTSC    +5 cents PAL
-  NOTE_G_4 = 0x22,    // G_4    -4 cents NTSC    +7 cents PAL
-  NOTE_Gs4 = 0x24,    // G#4    -4 cents NTSC    +8 cents PAL
-  NOTE_A_4 = 0x26,    // A_4    -5 cents NTSC    +9 cents PAL
-  NOTE_As4 = 0x28,    // A#4    +0 cents NTSC    +7 cents PAL
-  NOTE_B_4 = 0x2a,    // B_4    -4 cents NTSC    +3 cents PAL
-  NOTE_C_5 = 0x2c,    // C_5    -2 cents NTSC    +5 cents PAL
-  NOTE_Cs5 = 0x2e,    // C#5    -2 cents NTSC    +4 cents PAL
-  NOTE_D_5 = 0x30,    // D_5    -5 cents NTSC    +9 cents PAL
-  NOTE_Ds5 = 0x32,    // D#5    -2 cents NTSC   +10 cents PAL
-  NOTE_E_5 = 0x34,    // E_5    -3 cents NTSC    +7 cents PAL
-  NOTE_F_5 = 0x36,    // F_5    -9 cents NTSC    -3 cents PAL
-  NOTE_Fs5 = 0x38,    // F#5   -10 cents NTSC    +5 cents PAL
-  NOTE_G_5 = 0x3a,    // G_5    -4 cents NTSC    +7 cents PAL
-  NOTE_Gs5 = 0x3c,    // G#5    -4 cents NTSC    +1 cents PAL
-  NOTE_As5 = 0x3e,    // A#5    +0 cents NTSC    +7 cents PAL
-  NOTE_A_5 = 0x40,    // A_5    +2 cents NTSC   +16 cents PAL
-  NOTE_B_5 = 0x42,    // B_5   -11 cents NTSC    +3 cents PAL
-  NOTE_E_6 = 0x44,    // E_6    -3 cents NTSC    -4 cents PAL
-  NOTE_Cs6 = 0x46,    // C#6    -2 cents NTSC   +13 cents PAL
-  NOTE_D_6 = 0x48,    // D_6   -14 cents NTSC   -10 cents PAL
-  NOTE_Ds6 = 0x4a,    // D#6    -2 cents NTSC   +10 cents PAL
-  NOTE_F_6 = 0x4c,    // F_6   -20 cents NTSC   -14 cents PAL
-  NOTE_G_6 = 0x4e,    // G_6   -16 cents NTSC   -19 cents PAL
-  NOTE_Gs6 = 0x50,    // G#6   -17 cents NTSC   -12 cents PAL
-  NOTE_As6 = 0x52,    // A#6    +0 cents NTSC   +23 cents PAL
-  NOTE_C_7 = 0x54,    // C_7   -18 cents NTSC   -12 cents PAL
-  NOTE_E_7 = 0x56,    // E_7   -24 cents NTSC   -26 cents PAL
-  NOTE_G_7 = 0x58,    // G_7   -16 cents NTSC    +7 cents PAL
-  NOTE_G_2 = 0x5a,    // G_2    -1 cents NTSC   +10 cents PAL
-  NOTE_C_3 = 0x5c,    // C_3    -2 cents NTSC   +10 cents PAL
-  NOTE_D_3 = 0x5e,    // D_3    +0 cents NTSC   +12 cents PAL
-  NOTE_Ds3 = 0x60,    // D#3    -2 cents NTSC    +8 cents PAL
-  NOTE_A_3 = 0x62,    // A_3    -2 cents NTSC    +9 cents PAL
-  NOTE_C_6 = 0x64,    // C_6    -2 cents NTSC    +5 cents PAL
+  FDSNOTE_Cs3 = 0x00,    // C#3
+  FDSNOTE_D_3 = 0x02,    // D_3
+  FDSNOTE_F_3 = 0x04,    // F_3
+  FDSNOTE_As3 = 0x06,    // A#3
+  FDSNOTE_B_3 = 0x08,    // B_3
+  FDSNOTE_C_4 = 0x0A,    // C_4
+  FDSNOTE_D_4 = 0x0C,    // D_4
+  FDSNOTE_Ds4 = 0x0E,    // D#4
+  FDSNOTE_E_4 = 0x10,    // E_4
+  FDSNOTE_F_4 = 0x12,    // F_4
+  FDSNOTE_Fs4 = 0x14,    // F#4
+  FDSNOTE_G_4 = 0x16,    // G_4
+  FDSNOTE_Gs4 = 0x18,    // G#4
+  FDSNOTE_A_4 = 0x1A,    // A_4
+  FDSNOTE_As4 = 0x1C,    // A#4
+  FDSNOTE_B_4 = 0x1E,    // B_4
+  FDSNOTE_C_5 = 0x20,    // C_5
+  FDSNOTE_Cs5 = 0x22,    // C#5
+  FDSNOTE_D_5 = 0x24,    // D_5
+  FDSNOTE_Ds5 = 0x26,    // D#5
+  FDSNOTE_E_5 = 0x28,    // E_5
+  FDSNOTE_F_5 = 0x2A,    // F_5
+  FDSNOTE_Fs5 = 0x2C,    // F#5
+  FDSNOTE_G_5 = 0x2E,    // G_5
+  FDSNOTE_Gs5 = 0x30,    // G#5
+  FDSNOTE_A_5 = 0x32,    // A_5
+  FDSNOTE_As5 = 0x34,    // A#5
+  FDSNOTE_C_6 = 0x36,    // C_6
+  FDSNOTE_Cs6 = 0x38,    // C#6
+  FDSNOTE_none = 0x3A,
 };
 
-// From: FreqRegLookupTbl
-static const u16 FREQ_REG_LOOKUP_NTSC[NUM_FREQ_REG_LOOKUP] = {
-  0x0088, 0x002f, 0x0000,
-  0x02a6, 0x0280, 0x025c, 0x023a,
-  0x021a, 0x01df, 0x01c4, 0x01ab,
-  0x0193, 0x017c, 0x0167, 0x0153,
-  0x0140, 0x012e, 0x011d, 0x010d,
-  0x00fe, 0x00ef, 0x00e2, 0x00d5,
-  0x00c9, 0x00be, 0x00b3, 0x00a9,
-  0x00a0, 0x0097, 0x008e, 0x0086,
-  0x0077, 0x007e, 0x0071, 0x0054,
-  0x0064, 0x005f, 0x0059, 0x0050,
-  0x0047, 0x0043, 0x003b, 0x0035,
-  0x002a, 0x0023, 0x0475, 0x0357,
-  0x02f9, 0x02cf, 0x01fc, 0x006a,
+// From FDSFreqLookupTbl
+static const u16 FDS_FREQ_LOOKUP[NUM_FDS_FREQ_LOOKUP] = {
+    0x0144, 0x0158, 0x0199, 0x0222,
+    0x0242, 0x0265, 0x02b0, 0x02d9,
+    0x0304, 0x0332, 0x0363, 0x0396,
+    0x03cd, 0x0407, 0x0444, 0x0485,
+    0x04ca, 0x0513, 0x0560, 0x05b2,
+    0x0608, 0x0664, 0x06c6, 0x072d,
+    0x079a, 0x080e, 0x0888, 0x0995,
+    0x0a26, 0x0000
 };
 
-
-// SMB:f38d
-// SM2MAIN:d35d
-// Signature: [A, X] -> [A]
-u8 Dump_Freq_Regs(const u8 note, const u8 channel) {
-  // channel is always 0, 4, or 8
-
-  // apu_sq1_lo, apu_sq1_hi
-  // apu_sq2_lo, apu_sq2_hi
-  // apu_tri_lo, apu_tri_hi
+static inline u16 fds_note_to_freq(const u8 fds_note) {
+  // Based on SetFreq_FDS
 
   // These checks weren't in the original, but adding them for safety
-  expect_weak((note % 2) == 0);
-  if ((note % 2) != 0) {
+  expect_weak((fds_note % 2) == 0);
+  if ((fds_note % 2) != 0) {
     return 0;
   }
-  if (note >= NUM_FREQ_REG_LOOKUP*2 - 1) {
+  if (fds_note >= NUM_FDS_FREQ_LOOKUP*2 - 1) {
     return 0;
   }
+  const u8 offset = fds_note / 2;
 
-  const u8 offset = note / 2;
+  return FDS_FREQ_LOOKUP[offset];
+}
 
-  // TODO: use PAL if playing PAL version of the game
 
-  if ((FREQ_REG_LOOKUP_NTSC[offset] & 0xff) != 0) {
-    const u8 a = FREQ_REG_LOOKUP_NTSC[offset] & 0xff;
-    const u8 b = (FREQ_REG_LOOKUP_NTSC[offset] >> 8) | 8;
+static bool load_next_music_or_end(void) {
+  // Note: extracted from the original's HandleSquare2Music, and AltMusicHandler
 
-    switch (channel) {
-    case 0: apu_sq1_lo(a); apu_sq1_hi(b); break;
-    case 4: apu_sq2_lo(a); apu_sq2_hi(b); break;
-    case 8: apu_tri_lo(a); apu_tri_hi(b); break;
-    default:
-      break;
+  if (AreaMusicQueue != MUSIC_AREA_NONE) {
+    PatternNumber = 0;
+    AltMusicBuffer = AreaMusicQueue;
+
+    const bool play_music = NextPattern();
+    if (!play_music) {
+      return false;
     }
-    return b;
-  } else {
-    return 0;
   }
+
+  if (Squ2_NoteLenCounter == 1) {
+    while (true) {
+      if (MusicData[MusicOffset_Square2] != 0) {
+        break;
+      }
+
+      Squ2_NoteLenCounter -= 1;
+      MusicOffset_Square2 += 1;
+      // Inlined: EndPattern
+
+      if (AltMusicBuffer != MUSIC_AREA_NONE) {
+        const bool play_music = NextPattern();
+        if (play_music) {
+          // This is always set after calling NextPattern for the true case
+          expect(Squ2_NoteLenCounter == 1);
+          expect(MusicOffset_Square2 == 0);
+          continue;
+        }
+      }
+
+      return false;
+    }
+  }
+
+  return true;
 }
 
-// SMB:f381
-// SM2MAIN:d351
-// Signature: [X, Y] -> []
-void Dump_Squ1_Regs(const u8 volume, const u8 sweep) {
-  apu_sq1_sweep(sweep);
-  apu_sq1_vol(volume);
-}
+static void LoadHeader(const u8 y) {
+  // also known as LoadPatternHeader
+  // Get the offset of the header within the data
 
-// SMB:f38b
-// SM2MAIN:d35b
-// Signature: [A] -> [A]
-u8 SetFreq_Squ1(const u8 note) {
-  return Dump_Freq_Regs(note, 0);
-}
+  const u8 off = MusicHeaderData_smb2jalt[y - 1];
 
-// SMB:f3a9
-// SM2MAIN:d379
-// Signature: [A] -> [A]
-u8 SetFreq_Squ2(const u8 note) {
-  return Dump_Freq_Regs(note, 4);
-}
+  NoteLengthTblAdder = MusicHeaderData_smb2jalt[off];
+  const u8 lo        = MusicHeaderData_smb2jalt[off + 1];
+  const u8 hi        = MusicHeaderData_smb2jalt[off + 2];
+  MusicOffset_Triangle = MusicHeaderData_smb2jalt[off + 3];
+  MusicOffset_Square1  = MusicHeaderData_smb2jalt[off + 4];
+  MusicOffset_Noise    = MusicHeaderData_smb2jalt[off + 5];
 
-// SMB:f3ad
-// SM2MAIN:d37d
-// Signature: [A] -> []
-void SetFreq_Tri(const u8 note) {
-  Dump_Freq_Regs(note, 8);
-}
+  const u16 addr = (hi << 8) | lo;
+  MusicData = rom_ptr(addr);
 
+  MusicOffset_FDSSND = MusicHeaderData_smb2jalt[off + 6];
 
-static struct_ay ProcessLengthData(const u8 param_1) {
-  u8 offset;
+  const u8 waveform_id = MusicHeaderData_smb2jalt[off + 7];
 
-  struct_ay sVar2;
+  ProcessWaveformData(waveform_id);
 
-  offset = (param_1 & 7) + NoteLengthTblAdder;
-
-  sVar2.a = MusicLengthLookupTbl[offset];
-  sVar2.y = offset;
-  return sVar2;
-}
-
-static struct_ay LengthDecoder(const u8 param_1) {
-  // Given the bitfield: abcdefgh
-  // computes the value: 00000hab
-
-  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
-}
-
-static void StopMusic(void) {
-  AltMusicBuffer = 0;
-  apu_tri_linear(0);
-  MusicData = 0;
+  Squ2_NoteLenCounter = 1;
+  Squ1_NoteLenCounter = 1;
+  Tri_NoteLenCounter = 1;
+  Noise_BeatLenCounter = 1;
+  FDSSND_LenCounter = 1;
   MusicOffset_Square2 = 0;
-  MusicOffset_Square1 = 0;
-  MusicOffset_Triangle = 0;
-  MusicOffset_Noise = 0;
-  apu_sq1_vol(0x90);
-  apu_sq2_vol(0x90);
-  fdssnd_volumectrl(0x80);
+  apu_snd_chn(0xb);
+  apu_snd_chn(0xf);
+  NoiseDataLoopbackOfs = MusicOffset_Noise;
 
-  // a = 0x80;
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
 static void HandleSquare2Music(void) {
+  // Note: some of this is moved to load_next_music_or_end()
+
+  // Note: Moved HandleSquare1Music() tail call to caller
+
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
-    if (data == 0) {
-      // Inlined: EndPattern
-      u8 a = AltMusicBuffer;
-      if (a != 0) {
-        NextPattern();
-        return;
-      }
-      StopMusic();
-      return;
-    }
     if (data >= 0x80) {
-      // Squ2LengthHandler
       const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
       data = MusicData[MusicOffset_Square2++];
     }
-    // Sq2NoteHandler
-    if (Square2SoundBuffer == 0) {
-      const u8 sVar5 = SetFreq_Squ2(data);
-
-      if (sVar5 != 0) {
-        // Rest
+    if (Square2SoundBuffer == SOUND_SQ2_NONE) {
+      // Note: the original checked if the low byte of the note period is 0.
+      // This is the same as checking for a specific note.
+      if (data != NOTE_none) {
+        sq2_playnote(data);
         Squ2_EnvelopeDataCtrl = 0x10;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(0x82);
-        apu_sq2_sweep(0x7f);
+        sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
       } else {
-        Squ2_EnvelopeDataCtrl = sVar5;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(PULSEWIDTH0 | PULSEENV(4));
-        apu_sq2_sweep(data);
+        Squ2_EnvelopeDataCtrl = 0;
+        sq2_set_vol_sweep(PULSEWIDTH0 | PULSEENV(4), SWEEP_DISABLE_QUIRK);
       }
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
-  // MiscSqu2MusicTasks
-  if (Square2SoundBuffer == 0) {
-    // NoDecEnv1
+
+  if (Square2SoundBuffer == SOUND_SQ2_NONE) {
     apu_sq2_vol(VictoryMusEnvData[Squ2_EnvelopeDataCtrl]);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
-
-  HandleSquare1Music();
-  HandleTriangleMusic();
-  HandleFDSMusic();
-  HandleNoiseMusic();
 }
 
 void HandleSquare1Music(void) {
@@ -331,30 +244,30 @@ void HandleSquare1Music(void) {
   if (Squ1_NoteLenCounter == 0) {
 
     u8 data = MusicData[MusicOffset_Square1++];
+
     struct_ay sVar6 = LengthDecoder(data);
     Squ1_NoteLenCounter = sVar6.a;
 
-    const u8 sVar5 = SetFreq_Squ1(data & 0x3e);
-    if (sVar5 != 0) {
+    // Note: the original checked if the low byte of the note period is 0.
+    // This is the same as checking for a specific note.
+    if ((data & 0x3e) != NOTE_none) {
+      sq1_playnote(data & 0x3e);
       Squ1_EnvelopeDataCtrl = 0x10;
-      Dump_Squ1_Regs(0x82, 0x7f);
+      sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
-      const u8 y = data & 0x3e;
       Squ1_EnvelopeDataCtrl = 0;
-      Dump_Squ1_Regs(PULSEWIDTH0 | PULSEENV(0), y);
+      sq1_set_vol_sweep(PULSEWIDTH0 | PULSEENV(0), SWEEP_DISABLE_QUIRK);
     }
   }
 
-  // MiscSqu1MusicTasks
+  expect(musicevent_is_valid(EventMusicBuffer));
 
-  if ((EventMusicBuffer & 0x91) == 0) {
-    // NoDecEnv2
+  if (EventMusicBuffer != MUSIC_EVENT_STOP && EventMusicBuffer != MUSIC_EVENT_DEATH) {
     apu_sq1_vol(VictoryMusEnvData[Squ1_EnvelopeDataCtrl]);
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
     }
   }
-  // DeathMAltReg (old)
 
   apu_sq1_sweep(SWEEP_DISABLE);
 }
@@ -386,171 +299,118 @@ void HandleTriangleMusic(void) {
     return;
   }
 
-  // TriNoteHandler
-  SetFreq_Tri(bVar2);
+  tri_playnote(bVar2);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
   if (Tri_NoteLenBuffer >= 0x12){
-    // LongN
     apu_tri_linear(0xff);
   } else {
     apu_tri_linear(0x18);
   }
 }
 
-// Signature: [A] -> [A]
-static u8 SetFreq_FDS(u8 a) {
-  u8 x = 0x80;
-  fdssnd_freqhigh(0x80);
-  u8 y = a;
-  a = FDSFreqLookupTbl[y];
-  fdssnd_freqhigh(a);
-  a = FDSFreqLookupTbl[y+1];
-  fdssnd_freqlow(a);
+// Signature: [A] -> []
+static void fds_playnote(const u8 fds_note) {
+  // Based on SetFreq_FDS
 
-  return a;
+  u16 freq = fds_note_to_freq(fds_note);
+
+  fdssnd_freqhigh(0x80);
+  fdssnd_freqhigh(freq >> 8);
+  fdssnd_freqlow(freq & 0xff);
 }
 
 // Signature: [] -> ?
 static void GetModulationTable(void) {
-  u8 a,x,y;
-  u8 r02;
-  a = 0x80;
-  fdssnd_modfreqhigh(a);
-  a = 0x00;
-  fdssnd_sweepbias(a);
-  x = 0x20;
-  y = FDSSND_ModTableNumber;
-  r02 = y;
+  fdssnd_modfreqhigh(0x80);
+  fdssnd_sweepbias(0);
 
-MTableL:
-  a = r02;
-  a >>= 1;
-  y = a;
-  a = ModTableData[y];
-  if (r02 & 1) {
-    goto OddT;
-  }
+  // Should be an even number
+  expect(FDSSND_ModTableNumber % 2 == 0);
 
-  a >>= 4;
-OddT:
-  a &= 0xf;
-  fdssnd_modtblappend(a);
-  r02 += 1;
-  x -= 1;
-  if (x != 0) {
-    goto MTableL;
+  u8 n = FDSSND_ModTableNumber / 2;
+
+  for (int i = 0; i < 16; i++) {
+    const u8 data = ModTableData[n + i];
+    fdssnd_modtblappend(data >> 4);
+    fdssnd_modtblappend(data & 0xf);
   }
 }
 
 static void HandleFDSMusic(void) {
-  u8 a, x, y;
-  a = MusicOffset_FDSSND;
-  if (a == 0) { return; }
-
-  a = FDSSND_LenCounter;
-  if (a - 2 != 0) {
-    goto RunFDSChannel;
-  }
-  a = 0x00;
-  fdssnd_volumectrl(0);
-
-RunFDSChannel:
-  FDSSND_LenCounter -= 1;
-  if (FDSSND_LenCounter != 0) {
-    goto FDSSND_EnvModRun;
-  }
-  y = MusicOffset_FDSSND;
-  MusicOffset_FDSSND += 1;
-  a = MusicData[y];
-  if (a >= 0x80) {
-    struct_ay result = ProcessLengthData(a);
-    FDSSND_LenBuffer = result.a;
-    y = MusicOffset_FDSSND;
-    MusicOffset_FDSSND += 1;
-    a = MusicData[y];
-  }
-
-FDSSND_NoteHandler:
-  y = SetFreq_FDS(a);
-  if (y != 0) {
-    goto FDSSND_EnvModStart;
-  }
-  x = 0x80;
-  fdssnd_volumectrl(0x80);
-  goto InitialEnvData;
-
-FDSSND_EnvModStart:
-  GetModulationTable();
-  y = FDSSND_MasterEnvSet;
-
-InitialEnvData:
-  FDSSND_MasterEnvTimer = y;
-  y = 0x00;
-  FDSSND_VolumeEnvOffset = 0x00;
-  FDSSND_SweepModOffset = 0x00;
-  a = FDSSND_VolumeEnvData[y];
-  fdssnd_volumectrl(a);
-  a = FDSSND_SweepModData[y];
-  fdssnd_sweepctrl(a);
-  a = 0x00;
-  fdssnd_sweepbias(0x00);
-  y += 1;
-  a = FDSSND_VolumeEnvData[y];
-  FDSSND_VolumeEnvTimer = a;
-  a = FDSSND_SweepModData[y];
-  FDSSND_SweepModTimer = a;
-  FDSSND_VolumeEnvOffset = y;
-  FDSSND_SweepModOffset = y;
-  a = FDSSND_LenBuffer;
-  FDSSND_LenCounter = a;
-
-FDSSND_EnvModRun:
-  a = FDSSND_MasterEnvTimer;
-  if (a == 0) {
+  if (MusicOffset_FDSSND == 0) {
     return;
   }
+
+  if (FDSSND_LenCounter == 2) {
+    fdssnd_volumectrl(0);
+  }
+
+  FDSSND_LenCounter -= 1;
+  if (FDSSND_LenCounter == 0) {
+    u8 data = MusicData[MusicOffset_FDSSND++];
+    if (data >= 0x80) {
+      struct_ay result = ProcessLengthData(data);
+      FDSSND_LenBuffer = result.a;
+      data = MusicData[MusicOffset_FDSSND++];
+    }
+
+    // Note: the original checked if the low byte of the note frequency is 0.
+    // This is the same as checking for a specific note.
+    fds_playnote(data);
+
+    if (data != FDSNOTE_none) {
+      GetModulationTable();
+      FDSSND_MasterEnvTimer = FDSSND_MasterEnvSet;
+    } else {
+      // This is never encountered in unmodified ROMs
+      fdssnd_volumectrl(0x80);
+      FDSSND_MasterEnvTimer = 0;
+    }
+
+    fdssnd_volumectrl(FDSSND_VolumeEnvData[0]);
+    fdssnd_sweepctrl(FDSSND_SweepModData[0]);
+    fdssnd_sweepbias(0);
+
+    FDSSND_VolumeEnvTimer = FDSSND_VolumeEnvData[1];
+    FDSSND_SweepModTimer = FDSSND_SweepModData[1];
+    FDSSND_VolumeEnvOffset = 1;
+    FDSSND_SweepModOffset = 1;
+    FDSSND_LenCounter = FDSSND_LenBuffer;
+  }
+
+  if (FDSSND_MasterEnvTimer == 0) {
+    return;
+  }
+
   FDSSND_MasterEnvTimer -= 1;
   FDSSND_VolumeEnvTimer -= 1;
-  if (FDSSND_VolumeEnvTimer != 0) {
-    goto SweepModCtrl;
+  if (FDSSND_VolumeEnvTimer == 0) {
+    while (true) {
+      FDSSND_VolumeEnvOffset += 1;
+      u8 data = FDSSND_VolumeEnvData[FDSSND_VolumeEnvOffset];
+      fdssnd_volumectrl(data);
+      if (data < 0x80) {
+        break;
+      }
+    }
+
+    FDSSND_VolumeEnvOffset += 1;
+    FDSSND_VolumeEnvTimer = FDSSND_VolumeEnvData[FDSSND_VolumeEnvOffset];
   }
 
-VolumeEnvCtrl:
-  FDSSND_VolumeEnvOffset += 1;
-  y = FDSSND_VolumeEnvOffset;
-  a = FDSSND_VolumeEnvData[y];
-  if (a < 0x80) {
-    goto VolumeEnvTiming;
-  }
-  fdssnd_volumectrl(a);
-  goto VolumeEnvCtrl;
-
-VolumeEnvTiming:
-  fdssnd_volumectrl(a);
-  y += 1;
-  a = FDSSND_VolumeEnvData[y];
-  FDSSND_VolumeEnvTimer = a;
-  FDSSND_VolumeEnvOffset = y;
-
-SweepModCtrl:
   FDSSND_SweepModTimer -= 1;
   if (FDSSND_SweepModTimer != 0) {
     return;
   }
+
   FDSSND_SweepModOffset += 1;
-  y = FDSSND_SweepModOffset;
-  a = FDSSND_SweepModData[y];
-  fdssnd_sweepctrl(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  fdssnd_modfreqlow(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  fdssnd_modfreqhigh(a);
-  y += 1;
-  a = FDSSND_SweepModData[y];
-  FDSSND_SweepModTimer = a;
-  FDSSND_SweepModOffset = y;
+  fdssnd_sweepctrl(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  fdssnd_modfreqlow(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  fdssnd_modfreqhigh(FDSSND_SweepModData[FDSSND_SweepModOffset]);
+  FDSSND_SweepModOffset += 1;
+  FDSSND_SweepModTimer = FDSSND_SweepModData[FDSSND_SweepModOffset];
 }
 
 void HandleNoiseMusic(void) {
@@ -589,154 +449,124 @@ void HandleNoiseMusic(void) {
     length_counter = sVar3.y;
   }
 
-  // a = vol
-  // x = noise_period
-  // y = length_counter
-
   // Inlined: PlayBeat
   apu_noise_vol(vol);
   apu_noise_lo(noise_period);
   apu_noise_hi(length_counter);
 }
 
-static void GetWaveformData(const u8 *WaveformData) {
-  u8 a;
-  fdssnd_waveenablewr(0x80);
-  fdssnd_waveram(0, 0);
-  u8 y = 0x00;
-  u8 x = 0x3f;
+static struct_ay LengthDecoder(const u8 param_1) {
+  // Given the bitfield: abcdefgh
+  // computes the value: 00000hab
 
-GWDLoop:
-  a = WaveformData[y];
-  fdssnd_waveram(y+1, a);
-  y += 1;
-  if (y == 0x20) {
-    goto SetWMVol;
-  }
-  fdssnd_waveram(x, a);
-  x -= 1;
-  if (x != 0) {
-    goto GWDLoop;
-  }
-
-SetWMVol:
-
-  a = AltMusicBuffer & 0x40;
-  if (a == 0) {
-    a = 0x03;
-  } else {
-    a = 0x00;
-  }
-  fdssnd_waveenablewr(a);
+  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
 }
 
-static void ProcessWaveformData(const u8 r01) {
-  u8 a = r01;
-  if (r01 == 0) {
+static struct_ay ProcessLengthData(const u8 param_1) {
+  u8 offset;
+
+  struct_ay sVar2;
+
+  offset = (param_1 & 7) + NoteLengthTblAdder;
+
+  sVar2.a = MusicLengthLookupTbl[offset];
+  sVar2.y = offset;
+  return sVar2;
+}
+
+// Write the waveform data to FDS RAM
+static void write_waveform(const u8 *waveform_data) {
+  // Also known as GetWaveformData
+
+  fdssnd_waveenablewr(0x80);
+
+  // Write a symmetric wave
+
+  fdssnd_waveram(0, 0);
+
+  // Write from the outer offsets,:
+  // 1 63 2 62 3 61 ... 31 33 32
+
+  for (int i = 0; i < 31; i++) {
+    const u8 a = waveform_data[i];
+    fdssnd_waveram(i+1, a);
+    fdssnd_waveram(63-i, a);
+  }
+
+  fdssnd_waveram(32, waveform_data[31]);
+
+  // This is always the case. The check below might be leftover code.
+  expect_weak((AltMusicBuffer & 0x40) == 0);
+
+  if ((AltMusicBuffer & MUSIC_AREA_STAR) == 0) {
+    fdssnd_waveenablewr(0x03);
+  } else {
+    fdssnd_waveenablewr(0x00);
+  }
+}
+
+// Signature: [r01] -> []
+static void ProcessWaveformData(const u8 waveform_id) {
+  if (waveform_id == 0) {
     return;
   }
 
-  u8 y = 0;
-  bool c = 0;
+  // 0..7 inclusive
+  const u8 header_offset = find_first_bit_position(waveform_id) - 1;
 
-FindHeader:
+  const u8 data_offset = WaveformEntries[header_offset];
 
-  y += 1;
+  u8 lo = WaveformEntries[data_offset];
+  u8 hi = WaveformEntries[data_offset+1];
 
-  c = a & 1;
-  a >>= 1;
-  if (!c) {
-    goto FindHeader;
-  }
+  const u8 *waveform_data = rom_ptr((hi << 8) | lo);
 
-  y = WaveformHeaderOffsets[y-1];
+  FDSSND_MasterEnvSet = WaveformEntries[data_offset+2];
 
-  u8 lo = WaveformHeaderData[y-2];
-  u8 hi = WaveformHeaderData[y-1];
-
-  const u8 *WaveformData = rom_ptr((hi << 8) | lo);
-
-  FDSSND_MasterEnvSet = WaveformHeaderData[y];
-
-  lo = WaveformHeaderData[y+1];
-  hi = WaveformHeaderData[y+2];
+  lo = WaveformEntries[data_offset+3];
+  hi = WaveformEntries[data_offset+4];
   FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo);
 
-  lo = WaveformHeaderData[y+3];
-  hi = WaveformHeaderData[y+4];
+  lo = WaveformEntries[data_offset+5];
+  hi = WaveformEntries[data_offset+6];
   FDSSND_SweepModData = rom_ptr((hi << 8) | lo);
 
-  FDSSND_ModTableNumber = WaveformHeaderData[y+5];
-  a = WaveformHeaderData[y+5];
+  FDSSND_ModTableNumber = WaveformEntries[data_offset+7];
+  // Should be an even number
+  expect(FDSSND_ModTableNumber % 2 == 0);
 
-  GetWaveformData(WaveformData);
+  write_waveform(waveform_data);
 
-  a = 2;
   fdssnd_waveenablewr(2);
 }
 
-static void LoadPatternHeader(const u8 y) {
-  // Get the offset of the header within the data
-
-  const u8 off = MusicHeaderOffsetData[y - 1];
-
-  NoteLengthTblAdder = MusicHeaderData[off - 11];
-  const u8 lo        = MusicHeaderData[off - 10];
-  const u8 hi        = MusicHeaderData[off - 9];
-  MusicOffset_Triangle = MusicHeaderData[off - 8];
-  MusicOffset_Square1  = MusicHeaderData[off - 7];
-  MusicOffset_Noise    = MusicHeaderData[off - 6];
-
-  const u16 addr = (hi << 8) | lo;
-  MusicData = rom_ptr(addr);
-
-  MusicOffset_FDSSND = MusicHeaderData[off - 5];
-  WaveformID = MusicHeaderData[off - 4];
-  u8 r01 = WaveformID;
-  ProcessWaveformData(r01);
-
-  Squ2_NoteLenCounter = 1;
-  Squ1_NoteLenCounter = 1;
-  Tri_NoteLenCounter = 1;
-  Noise_BeatLenCounter = 1;
-  FDSSND_LenCounter = 1;
-  MusicOffset_Square2 = 0;
-  apu_snd_chn(0xb);
-  apu_snd_chn(0xf);
-  NoiseDataLoopbackOfs = MusicOffset_Noise;
-  HandleSquare2Music();
-}
-
-static void NextPattern(void) {
+static bool NextPattern(void) {
   PatternNumber += 1;
-  u8 y = PatternNumber;
   if (PatternNumber != 0xc) {
-    LoadPatternHeader(PatternNumber);
-    return;
+    LoadHeader(PatternNumber);
+    return true;
   }
-  StopMusic();
+
+  return false;
+
+  // Note: HandleSquare2Music and StopMusic tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
 }
 
-static void PlayMusic(u8 a) {
-  u8 y = 0;
-  PatternNumber = 0;
-  AltMusicBuffer = a;
 
-  NextPattern();
+static void StopMusic(void) {
+  AltMusicBuffer = MUSIC_AREA_NONE;
+  apu_tri_linear(0);
+  MusicData = 0;
+  MusicOffset_Square2 = 0;
+  MusicOffset_Square1 = 0;
+  MusicOffset_Triangle = 0;
+  MusicOffset_Noise = 0;
+  apu_sq1_vol(0x90);
+  apu_sq2_vol(0x90);
+  fdssnd_volumectrl(0x80);
 }
 
-static void AltMusicHandler(void) {
-  u8 a = AreaMusicQueue;
-  if (a != 0) {
-    PlayMusic(a);
-    return;
-  }
-  a = AltMusicBuffer;
-  if (a != 0) {
-    // Inlined: ContinueMusic
-    HandleSquare2Music();
-  }
-}
 
 // SM2DATA3:cc5f
 // Signature: [] -> []
@@ -750,7 +580,21 @@ void AlternateSoundEngine(void) {
   apu_framecounter_ctrl(0xff);
   apu_snd_chn(0xf);
   Square2SfxHandler();
-  AltMusicHandler();
-  AreaMusicQueue = 0;
-  Square2SoundQueue = 0;
+
+  if (AreaMusicQueue != MUSIC_AREA_NONE || AltMusicBuffer != MUSIC_AREA_NONE) {
+    const bool play_music = load_next_music_or_end();
+
+    if (play_music) {
+      HandleSquare2Music();
+      HandleSquare1Music();
+      HandleTriangleMusic();
+      HandleFDSMusic();
+      HandleNoiseMusic();
+    } else {
+      StopMusic();
+    }
+  }
+
+  AreaMusicQueue = MUSIC_AREA_NONE;
+  Square2SoundQueue = SOUND_SQ2_NONE;
 }

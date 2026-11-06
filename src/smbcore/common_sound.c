@@ -1,4 +1,8 @@
+#include "consts.h"
 #include "ctx.h"
+#include "sound.h"
+#include "interface.h"
+#include "vars_redefs.h"
 
 
 // The sound engine for SMB1 for SMB2J are nearly identical, with the exception of SMB2J's Wind and Skid sfxs.
@@ -8,47 +12,11 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
-#define NOTE_CONST(x) x
+static void HandleSquare2Music(void);
+static void HandleSquare1Music(void);
+static void HandleTriangleMusic(void);
+static void HandleNoiseMusic(void);
 
-#define PULSEWIDTH0 0x00
-#define PULSEWIDTH1 0x40
-#define PULSEWIDTH2 0x80
-#define PULSEWIDTH3 0xC0
-#define PULSE_LENGTH_COUNTER_HALT 0x20
-
-// Volume is between 0 and 15 inclusive. Lower is quieter.
-#define PULSEVOL(v) (0x10 | ((v) & 0xf))
-
-// Envelope is between 0 and 15 inclusive. Lower is shorter.
-#define PULSEENV(v) (0x00 | ((v) & 0xf))
-
-#define NOISE_LENGTH_COUNTER_HALT 0x20
-
-// Volume is between 0 and 15 inclusive. Lower is quieter.
-#define NOISEVOL(v) (0x10 | ((v) & 0xf))
-
-// Envelope is between 0 and 15 inclusive. Lower is shorter.
-#define NOISEENV(v) (0x00 | ((v) & 0xf))
-
-#define SWEEP_DISABLE 0x7f
-
-// Sweep up by decrementing the period value, resulting in higher frequencies over time.
-// clockdiv and bitshiftcount are between 0 and 7 inclusive.
-#define SWEEP_UP(clockdiv, bitshiftcount)   (0x80 | ((clockdiv & 7) << 4) | 0x08 | ((bitshiftcount) & 7))
-
-// Sweep down by incrementing the period value, resulting in lower frequencies over time.
-// clockdiv and bitshiftcount are between 0 and 7 inclusive.
-#define SWEEP_DOWN(clockdiv, bitshiftcount) (0x80 | ((clockdiv & 7) << 4) | 0x00 | ((bitshiftcount) & 7))
-
-static u8 Dump_Freq_Regs(const u8 note, const u8 channel);
-static u8 SetFreq_Squ1(const u8 note);
-static u8 SetFreq_Squ2(const u8 note);
-static void SetFreq_Tri(const u8 note);
-
-static void SkipSoundSubroutines(void);
-static void Dump_Squ1_Regs(const u8 volume, const u8 sweep);
-static void PlaySqu1Sfx(const u8 note, const u8 volume, const u8 sweep);
-static void PlaySqu2Sfx(const u8 note, const u8 volume, const u8 sweep);
 static void Square1SfxHandler(void);
 static void StopSquare1Sfx(void);
 static void StopSquare2Sfx(void);
@@ -56,134 +24,16 @@ static void StopSquare2Sfx(void);
 static void PlayNoiseSfx(u8 vol, u8 noise_period);
 static void NoiseSfxHandler(void);
 
-static void ContinueMusic(void);
-static void MusicHandler(void);
-static void LoadEventMusic(u8 param_1);
-static void LoadAreaMusic(u8 param_1);
-static void HandleAreaMusicLoopB(u8 param_1);
-static void FindAreaMusicHeader(u8 param_1);
+static bool MusicHandler(void);
+static void LoadEventMusic(const enum SMB_musicevent music);
+static void HandleAreaMusicLoopB(const enum SMB_musicarea music);
 static void FindEventMusicHeader(u8 param_1,u8 param_2);
 static void LoadHeader(u8 param_1);
-static void HandleSquare2Music(void);
-static void HandleSquare1Music(void);
-static void HandleTriangleMusic(void);
-static void HandleNoiseMusic(void);
 static struct_ay AlternateLengthHandler(u8 param_1);
 static struct_ay ProcessLengthData(u8 param_1);
-static struct_axy LoadControlRegs(void);
+static u8 get_eventmusic_envelope_length(void);
 static u8 LoadEnvelopeData(u8 param_1);
 
-#define NUM_FREQ_REG_LOOKUP 51
-
-// Ranges from G_2 to G_7
-//
-// Missing notes:
-// G#2, A_2, A#2, B_2
-// C#3
-// F#6, A_6, B_6
-// C#7, D#7, F_7, F#7
-enum {
-  NOTE_Gs5_variant = 0x00, // G#5  -30 cents NTSC,  F#5  +43 cents PAL
-  NOTE_D_7 = 0x02,    // D_7   -14 cents NTSC    +9 cents PAL
-  NOTE_none = 0x04,
-
-  NOTE_E_3 = 0x06,    // E_3    -1 cents NTSC   +10 cents PAL
-  NOTE_F_3 = 0x08,    // F_3    -1 cents NTSC    +9 cents PAL
-  NOTE_Fs3 = 0x0a,    // F#3    -1 cents NTSC    +8 cents PAL
-  NOTE_G_3 = 0x0c,    // G_3    -1 cents NTSC   +10 cents PAL
-  NOTE_Gs3 = 0x0e,    // G#3    -1 cents NTSC    +8 cents PAL
-  NOTE_As3 = 0x10,    // A#3    +0 cents NTSC   +11 cents PAL
-  NOTE_B_3 = 0x12,    // B_3    +0 cents NTSC   +12 cents PAL
-  NOTE_C_4 = 0x14,    // C_4    -2 cents NTSC   +10 cents PAL
-  NOTE_Cs4 = 0x16,    // C#4    -2 cents NTSC    +9 cents PAL
-  NOTE_D_4 = 0x18,    // D_4    +0 cents NTSC    +9 cents PAL
-  NOTE_Ds4 = 0x1a,    // D#4    -2 cents NTSC   +10 cents PAL
-  NOTE_E_4 = 0x1c,    // E_4    -3 cents NTSC    +7 cents PAL
-  NOTE_F_4 = 0x1e,    // F_4    -4 cents NTSC    +9 cents PAL
-  NOTE_Fs4 = 0x20,    // F#4    -4 cents NTSC    +5 cents PAL
-  NOTE_G_4 = 0x22,    // G_4    -4 cents NTSC    +7 cents PAL
-  NOTE_Gs4 = 0x24,    // G#4    -4 cents NTSC    +8 cents PAL
-  NOTE_A_4 = 0x26,    // A_4    -5 cents NTSC    +9 cents PAL
-  NOTE_As4 = 0x28,    // A#4    +0 cents NTSC    +7 cents PAL
-  NOTE_B_4 = 0x2a,    // B_4    -4 cents NTSC    +3 cents PAL
-  NOTE_C_5 = 0x2c,    // C_5    -2 cents NTSC    +5 cents PAL
-  NOTE_Cs5 = 0x2e,    // C#5    -2 cents NTSC    +4 cents PAL
-  NOTE_D_5 = 0x30,    // D_5    -5 cents NTSC    +9 cents PAL
-  NOTE_Ds5 = 0x32,    // D#5    -2 cents NTSC   +10 cents PAL
-  NOTE_E_5 = 0x34,    // E_5    -3 cents NTSC    +7 cents PAL
-  NOTE_F_5 = 0x36,    // F_5    -9 cents NTSC    -3 cents PAL
-  NOTE_Fs5 = 0x38,    // F#5   -10 cents NTSC    +5 cents PAL
-  NOTE_G_5 = 0x3a,    // G_5    -4 cents NTSC    +7 cents PAL
-  NOTE_Gs5 = 0x3c,    // G#5    -4 cents NTSC    +1 cents PAL
-  NOTE_As5 = 0x3e,    // A#5    +0 cents NTSC    +7 cents PAL
-  NOTE_A_5 = 0x40,    // A_5    +2 cents NTSC   +16 cents PAL
-  NOTE_B_5 = 0x42,    // B_5   -11 cents NTSC    +3 cents PAL
-  NOTE_E_6 = 0x44,    // E_6    -3 cents NTSC    -4 cents PAL
-  NOTE_Cs6 = 0x46,    // C#6    -2 cents NTSC   +13 cents PAL
-  NOTE_D_6 = 0x48,    // D_6   -14 cents NTSC   -10 cents PAL
-  NOTE_Ds6 = 0x4a,    // D#6    -2 cents NTSC   +10 cents PAL
-  NOTE_F_6 = 0x4c,    // F_6   -20 cents NTSC   -14 cents PAL
-  NOTE_G_6 = 0x4e,    // G_6   -16 cents NTSC   -19 cents PAL
-  NOTE_Gs6 = 0x50,    // G#6   -17 cents NTSC   -12 cents PAL
-  NOTE_As6 = 0x52,    // A#6    +0 cents NTSC   +23 cents PAL
-  NOTE_C_7 = 0x54,    // C_7   -18 cents NTSC   -12 cents PAL
-  NOTE_E_7 = 0x56,    // E_7   -24 cents NTSC   -26 cents PAL
-  NOTE_G_7 = 0x58,    // G_7   -16 cents NTSC    +7 cents PAL
-  NOTE_G_2 = 0x5a,    // G_2    -1 cents NTSC   +10 cents PAL
-  NOTE_C_3 = 0x5c,    // C_3    -2 cents NTSC   +10 cents PAL
-  NOTE_D_3 = 0x5e,    // D_3    +0 cents NTSC   +12 cents PAL
-  NOTE_Ds3 = 0x60,    // D#3    -2 cents NTSC    +8 cents PAL
-  NOTE_A_3 = 0x62,    // A_3    -2 cents NTSC    +9 cents PAL
-  NOTE_C_6 = 0x64,    // C_6    -2 cents NTSC    +5 cents PAL
-};
-
-// From: FreqRegLookupTbl
-static const u16 FREQ_REG_LOOKUP_NTSC[NUM_FREQ_REG_LOOKUP] = {
-  0x0088, 0x002f, 0x0000,
-  0x02a6, 0x0280, 0x025c, 0x023a,
-  0x021a, 0x01df, 0x01c4, 0x01ab,
-  0x0193, 0x017c, 0x0167, 0x0153,
-  0x0140, 0x012e, 0x011d, 0x010d,
-  0x00fe, 0x00ef, 0x00e2, 0x00d5,
-  0x00c9, 0x00be, 0x00b3, 0x00a9,
-  0x00a0, 0x0097, 0x008e, 0x0086,
-  0x0077, 0x007e, 0x0071, 0x0054,
-  0x0064, 0x005f, 0x0059, 0x0050,
-  0x0047, 0x0043, 0x003b, 0x0035,
-  0x002a, 0x0023, 0x0475, 0x0357,
-  0x02f9, 0x02cf, 0x01fc, 0x006a,
-};
-
-MAYBE_UNUSED static const u16 FREQ_REG_LOOKUP_PAL[NUM_FREQ_REG_LOOKUP] = {
-  0x0088, 0x002b, 0x0000,
-  0x0272, 0x024f, 0x022e, 0x020e,
-  0x01f1, 0x01ba, 0x01a1, 0x018a,
-  0x0174, 0x015f, 0x014b, 0x0139,
-  0x0127, 0x0117, 0x0107, 0x00f8,
-  0x00ea, 0x00dd, 0x00d1, 0x00c5,
-  0x00ba, 0x00af, 0x00a5, 0x009c,
-  0x0094, 0x008b, 0x0083, 0x007c,
-  0x006e, 0x0074, 0x0068, 0x004e,
-  0x005c, 0x0058, 0x0052, 0x004a,
-  0x0042, 0x003e, 0x0036, 0x0031,
-  0x0027, 0x0020, 0x041d, 0x0315,
-  0x02be, 0x0298, 0x01d5, 0x0062,
-};
-
-
-static inline void noise_dec_len(void) {
-  // Inlined: DecrementSfx3Length
-  Noise_SfxLenCounter -= 1;
-  if (Noise_SfxLenCounter == 0) {
-    apu_noise_vol(0xf0);
-
-#ifdef SMB2J_MODE
-    apu_tri_linear(0);
-#endif
-
-    NoiseSoundBuffer = 0;
-  }
-}
 
 static inline void sq1_dec_len(void) {
   // Inlined: DecrementSfx1Length
@@ -195,7 +45,7 @@ static inline void sq1_dec_len(void) {
 
 static inline void sq2_stop(void) {
   // Inlined: EmptySfx2Buffer
-  Square2SoundBuffer = 0;
+  Square2SoundBuffer = SOUND_SQ2_NONE;
   StopSquare2Sfx();
 }
 
@@ -205,6 +55,309 @@ static inline void sq2_dec_len(void) {
   if (Squ2_SfxLenCounter == 0) {
     sq2_stop();
   }
+}
+
+static inline void noise_dec_len(void) {
+  // Inlined: DecrementSfx3Length
+  Noise_SfxLenCounter -= 1;
+  if (Noise_SfxLenCounter == 0) {
+    apu_noise_vol(0xf0);
+
+#ifdef SMB2J_MODE
+    apu_tri_linear(0);
+#endif
+
+    NoiseSoundBuffer = SOUND_NOISE_NONE;
+  }
+}
+
+
+// Combines: PlaySmallJump, ContinueSndJump
+static inline void sound_sq1_jump_small(const bool started) {
+  if (started) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
+    sq1_playnote(NOTE_A_4);
+    Squ1_SfxLenCounter = 0x28;
+  }
+
+  if (Squ1_SfxLenCounter == 0x25) {
+    sq1_set_vol_sweep(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
+  } else if (Squ1_SfxLenCounter == 0x20) {
+    sq1_set_vol_sweep(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlayBigJump, ContinueSndJump
+static inline void sound_sq1_jump_big(const bool started) {
+  if (started) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
+    sq1_playnote(NOTE_D_4);
+    Squ1_SfxLenCounter = 0x28;
+  }
+
+  if (Squ1_SfxLenCounter == 0x25) {
+    sq1_set_vol_sweep(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
+  } else if (Squ1_SfxLenCounter == 0x20) {
+    sq1_set_vol_sweep(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlayBump, ContinueBumpThrow
+static inline void sound_sq1_bump(const bool started) {
+  if (started) {
+    Squ1_SfxLenCounter = 10;
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(14), SWEEP_DOWN(1, 3));
+    sq1_playnote(NOTE_G_3);
+  }
+
+  if (Squ1_SfxLenCounter == 6) {
+    apu_sq1_sweep(SWEEP_UP(3, 3));
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlaySwimStomp, ContinueSwimStomp
+static inline void sound_sq1_swim_or_squish(const bool started) {
+  // From SwimStompEnvelopeData
+  static const u8 volumes[0xe] = {
+    0xf, 0xb, 0x8, 0x6, 0x5, 0x4, 0x2, 0x0,
+    0x0, 0xa, 0x7, 0x5, 0x3, 0x2
+  };
+
+  if (started) {
+    Squ1_SfxLenCounter = 0xe;
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 4));
+    sq1_playnote(NOTE_A_4);
+  }
+
+  apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(volumes[Squ1_SfxLenCounter - 1]));
+  if (Squ1_SfxLenCounter == 6) {
+    // NOTE_A_4 sets hi to 0x00
+    // The below sets the period to 0x009e (F_5 + 13 cents on NTSC)
+    apu_sq1_lo(0x9e);
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlayFireballThrow, ContinueBumpThrow
+static inline void sound_sq1_fireball(const bool started) {
+  if (started) {
+    Squ1_SfxLenCounter = 5;
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 1));
+    sq1_playnote(NOTE_G_3);
+  }
+
+  if (Squ1_SfxLenCounter == 6) {
+    apu_sq1_sweep(SWEEP_UP(3, 3));
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlaySmackEnemy, ContinueSmackEnemy
+static inline void sound_sq1_kick(const bool started) {
+  if (started) {
+    Squ1_SfxLenCounter = 0xe;
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(15), SWEEP_UP(4, 3));
+    sq1_playnote(NOTE_As4);
+  } else {
+    if (Squ1_SfxLenCounter == 8) {
+      // NOTE_As4 sets hi to 0x00
+      // The below sets the period to 0x00a0 (F_5 - 9 cents on NTSC)
+      apu_sq1_lo(0xa0);
+      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(15));
+    } else {
+      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
+    }
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlayPipeDownInj, ContinuePipeDownInj
+static inline void sound_sq1_pipe_or_injury(const bool started) {
+  if (started) {
+    Squ1_SfxLenCounter = 0x2f;
+  }
+
+  // Note: Starting at 0x2f, the pattern looks like this as it decrements to 0:
+  // ___1___1___________1___1___________1___1________
+  // ^ 0x2f                                         ^ 0x00
+  if ((Squ1_SfxLenCounter & 0xb) == 8) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(10), SWEEP_DOWN(1, 1));
+    sq1_playnote(NOTE_E_6);
+  }
+
+  sq1_dec_len();
+}
+
+// Combines: PlayFlagpoleSlide (no Continue variant)
+static inline void sound_sq1_flagpole(const bool started) {
+  if (started) {
+    Squ1_SfxLenCounter = 0x40;
+    sq1_playnote(NOTE_A_3);
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(9), SWEEP_UP(3, 4));
+  }
+
+  sq1_dec_len();
+}
+
+
+// Combines: PlayCoinGrab, Cont_CGrab_TTick/ContinueCGrabTTick
+static inline void sound_sq2_coin(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 0x35;
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(13), SWEEP_DISABLE);
+    sq2_playnote(NOTE_B_5);
+  }
+
+  if (Squ2_SfxLenCounter == 0x30) {
+    // NOTE_B_5 sets hi to 0x00
+    // The below sets the period to 0x0054 (E_6 - 3 cents on NTSC)
+    apu_sq2_lo(0x54);
+  }
+
+  sq2_dec_len();
+}
+
+// Combines: PlayTimerTick, Cont_CGrab_TTick/ContinueCGrabTTick
+static inline void sound_sq2_timer_tick(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 6;
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(8), SWEEP_DISABLE);
+    sq2_playnote(NOTE_B_5);
+  }
+
+  // Note: The original reuses the coin continuation sound,
+  // which checks Squ2_SfxLenCounter == 0x30.
+  // It's unreachable, so it's excluded.
+
+  sq2_dec_len();
+}
+
+// From PUp_VGrow_FreqData
+static const u8 POWERUP_BLOCK_OR_VINE_NOTES[0x20] = {
+  NOTE_C_4, NOTE_none, NOTE_G_4, NOTE_Gs4, NOTE_Cs4, NOTE_none, NOTE_Gs4, NOTE_A_4,
+  NOTE_D_4, NOTE_none, NOTE_A_4, NOTE_As4, NOTE_Ds4, NOTE_none, NOTE_As4, NOTE_B_4,
+  NOTE_E_4, NOTE_none, NOTE_B_4, NOTE_C_5, NOTE_F_4, NOTE_none, NOTE_C_5, NOTE_Cs5,
+  NOTE_Fs4, NOTE_none, NOTE_Cs5, NOTE_D_5, NOTE_G_4, NOTE_none, NOTE_D_5, NOTE_Ds5,
+};
+
+// Combines: PlayGrowPowerUp, ContinueGrowItems
+static inline void sound_sq2_powerup_block(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 0x10;
+    apu_sq2_sweep(SWEEP_DISABLE);
+    Sfx_SecondaryCounter = 0;
+  }
+
+  Sfx_SecondaryCounter += 1;
+  if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
+    sq2_stop();
+  } else {
+    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
+    sq2_playnote(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
+  }
+}
+
+// Combines: PlayGrowVine, ContinueGrowItems
+static inline void sound_sq2_vine(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 0x20;
+    apu_sq2_sweep(SWEEP_DISABLE);
+    Sfx_SecondaryCounter = 0;
+  }
+
+  Sfx_SecondaryCounter += 1;
+  if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
+    sq2_stop();
+  } else {
+    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
+    sq2_playnote(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
+  }
+}
+
+// Combines: PlayBlast, ContinueBlast
+static inline void sound_sq2_kaboom(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 0x20;
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 4));
+    sq2_playnote(NOTE_D_3);
+  }
+
+  if (Squ2_SfxLenCounter == 0x18) {
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 3));
+    sq2_playnote(NOTE_D_4);
+  }
+
+  sq2_dec_len();
+}
+
+// Combines: PlayPowerUpGrab, ContinuePowerUpGrab
+static inline void sound_sq2_powerup_grab(const bool started) {
+  // From PowerUpGrabFreqData
+  // Note: this array is played in reverse
+  static const u8 notes[0x36] = {
+    NOTE_F_6, NOTE_As6, NOTE_F_6, NOTE_D_6, NOTE_As5, NOTE_F_5, NOTE_As5, NOTE_F_5, NOTE_D_5,
+    NOTE_As4, NOTE_Ds6, NOTE_Gs6, NOTE_Ds6, NOTE_C_6, NOTE_Gs5, NOTE_Ds5, NOTE_Gs5, NOTE_Ds5,
+    NOTE_C_5, NOTE_Gs4, NOTE_G_5, NOTE_C_6, NOTE_G_5, NOTE_E_5, NOTE_C_5, NOTE_G_4, NOTE_C_5,
+  };
+
+  if (started) {
+    Squ2_SfxLenCounter = 0x36;
+  }
+
+  if ((Squ2_SfxLenCounter & 1) == 0) {
+    const u8 idx = Squ2_SfxLenCounter >> 1;
+    sq2_set_vol_sweep(PULSEWIDTH1 | PULSEVOL(13), SWEEP_DISABLE);
+    sq2_playnote(notes[idx - 1]);
+  }
+
+  sq2_dec_len();
+}
+
+// Combines: PlayExtraLife, ContinueExtraLife
+static inline void sound_sq2_1up(const bool started) {
+  // From ExtraLifeFreqData
+  // Note: this array is played in reverse
+  static const u8 notes[6] = {
+    NOTE_G_7, NOTE_D_7, NOTE_C_7, NOTE_E_7, NOTE_G_6, NOTE_E_6
+  };
+
+  if (started) {
+    Squ2_SfxLenCounter = 6 << 3;
+  }
+
+  if ((Squ2_SfxLenCounter & 7) == 0) {
+    const u8 idx = Squ2_SfxLenCounter >> 3;
+    expect(idx > 0);
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
+    sq2_playnote(notes[idx - 1]);
+  }
+
+  sq2_dec_len();
+}
+
+// Combines: PlayBowserFall, ContinueBowserFall
+static inline void sound_sq2_bowserfall(const bool started) {
+  if (started) {
+    Squ2_SfxLenCounter = 0x38;
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(4, 4));
+    sq2_playnote(NOTE_D_4);
+  }
+
+  if (Squ2_SfxLenCounter == 8) {
+    sq2_set_vol_sweep(PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(2, 4));
+    sq2_playnote(NOTE_G_2);
+  }
+
+  sq2_dec_len();
 }
 
 
@@ -263,15 +416,8 @@ static inline void sound_noise_bowserflame(const bool started) {
     vol = NOISEVOL(volumes[idx-1]);
   }
 
-  // NES note: there's a check in the original SMB1 to jump to ContinueMusic if vol == 0.
+  // NES note: there's a check in the original SMB1 to jump to HandleSquare2Music if vol == 0.
   // This never happens in unmodified ROMs, so it's absent in this port.
-
-  // #ifdef SMB1_MODE
-  //   if (vol == 0) {
-  //     ContinueMusic();
-  //     return;
-  //   }
-  // #endif
 
   const u8 noise_period = 0xf;
   PlayNoiseSfx(vol, noise_period);
@@ -311,278 +457,13 @@ MAYBE_UNUSED static inline void sound_noise_skid(const bool started) {
     Noise_SfxLenCounter = 6;
   }
 
+  // Notes fluctuating near G_6
   static const u8 freq_data[6] = { 0x47, 0x49, 0x42, 0x4a, 0x43, 0x4b };
   apu_tri_lo(freq_data[Noise_SfxLenCounter - 1]);
   apu_tri_linear(0x18);
   apu_tri_hi(0x18);
 
   noise_dec_len();
-}
-
-// Combines: PlaySmallJump, ContinueSndJump
-static inline void sound_sq1_jump_small(const bool started) {
-  if (started) {
-    PlaySqu1Sfx(NOTE_A_4, PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
-    Squ1_SfxLenCounter = 0x28;
-  }
-
-  if (Squ1_SfxLenCounter == 0x25) {
-    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
-  } else if (Squ1_SfxLenCounter == 0x20) {
-    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayBigJump, ContinueSndJump
-static inline void sound_sq1_jump_big(const bool started) {
-  if (started) {
-    PlaySqu1Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEENV(2), SWEEP_DOWN(2, 7));
-    Squ1_SfxLenCounter = 0x28;
-  }
-
-  if (Squ1_SfxLenCounter == 0x25) {
-    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEVOL(15), SWEEP_DOWN(7, 6));
-  } else if (Squ1_SfxLenCounter == 0x20) {
-    Dump_Squ1_Regs(PULSEWIDTH1 | PULSEENV(8), SWEEP_UP(3, 4));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayBump, ContinueBumpThrow
-static inline void sound_sq1_bump(const bool started) {
-  if (started) {
-    Squ1_SfxLenCounter = 10;
-    PlaySqu1Sfx(NOTE_G_3, PULSEWIDTH2 | PULSEVOL(14), SWEEP_DOWN(1, 3));
-  }
-
-  if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_sweep(SWEEP_UP(3, 3));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlaySwimStomp, ContinueSwimStomp
-static inline void sound_sq1_swim_or_squish(const bool started) {
-  // From SwimStompEnvelopeData
-  static const u8 volumes[0xe] = {
-    0xf, 0xb, 0x8, 0x6, 0x5, 0x4, 0x2, 0x0,
-    0x0, 0xa, 0x7, 0x5, 0x3, 0x2
-  };
-
-  if (started) {
-    Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(NOTE_A_4, PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 4));
-  }
-
-  apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(volumes[Squ1_SfxLenCounter - 1]));
-  if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_lo(0x9e);
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayFireballThrow, ContinueBumpThrow
-static inline void sound_sq1_fireball(const bool started) {
-  if (started) {
-    Squ1_SfxLenCounter = 5;
-    PlaySqu1Sfx(NOTE_G_3, PULSEWIDTH2 | PULSEVOL(14), SWEEP_UP(1, 1));
-  }
-
-  if (Squ1_SfxLenCounter == 6) {
-    apu_sq1_sweep(SWEEP_UP(3, 3));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlaySmackEnemy, ContinueSmackEnemy
-static inline void sound_sq1_kick(const bool started) {
-  if (started) {
-    Squ1_SfxLenCounter = 0xe;
-    PlaySqu1Sfx(NOTE_As4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_UP(4, 3));
-  } else {
-    if (Squ1_SfxLenCounter == 8) {
-      apu_sq1_lo(0xa0);
-      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(15));
-    } else {
-      apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
-    }
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayPipeDownInj, ContinuePipeDownInj
-static inline void sound_sq1_pipe_or_injury(const bool started) {
-  if (started) {
-    Squ1_SfxLenCounter = 0x2f;
-  }
-
-  // Note: Starting at 0x2f, the pattern looks like this as it decrements to 0:
-  // ___1___1___________1___1___________1___1________
-  // ^ 0x2f                                         ^ 0x00
-  if ((Squ1_SfxLenCounter & 0xb) == 8) {
-    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEVOL(10), SWEEP_DOWN(1, 1));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayFlagpoleSlide (no Continue variant)
-static inline void sound_sq1_flagpole(const bool started) {
-  if (started) {
-    Squ1_SfxLenCounter = 0x40;
-    SetFreq_Squ1(NOTE_A_3);
-    Dump_Squ1_Regs(PULSEWIDTH2 | PULSEVOL(9), SWEEP_UP(3, 4));
-  }
-
-  sq1_dec_len();
-}
-
-// Combines: PlayCoinGrab, Cont_CGrab_TTick/ContinueCGrabTTick
-static inline void sound_sq2_coin(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 0x35;
-    PlaySqu2Sfx(NOTE_B_5, PULSEWIDTH2 | PULSEENV(13), SWEEP_DISABLE);
-  }
-
-  if (Squ2_SfxLenCounter == 0x30) {
-    apu_sq2_lo(0x54);
-  }
-
-  sq2_dec_len();
-}
-
-// Combines: PlayTimerTick, Cont_CGrab_TTick/ContinueCGrabTTick
-static inline void sound_sq2_timer_tick(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 6;
-    PlaySqu2Sfx(NOTE_B_5, PULSEWIDTH2 | PULSEVOL(8), SWEEP_DISABLE);
-  }
-
-  if (Squ2_SfxLenCounter == 0x30) {
-    apu_sq2_lo(0x54);
-  }
-
-  sq2_dec_len();
-}
-
-// From PUp_VGrow_FreqData
-static const u8 POWERUP_BLOCK_OR_VINE_NOTES[0x20] = {
-  NOTE_C_4, NOTE_none, NOTE_G_4, NOTE_Gs4, NOTE_Cs4, NOTE_none, NOTE_Gs4, NOTE_A_4,
-  NOTE_D_4, NOTE_none, NOTE_A_4, NOTE_As4, NOTE_Ds4, NOTE_none, NOTE_As4, NOTE_B_4,
-  NOTE_E_4, NOTE_none, NOTE_B_4, NOTE_C_5, NOTE_F_4, NOTE_none, NOTE_C_5, NOTE_Cs5,
-  NOTE_Fs4, NOTE_none, NOTE_Cs5, NOTE_D_5, NOTE_G_4, NOTE_none, NOTE_D_5, NOTE_Ds5,
-};
-
-// Combines: PlayGrowPowerUp, ContinueGrowItems
-static inline void sound_sq2_powerup_block(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 0x10;
-    apu_sq2_sweep(SWEEP_DISABLE);
-    Sfx_SecondaryCounter = 0;
-  }
-
-  Sfx_SecondaryCounter += 1;
-  if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
-    sq2_stop();
-  } else {
-    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
-    SetFreq_Squ2(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
-  }
-}
-
-// Combines: PlayGrowVine, ContinueGrowItems
-static inline void sound_sq2_vine(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 0x20;
-    apu_sq2_sweep(SWEEP_DISABLE);
-    Sfx_SecondaryCounter = 0;
-  }
-
-  Sfx_SecondaryCounter += 1;
-  if (Sfx_SecondaryCounter >> 1 == Squ2_SfxLenCounter) {
-    sq2_stop();
-  } else {
-    apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(13));
-    SetFreq_Squ2(POWERUP_BLOCK_OR_VINE_NOTES[Sfx_SecondaryCounter >> 1]);
-  }
-}
-
-// Combines: PlayBlast, ContinueBlast
-static inline void sound_sq2_kaboom(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 0x20;
-    PlaySqu2Sfx(NOTE_D_3, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 4));
-  }
-
-  if (Squ2_SfxLenCounter == 0x18) {
-    PlaySqu2Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(1, 3));
-  }
-
-  sq2_dec_len();
-}
-
-// Combines: PlayPowerUpGrab, ContinuePowerUpGrab
-static inline void sound_sq2_powerup_grab(const bool started) {
-  // From PowerUpGrabFreqData
-  // Note: this array is played in reverse
-  static const u8 notes[0x36] = {
-    NOTE_F_6, NOTE_As6, NOTE_F_6, NOTE_D_6, NOTE_As5, NOTE_F_5, NOTE_As5, NOTE_F_5, NOTE_D_5,
-    NOTE_As4, NOTE_Ds6, NOTE_Gs6, NOTE_Ds6, NOTE_C_6, NOTE_Gs5, NOTE_Ds5, NOTE_Gs5, NOTE_Ds5,
-    NOTE_C_5, NOTE_Gs4, NOTE_G_5, NOTE_C_6, NOTE_G_5, NOTE_E_5, NOTE_C_5, NOTE_G_4, NOTE_C_5,
-  };
-
-  if (started) {
-    Squ2_SfxLenCounter = 0x36;
-  }
-
-  if ((Squ2_SfxLenCounter & 1) == 0) {
-    const u8 idx = Squ2_SfxLenCounter >> 1;
-    PlaySqu2Sfx(notes[idx - 1], PULSEWIDTH1 | PULSEVOL(13), SWEEP_DISABLE);
-  }
-
-  sq2_dec_len();
-}
-
-// Combines: PlayExtraLife, ContinueExtraLife
-static inline void sound_sq2_1up(const bool started) {
-  // From ExtraLifeFreqData
-  // Note: this array is played in reverse
-  static const u8 notes[6] = {
-    NOTE_G_7, NOTE_D_7, NOTE_C_7, NOTE_E_7, NOTE_G_6, NOTE_E_6
-  };
-
-  if (started) {
-    Squ2_SfxLenCounter = 6 << 3;
-  }
-
-  if ((Squ2_SfxLenCounter & 7) == 0) {
-    const u8 idx = Squ2_SfxLenCounter >> 3;
-    expect(idx > 0);
-    PlaySqu2Sfx(notes[idx - 1], PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
-  }
-
-  sq2_dec_len();
-}
-
-// Combines: PlayBowserFall, ContinueBowserFall
-static inline void sound_sq2_bowserfall(const bool started) {
-  if (started) {
-    Squ2_SfxLenCounter = 0x38;
-    PlaySqu2Sfx(NOTE_D_4, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(4, 4));
-  }
-
-  if (Squ2_SfxLenCounter == 8) {
-    PlaySqu2Sfx(NOTE_G_2, PULSEWIDTH2 | PULSEVOL(15), SWEEP_DOWN(2, 4));
-  }
-
-  sq2_dec_len();
 }
 
 
@@ -593,21 +474,88 @@ static inline void sound_sq2_bowserfall(const bool started) {
   if ((flags) & (flag)) { f(false); return; }
 
 
+// SMB:f41b
+// SM2MAIN:d3eb
+// Signature: [] -> []
+void Square1SfxHandler(void) {
+  // The original game modified (bit-shifted) Square1SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
+
+  const enum SMB_sound_sq1 ssq = Square1SoundQueue;
+  const enum SMB_sound_sq1 ssb = Square1SoundBuffer;
+
+  if (ssq != SOUND_SQ1_NONE) {
+    Square1SoundBuffer = ssq;
+  }
+
+  START_SOUND(ssq, SOUND_SQ1_JUMP_SMALL, sound_sq1_jump_small);
+  START_SOUND(ssq, SOUND_SQ1_JUMP_BIG, sound_sq1_jump_big);
+  START_SOUND(ssq, SOUND_SQ1_BUMP, sound_sq1_bump);
+  START_SOUND(ssq, SOUND_SQ1_SWIM_OR_SQUISH, sound_sq1_swim_or_squish);
+  START_SOUND(ssq, SOUND_SQ1_KICK, sound_sq1_kick);
+  START_SOUND(ssq, SOUND_SQ1_PIPE_OR_INJURY, sound_sq1_pipe_or_injury);
+  START_SOUND(ssq, SOUND_SQ1_FIREBALL, sound_sq1_fireball);
+  START_SOUND(ssq, SOUND_SQ1_FLAGPOLE, sound_sq1_flagpole);
+
+  CONTINUE_SOUND(ssb, SOUND_SQ1_JUMP_SMALL, sound_sq1_jump_small);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_JUMP_BIG, sound_sq1_jump_big);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_BUMP, sound_sq1_bump);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_SWIM_OR_SQUISH, sound_sq1_swim_or_squish);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_KICK, sound_sq1_kick);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_PIPE_OR_INJURY, sound_sq1_pipe_or_injury);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_FIREBALL, sound_sq1_fireball);
+  CONTINUE_SOUND(ssb, SOUND_SQ1_FLAGPOLE, sound_sq1_flagpole);
+}
+
+
+// SMB:f57c
+// SM2MAIN:d54c
+// Signature: [] -> []
+void Square2SfxHandler(void) {
+  // The original game modified (bit-shifted) Square2SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
+
+  const enum SMB_sound_sq2 ssq = Square2SoundQueue;
+  const enum SMB_sound_sq2 ssb = Square2SoundBuffer;
+
+  CONTINUE_SOUND(ssb, SOUND_SQ2_1UP, sound_sq2_1up);
+
+  if (ssq != SOUND_SQ2_NONE) {
+    Square2SoundBuffer = ssq;
+  }
+
+  START_SOUND(ssq, SOUND_SQ2_BOWSERFALL, sound_sq2_bowserfall);
+  START_SOUND(ssq, SOUND_SQ2_COIN, sound_sq2_coin);
+  START_SOUND(ssq, SOUND_SQ2_POWERUP_BLOCK, sound_sq2_powerup_block);
+  START_SOUND(ssq, SOUND_SQ2_VINE, sound_sq2_vine);
+  START_SOUND(ssq, SOUND_SQ2_KABOOM, sound_sq2_kaboom);
+  START_SOUND(ssq, SOUND_SQ2_TIMER_TICK, sound_sq2_timer_tick);
+  START_SOUND(ssq, SOUND_SQ2_POWERUP_GRAB, sound_sq2_powerup_grab);
+  START_SOUND(ssq, SOUND_SQ2_1UP, sound_sq2_1up);
+
+  CONTINUE_SOUND(ssb, SOUND_SQ2_BOWSERFALL, sound_sq2_bowserfall);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_COIN, sound_sq2_coin);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_POWERUP_BLOCK, sound_sq2_powerup_block);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_VINE, sound_sq2_vine);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_KABOOM, sound_sq2_kaboom);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_TIMER_TICK, sound_sq2_timer_tick);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_POWERUP_GRAB, sound_sq2_powerup_grab);
+  CONTINUE_SOUND(ssb, SOUND_SQ2_1UP, sound_sq2_1up);
+}
+
+
 // SMB:f667
 // SM2MAIN:d677
 // Signature: [] -> []
 void NoiseSfxHandler(void) {
   // The original game modified (bit-shifted) NoiseSoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
 
-  const u8 nsq = NoiseSoundQueue;
-  const u8 nsb = NoiseSoundBuffer;
+  const enum SMB_sound_noise nsq = NoiseSoundQueue;
+  const enum SMB_sound_noise nsb = NoiseSoundBuffer;
 
 #ifdef SMB1_MODE
-  // We don't expect other bits to be set
-  expect_weak((nsq & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
-  expect_weak((nsb & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect(sound_noise_is_valid_smb1(nsq));
+  expect(sound_noise_is_valid_smb1(nsb));
 
-  if (nsq != 0) {
+  if (nsq != SOUND_NOISE_NONE) {
     NoiseSoundBuffer = nsq;
   }
 
@@ -620,9 +568,8 @@ void NoiseSfxHandler(void) {
 #ifdef SMB2J_MODE
   // SMB2J's noise sound priority is a bit screwier for some reason
 
-  // We don't expect other bits to be set
-  expect_weak((nsq & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
-  expect_weak((nsb & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0);
+  expect(sound_noise_is_valid_smb2j(nsq));
+  expect(sound_noise_is_valid_smb2j(nsb));
 
   CONTINUE_SOUND(nsb, SOUND_NOISE_SKID, sound_noise_skid);
 
@@ -658,254 +605,11 @@ void NoiseSfxHandler(void) {
 #endif
 }
 
-
-// SMB:f41b
-// SM2MAIN:d3eb
-// Signature: [] -> []
-void Square1SfxHandler(void) {
-  // The original game modified (bit-shifted) Square1SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
-
-  const u8 ssq = Square1SoundQueue;
-  const u8 ssb = Square1SoundBuffer;
-
-  if (ssq != 0) {
-    Square1SoundBuffer = ssq;
-  }
-
-  START_SOUND(ssq, SOUND_SQ1_JUMP_SMALL, sound_sq1_jump_small);
-  START_SOUND(ssq, SOUND_SQ1_JUMP_BIG, sound_sq1_jump_big);
-  START_SOUND(ssq, SOUND_SQ1_BUMP, sound_sq1_bump);
-  START_SOUND(ssq, SOUND_SQ1_SWIM_OR_SQUISH, sound_sq1_swim_or_squish);
-  START_SOUND(ssq, SOUND_SQ1_KICK, sound_sq1_kick);
-  START_SOUND(ssq, SOUND_SQ1_PIPE_OR_INJURY, sound_sq1_pipe_or_injury);
-  START_SOUND(ssq, SOUND_SQ1_FIREBALL, sound_sq1_fireball);
-  START_SOUND(ssq, SOUND_SQ1_FLAGPOLE, sound_sq1_flagpole);
-
-  CONTINUE_SOUND(ssb, SOUND_SQ1_JUMP_SMALL, sound_sq1_jump_small);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_JUMP_BIG, sound_sq1_jump_big);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_BUMP, sound_sq1_bump);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_SWIM_OR_SQUISH, sound_sq1_swim_or_squish);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_KICK, sound_sq1_kick);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_PIPE_OR_INJURY, sound_sq1_pipe_or_injury);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_FIREBALL, sound_sq1_fireball);
-  CONTINUE_SOUND(ssb, SOUND_SQ1_FLAGPOLE, sound_sq1_flagpole);
-}
-
-
-// SMB:f57c
-// SM2MAIN:d54c
-// Signature: [] -> []
-void Square2SfxHandler(void) {
-  // The original game modified (bit-shifted) Square2SoundQueue to test the bits, but the caller resets the value to 0 anyway, so we ignore changing it here
-
-  const u8 ssq = Square2SoundQueue;
-  const u8 ssb = Square2SoundBuffer;
-
-  CONTINUE_SOUND(ssb, SOUND_SQ2_1UP, sound_sq2_1up);
-
-  if (ssq != 0) {
-    Square2SoundBuffer = ssq;
-  }
-
-  START_SOUND(ssq, SOUND_SQ2_BOWSERFALL, sound_sq2_bowserfall);
-  START_SOUND(ssq, SOUND_SQ2_COIN, sound_sq2_coin);
-  START_SOUND(ssq, SOUND_SQ2_POWERUP_BLOCK, sound_sq2_powerup_block);
-  START_SOUND(ssq, SOUND_SQ2_VINE, sound_sq2_vine);
-  START_SOUND(ssq, SOUND_SQ2_KABOOM, sound_sq2_kaboom);
-  START_SOUND(ssq, SOUND_SQ2_TIMER_TICK, sound_sq2_timer_tick);
-  START_SOUND(ssq, SOUND_SQ2_POWERUP_GRAB, sound_sq2_powerup_grab);
-  START_SOUND(ssq, SOUND_SQ2_1UP, sound_sq2_1up);
-
-  CONTINUE_SOUND(ssb, SOUND_SQ2_BOWSERFALL, sound_sq2_bowserfall);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_COIN, sound_sq2_coin);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_POWERUP_BLOCK, sound_sq2_powerup_block);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_VINE, sound_sq2_vine);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_KABOOM, sound_sq2_kaboom);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_TIMER_TICK, sound_sq2_timer_tick);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_POWERUP_GRAB, sound_sq2_powerup_grab);
-  CONTINUE_SOUND(ssb, SOUND_SQ2_1UP, sound_sq2_1up);
-}
-
-// SMB:f38d
-// SM2MAIN:d35d
-// Signature: [A, X] -> [A]
-u8 Dump_Freq_Regs(const u8 note, const u8 channel) {
-  // channel is always 0, 4, or 8
-
-  // apu_sq1_lo, apu_sq1_hi
-  // apu_sq2_lo, apu_sq2_hi
-  // apu_tri_lo, apu_tri_hi
-
-  // These checks weren't in the original, but adding them for safety
-  expect_weak((note % 2) == 0);
-  if ((note % 2) != 0) {
-    return 0;
-  }
-  if (note >= NUM_FREQ_REG_LOOKUP*2 - 1) {
-    return 0;
-  }
-
-  const u8 offset = note / 2;
-
-  // TODO: use PAL if playing PAL version of the game
-
-  if ((FREQ_REG_LOOKUP_NTSC[offset] & 0xff) != 0) {
-    const u8 a = FREQ_REG_LOOKUP_NTSC[offset] & 0xff;
-    const u8 b = (FREQ_REG_LOOKUP_NTSC[offset] >> 8) | 8;
-
-    switch (channel) {
-    case 0: apu_sq1_lo(a); apu_sq1_hi(b); break;
-    case 4: apu_sq2_lo(a); apu_sq2_hi(b); break;
-    case 8: apu_tri_lo(a); apu_tri_hi(b); break;
-    default:
-      break;
-    }
-    return b;
-  } else {
-    return 0;
-  }
-}
-
-
-// SMB:f64d, SM2MAIN:d658
-// Signature: [A, X] -> []
-void PlayNoiseSfx(const u8 vol, const u8 noise_period) {
-  apu_noise_vol(vol);
-  apu_noise_lo(noise_period);
-  apu_noise_hi(0x18);
-  // Note: DecrementSfx3Length moved to caller
-}
-
-
-// SMB:f2d0
-// SM2MAIN:d2a0
-// Signature: [] -> []
-void SoundEngine(void) {
-  if (OperMode == OM_UNK_0) {
-    apu_snd_chn(0);
-    return;
-  }
-  apu_framecounter_ctrl(0xff);
-  apu_snd_chn(0xf);
-  if (!PauseModeFlag && PauseSoundQueue != 1) {
-    Square1SfxHandler();
-    Square2SfxHandler();
-    NoiseSfxHandler();
-    MusicHandler();
-    AreaMusicQueue = MUSIC_AREA_NONE;
-    EventMusicQueue = MUSIC_EVENT_NONE;
-    SkipSoundSubroutines();
-    return;
-  }
-  if (PauseSoundBuffer == 0) {
-    if (PauseSoundQueue == 0) {
-      SkipSoundSubroutines();
-      return;
-    }
-    PauseSoundBuffer = PauseSoundQueue;
-
-    // Note: the original would set the value to exactly PauseSoundQueue.
-    // This port tests with non-zero.
-    PauseModeFlag = PauseSoundQueue != 0;
-
-    Square1SoundBuffer = 0;
-    Square2SoundBuffer = 0;
-    NoiseSoundBuffer = 0;
-    apu_snd_chn(0);
-    apu_snd_chn(0xf);
-    Squ1_SfxLenCounter = 0x2a;
-
-    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
-  } else if (Squ1_SfxLenCounter == 0x24) {
-    PlaySqu1Sfx(NOTE_C_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
-  } else if (Squ1_SfxLenCounter == 0x1e) {
-    PlaySqu1Sfx(NOTE_E_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
-  } else if (Squ1_SfxLenCounter == 0x18) {
-    PlaySqu1Sfx(NOTE_C_6, PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
-  }
-
-  Squ1_SfxLenCounter -= 1;
-  if (Squ1_SfxLenCounter == 0) {
-    apu_snd_chn(0);
-    if (PauseSoundBuffer == 2) {
-      PauseModeFlag = false;
-    }
-    PauseSoundBuffer = 0;
-  }
-  SkipSoundSubroutines();
-}
-
-// SMB:f35d
-// SM2MAIN:d32d
-// Signature: [] -> []
-void SkipSoundSubroutines(void) {
-  Square1SoundQueue = SOUND_SQ1_NONE;
-  Square2SoundQueue = SOUND_SQ2_NONE;
-  NoiseSoundQueue = SOUND_NOISE_NONE;
-  PauseSoundQueue = 0;
-
-  const u8 prev_counter = DAC_Counter;
-
-  if ((AreaMusicBuffer & 3) != 0 && DAC_Counter < 0x30) {
-    DAC_Counter += 1;
-  } else if ((AreaMusicBuffer & 3) == 0 && DAC_Counter > 0) {
-    DAC_Counter -= 1;
-  }
-
-  apu_dmc_raw(prev_counter);
-}
-
-// SMB:f381
-// SM2MAIN:d351
-// Signature: [X, Y] -> []
-void Dump_Squ1_Regs(const u8 volume, const u8 sweep) {
-  apu_sq1_sweep(sweep);
-  apu_sq1_vol(volume);
-}
-
-// SMB:f388
-// SM2MAIN:d358
-// Signature: [A, X, Y] -> []
-void PlaySqu1Sfx(const u8 note, const u8 volume, const u8 sweep) {
-  Dump_Squ1_Regs(volume, sweep);
-  SetFreq_Squ1(note);
-}
-
-// SMB:f38b
-// SM2MAIN:d35b
-// Signature: [A] -> [A]
-u8 SetFreq_Squ1(const u8 note) {
-  return Dump_Freq_Regs(note, 0);
-}
-
-// SMB:f3a6
-// SM2MAIN:d376
-// Signature: [A, X, Y] -> []
-void PlaySqu2Sfx(const u8 note, const u8 volume, const u8 sweep) {
-  apu_sq2_vol(volume);
-  apu_sq2_sweep(sweep);
-  SetFreq_Squ2(note);
-}
-
-// SMB:f3a9
-// SM2MAIN:d379
-// Signature: [A] -> [A]
-u8 SetFreq_Squ2(const u8 note) {
-  return Dump_Freq_Regs(note, 4);
-}
-
-// SMB:f3ad
-// SM2MAIN:d37d
-// Signature: [A] -> []
-void SetFreq_Tri(const u8 note) {
-  Dump_Freq_Regs(note, 8);
-}
-
 // SMB:f4a7
 // SM2MAIN:d477
 // Signature: [] -> []
 void StopSquare1Sfx(void) {
-  Square1SoundBuffer = 0;
+  Square1SoundBuffer = SOUND_SQ1_NONE;
   apu_snd_chn(0xe);
   apu_snd_chn(0xf);
 }
@@ -918,69 +622,79 @@ void StopSquare2Sfx(void) {
   apu_snd_chn(0xf);
 }
 
-// SMB:f691
-// SM2MAIN:d6cd
-// Signature: [] -> []
-void ContinueMusic(void) {
-  HandleSquare2Music();
+
+// SMB:f64d
+// SM2MAIN:d658
+// Signature: [A, X] -> []
+void PlayNoiseSfx(const u8 vol, const u8 noise_period) {
+  apu_noise_vol(vol);
+  apu_noise_lo(noise_period);
+  apu_noise_hi(0x18);
+  // Note: DecrementSfx3Length moved to caller
 }
+
 
 // SMB:f694
 // SM2MAIN:d6d0
-// Signature: [] -> []
-void MusicHandler(void) {
+bool MusicHandler(void) {
+  // Original signature: [] -> []
+
   if (EventMusicQueue != MUSIC_EVENT_NONE) {
-    LoadEventMusic(EventMusicQueue);
-    return;
+    const enum SMB_musicevent emq = EventMusicQueue;
+    LoadEventMusic(emq);
+    FindEventMusicHeader(emq, 0);
+    return true;
   }
   if (AreaMusicQueue != MUSIC_AREA_NONE) {
-    LoadAreaMusic(AreaMusicQueue);
-    return;
+    // Inlined: LoadAreaMusic
+    if (AreaMusicQueue == MUSIC_AREA_UNDERGROUND) {
+      StopSquare1Sfx();
+    }
+    GroundMusicHeaderOfs = 0x10;
+    HandleAreaMusicLoopB(AreaMusicQueue);
+    return true;
   }
-  if (EventMusicBuffer != 0 || AreaMusicBuffer != 0) {
-    ContinueMusic();
+  if (EventMusicBuffer != MUSIC_EVENT_NONE || AreaMusicBuffer != MUSIC_AREA_NONE) {
+    return true;
   }
+
+  // Note: HandleSquare2Music tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
+
+  return false;
 }
 
 // SMB:f6a4
 // SM2MAIN:d6e0
 // Signature: [A] -> []
-void LoadEventMusic(const u8 param_1) {
-  EventMusicBuffer = param_1;
-  if (param_1 == 1) {
+void LoadEventMusic(const enum SMB_musicevent music) {
+  EventMusicBuffer = music;
+  if (music == MUSIC_EVENT_DEATH) {
     StopSquare1Sfx();
     StopSquare2Sfx();
   }
   AreaMusicBuffer_Alt = AreaMusicBuffer;
   NoteLengthTblAdder = 0;
-  AreaMusicBuffer = 0;
+  AreaMusicBuffer = MUSIC_AREA_NONE;
 
-  if (param_1 == MUSIC_EVENT_TIMERUNNINGOUT) {
+  if (music == MUSIC_EVENT_TIMERUNNINGOUT) {
     // Make the music play faster!
     NoteLengthTblAdder = 8;
   }
-  FindEventMusicHeader(param_1, 0);
-}
 
-// SMB:f6c8
-// SM2MAIN:d704
-// Signature: [A] -> []
-void LoadAreaMusic(const u8 param_1) {
-  if (param_1 == 4) {
-    StopSquare1Sfx();
-  }
-  GroundMusicHeaderOfs = 0x10;
-  HandleAreaMusicLoopB(param_1);
+  // Note: moved FindEventMusicHeader tail call to caller
 }
 
 // SMB:f6d4
 // SM2MAIN:d710
 // Signature: [A] -> []
-void HandleAreaMusicLoopB(const u8 param_1) {
-  EventMusicBuffer = 0;
-  AreaMusicBuffer = param_1;
-  if (param_1 != 1) {
-    FindAreaMusicHeader(param_1);
+void HandleAreaMusicLoopB(const enum SMB_musicarea music) {
+  EventMusicBuffer = MUSIC_EVENT_NONE;
+  AreaMusicBuffer = music;
+  if (music != MUSIC_AREA_GROUND) {
+    // Inlined: FindAreaMusicHeader
+    MusicOffset_Square2 = 8;
+    FindEventMusicHeader(music, 8);
     return;
   }
   GroundMusicHeaderOfs += 1;
@@ -992,18 +706,12 @@ void HandleAreaMusicLoopB(const u8 param_1) {
   // The below code is inlined from a branch equivalent to calling:
   // HandleAreaMusicLoopB(1);
 
-  EventMusicBuffer = 0;
-  AreaMusicBuffer = 1;
+  EventMusicBuffer = MUSIC_EVENT_NONE;
+  AreaMusicBuffer = MUSIC_AREA_GROUND;
   GroundMusicHeaderOfs = 0x12;
   LoadHeader(GroundMusicHeaderOfs);
-}
 
-// SMB:f6ed
-// SM2MAIN:d729
-// Signature: [A] -> []
-void FindAreaMusicHeader(const u8 param_1) {
-  MusicOffset_Square2 = 8;
-  FindEventMusicHeader(param_1, 8);
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
 // SMB:f6f1
@@ -1017,6 +725,8 @@ void FindEventMusicHeader(const u8 param_1, const u8 param_2) {
 
   // 1 to 16 (inclusive) in practice
   LoadHeader(param_2 + find_first_bit_position(param_1));
+
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
 // SMB:f6f5
@@ -1046,79 +756,87 @@ void LoadHeader(const u8 param_1) {
   apu_snd_chn(0xb);
   apu_snd_chn(0xf);
   NoiseDataLoopbackOfs = MusicOffset_Noise;
-  HandleSquare2Music();
+
+  // Note: HandleSquare2Music tail call moved to caller
 }
 
-static void EndOfMusicData(void) {
-  u8 bVar1 = EventMusicBuffer;
-  if (EventMusicBuffer == 0x40) {
-    bVar1 = AreaMusicBuffer_Alt;
-    if (AreaMusicBuffer_Alt != 0) {
-      HandleAreaMusicLoopB(bVar1);
-      return;
+static bool EndOfMusicData(void) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+
+  if (EventMusicBuffer == MUSIC_EVENT_TIMERUNNINGOUT) {
+    const enum SMB_musicarea music = AreaMusicBuffer_Alt;
+    if (music != MUSIC_AREA_NONE) {
+      HandleAreaMusicLoopB(music);
+      return true;
     }
-  }
-  if ((bVar1 & 4) != 0) {
-    LoadEventMusic(bVar1 & 4);
-    return;
+  } else if (EventMusicBuffer == MUSIC_EVENT_PRINCESS) {
+    LoadEventMusic(MUSIC_EVENT_PRINCESS);
+    FindEventMusicHeader(MUSIC_EVENT_PRINCESS, 0);
+    return true;
   }
 
-  bVar1 = AreaMusicBuffer & 0x5f;
-  if (bVar1 == 0) {
-    AreaMusicBuffer = 0;
-    EventMusicBuffer = 0;
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  const enum SMB_musicarea music = AreaMusicBuffer;
+
+  if (music != MUSIC_AREA_NONE && music != MUSIC_AREA_SILENCE && music != MUSIC_AREA_PIPEINTRO) {
+    HandleAreaMusicLoopB(music);
+    return true;
+  } else {
+    AreaMusicBuffer = MUSIC_AREA_NONE;
+    EventMusicBuffer = MUSIC_EVENT_NONE;
     apu_tri_linear(0);
     apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(0));
     apu_sq2_vol(PULSEWIDTH2 | PULSEVOL(0));
-  } else {
-    HandleAreaMusicLoopB(bVar1);
+    return false;
   }
+
+  // Note: HandleSquare2Music tail call moved to caller
+  // This was called conditionally, so a boolean return value indicates this.
 }
 
 // SMB:f73a
 // SM2MAIN:d776
 // Signature: [] -> []
 void HandleSquare2Music(void) {
+  // Note: some of this is moved to load_next_music_or_end()
+
+  // Note: Moved HandleSquare1Music() tail call to caller
+
   Squ2_NoteLenCounter -= 1;
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
-    if (data == 0) {
-      EndOfMusicData();
-      return;
-    }
     if (data >= 0x80) {
       const struct_ay sVar4 = ProcessLengthData(data);
       Squ2_NoteLenBuffer = sVar4.a;
       data = MusicData[MusicOffset_Square2++];
     }
-    if (Square2SoundBuffer == 0) {
-      const u8 sVar5 = SetFreq_Squ2(data);
-
-      if (sVar5 != 0) {
-        const struct_axy sVar6 = LoadControlRegs();
-        Squ2_EnvelopeDataCtrl = sVar6.a;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(sVar6.x);
-        apu_sq2_sweep(sVar6.y);
+    if (Square2SoundBuffer == SOUND_SQ2_NONE) {
+      // Note: the original checked if the low byte of the note period is 0.
+      // This is the same as checking for a specific note.
+      if (data != NOTE_none) {
+        sq2_playnote(data);
+        Squ2_EnvelopeDataCtrl = get_eventmusic_envelope_length();
+        sq2_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
       } else {
-        Squ2_EnvelopeDataCtrl = sVar5;
-        // Inlined: Dump_Sq2_Regs
-        apu_sq2_vol(PULSEWIDTH0 | PULSEENV(4));
-        apu_sq2_sweep(data);
+        Squ2_EnvelopeDataCtrl = 0;
+        sq2_set_vol_sweep(PULSEWIDTH0 | PULSEENV(4), SWEEP_DISABLE_QUIRK);
       }
     }
     Squ2_NoteLenCounter = Squ2_NoteLenBuffer;
   }
-  if ((Square2SoundBuffer == 0) && ((EventMusicBuffer & 0x91) == 0)) {
+
+  const enum SMB_musicevent music = EventMusicBuffer;
+
+  expect(musicevent_is_valid(music));
+
+  if (Square2SoundBuffer == SOUND_SQ2_NONE && music != MUSIC_EVENT_STOP && music != MUSIC_EVENT_DEATH) {
     apu_sq2_vol(LoadEnvelopeData(Squ2_EnvelopeDataCtrl));
     apu_sq2_sweep(SWEEP_DISABLE);
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
   }
-  HandleSquare1Music();
-  HandleTriangleMusic();
-  HandleNoiseMusic();
 }
 
 // SMB:f7bc
@@ -1148,27 +866,29 @@ void HandleSquare1Music(void) {
     const struct_ay sVar6 = AlternateLengthHandler(data);
     Squ1_NoteLenCounter = sVar6.a;
 
-    if (Square1SoundBuffer != 0) {
+    if (Square1SoundBuffer != SOUND_SQ1_NONE) {
       return;
     }
 
-    const u8 sVar5 = SetFreq_Squ1(data & 0x3e);
-    if (sVar5 != 0) {
-      const struct_axy sVar7 = LoadControlRegs();
-      Squ1_EnvelopeDataCtrl = sVar7.a;
-      Dump_Squ1_Regs(sVar7.x, sVar7.y);
+    // Note: the original checked if the low byte of the note period is 0.
+    // This is the same as checking for a specific note.
+    if ((data & 0x3e) != NOTE_none) {
+      sq1_playnote(data & 0x3e);
+      Squ1_EnvelopeDataCtrl = get_eventmusic_envelope_length();
+      sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
-      const u8 y = data & 0x3e;
       Squ1_EnvelopeDataCtrl = 0;
-      Dump_Squ1_Regs(PULSEWIDTH0 | PULSEENV(0), y);
+      sq1_set_vol_sweep(PULSEWIDTH0 | PULSEENV(0), SWEEP_DISABLE_QUIRK);
     }
   }
 
-  if (Square1SoundBuffer != 0) {
+  if (Square1SoundBuffer != SOUND_SQ1_NONE) {
     return;
   }
 
-  if ((EventMusicBuffer & 0x91) == 0) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+
+  if (EventMusicBuffer != MUSIC_EVENT_STOP && EventMusicBuffer != MUSIC_EVENT_DEATH) {
     apu_sq1_vol(LoadEnvelopeData(Squ1_EnvelopeDataCtrl));
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
@@ -1209,12 +929,22 @@ void HandleTriangleMusic(void) {
     return;
   }
 
-  SetFreq_Tri(bVar2);
+  tri_playnote(bVar2);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
-  if (((EventMusicBuffer & 0x6e) != 0) || ((AreaMusicBuffer & 10) != 0)) {
+
+  expect(musicevent_is_valid(EventMusicBuffer));
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  const enum SMB_musicevent em = EventMusicBuffer;
+  const enum SMB_musicarea am = AreaMusicBuffer;
+
+  const bool cond1 = em == MUSIC_EVENT_STOP || em == MUSIC_EVENT_DEATH || em == MUSIC_EVENT_NONE;
+  const bool cond2 = am == MUSIC_AREA_CASTLE || am == MUSIC_AREA_WATER;
+
+  if (!cond1 || cond2) {
     if (Tri_NoteLenBuffer >= 0x12){
       apu_tri_linear(0xff);
-    } else if ((EventMusicBuffer & 8) == 0) {
+    } else if (EventMusicBuffer != MUSIC_EVENT_BOWSERVICTORY) {
       apu_tri_linear(0x1f);
     } else {
       apu_tri_linear(0x0f);
@@ -1226,7 +956,15 @@ void HandleTriangleMusic(void) {
 // SM2MAIN:d8a9
 // Signature: [] -> []
 void HandleNoiseMusic(void) {
-  if ((AreaMusicBuffer & 0xf3) == 0) {
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (AreaMusicBuffer == MUSIC_AREA_CASTLE) {
+    return;
+  }
+  if (AreaMusicBuffer == MUSIC_AREA_UNDERGROUND) {
+    return;
+  }
+  if (AreaMusicBuffer == MUSIC_AREA_NONE) {
     return;
   }
 
@@ -1309,26 +1047,30 @@ struct_ay ProcessLengthData(const u8 param_1) {
   return sVar2;
 }
 
+
+
 // SMB:f8d8
 // SM2MAIN:d914
-// Signature: [] -> [A, X, Y]
-struct_axy LoadControlRegs(void) {
-  u8 a;
+static u8 get_eventmusic_envelope_length(void) {
+  // Based on LoadControlRegs
 
-  if ((EventMusicBuffer & 8) != 0) {
-    a = EndOfCastleMusicEnvData_IntendedLength;
-  } else if ((AreaMusicBuffer & 0x7d) != 0) {
-    a = AreaMusicEnvData_IntendedLength;
-  } else {
-    a = WaterEventMusicEnvData_IntendedLength;
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (EventMusicBuffer == MUSIC_EVENT_BOWSERVICTORY) {
+    return EndOfCastleMusicEnvData_IntendedLength;
   }
 
-  struct_axy ret;
-  ret.a = a;
-  ret.x = 0x82;
-  ret.y = 0x7f;
+  switch (AreaMusicBuffer) {
+  case MUSIC_AREA_NONE:
+  case MUSIC_AREA_SILENCE:
+  case MUSIC_AREA_WATER:
+    return WaterEventMusicEnvData_IntendedLength;
 
-  return ret;
+  default:
+    return AreaMusicEnvData_IntendedLength;
+  }
+
+  // Note: the original LoadControlRegs sets X and Y. This is moved to the caller.
 }
 
 // SMB:f8f4
@@ -1337,7 +1079,7 @@ struct_axy LoadControlRegs(void) {
 u8 LoadEnvelopeData(u8 idx) {
   // NES note: The array index regularly goes beyond what's likely their intended bounds.
   // Usually one item beyond.
-  // When a square note starts, the envelope index is initialized by LoadControlRegs, which sets it to the array's length.
+  // When a square note starts, the envelope index is initialized by get_eventmusic_envelope_length, which sets it to the array's length.
   // This cases an off-by-1 bug, where the first envelope value played is from the adjacent array.
   //
   // Attempting to "fix" it by capping the index changes the sound, so we're keeping the oversight in.
@@ -1354,20 +1096,183 @@ u8 LoadEnvelopeData(u8 idx) {
 #  define CAP_IDX_TO(N)
 #endif
 
-  if ((EventMusicBuffer & 8) != 0) {
+  expect(musicevent_is_valid(EventMusicBuffer));
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  if (EventMusicBuffer == MUSIC_EVENT_BOWSERVICTORY) {
     CAP_IDX_TO(EndOfCastleMusicEnvData_IntendedLength);
-
     return EndOfCastleMusicEnvData[idx];
-  } else if ((AreaMusicBuffer & 0x7d) != 0) {
-    CAP_IDX_TO(AreaMusicEnvData_IntendedLength);
+  }
 
-    return AreaMusicEnvData[idx];
-  } else {
+  switch (AreaMusicBuffer) {
+  case MUSIC_AREA_NONE:
+  case MUSIC_AREA_SILENCE:
+  case MUSIC_AREA_WATER:
     CAP_IDX_TO(WaterEventMusicEnvData_IntendedLength);
-
     return WaterEventMusEnvData[idx];
+
+  default:
+    CAP_IDX_TO(AreaMusicEnvData_IntendedLength);
+    return AreaMusicEnvData[idx];
   }
 
 #undef CAP_IDX_TO
 }
 
+// Returns true if pausing is finished
+static bool sound_pause(bool started) {
+  if (started) {
+      Squ1_SfxLenCounter = 0x2a;
+
+      sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
+      sq1_playnote(NOTE_E_6);
+  }
+
+  if (Squ1_SfxLenCounter == 0x24) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
+    sq1_playnote(NOTE_C_6);
+  } else if (Squ1_SfxLenCounter == 0x1e) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
+    sq1_playnote(NOTE_E_6);
+  } else if (Squ1_SfxLenCounter == 0x18) {
+    sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(4), SWEEP_DISABLE);
+    sq1_playnote(NOTE_C_6);
+  }
+
+  Squ1_SfxLenCounter -= 1;
+
+  return Squ1_SfxLenCounter == 0;
+}
+
+static bool handle_pause(void) {
+  if (!PauseModeFlag && PauseSoundQueue != 1) {
+    return false;
+  }
+
+  if (PauseSoundBuffer != 0 || PauseSoundQueue != 0) {
+    bool pause_sound_done = false;
+
+    if (PauseSoundBuffer == 0) {
+      PauseSoundBuffer = PauseSoundQueue;
+
+      // Pause the music
+      // Note: the original would set the value to exactly PauseSoundQueue.
+      // This port tests with non-zero.
+      PauseModeFlag = true;
+
+      Square1SoundBuffer = SOUND_SQ1_NONE;
+      Square2SoundBuffer = SOUND_SQ2_NONE;
+      NoiseSoundBuffer = SOUND_NOISE_NONE;
+      apu_snd_chn(0);
+      apu_snd_chn(0xf);
+
+      pause_sound_done = sound_pause(true);
+    } else {
+      pause_sound_done = sound_pause(false);
+    }
+
+    if (pause_sound_done) {
+      apu_snd_chn(0);
+
+      if (PauseSoundBuffer == 2) {
+        // If we were unpausing, then unpause the music
+        PauseModeFlag = false;
+      }
+      PauseSoundBuffer = 0;
+    }
+  }
+  return true;
+}
+
+static bool load_next_music_or_end(void) {
+  // Note: extracted from the original's HandleSquare2Music
+
+  if (Squ2_NoteLenCounter == 1) {
+    while (true) {
+      if (MusicData[MusicOffset_Square2] != 0) {
+        break;
+      }
+
+      Squ2_NoteLenCounter -= 1;
+      MusicOffset_Square2 += 1;
+
+      const bool play_music = EndOfMusicData();
+      if (!play_music) {
+        return false;
+      }
+
+      // This is always set after calling EndOfMusicData for the true case
+      expect(Squ2_NoteLenCounter == 1);
+      expect(MusicOffset_Square2 == 0);
+    }
+  }
+  return true;
+}
+
+// SMB:f2d0
+// SM2MAIN:d2a0
+// Signature: [] -> []
+void SoundEngine(void) {
+  if (OperMode == OM_UNK_0) {
+    apu_snd_chn(0);
+    return;
+  }
+
+  apu_framecounter_ctrl(0xff);
+  apu_snd_chn(0xf);
+
+  const bool pause_has_priority = handle_pause();
+
+  if (!pause_has_priority) {
+    Square1SfxHandler();
+    Square2SfxHandler();
+    NoiseSfxHandler();
+
+    const bool play_music = MusicHandler();
+
+    if (play_music) {
+      const bool play_music_2 = load_next_music_or_end();
+      if (play_music_2) {
+        HandleSquare2Music();
+        HandleSquare1Music();
+        HandleTriangleMusic();
+        HandleNoiseMusic();
+      }
+    }
+
+    AreaMusicQueue = MUSIC_AREA_NONE;
+    EventMusicQueue = MUSIC_EVENT_NONE;
+  }
+
+  // Inlined: SkipSoundSubroutines
+
+  Square1SoundQueue = SOUND_SQ1_NONE;
+  Square2SoundQueue = SOUND_SQ2_NONE;
+  NoiseSoundQueue = SOUND_NOISE_NONE;
+  PauseSoundQueue = 0;
+
+  // Ramp up the DMC from 0x00 to 0x30 when playing ground or water music,
+  // then back down from 0x30 to 0x00 otherwise.
+  //
+  // This effectively makes the triangle and noise channels quieter:
+  // https://www.nesdev.org/wiki/APU_Mixer
+  //
+  // There's a formula for the mixer that explains this in technical detail:
+  // https://www.slack.net/~ant/nes-emu/apu_ref.txt
+
+  apu_dmc_raw(DAC_Counter);
+
+  expect(musicarea_is_valid(AreaMusicBuffer));
+
+  const bool ground_or_water_music = AreaMusicBuffer == MUSIC_AREA_GROUND || AreaMusicBuffer == MUSIC_AREA_WATER;
+
+  if (ground_or_water_music) {
+    if (DAC_Counter < 0x30) {
+      DAC_Counter += 1;
+    }
+  } else {
+    if (DAC_Counter > 0) {
+      DAC_Counter -= 1;
+    }
+  }
+}

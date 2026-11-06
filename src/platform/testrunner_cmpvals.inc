@@ -516,7 +516,6 @@ if (which_game == GAME_SMB2J) {
     V_u8(FDSSND_SweepModTimer)
     V_u8(FDSSND_SweepModOffset)
     V_u8(AltMusicBuffer)
-    V_u8(WaveformID)
     V_u8(PatternNumber)
     V_u8(MusicOffset_FDSSND)
   }

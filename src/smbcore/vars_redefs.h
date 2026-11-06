@@ -333,7 +333,6 @@
 #define FDSSND_SweepModTimer      VAR(FDSSND_SweepModTimer)
 #define FDSSND_SweepModOffset     VAR(FDSSND_SweepModOffset)
 #define AltMusicBuffer            VAR(AltMusicBuffer)
-#define WaveformID                VAR(WaveformID)
 #define PatternNumber             VAR(PatternNumber)
 #define MusicOffset_FDSSND        VAR(MusicOffset_FDSSND)
 
