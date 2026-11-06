@@ -137,6 +137,8 @@ static inline void sound_sq1_swim_or_squish(const bool started) {
 
   apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(volumes[Squ1_SfxLenCounter - 1]));
   if (Squ1_SfxLenCounter == 6) {
+    // NOTE_A_4 sets hi to 0x00
+    // The below sets the period to 0x009e (F_5 + 13 cents on NTSC)
     apu_sq1_lo(0x9e);
   }
 
@@ -166,6 +168,8 @@ static inline void sound_sq1_kick(const bool started) {
     sq1_playnote(NOTE_As4);
   } else {
     if (Squ1_SfxLenCounter == 8) {
+      // NOTE_As4 sets hi to 0x00
+      // The below sets the period to 0x00a0 (F_5 - 9 cents on NTSC)
       apu_sq1_lo(0xa0);
       apu_sq1_vol(PULSEWIDTH2 | PULSEVOL(15));
     } else {
@@ -214,6 +218,8 @@ static inline void sound_sq2_coin(const bool started) {
   }
 
   if (Squ2_SfxLenCounter == 0x30) {
+    // NOTE_B_5 sets hi to 0x00
+    // The below sets the period to 0x0054 (E_6 - 3 cents on NTSC)
     apu_sq2_lo(0x54);
   }
 
@@ -228,9 +234,9 @@ static inline void sound_sq2_timer_tick(const bool started) {
     sq2_playnote(NOTE_B_5);
   }
 
-  if (Squ2_SfxLenCounter == 0x30) {
-    apu_sq2_lo(0x54);
-  }
+  // Note: The original reuses the coin continuation sound,
+  // which checks Squ2_SfxLenCounter == 0x30.
+  // It's unreachable, so it's excluded.
 
   sq2_dec_len();
 }
@@ -451,6 +457,7 @@ MAYBE_UNUSED static inline void sound_noise_skid(const bool started) {
     Noise_SfxLenCounter = 6;
   }
 
+  // Notes fluctuating near G_6
   static const u8 freq_data[6] = { 0x47, 0x49, 0x42, 0x4a, 0x43, 0x4b };
   apu_tri_lo(freq_data[Noise_SfxLenCounter - 1]);
   apu_tri_linear(0x18);
