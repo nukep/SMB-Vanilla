@@ -70,6 +70,36 @@ static inline void use_vram1(void) {
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
 }
 
+static inline void use_vram2(void) {
+  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
+}
+
+static inline void reset_nametables(void) {
+  // From InitializeNameTables
+
+  // Inlined: WriteNTAddr
+
+  // Fill the nametable with blank tiles
+  for (int i = 0; i < 0x3C0; i++) {
+    PPURAM(0x2400 + i) = BGTILE_BLANK_0;
+  }
+  // ... and clear the colors of all metatiles to the first palette
+  for (int i = 0; i < 0x40; i++) {
+    PPURAM(0x2400 + 0x3C0 + i) = 0x00;
+  }
+
+  // Inlined: WriteNTAddr
+
+  // Fill the nametable with blank tiles
+  for (int i = 0; i < 0x3C0; i++) {
+    PPURAM(0x2000 + i) = BGTILE_BLANK_0;
+  }
+  // ... and clear the colors of all metatiles to the first palette
+  for (int i = 0; i < 0x40; i++) {
+    PPURAM(0x2000 + 0x3C0 + i) = 0x00;
+  }
+}
+
 static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
   u16 ppu_addr;
 
@@ -106,6 +136,10 @@ static inline void draw_text(u16 x, u16 y, const char *s) {
   for (unsigned int i = 0; i < count; i++) {
     items[i] = char_to_tile(s[i]);
   }
+}
+
+static inline bool is_vram1_empty(void) {
+  return VRAM_Buffer1[0] == 0;
 }
 
 
@@ -328,24 +362,19 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
   add_to_digits(digits, 6, amount);
 }
 
-static inline void draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
+static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
   const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
 
   // VRAM_Buffer1_Offset is not big enough to wraparound
   expect(VRAM_Buffer1_Offset < 256 - 3 - length);
 
-  u8 off = VRAM_Buffer1_Offset;
-
-  VRAM_Buffer1[off++] = ppuaddr >> 8;
-  VRAM_Buffer1[off++] = ppuaddr & 0xff;
-  VRAM_Buffer1[off++] = length;
+  u8 *buf = vram_buffer1_alloc(ppuaddr, false, length);
 
   for (int i = 0; i < length; i++) {
-    VRAM_Buffer1[off++] = digits[i];
+    buf[i] = number_to_tile(digits[i]);
   }
 
-  VRAM_Buffer1[off] = 0;
-  VRAM_Buffer1_Offset = off;
+  return buf;
 }
 
 // Specialized from OutputNumbers
@@ -354,13 +383,12 @@ static inline void draw_top_score_digits(void) {
   const u8 ypos = 23;
   const u8 length = 6;
 
-  draw_digits(xpos, ypos, &ScoreDigits_Top[0], length);
+  u8 *buf = draw_digits(xpos, ypos, &ScoreDigits_Top[0], length);
 
   // Replace the leading 0 with a blank tile
 
-  const u8 off = VRAM_Buffer1_Offset;
-  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
-    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  if (buf[0] == BGTILE_0) {
+    buf[0] = BGTILE_BLANK_0;
   }
 }
 
@@ -369,13 +397,12 @@ static inline void draw_player_score_digits_helper(const u8 *digits) {
   const u8 ypos = 3;
   const u8 length = 6;
 
-  draw_digits(xpos, ypos, digits, length);
+  u8 *buf = draw_digits(xpos, ypos, digits, length);
 
   // Replace the leading 0 with a blank tile
 
-  const u8 off = VRAM_Buffer1_Offset;
-  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
-    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  if (buf[0] == BGTILE_0) {
+    buf[0] = BGTILE_BLANK_0;
   }
 }
 

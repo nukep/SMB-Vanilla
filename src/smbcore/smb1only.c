@@ -78,14 +78,12 @@ void NMI(void) {
   update_screen(buf, vram_length);
   
   if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
-    VRAM_Buffer1_Offset = 0;
-    VRAM_Buffer1[0] = 0;
+    reset_and_init_vram1();
   } else {
-    VRAM_Buffer2_Offset = 0;
-    VRAM_Buffer2[0] = 0;
+    reset_and_init_vram2();
   }
 
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
 
   if (turn_screen_on) {
     ppu_screen_on();

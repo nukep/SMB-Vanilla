@@ -327,11 +327,11 @@ static void clear_zero_one_pages(void) {
 
 // Sets all variables that would be in page $0300 to 0.
 static void clear_vram_page(void) {
-  VRAM_Buffer1_Offset = 0;
+  reset_and_init_vram1();
   for (int i = 0; i < 0x340-0x301; i++) {
     VRAM_Buffer1[i] = 0;
   }
-  VRAM_Buffer2_Offset = 0;
+  reset_and_init_vram2();
   for (int i = 0; i < 0x363-0x341; i++) {
     VRAM_Buffer2[i] = 0;
   }
@@ -1100,7 +1100,9 @@ void DrawMushroomIcon(void) {
                         BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
   }
 
-  VRAM_Buffer1[VRAM_Buffer1_Offset++] = 0;
+  VRAM_Buffer1_Offset += 1;
+
+  // VRAM_Buffer1[VRAM_Buffer1_Offset++] = 0;
 #endif
 #ifdef SMB2J_MODE
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_MENUCURSORTEMPLATE;
@@ -2189,7 +2191,8 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
   const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
 
   const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
-  const u16 addr = nametable + (y*2*32) + x*2;
+  const u16 addr1 = nametable + ((y*2 + 0)*32) + x*2;
+  const u16 addr2 = nametable + ((y*2 + 1)*32) + x*2;
 
   // BlockGfxData
   static const u8 block_tiles[_BMT_NUM][4] = {
@@ -2200,19 +2203,17 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
     { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
   };
 
-  VRAM_Buffer2[0] = addr >> 8;
-  VRAM_Buffer2[1] = addr & 0xff;
-  VRAM_Buffer2[2] = 2;
-  VRAM_Buffer2[3] = block_tiles[idx][0];
-  VRAM_Buffer2[4] = block_tiles[idx][1];
+  const u8 oldoff = VRAM_Buffer2_Offset;
 
-  VRAM_Buffer2[5] = addr >> 8;
-  VRAM_Buffer2[6] = (addr & 0xff) + 32;
-  VRAM_Buffer2[7] = 2;
-  VRAM_Buffer2[8] = block_tiles[idx][2];
-  VRAM_Buffer2[9] = block_tiles[idx][3];
+  u8 *buf1 = vram_buffer2_alloc(addr1, false, 2);
+  buf1[0] = block_tiles[idx][0];
+  buf1[1] = block_tiles[idx][1];
 
-  VRAM_Buffer2[10] = 0;
+  u8 *buf2 = vram_buffer2_alloc(addr2, false, 2);
+  buf2[0] = block_tiles[idx][2];
+  buf2[1] = block_tiles[idx][3];
+
+  VRAM_Buffer2_Offset = oldoff;
 }
 
 
@@ -2241,30 +2242,10 @@ void InitializeNameTables(void) {
   NameTableSelect = 0;
 #endif
 
-  // Inlined: WriteNTAddr
+  reset_nametables();
 
-  // Fill the nametable with blank tiles
-  for (int i = 0; i < 0x3C0; i++) {
-    PPURAM(0x2400 + i) = BGTILE_BLANK_0;
-  }
-  // ... and clear the colors of all metatiles to the first palette
-  for (int i = 0; i < 0x40; i++) {
-    PPURAM(0x2400 + 0x3C0 + i) = 0x00;
-  }
+  reset_and_init_vram1();
 
-  // Inlined: WriteNTAddr
-
-  // Fill the nametable with blank tiles
-  for (int i = 0; i < 0x3C0; i++) {
-    PPURAM(0x2000 + i) = BGTILE_BLANK_0;
-  }
-  // ... and clear the colors of all metatiles to the first palette
-  for (int i = 0; i < 0x40; i++) {
-    PPURAM(0x2000 + 0x3C0 + i) = 0x00;
-  }
-
-  VRAM_Buffer1_Offset = 0;
-  VRAM_Buffer1[0] = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
 }
@@ -5202,7 +5183,7 @@ void BlockObjMT_Updater(void) {
   for (int i = 1; i >= 0; i--) {
     struct SMB_block *block = &Blocks[i];
 
-    if (VRAM_Buffer1[0] != 0) {
+    if (!is_vram1_empty()) {
       continue;
     }
 

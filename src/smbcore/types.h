@@ -78,6 +78,19 @@ static inline u8 *vram_buffer1_alloc(u16 ppu_addr, bool vertical, unsigned int c
   return &VRAM_Buffer1[vramoff + 3];
 }
 
+static inline u8 *vram_buffer2_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
+  const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
+  const u8 vramoff = VRAM_Buffer2_Offset;
+
+  VRAM_Buffer2[vramoff + 0] = ppu_addr >> 8;
+  VRAM_Buffer2[vramoff + 1] = ppu_addr & 0xff;
+  VRAM_Buffer2[vramoff + 2] = flags | (count & 0x3f);
+  VRAM_Buffer2[vramoff + 3 + count] = 0;
+  VRAM_Buffer2_Offset += 3 + count;
+
+  return &VRAM_Buffer2[vramoff + 3];
+}
+
 static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
   u8 *dst = vram_buffer1_alloc(ppu_addr, vertical, count);
 
