@@ -191,6 +191,15 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
         movie_fini(fe->movie);
         free(fe->movie);
         fe->movie = 0;
+
+        fe->player1_buttons.u = false;
+        fe->player1_buttons.d = false;
+        fe->player1_buttons.l = false;
+        fe->player1_buttons.r = false;
+        fe->player1_buttons.b = false;
+        fe->player1_buttons.a = false;
+        fe->player1_buttons.select = false;
+        fe->player1_buttons.start = false;
       }
       break;
 
