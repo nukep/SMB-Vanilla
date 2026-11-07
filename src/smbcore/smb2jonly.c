@@ -190,14 +190,12 @@ void NMI(void) {
   update_screen(buf, vram_length);
 
   if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
-    VRAM_Buffer1_Offset = 0;
-    VRAM_Buffer1[0] = 0;
+    reset_and_init_vram1();
   } else {
-    VRAM_Buffer2_Offset = 0;
-    VRAM_Buffer2[0] = 0;
+    reset_and_init_vram2();
   }
 
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
 
   if (turn_screen_on) {
     ppu_screen_on();
@@ -397,6 +395,7 @@ void EndCastleAward(void) {
 // SM2MAIN:671b
 // Signature: [A] -> []
 void WriteGameText(const u8 param_1) {
+  // param_1 is 0,1,2,3
   u8 offset = GameTextOffsets[param_1];
 
   bool terminated = false;
@@ -417,23 +416,33 @@ void WriteGameText(const u8 param_1) {
   if (param_1 == 1) {
     // Wrote the world and lives display screen
 
-    const u8 lives_tile = NumberofLives + 1;
+    const u8 lives = NumberofLives + 1;
 
-    if (lives_tile < 10) {
+    if (lives < 10) {
       // Draw the number of lives if under 10
-      VRAM_Buffer1[8] = lives_tile;
+      VRAM_Buffer1[8] = number_to_tile(lives);
     } else {
       // Draw crown tile, then the number of lives
-      VRAM_Buffer1[7] = 0x9f;
-      VRAM_Buffer1[8] = lives_tile - 10;
+      VRAM_Buffer1[7] = BGTILE_CROWN;
+      VRAM_Buffer1[8] = number_to_tile(lives - 10);
     }
 
     // Write the world and level numbers
     // Inlined: GetWorldNumForDisplay
-    const u8 world_number_display = !HardWorldFlag ? WorldNumber + 1 : (WorldNumber & 3) + 10;
-    const u8 level_number_display = LevelNumber + 1;
-    VRAM_Buffer1[19] = world_number_display;
-    VRAM_Buffer1[21] = level_number_display;
+
+    if (!HardWorldFlag) {
+      // Worlds 1-9
+      const u8 world = WorldNumber + 1;
+      const u8 level = LevelNumber + 1;
+      VRAM_Buffer1[19] = number_to_tile(world);
+      VRAM_Buffer1[21] = number_to_tile(level);
+    } else {
+      // Worlds A-D
+      const u8 world_letter = WorldNumber % 4;
+      const u8 level = LevelNumber + 1;
+      VRAM_Buffer1[19] = BGTILE_A + world_letter;
+      VRAM_Buffer1[21] = number_to_tile(level);
+    }
   }
 }
 

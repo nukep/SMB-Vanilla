@@ -65,18 +65,25 @@ static inline int log_offset(int offset) {
 // Run-length encoding
 #define DRAW_FLAG_RLE 0x40
 
-static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
+static inline u8 *vram_buffer1_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
   const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
   const u8 vramoff = VRAM_Buffer1_Offset;
 
   VRAM_Buffer1[vramoff + 0] = ppu_addr >> 8;
   VRAM_Buffer1[vramoff + 1] = ppu_addr & 0xff;
   VRAM_Buffer1[vramoff + 2] = flags | (count & 0x3f);
-  for (unsigned int i = 0; i < count; i++) {
-    VRAM_Buffer1[vramoff + 3 + i] = items[i];
-  }
   VRAM_Buffer1[vramoff + 3 + count] = 0;
   VRAM_Buffer1_Offset += 3 + count;
+
+  return &VRAM_Buffer1[vramoff + 3];
+}
+
+static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
+  u8 *dst = vram_buffer1_alloc(ppu_addr, vertical, count);
+
+  for (unsigned int i = 0; i < count; i++) {
+    dst[i] = items[i];
+  }
 }
 
 static inline void vram_buffer1_rle(u16 ppu_addr, bool vertical, int count, u8 value) {
@@ -94,12 +101,11 @@ static inline void vram_buffer1_rle(u16 ppu_addr, bool vertical, int count, u8 v
 
   static inline void vram_buffer1_draw_int(u16 ppu_addr, bool vertical, unsigned int count, const int *items) {
     // This exists solely because of the VRAM1_DRAW macro. C++ forbids integer narrowing in constant literals. In C, this wouldn't be necessary.
-    u8 arr[count];
-    for (unsigned int i = 0; i < count; i++) {
-      arr[i] = items[i];
-    }
 
-    vram_buffer1_draw(ppu_addr, vertical, count, &arr[0]);
+    u8 *buf = vram_buffer1_alloc(ppu_addr, vertical, count);
+    for (unsigned int i = 0; i < count; i++) {
+      buf[i] = items[i];
+    }
   }
 
 #define _VRAM_DRAW_COUNT(...) (sizeof((const int[]){__VA_ARGS__}) / sizeof(int))
@@ -134,6 +140,16 @@ vram_buffer1_draw_int(ppu_addr, true, _VRAM_DRAW_COUNT(__VA_ARGS__), (const int[
 
 // Get the PPU address for the tile at nametable 0, position (x, y).
 #define PPU_ADDR_NT0_XY(x, y) (0x2000 | ((y)*32) | (x))
+
+// Get the PPU address for the tile at nametable 1, position (x, y).
+#define PPU_ADDR_NT1_XY(x, y) (0x2400 | ((y)*32) | (x))
+
+#define PPU_ADDR_NT0_XY_ATTR(x, y) (0x23C0 | ((y/4)*8) | (x/4))
+
+#define PPU_ADDR_NT1_XY_ATTR(x, y) (0x27C0 | ((y/4)*8) | (x/4))
+
+#define PPU_NT_ATTR(topleft, topright, bottomleft, bottomright) \
+  (((bottomright)<<6) | ((bottomleft)<<4) | ((topright)<<2) | (topleft))
 
 #define PPU_ADDR_PALETTE_BG(palette, i) (0x3f00 | ((palette)*4 + (i)))
 #define PPU_ADDR_PALETTE_SPR(palette, i) (0x3f10 | ((palette)*4 + (i)))

@@ -1284,11 +1284,9 @@ void GameMenuRoutine(void) {
       WorldSelectNumber = (WorldSelectNumber + 1) & 7;
       GoContinue(WorldSelectNumber);
 
-      VRAM_Buffer1_Offset = 0;
-
       // Draw digit for the world number
-      VRAM1_DRAW(PPU_ADDR_NT0_XY(19, 3),
-                 WorldNumber + 1);
+      reset_vram1();
+      draw_bgtile(19, 3, number_to_tile(WorldNumber + 1));
     }
   }
 #endif
@@ -2071,13 +2069,17 @@ void DisplayIntermediate(void) {
   if (OperMode == OM_UNK_3) {
 
     expect(OperMode_Task == OMT_3_UNK_1);
+
 #ifdef SMB1_MODE
     ScreenTimer = 0x12;
+#endif
+
     WriteGameText(3);
+
+#ifdef SMB1_MODE
     OperMode_Task = OMT_3_UNK_2;
 #endif
 #ifdef SMB2J_MODE
-    WriteGameText(3);
     if (WorldNumber != 8) {
       OperMode_Task = OMT_3_UNK_2;
     } else {

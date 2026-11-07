@@ -52,6 +52,62 @@ static inline void hide_sprite(int sprite_id) {
   Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
 }
 
+static inline void reset_vram1(void) {
+  VRAM_Buffer1_Offset = 0;
+}
+
+static inline void reset_and_init_vram1(void) {
+  VRAM_Buffer1_Offset = 0;
+  VRAM_Buffer1[0] = 0;
+}
+
+static inline void reset_and_init_vram2(void) {
+  VRAM_Buffer2_Offset = 0;
+  VRAM_Buffer2[0] = 0;
+}
+
+static inline void use_vram1(void) {
+  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+}
+
+static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
+  u16 ppu_addr;
+
+  x = x % 64;
+
+  if (x < 32) {
+    ppu_addr = PPU_ADDR_NT0_XY(x, y);
+  } else {
+    ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
+  }
+
+  VRAM1_DRAW(ppu_addr, tile);
+}
+
+static inline void draw_text(u16 x, u16 y, const char *s) {
+  unsigned int count = 0;
+
+  for (const char *cur = s; *cur != 0; cur++) {
+    count += 1;
+  }
+
+  u16 ppu_addr;
+
+  x = x % 64;
+
+  if (x < 32) {
+    ppu_addr = PPU_ADDR_NT0_XY(x, y);
+  } else {
+    ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
+  }
+
+  u8 *items = vram_buffer1_alloc(ppu_addr, false, count);
+
+  for (unsigned int i = 0; i < count; i++) {
+    items[i] = char_to_tile(s[i]);
+  }
+}
+
 
 // temporary checks until the arrays are properly bounds-checkable
 // TODO: look into separating out the backing arrays

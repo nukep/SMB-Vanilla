@@ -2154,7 +2154,7 @@ void WriteWarpZoneMessage(const u8 warp_zone_control) {
 
   // Bit 7 is always set, so toggle it.
   const u8 idx = warp_zone_control ^ 0x80;
-  VRAM_Buffer1[27] = WarpZoneNumbers[idx];
+  VRAM_Buffer1[27] = number_to_tile(WarpZoneNumbers[idx]);
 }
 
 static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
