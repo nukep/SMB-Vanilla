@@ -79,6 +79,8 @@ static inline u8 *vram_buffer1_alloc(u16 ppu_addr, bool vertical, unsigned int c
 }
 
 static inline u8 *vram_buffer2_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
+  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
+
   const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
   const u8 vramoff = VRAM_Buffer2_Offset;
 

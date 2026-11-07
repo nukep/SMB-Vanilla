@@ -196,8 +196,6 @@ void RenderAreaGraphics(const bool left_side) {
     CurrentNTAddr ^= 0x0400;
     CurrentNTAddr |= 0x0080;
   }
-
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
 }
 
 
@@ -227,8 +225,6 @@ void RenderAttributeTables(void) {
     buf[0] = AttributeBuffer[i];
     AttributeBuffer[i] = 0;
   }
-
-  use_vram2();
 }
 
 
@@ -237,7 +233,6 @@ void AreaParserTaskHandler_all(void) {
   // Runs through all the tasks
 
   expect(AreaParserTaskNum == 0);
-  expect(VRAM_Buffer2_Offset == 0);
 
   AreaParserCore();
   RenderAreaGraphics(true);
@@ -262,8 +257,8 @@ void AreaParserTaskHandler(void) {
   // This is rare, but it doesn't affect functionality. At worst, it creates visual glitches.
   // Example: https://tasvideos.org/1330M (no noticable visual glitches)
   // This port corrects it.
-  expect_weak(VRAM_Buffer2_Offset == 0);
-  VRAM_Buffer2_Offset = 0;
+
+  reset_and_init_vram2();
 
   if (AreaParserTaskNum == 0) {
     AreaParserTaskNum = 8;
@@ -2028,7 +2023,7 @@ static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
 MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
   // Specialized from WriteGameText, WarpZoneWelcome
 
-  VRAM_Buffer1_Offset = 0;
+  reset_and_init_vram1();
 
   draw_text(32 + 4, 12, "WELCOME TO WARP ZONE!");
 
@@ -2049,7 +2044,7 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
 // SM2MAIN:675e
 MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
-  VRAM_Buffer1_Offset = 0;
+  reset_and_init_vram1();
 
   draw_text(32 + 4, 12, "WELCOME TO WARP ZONE!");
 

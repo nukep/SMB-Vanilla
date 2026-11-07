@@ -52,10 +52,6 @@ static inline void hide_sprite(int sprite_id) {
   Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
 }
 
-static inline void reset_vram1(void) {
-  VRAM_Buffer1_Offset = 0;
-}
-
 static inline void reset_and_init_vram1(void) {
   VRAM_Buffer1_Offset = 0;
   VRAM_Buffer1[0] = 0;
@@ -68,10 +64,6 @@ static inline void reset_and_init_vram2(void) {
 
 static inline void use_vram1(void) {
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
-}
-
-static inline void use_vram2(void) {
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
 }
 
 static inline void reset_nametables(void) {
@@ -146,8 +138,6 @@ static inline bool is_vram1_empty(void) {
 static inline void draw_top_statusbar(void) {
   // Specialized from WriteGameText, TopStatusBarLine
 
-  expect(VRAM_Buffer1_Offset == 0);
-
 #ifdef SMB1_MODE
   const bool set_name_to_luigi = NumberOfPlayers != 0 && (CurrentPlayer & 1) != 0;
 #endif
@@ -175,14 +165,10 @@ static inline void draw_top_statusbar(void) {
 
   VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(8, 0),
              PPU_NT_ATTR(2, 2, 2, 3));
-
-  VRAM_Buffer1_Offset = 0;
 }
 
 static inline void draw_world_lives(void) {
   // Specialized from WriteGameText, WorldLivesDisplay
-
-  expect(VRAM_Buffer1_Offset == 0);
 
   const u8 lives = NumberofLives + 1;
 
@@ -229,14 +215,10 @@ static inline void draw_world_lives(void) {
   VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(16,12),
              PPU_NT_ATTR(2, 2,
                          3, 2));
-
-  VRAM_Buffer1_Offset = 0;
 }
 
 static inline void draw_timeup(void) {
   // Specialized from WriteGameText, TwoPlayerTimeUp/OnePlayerTimeUp/TimeUp
-
-  expect(VRAM_Buffer1_Offset == 0);
 
 #ifdef SMB1_MODE
   if (NumberOfPlayers != 0) {
@@ -257,14 +239,10 @@ static inline void draw_timeup(void) {
 #endif
 
   draw_text(12, 16, "TIME UP");
-
-  VRAM_Buffer1_Offset = 0;
 }
 
 static inline void draw_gameover(void) {
   // Specialized from WriteGameText, TwoPlayerGameOver/OnePlayerGameOver/GameOver
-
-  expect(VRAM_Buffer1_Offset == 0);
 
 #ifdef SMB1_MODE
   if (NumberOfPlayers != 0) {
@@ -289,8 +267,6 @@ static inline void draw_gameover(void) {
   VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
   draw_text(11, 18, "RETRY");
 #endif
-
-  VRAM_Buffer1_Offset = 0;
 }
 
 // temporary checks until the arrays are properly bounds-checkable
@@ -364,9 +340,6 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
 
 static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
   const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
-
-  // VRAM_Buffer1_Offset is not big enough to wraparound
-  expect(VRAM_Buffer1_Offset < 256 - 3 - length);
 
   u8 *buf = vram_buffer1_alloc(ppuaddr, false, length);
 

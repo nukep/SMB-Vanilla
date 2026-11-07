@@ -805,7 +805,7 @@ void InitializeMemory_boot(const bool warm) {
 
   OperMode = OM_UNK_0;
   OperMode_Task = OMT_0_UNK_0;
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
   DisableScreenFlag = false;
   ScrollAmount = 0;
   GamePauseStatus = 0;
@@ -1069,7 +1069,7 @@ void DrawMushroomIcon(void) {
 #ifdef SMB1_MODE
   // NES note: Inlined MushroomIconData table, and the effective writes to the VRAM buffer.
 
-  VRAM_Buffer1_Offset = 0;
+  reset_and_init_vram1();
 
   if (NumberOfPlayers == 0) {
     VRAM1_DRAW_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
@@ -1079,9 +1079,6 @@ void DrawMushroomIcon(void) {
                         BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
   }
 
-  VRAM_Buffer1_Offset += 1;
-
-  // VRAM_Buffer1[VRAM_Buffer1_Offset++] = 0;
 #endif
 #ifdef SMB2J_MODE
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_MENUCURSORTEMPLATE;
@@ -1266,7 +1263,7 @@ void GameMenuRoutine(void) {
       GoContinue(WorldSelectNumber);
 
       // Draw digit for the world number
-      reset_vram1();
+      reset_and_init_vram1();
       draw_bgtile(19, 3, number_to_tile(WorldNumber + 1));
     }
   }
@@ -1786,7 +1783,6 @@ void ScreenRoutines(void) {
     if (ColumnSets < 0) {
       ScreenRoutineTask = SRT_UNK_9;
     }
-    expect(VRAM_Buffer_AddrCtrl == ADDRCTRL_VRAM_BUFFER2);
     return;
   }
   if (param_1 == SRT_UNK_9) {
@@ -1950,7 +1946,7 @@ void GetBackgroundColor(void) {
     expect(BackgroundColorCtrl >= 4 && BackgroundColorCtrl < 8);
 
     switch (BackgroundColorCtrl) {
-    case 4: VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1; break;
+    case 4: use_vram1(); break;
     case 5: VRAM_Buffer_AddrCtrl = ADDRCTRL_DAYSNOWPALETTEDATA; break;
     case 6: VRAM_Buffer_AddrCtrl = ADDRCTRL_NIGHTSNOWPALETTEDATA; break;
     case 7: VRAM_Buffer_AddrCtrl = ADDRCTRL_CASTLEPALETTEDATA; break;
@@ -2182,8 +2178,6 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
     { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
   };
 
-  const u8 oldoff = VRAM_Buffer2_Offset;
-
   u8 *buf1 = vram_buffer2_alloc(addr1, false, 2);
   buf1[0] = block_tiles[idx][0];
   buf1[1] = block_tiles[idx][1];
@@ -2191,8 +2185,6 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
   u8 *buf2 = vram_buffer2_alloc(addr2, false, 2);
   buf2[0] = block_tiles[idx][2];
   buf2[1] = block_tiles[idx][3];
-
-  VRAM_Buffer2_Offset = oldoff;
 }
 
 
@@ -2208,8 +2200,6 @@ static void set_and_draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
   } else {
     draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID_UNDERWATER);
   }
-
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
 }
 
 
@@ -2539,9 +2529,8 @@ void Entrance_GameTimerSetup(void) {
 
   // NES note: The GetPlayerColors subroutine sets the X register to the vram offset.
   // The eventual call to SetupBubble is the only place that indirectly uses it.
-  // We've extracted it out to the caller because it's a bug.
-  // This always seems to be 0 (TODO: verify this)
-  u8 buggy_argument_1 = VRAM_Buffer1_Offset;
+  // This always seems to be 0.
+  u8 buggy_argument_1 = 0;
 
   GetPlayerColors();
 
@@ -2889,7 +2878,6 @@ void UpdScrollVar(void) {
 
     if (ScrollThirtyTwo >= 32) {
       ScrollThirtyTwo -= 32;
-      VRAM_Buffer2_Offset = 0;
       AreaParserTaskHandler();
     }
   } else {

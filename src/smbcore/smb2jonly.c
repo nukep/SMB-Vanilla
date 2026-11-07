@@ -1127,15 +1127,11 @@ void FadeToBlue(void) {
 
   const u8 val = blue_tints[BlueColorOfs];
 
-  expect(VRAM_Buffer1_Offset == 0);
-
   VRAM1_DRAW(PPU_ADDR_PALETTE_BG(0,0),
              val, 0x30, 0x0f, 0x0f,
              val, 0x30, 0x10, 0x00,
              val, 0x21, 0x12, 0x21,
              val, 0x27, 0x17, 0x00);
-
-  VRAM_Buffer1_Offset = 0;
 
   BlueColorOfs += 1;
 
@@ -1152,12 +1148,8 @@ void EraseLivesLines(void) {
 
   const u8 length = 21;
 
-  expect(VRAM_Buffer1_Offset == 0);
-
   VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 20), length, BGTILE_BLANK_0);
   VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 21), length, BGTILE_BLANK_0);
-
-  VRAM_Buffer1_Offset = 0;
 
   OperMode_Task += 1;
   EraseEndingCounters();
