@@ -392,61 +392,6 @@ void EndCastleAward(void) {
 }
 
 
-// SM2MAIN:671b
-// Signature: [A] -> []
-void WriteGameText(const u8 param_1) {
-  // param_1 is 0,1,2,3
-  u8 offset = GameTextOffsets[param_1];
-
-  bool terminated = false;
-  for (int i = 0; i < 256; i++) {
-    if (GameText[offset] == 0xff) {
-      VRAM_Buffer1[i] = 0;
-      terminated = true;
-      break;
-    }
-    VRAM_Buffer1[i] = GameText[offset];
-    offset += 1;
-  }
-
-  if (!terminated) {
-    VRAM_Buffer1[0] = 0;
-  }
-
-  if (param_1 == 1) {
-    // Wrote the world and lives display screen
-
-    const u8 lives = NumberofLives + 1;
-
-    if (lives < 10) {
-      // Draw the number of lives if under 10
-      VRAM_Buffer1[8] = number_to_tile(lives);
-    } else {
-      // Draw crown tile, then the number of lives
-      VRAM_Buffer1[7] = BGTILE_CROWN;
-      VRAM_Buffer1[8] = number_to_tile(lives - 10);
-    }
-
-    // Write the world and level numbers
-    // Inlined: GetWorldNumForDisplay
-
-    if (!HardWorldFlag) {
-      // Worlds 1-9
-      const u8 world = WorldNumber + 1;
-      const u8 level = LevelNumber + 1;
-      VRAM_Buffer1[19] = number_to_tile(world);
-      VRAM_Buffer1[21] = number_to_tile(level);
-    } else {
-      // Worlds A-D
-      const u8 world_letter = WorldNumber % 4;
-      const u8 level = LevelNumber + 1;
-      VRAM_Buffer1[19] = BGTILE_A + world_letter;
-      VRAM_Buffer1[21] = number_to_tile(level);
-    }
-  }
-}
-
-
 // SM2MAIN:89a1
 // Signature: [X] -> []
 void PoisonMushBlock(const struct SMB_block *block) {
@@ -907,23 +852,22 @@ static void LoadLuigiPhysics(void) {
 void PatchPlayerNamePal(void) {
   expect(CurrentPlayer <= 1);
 
-  // Note: Inlined the offsets. The code assumes a length of 5 for both names, anyway.
+  // Note: The original overwrites the following:
+  // - Player's palette - used by GetPlayerColors
+  // - Player's name in status bar - used by draw_top_statusbar
+  // - Player's name in "Thank you" speech - TODO
 
-  // Note: The original overwrites the player's palette, which is eventually
-  // used by GetPlayerColors.
-  // This is removed in favor of just checking in GetPlayerColors if Mario or Luigi is playing.
+  // This is removed in favor of just checking a variable in the above functions to do what this function _would_ have done.
   // TODO: This subroutine name is now a misnomer. Change it.
 
   PatchCurrentPlayer = CurrentPlayer;
 
   if (CurrentPlayer == 0) {
     for (int i = 0; i < 5; i++) {
-      TopStatusBarLine[i + 3] = PlayerNameMario[i];
       ThankYouMessage[i + 13] = PlayerNameMario[i];
     }
   } else {
     for (int i = 0; i < 5; i++) {
-      TopStatusBarLine[i + 3] = PlayerNameLuigi[i];
       ThankYouMessage[i + 13] = PlayerNameLuigi[i];
     }
   }
@@ -1036,7 +980,7 @@ void ScreenSubsForFinalRoom(void) {
   }
   if (ScreenRoutineTask == SRT_W8SMB2J_UNK_1) {
     // Inlined: WriteTopStatusLine
-    WriteGameText(0);
+    draw_top_statusbar();
     ScreenRoutineTask = SRT_W8SMB2J_UNK_2;
     return;
   }

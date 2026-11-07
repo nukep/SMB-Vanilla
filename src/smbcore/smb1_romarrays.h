@@ -15,10 +15,7 @@
 #define VRAM_AddrTable_High              RAMARRAY_CONST(0x806D, 19)
 #define DemoActionData                   RAMARRAY_CONST(0x8340, 21)
 #define DemoTimingData                   RAMARRAY_CONST(0x8355, 22)
-#define GameText                         RAMARRAY_CONST(0x8752, 0x9B)
-#define LuigiName                        RAMARRAY_CONST(0x87ED, 5)
 #define WarpZoneNumbers                  RAMARRAY_CONST(0x87F2, 12)
-#define GameTextOffsets                  RAMARRAY_CONST(0x87FE, 10)
 #define MetatileGraphics_Low             RAMARRAY_CONST(0x8B08, 4)
 #define MetatileGraphics_High            RAMARRAY_CONST(0x8B0C, 4)
 

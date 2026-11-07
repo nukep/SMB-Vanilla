@@ -109,6 +109,156 @@ static inline void draw_text(u16 x, u16 y, const char *s) {
 }
 
 
+static inline void draw_top_statusbar(void) {
+  // Specialized from WriteGameText, TopStatusBarLine
+
+  expect(VRAM_Buffer1_Offset == 0);
+
+#ifdef SMB1_MODE
+  const bool set_name_to_luigi = NumberOfPlayers != 0 && (CurrentPlayer & 1) != 0;
+#endif
+#ifdef SMB2J_MODE
+  // NES note: On the original SMB2J, PatchPlayerNamePal overwrites the buffer containing the text "MARIO".
+  // This port checks a variable.
+
+  const bool set_name_to_luigi = PatchCurrentPlayer != 0;
+#endif
+
+
+  if (!set_name_to_luigi) {
+    draw_text(3, 2, "MARIO");
+  } else {
+    draw_text(3, 2, "LUIGI");
+  }
+
+  draw_text(18, 2, "WORLD  TIME");
+
+  VRAM1_DRAW(PPU_ADDR_NT0_XY(8, 3),
+             BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
+             BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(2, 2, 2, 2));
+
+  VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(8, 0),
+             PPU_NT_ATTR(2, 2, 2, 3));
+
+  VRAM_Buffer1_Offset = 0;
+}
+
+static inline void draw_world_lives(void) {
+  // Specialized from WriteGameText, WorldLivesDisplay
+
+  expect(VRAM_Buffer1_Offset == 0);
+
+  const u8 lives = NumberofLives + 1;
+
+  enum SMB_tilebg lives_tens_tile;
+  enum SMB_tilebg lives_ones_tile;
+
+  if (lives < 10) {
+    // Draw the number of lives if under 10
+    lives_tens_tile = BGTILE_BLANK_0;
+    lives_ones_tile = number_to_tile(lives);
+  } else {
+    // Draw crown tile, then the number of lives
+    lives_tens_tile = BGTILE_CROWN;
+    lives_ones_tile = number_to_tile(lives - 10);
+  }
+
+  const u8 world = WorldNumber + 1;
+  const u8 level = LevelNumber + 1;
+  enum SMB_tilebg world_tile = number_to_tile(world);
+  enum SMB_tilebg level_tile = number_to_tile(level);
+
+#ifdef SMB2J_MODE
+  if (HardWorldFlag) {
+    // Worlds A-D
+    const u8 world_letter = WorldNumber % 4;
+    world_tile = (enum SMB_tilebg)(BGTILE_A + world_letter);
+  }
+#endif
+
+  // x ##
+  VRAM1_DRAW(PPU_ADDR_NT0_XY(13, 14),
+             BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MULTIPLY, BGTILE_BLANK_0,
+             lives_tens_tile, lives_ones_tile,
+             BGTILE_BLANK_0);
+
+  // WORLD #-#
+  VRAM1_DRAW(PPU_ADDR_NT0_XY(11, 10),
+             BGTILE_W, BGTILE_O, BGTILE_R, BGTILE_L, BGTILE_D,
+             BGTILE_BLANK_0,
+             world_tile, BGTILE_DASH, level_tile);
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+
+  VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(16,12),
+             PPU_NT_ATTR(2, 2,
+                         3, 2));
+
+  VRAM_Buffer1_Offset = 0;
+}
+
+static inline void draw_timeup(void) {
+  // Specialized from WriteGameText, TwoPlayerTimeUp/OnePlayerTimeUp/TimeUp
+
+  expect(VRAM_Buffer1_Offset == 0);
+
+#ifdef SMB1_MODE
+  if (NumberOfPlayers != 0) {
+    // Print player name
+
+    bool luigi = (CurrentPlayer & 1) != 0;
+
+    if (OperMode != OM_UNK_3) {
+      luigi = !luigi;
+    }
+
+    if (!luigi) {
+      draw_text(13, 14, "MARIO");
+    } else {
+      draw_text(13, 14, "LUIGI");
+    }
+  }
+#endif
+
+  draw_text(12, 16, "TIME UP");
+
+  VRAM_Buffer1_Offset = 0;
+}
+
+static inline void draw_gameover(void) {
+  // Specialized from WriteGameText, TwoPlayerGameOver/OnePlayerGameOver/GameOver
+
+  expect(VRAM_Buffer1_Offset == 0);
+
+#ifdef SMB1_MODE
+  if (NumberOfPlayers != 0) {
+    // Print player name
+
+    bool luigi = (CurrentPlayer & 1) != 0;
+
+    if (!luigi) {
+      draw_text(13, 14, "MARIO");
+    } else {
+      draw_text(13, 14, "LUIGI");
+    }
+  }
+
+  draw_text(11, 16, "GAME OVER");
+#endif
+
+#ifdef SMB2J_MODE
+  draw_text(11, 11, "GAME OVER");
+
+  draw_text(11, 15, "CONTINUE");
+  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+  draw_text(11, 18, "RETRY");
+#endif
+
+  VRAM_Buffer1_Offset = 0;
+}
+
 // temporary checks until the arrays are properly bounds-checkable
 // TODO: look into separating out the backing arrays
 

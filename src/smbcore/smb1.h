@@ -106,9 +106,6 @@ void smb1_WriteBottomStatusLine(void);
 void smb1_DisplayIntermediate(void);
 #define DisplayIntermediate smb1_DisplayIntermediate
 
-void smb1_WriteGameText(u8 param_1);
-#define WriteGameText smb1_WriteGameText
-
 void smb1_ColorRotation(void);
 #define ColorRotation smb1_ColorRotation
 

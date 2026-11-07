@@ -59,7 +59,6 @@ static void CloudLedge(u8 param_1);
 #endif
 
 #ifdef SMB2J_MODE
-static void WriteWarpZoneMessage(u8 param_1);
 static void UpsideDownPipe_High(u8 param_1);
 static void UpsideDownPipe_Low(u8 param_1);
 static void WindOn(void);
@@ -2037,6 +2036,48 @@ static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
 #endif
 
 
+MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
+  // Specialized from WriteGameText, WarpZoneWelcome
+
+  VRAM_Buffer1_Offset = 0;
+
+  draw_text(32 + 4, 12, "WELCOME TO WARP ZONE!");
+
+  // Draw the warp zone numbers
+
+  draw_bgtile(32 + 5 + 0,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 0]));
+  draw_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 1]));
+  draw_bgtile(32 + 5 + 16, 17, number_to_tile(WarpZoneNumbers[offset * 4 + 2]));
+
+  // Draw the attribute data
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
+                 PPU_NT_ATTR(2, 2, 2, 2));
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
+                 PPU_NT_ATTR(2, 2, 2, 2));
+}
+
+// SM2MAIN:675e
+MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
+  VRAM_Buffer1_Offset = 0;
+
+  draw_text(32 + 4, 12, "WELCOME TO WARP ZONE!");
+
+  // Draw the warp zone number
+
+  draw_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[idx]));
+
+  // Draw the attribute data
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
+                 PPU_NT_ATTR(2, 2, 2, 2));
+
+  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
+                 PPU_NT_ATTR(2, 2, 2, 2));
+}
+
+
 // SMB:96f2
 // SM2MAIN:7513
 // Signature: [] -> []
@@ -2049,11 +2090,12 @@ void ScrollLockObject_Warp(void) {
   } else {
     WarpZoneControl = 6;
   }
-  WriteGameText(WarpZoneControl);
+  draw_warpzone_smb1(WarpZoneControl - 4);
 #endif
 #ifdef SMB2J_MODE
   WarpZoneControl = ScrollLockObject_Warp_smb2j_impl();
-  WriteWarpZoneMessage(WarpZoneControl);
+  // Bit 7 is always set, so toggle it.
+  draw_warpzone_smb2j(WarpZoneControl ^ 0x80);
 #endif
   KillEnemies(A_PIRANHA_PLANT);
   ScrollLock ^= 1;
@@ -2129,33 +2171,6 @@ void CloudLedge(const u8 param_1) {
 
 #ifdef SMB2J_MODE
 
-
-// SM2MAIN:675e
-// Signature: [A] -> []
-void WriteWarpZoneMessage(const u8 warp_zone_control) {
-  // "Welcome to warp zone!"
-
-  VRAM_Buffer1_Offset = 0;
-
-  int i;
-  for (i = 0; i < 256; i++) {
-    const u8 val = WarpZone[i];
-    VRAM_Buffer1[i] = val;
-    if (val == 0) {
-      break;
-    }
-  }
-
-  assert_smb_crashbug(i < 256, "An infinite loop would've occurred in the original game");
-
-  // Note: The original game would set the offset to a hard-coded value after the loop (36).
-  // Here we're just setting it to the actual length of the data.
-  VRAM_Buffer1_Offset = i;
-
-  // Bit 7 is always set, so toggle it.
-  const u8 idx = warp_zone_control ^ 0x80;
-  VRAM_Buffer1[27] = number_to_tile(WarpZoneNumbers[idx]);
-}
 
 static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
   const struct_yr06r07 sVar6 = GetPipeHeight(objoff);

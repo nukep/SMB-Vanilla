@@ -1748,7 +1748,7 @@ void ScreenRoutines(void) {
     return;
   }
   if (param_1 == SRT_UNK_2) {
-    WriteGameText(0);
+    draw_top_statusbar();
     ScreenRoutineTask = SRT_UNK_3;
     return;
   }
@@ -1761,7 +1761,7 @@ void ScreenRoutines(void) {
     // Inlined: DisplayTimeUp
     if (GameTimerExpiredFlag) {
       GameTimerExpiredFlag = false;
-      WriteGameText(2);
+      draw_timeup();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
       ScreenRoutineTask = SRT_UNK_5;
@@ -2074,7 +2074,7 @@ void DisplayIntermediate(void) {
     ScreenTimer = 0x12;
 #endif
 
-    WriteGameText(3);
+    draw_gameover();
 
 #ifdef SMB1_MODE
     OperMode_Task = OMT_3_UNK_2;
@@ -2102,7 +2102,7 @@ void DisplayIntermediate(void) {
     }
 
     DrawPlayer_Intermediate();
-    WriteGameText(1);
+    draw_world_lives();
     // Inlined: ResetScreenTimer
     ScreenTimer = 7;
     DisableScreenFlag = false;

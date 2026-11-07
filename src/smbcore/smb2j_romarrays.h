@@ -21,15 +21,7 @@
 
 #define VRAM_AddrTable                   RAMARRAY_CONST(0x6060, 62)
 
-// GameText aliases some other labels, referenced in by GameTextOffsets
-// GameTextOffsets contains 4 entries. WarpZone(Numbers) are referenced explicitly.
-#define GameText                         RAMARRAY_CONST(0x6672, 39+31+11+36)
-// TopStatusBarLine is mutable because the names are patched in PatchPlayerNamePal
-#define TopStatusBarLine                 RAMARRAY(0x6672, 39)
-
-#define WarpZone                         RAMARRAY_CONST(0x66E7, 37)
 #define WarpZoneNumbers                  RAMARRAY_CONST(0x670C, 11)
-#define GameTextOffsets                  RAMARRAY_CONST(0x6717, 4)
 
 #define MetatileGraphics_Low             RAMARRAY_CONST(0x69E5, 4)
 #define MetatileGraphics_High            RAMARRAY_CONST(0x69E9, 4)

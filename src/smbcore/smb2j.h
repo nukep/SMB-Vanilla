@@ -108,9 +108,6 @@ void smb2j_WriteBottomStatusLine(void);
 void smb2j_DisplayIntermediate(void);
 #define DisplayIntermediate smb2j_DisplayIntermediate
 
-void smb2j_WriteGameText(u8 param_1);
-#define WriteGameText smb2j_WriteGameText
-
 void smb2j_ColorRotation(void);
 #define ColorRotation smb2j_ColorRotation
 
