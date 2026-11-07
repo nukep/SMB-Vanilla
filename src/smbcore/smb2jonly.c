@@ -1127,7 +1127,7 @@ void FadeToBlue(void) {
 
   const u8 val = blue_tints[BlueColorOfs];
 
-  VRAM1_DRAW(PPU_ADDR_PALETTE_BG(0,0),
+  DRAW_BGTILES(PPU_ADDR_PALETTE_BG(0,0),
              val, 0x30, 0x0f, 0x0f,
              val, 0x30, 0x10, 0x00,
              val, 0x21, 0x12, 0x21,
@@ -1148,8 +1148,8 @@ void EraseLivesLines(void) {
 
   const u8 length = 21;
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 20), length, BGTILE_BLANK_0);
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 21), length, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(6, 20), length, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(6, 21), length, BGTILE_BLANK_0);
 
   OperMode_Task += 1;
   EraseEndingCounters();

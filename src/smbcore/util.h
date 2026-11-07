@@ -103,7 +103,8 @@ static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
     ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
   }
 
-  VRAM1_DRAW(ppu_addr, tile);
+  u8 *buf = drawlist_alloc(ppu_addr, false, 1);
+  buf[0] = tile;
 }
 
 static inline void draw_text(u16 x, u16 y, const char *s) {
@@ -123,7 +124,7 @@ static inline void draw_text(u16 x, u16 y, const char *s) {
     ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
   }
 
-  u8 *items = vram_buffer1_alloc(ppu_addr, false, count);
+  u8 *items = drawlist_alloc(ppu_addr, false, count);
 
   for (unsigned int i = 0; i < count; i++) {
     items[i] = char_to_tile(s[i]);
@@ -157,13 +158,13 @@ static inline void draw_top_statusbar(void) {
 
   draw_text(18, 2, "WORLD  TIME");
 
-  VRAM1_DRAW(PPU_ADDR_NT0_XY(8, 3),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY(8, 3),
              BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
              BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(2, 2, 2, 2));
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(2, 2, 2, 2));
 
-  VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(8, 0),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(8, 0),
              PPU_NT_ATTR(2, 2, 2, 3));
 }
 
@@ -199,20 +200,20 @@ static inline void draw_world_lives(void) {
 #endif
 
   // x ##
-  VRAM1_DRAW(PPU_ADDR_NT0_XY(13, 14),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY(13, 14),
              BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MULTIPLY, BGTILE_BLANK_0,
              lives_tens_tile, lives_ones_tile,
              BGTILE_BLANK_0);
 
   // WORLD #-#
-  VRAM1_DRAW(PPU_ADDR_NT0_XY(11, 10),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY(11, 10),
              BGTILE_W, BGTILE_O, BGTILE_R, BGTILE_L, BGTILE_D,
              BGTILE_BLANK_0,
              world_tile, BGTILE_DASH, level_tile);
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
 
-  VRAM1_DRAW(PPU_ADDR_NT0_XY_ATTR(16,12),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(16,12),
              PPU_NT_ATTR(2, 2,
                          3, 2));
 }
@@ -264,7 +265,7 @@ static inline void draw_gameover(void) {
   draw_text(11, 11, "GAME OVER");
 
   draw_text(11, 15, "CONTINUE");
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
   draw_text(11, 18, "RETRY");
 #endif
 }
@@ -341,7 +342,7 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
 static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
   const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
 
-  u8 *buf = vram_buffer1_alloc(ppuaddr, false, length);
+  u8 *buf = drawlist_alloc(ppuaddr, false, length);
 
   for (int i = 0; i < length; i++) {
     buf[i] = number_to_tile(digits[i]);

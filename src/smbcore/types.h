@@ -48,14 +48,6 @@ static inline enum SMB_areatype areatype_deserialize(const u8 value) {
 //
 // Because of that, we're careful about wrapping the value whenever the NES does.
 
-static inline int log_offset(int offset) {
-  static int biggest = 0;
-  if (offset > biggest && offset > 200) {
-    biggest = offset;
-    printf("spr offset: %d\n", offset);
-  }
-  return offset;
-}
 
 #define SPRITE_Y_OFFSCREEN 0xf8
 
@@ -65,7 +57,7 @@ static inline int log_offset(int offset) {
 // Run-length encoding
 #define DRAW_FLAG_RLE 0x40
 
-static inline u8 *vram_buffer1_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
+static inline u8 *drawlist_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
   const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
   const u8 vramoff = VRAM_Buffer1_Offset;
 
@@ -78,7 +70,7 @@ static inline u8 *vram_buffer1_alloc(u16 ppu_addr, bool vertical, unsigned int c
   return &VRAM_Buffer1[vramoff + 3];
 }
 
-static inline u8 *vram_buffer2_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
+static inline u8 *drawlist_priority_alloc(u16 ppu_addr, bool vertical, unsigned int count) {
   VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
 
   const u8 flags = (vertical ? DRAW_FLAG_VERTICAL : 0);
@@ -93,15 +85,15 @@ static inline u8 *vram_buffer2_alloc(u16 ppu_addr, bool vertical, unsigned int c
   return &VRAM_Buffer2[vramoff + 3];
 }
 
-static inline void vram_buffer1_draw(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
-  u8 *dst = vram_buffer1_alloc(ppu_addr, vertical, count);
+static inline void drawlist_add(u16 ppu_addr, bool vertical, unsigned int count, const u8 *items) {
+  u8 *dst = drawlist_alloc(ppu_addr, vertical, count);
 
   for (unsigned int i = 0; i < count; i++) {
     dst[i] = items[i];
   }
 }
 
-static inline void vram_buffer1_rle(u16 ppu_addr, bool vertical, int count, u8 value) {
+static inline void drawlist_add_rle(u16 ppu_addr, bool vertical, int count, u8 value) {
   const u8 flags = DRAW_FLAG_RLE | (vertical ? DRAW_FLAG_VERTICAL : 0);
   const u8 vramoff = VRAM_Buffer1_Offset;
   VRAM_Buffer1[vramoff + 0] = ppu_addr >> 8;
@@ -114,44 +106,40 @@ static inline void vram_buffer1_rle(u16 ppu_addr, bool vertical, int count, u8 v
 
 #ifdef __cplusplus
 
-  static inline void vram_buffer1_draw_int(u16 ppu_addr, bool vertical, unsigned int count, const int *items) {
-    // This exists solely because of the VRAM1_DRAW macro. C++ forbids integer narrowing in constant literals. In C, this wouldn't be necessary.
+  static inline void drawlist_add_int(u16 ppu_addr, bool vertical, unsigned int count, const int *items) {
+    // This exists solely because of the DRAW_BGTILES macro. C++ forbids integer narrowing in constant literals. In C, this wouldn't be necessary.
 
-    u8 *buf = vram_buffer1_alloc(ppu_addr, vertical, count);
+    u8 *buf = drawlist_alloc(ppu_addr, vertical, count);
     for (unsigned int i = 0; i < count; i++) {
       buf[i] = items[i];
     }
   }
 
-#define _VRAM_DRAW_COUNT(...) (sizeof((const int[]){__VA_ARGS__}) / sizeof(int))
+#define _DRAW_BGTILES_COUNT(...) (sizeof((const int[]){__VA_ARGS__}) / sizeof(int))
 
 // Draws a list of items to VRAM_Buffer1.
 // Assumes no wraparound behavior
-#define VRAM1_DRAW(ppu_addr, ...) \
-  vram_buffer1_draw_int(ppu_addr, false, _VRAM_DRAW_COUNT(__VA_ARGS__), (const int[]){ __VA_ARGS__ })
+#define DRAW_BGTILES(ppu_addr, ...) \
+  drawlist_add_int(ppu_addr, false, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const int[]){ __VA_ARGS__ })
 
-#define VRAM1_DRAW_VERTICAL(ppu_addr, ...) \
-vram_buffer1_draw_int(ppu_addr, true, _VRAM_DRAW_COUNT(__VA_ARGS__), (const int[]){ __VA_ARGS__ })
+#define DRAW_BGTILES_VERTICAL(ppu_addr, ...) \
+drawlist_add_int(ppu_addr, true, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const int[]){ __VA_ARGS__ })
 
 #else
 
-#define _VRAM_DRAW_COUNT(...) (sizeof((const u8[]){__VA_ARGS__}) / sizeof(u8))
+#define _DRAW_BGTILES_COUNT(...) (sizeof((const u8[]){__VA_ARGS__}) / sizeof(u8))
 
-// Draws a list of items to VRAM_Buffer1.
-// Assumes no wraparound behavior
-#define VRAM1_DRAW(ppu_addr, ...) \
-  vram_buffer1_draw(ppu_addr, false, _VRAM_DRAW_COUNT(__VA_ARGS__), (const u8[]){ __VA_ARGS__ })
+#define DRAW_BGTILES(ppu_addr, ...) \
+  drawlist_add(ppu_addr, false, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const u8[]){ __VA_ARGS__ })
 
-#define VRAM1_DRAW_VERTICAL(ppu_addr, ...) \
-  vram_buffer1_draw(ppu_addr, true, _VRAM_DRAW_COUNT(__VA_ARGS__), (const u8[]){ __VA_ARGS__ })
+#define DRAW_BGTILES_VERTICAL(ppu_addr, ...) \
+  drawlist_add(ppu_addr, true, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const u8[]){ __VA_ARGS__ })
 
 #endif
 
 
-// Draws a single item "length" times to VRAM_Buffer1. Run-length encoding.
-// Assumes no wraparound behavior
-#define VRAM1_DRAW_RLE(ppu_addr, length, value) \
-  vram_buffer1_rle(ppu_addr, false, length, value)
+#define DRAW_BGTILES_RLE(ppu_addr, length, value) \
+  drawlist_add_rle(ppu_addr, false, length, value)
 
 // Get the PPU address for the tile at nametable 0, position (x, y).
 #define PPU_ADDR_NT0_XY(x, y) (0x2000 | ((y)*32) | (x))

@@ -162,7 +162,7 @@ void RenderAreaGraphics(const bool left_side) {
 
   const bool even_column = (CurrentColumnPos & 1) == 0;
 
-  u8 *buf = vram_buffer2_alloc(CurrentNTAddr, true, 13*2);
+  u8 *buf = drawlist_priority_alloc(CurrentNTAddr, true, 13*2);
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
@@ -221,7 +221,7 @@ void RenderAttributeTables(void) {
   expect_weak((ppuaddr & 0xff) < (0x100 - 7*8));
 
   for (int i = 0; i < 7; i++) {
-    u8 *buf = vram_buffer2_alloc(ppuaddr + (i+1)*8, false, 1);
+    u8 *buf = drawlist_priority_alloc(ppuaddr + (i+1)*8, false, 1);
     buf[0] = AttributeBuffer[i];
     AttributeBuffer[i] = 0;
   }
@@ -2035,10 +2035,10 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
   // Draw the attribute data
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
+  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
                  PPU_NT_ATTR(2, 2, 2, 2));
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
+  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
                  PPU_NT_ATTR(2, 2, 2, 2));
 }
 
@@ -2054,10 +2054,10 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 
   // Draw the attribute data
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
+  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
                  PPU_NT_ATTR(2, 2, 2, 2));
 
-  VRAM1_DRAW_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
+  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
                  PPU_NT_ATTR(2, 2, 2, 2));
 }
 

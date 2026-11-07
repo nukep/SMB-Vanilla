@@ -1072,10 +1072,10 @@ void DrawMushroomIcon(void) {
   reset_and_init_vram1();
 
   if (NumberOfPlayers == 0) {
-    VRAM1_DRAW_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
+    DRAW_BGTILES_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
                         BGTILE_MUSHROOM_ICON, BGTILE_BLANK_0, BGTILE_BLANK_0);
   } else {
-    VRAM1_DRAW_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
+    DRAW_BGTILES_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
                         BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
   }
 
@@ -2009,7 +2009,7 @@ void GetPlayerColors(void) {
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
 
-  VRAM1_DRAW(PPU_ADDR_PALETTE_SPR(0, 0),
+  DRAW_BGTILES(PPU_ADDR_PALETTE_SPR(0, 0),
              bgpal, pal1, pal2, pal3);
 }
 
@@ -2030,7 +2030,7 @@ void WriteBottomStatusLine(void) {
 
   const u8 level_number_display = LevelNumber + 1;
 
-  VRAM1_DRAW(PPU_ADDR_NT0_XY(19, 3),
+  DRAW_BGTILES(PPU_ADDR_NT0_XY(19, 3),
              world_number_display,
              BGTILE_DASH,
              level_number_display);
@@ -2123,7 +2123,7 @@ void ColorRotation(void) {
   expect(is_areatype_valid(AreaType));
 
   // Rotate the second palette color in particular. This is the coin/block color.
-  VRAM1_DRAW(PPU_ADDR_PALETTE_BG(3, 0),
+  DRAW_BGTILES(PPU_ADDR_PALETTE_BG(3, 0),
              palette_0[AreaType],
              coin_palettes[ColorRotateOffset],
              palette_2[AreaType],
@@ -2155,8 +2155,8 @@ static inline void draw_block_metatile(const u16 mt_x, const u16 mt_y, const enu
 
   expect((addr & 0xff) < 256-32);
 
-  VRAM1_DRAW(addr,      block_tiles[idx][0], block_tiles[idx][1]);
-  VRAM1_DRAW(addr + 32, block_tiles[idx][2], block_tiles[idx][3]);
+  DRAW_BGTILES(addr,      block_tiles[idx][0], block_tiles[idx][1]);
+  DRAW_BGTILES(addr + 32, block_tiles[idx][2], block_tiles[idx][3]);
 }
 
 // Very similar to draw_block_metatile(), but uses the second VRAM Buffer normally used for drawing the area.
@@ -2178,11 +2178,11 @@ static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, con
     { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
   };
 
-  u8 *buf1 = vram_buffer2_alloc(addr1, false, 2);
+  u8 *buf1 = drawlist_priority_alloc(addr1, false, 2);
   buf1[0] = block_tiles[idx][0];
   buf1[1] = block_tiles[idx][1];
 
-  u8 *buf2 = vram_buffer2_alloc(addr2, false, 2);
+  u8 *buf2 = drawlist_priority_alloc(addr2, false, 2);
   buf2[0] = block_tiles[idx][2];
   buf2[1] = block_tiles[idx][3];
 }
@@ -8506,7 +8506,7 @@ void BalancePlatform(struct SMB_actor *actor) {
 
     const u16 ppuaddr_1 = SetupPlatformRope(cond, actor);
 
-    VRAM1_DRAW(ppuaddr_1,
+    DRAW_BGTILES(ppuaddr_1,
                cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
                cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
 
@@ -8514,7 +8514,7 @@ void BalancePlatform(struct SMB_actor *actor) {
 
     const u16 ppuaddr_2 = SetupPlatformRope(!cond, other);
 
-    VRAM1_DRAW(ppuaddr_2,
+    DRAW_BGTILES(ppuaddr_2,
                !cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
                !cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
   }
