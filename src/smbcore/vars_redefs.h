@@ -47,8 +47,12 @@
 #define FlagpoleFNum_Y_f                 VAR(FlagpoleFNum_Y_f)
 #define FlagpoleScore                    VAR(FlagpoleScore)
 #define Sprite_Data                      VAR_array(Sprite_Data)
-#define VRAM_Data1                       VAR_array(VRAM_Data1)
-#define VRAM_Data2                       VAR_array(VRAM_Data2)
+
+#define VRAM_Buffer1_Offset              VAR(VRAM_Buffer1_Offset)
+#define VRAM_Buffer1                     VAR_array(VRAM_Buffer1)
+#define VRAM_Buffer2_Offset              VAR(VRAM_Buffer2_Offset)
+#define VRAM_Buffer2                     VAR_array(VRAM_Buffer2)
+
 #define BowserBodyControls               VAR(BowserBodyControls)
 #define BowserFeetCounter                VAR(BowserFeetCounter)
 #define BowserMovementSpeed              VAR(BowserMovementSpeed)
@@ -345,15 +349,6 @@
 
 #define VictoryDestPageLoc               Actors[0].firebar_spin_direction
 #define VictoryWalkControl               Actors[1].firebar_spin_direction
-
-#define VRAM_Buffer1_Offset              VRAM_Data1[0]
-#define VRAM_Buffer1                     (VRAM_Data1 + 1)
-#define VRAM_Buffer2_Offset              VRAM_Data2[0]
-
-// This is accessed exclusively by the area subroutines, and removing coins/axes.
-// Writes might overwrite the other variables below on level start,
-// but a page clear ($0300-$03FF) happens afterwards on SecondaryGameSetup
-#define VRAM_Buffer2                     (VRAM_Data2 + 1)
 
 // the whirlpools reuse memory from the cannons (or vice-versa)
 #define Whirlpool_X(i)                   Cannons[i].x

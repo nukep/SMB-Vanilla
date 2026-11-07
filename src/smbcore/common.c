@@ -328,28 +328,7 @@ static void clear_zero_one_pages(void) {
 // Sets all variables that would be in page $0300 to 0.
 static void clear_vram_page(void) {
   reset_and_init_vram1();
-  for (int i = 0; i < 0x340-0x301; i++) {
-    VRAM_Buffer1[i] = 0;
-  }
   reset_and_init_vram2();
-  for (int i = 0; i < 0x363-0x341; i++) {
-    VRAM_Buffer2[i] = 0;
-  }
-
-  // There are some gaps that other variables do not touch. Very temporary.
-  // This is only done for the sake of RAM tests.
-  // TODO - remove, once VRAM is fully decoupled from RAM model
-#define FILLGAP(a, b) for (int i = (a) - 0x341; i < (b) + 1 - 0x341; i++) { VRAM_Buffer2[i] = 0; }
-  // Inclusive ranges
-  FILLGAP(0x36b, 0x387);
-  FILLGAP(0x38d, 0x397);
-  FILLGAP(0x39c, 0x39c);
-  FILLGAP(0x39e, 0x39f);
-  FILLGAP(0x3a7, 0x3ac);
-  FILLGAP(0x3b4, 0x3b7);
-  FILLGAP(0x3bf, 0x3c3);
-  FILLGAP(0x3cb, 0x3cf);
-#undef FILLGAP
 
   BowserBodyControls = 0;
   BowserFeetCounter = 0;

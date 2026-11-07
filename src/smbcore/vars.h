@@ -312,11 +312,13 @@ struct SMB_vars {
 
   u8 Sprite_Data[0x100];
 
-  u8 VRAM_Data1[0x63];
+  u8 VRAM_Buffer1_Offset;
+  u8 VRAM_Buffer1[0x100];
 
+  u8 VRAM_Buffer2_Offset;
   // goes up to 35E inclusive, if the game is rendering 1 column at a time.
   // goes up to 3D1 inclusive, if the game is rendering 4 columns at a time
-  u8 VRAM_Data2[0xC0];
+  u8 VRAM_Buffer2[0x100];
 
   u8 BowserBodyControls;
   u8 BowserFeetCounter;

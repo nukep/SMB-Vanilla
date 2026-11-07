@@ -198,11 +198,8 @@ V_u8        (FlagpoleScore)
 
 V_u8_array  (0x100, Sprite_Data)
 
-// V_u8_array  (0x63, VRAM_Data1)
-// V_u8_array  (0xC0, VRAM_Data2)
-
 // TODO: enable most of the page $0300 vars
-// They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Data2 overflows
+// They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Buffer2 overflows
 
 // V_u8        (BowserBodyControls)
 // V_u8        (BowserFeetCounter)

@@ -158,9 +158,11 @@ V_u8        (0x010F, FlagpoleScore)
 
 V_u8_array  (0x0200, 0x100, Sprite_Data)
 
-V_u8_array  (0x0300, 0x63, VRAM_Data1)
+V_u8        (0x0300, VRAM_Buffer1_Offset)
+V_u8_array  (0x0301, 0x100, VRAM_Buffer1)
 
-V_u8_array  (0x0340, 0xC0, VRAM_Data2)
+V_u8        (0x0340, VRAM_Buffer2_Offset)
+V_u8_array  (0x0341, 0x100, VRAM_Buffer2)
 
 V_u8        (0x0363, BowserBodyControls)
 V_u8        (0x0364, BowserFeetCounter)

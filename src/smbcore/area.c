@@ -258,7 +258,7 @@ void AreaParserTaskHandler_all(void) {
 void AreaParserTaskHandler(void) {
   // UpdScrollVar always calls this 1 time per frame, or 0 times per frame
 
-  // Note: Some TAS runs will overflow the VRAM_Data1 buffer, which affects this one.
+  // Note: Some TAS runs will overflow the VRAM_Buffer1 buffer, which affects this one.
   // This is rare, but it doesn't affect functionality. At worst, it creates visual glitches.
   // Example: https://tasvideos.org/1330M (no noticable visual glitches)
   // This port corrects it.

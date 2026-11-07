@@ -33,6 +33,41 @@ bool smb2j_save_games_beaten(void *userdata, u8 games_beaten) {
   return true;
 }
 
+static usize calculate_vram_buffer_length(const u8 *data, usize maxsize) {
+  const u8 *cur = data;
+
+  // Guard against invalid reads
+#define CHECK if (cur - data >= maxsize) { return maxsize; }
+
+  while (true) {
+    // Each draw buffer item has the format: <ppu_hi> <ppu_lo> <count> <data...>
+
+    // If ppu_hi is 0, stop reading
+
+    CHECK;
+    if (*cur++ == 0) {
+      return cur - data;
+    }
+
+    // ppu_lo
+    cur++;
+
+    CHECK;
+    const u8 header = *cur++;
+
+    const bool rle = header & 0x40;
+    if (rle) {
+      // data (1 byte for RLE)
+      cur++;
+    } else {
+      const u8 count = header & 0x3f;
+      cur += count;
+    }
+  }
+
+#undef CHECK
+}
+
 u32 framecounter = 0;
 bool success = true;
 
@@ -173,8 +208,17 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 up
 
       // Specialized comparisons
 
+      // Check the specific VRAM buffer being used for drawing.
+      // We check the lengths from the movies first, because anything beyond the last item is undefined memory
+      if (movie_vars.VRAM_Buffer_AddrCtrl == 0) {
+        usize vram_size = calculate_vram_buffer_length(&movie_vars.VRAM_Buffer1[0], 0x100);
+        CMPVAR_ARRAY(VRAM_Buffer1, vram_size);
+      } else if (movie_vars.VRAM_Buffer_AddrCtrl == 6) {
+        usize vram_size = calculate_vram_buffer_length(&movie_vars.VRAM_Buffer2[0], 0x100);
+        CMPVAR_ARRAY(VRAM_Buffer2, vram_size);
+      }
+
       if (!drawing_titlescreen) {
-        CMPVAR_ARRAY(VRAM_Data1, 0x40);
         CMPVAR(Player.x_frac);
         CMPVAR(Player.y_frac);
         CMPVAR(Player.y_speed_frac)
