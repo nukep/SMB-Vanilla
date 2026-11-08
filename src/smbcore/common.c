@@ -1068,12 +1068,16 @@ void DrawMushroomIcon(void) {
 
   reset_and_init_vram1();
 
+  u8 *buf = drawlist_bgtiles_alloc_vertical(9, 18, 3);
+
   if (NumberOfPlayers == 0) {
-    DRAW_BGTILES_VERTICAL(ppu_addr_xy(9, 18),
-                        BGTILE_MUSHROOM_ICON, BGTILE_BLANK_0, BGTILE_BLANK_0);
+    buf[0] = BGTILE_MUSHROOM_ICON;
+    buf[1] = BGTILE_BLANK_0;
+    buf[2] = BGTILE_BLANK_0;
   } else {
-    DRAW_BGTILES_VERTICAL(ppu_addr_xy(9, 18),
-                        BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
+    buf[0] = BGTILE_BLANK_0;
+    buf[1] = BGTILE_BLANK_0;
+    buf[2] = BGTILE_MUSHROOM_ICON;
   }
 
 #endif
@@ -1261,7 +1265,7 @@ void GameMenuRoutine(void) {
 
       // Draw digit for the world number
       reset_and_init_vram1();
-      draw_bgtile(19, 3, number_to_tile(WorldNumber + 1));
+      drawlist_set_bgtile(19, 3, number_to_tile(WorldNumber + 1));
     }
   }
 #endif
@@ -2006,7 +2010,7 @@ void GetPlayerColors(void) {
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
 
-  set_palette_spr0(bgpal, pal1, pal2, pal3);
+  drawlist_set_palette_spr0(bgpal, pal1, pal2, pal3);
 }
 
 
@@ -2026,8 +2030,10 @@ void WriteBottomStatusLine(void) {
 
   const u8 level_number_display = LevelNumber + 1;
 
-  DRAW_BGTILES(ppu_addr_xy(19, 3),
-               world_number_display, BGTILE_DASH, level_number_display);
+  u8 *buf = drawlist_bgtiles_alloc(19, 3, 3);
+  buf[0] = world_number_display;
+  buf[1] = BGTILE_DASH;
+  buf[2] = level_number_display;
 
   // Note: Moved ScreenRoutineTask increment to caller
 }
@@ -2122,7 +2128,7 @@ void ColorRotation(void) {
   const u8 pal3 = palette_3[AreaType];
 
   // Rotate the second palette color in particular. This is the coin/block color.
-  set_palette_bg3(bg, pal1, pal2, pal3);
+  drawlist_set_palette_bg3(bg, pal1, pal2, pal3);
 
   ColorRotateOffset += 1;
 
@@ -2132,11 +2138,13 @@ void ColorRotation(void) {
 }
 
 static inline void draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
-  DRAW_BGTILES(ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0),
-               BGTILE_BLANK_0, BGTILE_BLANK_0);
+  u8 *buf1 = drawlist_bgtiles_alloc(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0, 2);
+  buf1[0] = BGTILE_BLANK_0;
+  buf1[1] = BGTILE_BLANK_0;
 
-  DRAW_BGTILES(ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1),
-               BGTILE_BLANK_0, BGTILE_BLANK_0);
+  u8 *buf2 = drawlist_bgtiles_alloc(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1, 2);
+  buf2[0] = BGTILE_BLANK_0;
+  buf2[1] = BGTILE_BLANK_0;
 }
 
 
@@ -2147,16 +2155,16 @@ static void set_and_draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
   // This is added for this port
   set_metatile(mt_x, mt_y, MT_0);
 
-  const u16 addr1 = ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0);
-  const u16 addr2 = ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1);
+  const u16 x = mt_x * 2;
+  const u16 y = (mt_y + MT_Y_TOP_MARGIN) * 2;
 
   const enum SMB_tilebg tile = AreaType != AREA_WATER ? BGTILE_BLANK_0 : BGTILE_BLANK_2;
 
-  u8 *buf1 = drawlist_priority_alloc(addr1, false, 2);
+  u8 *buf1 = drawlist_priority_bgtiles_alloc(x, y + 0, 2);
+  u8 *buf2 = drawlist_priority_bgtiles_alloc(x, y + 1, 2);
+
   buf1[0] = tile;
   buf1[1] = tile;
-
-  u8 *buf2 = drawlist_priority_alloc(addr2, false, 2);
   buf2[0] = tile;
   buf2[1] = tile;
 }
@@ -5098,7 +5106,7 @@ void BlockObjectsCore(struct SMB_block *block) {
 // SM2MAIN:8aa5
 // Signature: [] -> []
 void BlockObjMT_Updater(void) {
-  if (!is_drawlist_empty()) {
+  if (!drawlist_is_empty()) {
     return;
   }
 
@@ -5122,30 +5130,41 @@ void BlockObjMT_Updater(void) {
     u16 x = mt_x * 2;
     u16 y = (mt_y + MT_Y_TOP_MARGIN) * 2;
 
+    u8 *buf1 = drawlist_bgtiles_alloc(x, y + 0, 2);
+    u8 *buf2 = drawlist_bgtiles_alloc(x, y + 1, 2);
+
     // Inlined: ReplaceBlockMetatile
     // Inlined: WriteBlockMetatile
     // Inlined: PutBlockMetatile
     switch (mt) {
     case MT_0:
-      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BLANK_0, BGTILE_BLANK_0);
-      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BLANK_0, BGTILE_BLANK_0);
+      buf1[0] = BGTILE_BLANK_0;
+      buf1[1] = BGTILE_BLANK_0;
+      buf2[0] = BGTILE_BLANK_0;
+      buf2[1] = BGTILE_BLANK_0;
       break;
 
     case MT_BRICK_2:
     case MT_BRICK_2_COINS:
-      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BRICK_T, BGTILE_BRICK_T);
-      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BRICK, BGTILE_BRICK);
+      buf1[0] = BGTILE_BRICK_T;
+      buf1[1] = BGTILE_BRICK_T;
+      buf2[0] = BGTILE_BRICK;
+      buf2[1] = BGTILE_BRICK;
       break;
 
     case MT_BRICK:
     case MT_BRICK_COINS:
-      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BRICK, BGTILE_BRICK);
-      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BRICK, BGTILE_BRICK);
+      buf1[0] = BGTILE_BRICK;
+      buf1[1] = BGTILE_BRICK;
+      buf2[0] = BGTILE_BRICK;
+      buf2[1] = BGTILE_BRICK;
       break;
 
     default:
-      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR);
-      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR);
+      buf1[0] = BGTILE_BLOCK_EMPTY_TL;
+      buf1[1] = BGTILE_BLOCK_EMPTY_TR;
+      buf2[0] = BGTILE_BLOCK_EMPTY_BL;
+      buf2[1] = BGTILE_BLOCK_EMPTY_BR;
       break;
     }
 
@@ -8459,12 +8478,19 @@ void BalancePlatform(struct SMB_actor *actor) {
 
     get_platform_rope_position(!going_down, other->x, other->y, &x2, &y2);
 
+    u8 *buf1 = drawlist_bgtiles_alloc(x1, y1, 2);
+    u8 *buf2 = drawlist_bgtiles_alloc(x2, y2, 2);
+
     if (going_down) {
-      DRAW_BGTILES(ppu_addr_xy(x1, y1), BGTILE_FLAGPOLE_ROPE_L, BGTILE_FLAGPOLE_ROPE_R);
-      DRAW_BGTILES(ppu_addr_xy(x2, y2), BGTILE_BLANK_0, BGTILE_BLANK_0);
+      buf1[0] = BGTILE_FLAGPOLE_ROPE_L;
+      buf1[1] = BGTILE_FLAGPOLE_ROPE_R;
+      buf2[0] = BGTILE_BLANK_0;
+      buf2[1] = BGTILE_BLANK_0;
     } else {
-      DRAW_BGTILES(ppu_addr_xy(x1, y1), BGTILE_BLANK_0, BGTILE_BLANK_0);
-      DRAW_BGTILES(ppu_addr_xy(x2, y2), BGTILE_FLAGPOLE_ROPE_L, BGTILE_FLAGPOLE_ROPE_R);
+      buf1[0] = BGTILE_BLANK_0;
+      buf1[1] = BGTILE_BLANK_0;
+      buf2[0] = BGTILE_FLAGPOLE_ROPE_L;
+      buf2[1] = BGTILE_FLAGPOLE_ROPE_R;
     }
   }
 }

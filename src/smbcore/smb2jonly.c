@@ -1127,11 +1127,13 @@ void FadeToBlue(void) {
 
   const u8 val = blue_tints[BlueColorOfs];
 
-  set_palette_bg_all(val,
-                     0x30, 0x0f, 0x0f,
-                     0x30, 0x10, 0x00,
-                     0x21, 0x12, 0x21,
-                     0x27, 0x17, 0x00);
+  drawlist_set_palette_bg_all(
+    val,
+    0x30, 0x0f, 0x0f,
+    0x30, 0x10, 0x00,
+    0x21, 0x12, 0x21,
+    0x27, 0x17, 0x00
+  );
 
   BlueColorOfs += 1;
 
@@ -1148,8 +1150,8 @@ void EraseLivesLines(void) {
 
   const u8 length = 21;
 
-  DRAW_BGTILES_RLE(ppu_addr_xy(6, 20), length, BGTILE_BLANK_0);
-  DRAW_BGTILES_RLE(ppu_addr_xy(6, 21), length, BGTILE_BLANK_0);
+  drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
+  drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
   OperMode_Task += 1;
   EraseEndingCounters();

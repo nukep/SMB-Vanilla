@@ -5,13 +5,6 @@
 #include "util.h"
 #include "vars.h"
 
-static inline u16 cursor_to_ppuaddr(u16 x) {
-  return ppu_addr_xy(x / 8, MT_Y_TOP_MARGIN * 2);
-}
-
-static inline u16 cursor_to_ppuaddr_attrtable(u16 x) {
-  return ppu_addr_xy_attr(x / 8, MT_Y_TOP_MARGIN * 2);
-}
 
 static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
@@ -167,7 +160,10 @@ void RenderAreaGraphics(const u16 cursor_x) {
   const bool left_side = cursor_x % 16 < 8;
   const bool even_column = cursor_x % 32 < 16;
 
-  u8 *buf = drawlist_priority_alloc(cursor_to_ppuaddr(cursor_x), true, 13*2);
+  const u16 x = cursor_x / 8;
+  const u16 y = MT_Y_TOP_MARGIN * 2;
+
+  u8 *buf = drawlist_priority_bgtiles_alloc_vertical(x, y, 13*2);
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
@@ -204,11 +200,18 @@ void RenderAttributeTables(u16 cursor_x) {
   // Original signature: [] -> []
   // Updated with a parameter for where to render
 
-  const u16 ppuaddr = cursor_to_ppuaddr_attrtable(cursor_x);
+  const u16 x = cursor_x / 8;
+  const u16 y = MT_Y_TOP_MARGIN * 2;
 
   for (int i = 0; i < 7; i++) {
-    u8 *buf = drawlist_priority_alloc(ppuaddr + i*8, false, 1);
-    buf[0] = AttributeBuffer[i];
+    const u8 v = AttributeBuffer[i];
+    const u8 tl = (v) & 0x3;
+    const u8 tr = (v >> 2) & 0x3;
+    const u8 bl = (v >> 4) & 0x3;
+    const u8 br = (v >> 6) & 0x3;
+
+    drawlist_priority_set_attr(x, y + i*4, tl, tr, bl, br);
+
     AttributeBuffer[i] = 0;
   }
 }
@@ -1984,15 +1987,14 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
   // Draw the warp zone numbers
 
-  draw_bgtile(32 + 5 + 0,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 0]));
-  draw_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 1]));
-  draw_bgtile(32 + 5 + 16, 17, number_to_tile(WarpZoneNumbers[offset * 4 + 2]));
+  drawlist_set_bgtile(32 + 5 + 0,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 0]));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 1]));
+  drawlist_set_bgtile(32 + 5 + 16, 17, number_to_tile(WarpZoneNumbers[offset * 4 + 2]));
 
   // Draw the attribute data
 
-  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 12), 6, PPU_NT_ATTR(2, 2, 2, 2));
-
-  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 16), 5, PPU_NT_ATTR(2, 2, 2, 2));
+  drawlist_set_attr_rle(32 + 4, 12, 6,  2);
+  drawlist_set_attr_rle(32 + 4, 16, 5,  2);
 }
 
 // SM2MAIN:675e
@@ -2003,13 +2005,12 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 
   // Draw the warp zone number
 
-  draw_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[idx]));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[idx]));
 
   // Draw the attribute data
 
-  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 12), 6, PPU_NT_ATTR(2, 2, 2, 2));
-
-  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 16), 5, PPU_NT_ATTR(2, 2, 2, 2));
+  drawlist_set_attr_rle(32 + 4, 12, 6,  2);
+  drawlist_set_attr_rle(32 + 4, 16, 5,  2);
 }
 
 

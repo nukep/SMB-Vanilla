@@ -23,6 +23,7 @@ extern "C" {
 #include "vars_redefs.h"
 #include "consts.h"
 #include "types.h"
+#include "drawlist.h"
 
 #ifdef __cplusplus
 }

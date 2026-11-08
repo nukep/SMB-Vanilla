@@ -96,112 +96,6 @@ static inline void reset_nametables(void) {
   }
 }
 
-static inline u16 ppu_addr_xy(u16 x, u16 y) {
-  x = x % 64;
-  y = y % 32;
-
-  if (x < 32) {
-    return 0x2000 | (y*32) | (x);
-  } else {
-    return 0x2400 | (y*32) | (x - 32);
-  }
-}
-
-
-static inline u16 ppu_addr_xy_attr(u16 x, u16 y) {
-  x = x % 64;
-  y = y % 32;
-
-  if (x < 32) {
-    return 0x23C0 | ((y/4)*8) | (x/4);
-  } else {
-    return 0x27C0 | ((y/4)*8) | ((x - 32)/4);
-  }
-}
-
-static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
-  u8 *buf = drawlist_alloc(ppu_addr_xy(x, y), false, 1);
-  buf[0] = tile;
-}
-
-static inline void draw_text(u16 x, u16 y, const char *s) {
-  unsigned int count = 0;
-
-  for (const char *cur = s; *cur != 0; cur++) {
-    count += 1;
-  }
-
-  u8 *items = drawlist_alloc(ppu_addr_xy(x, y), false, count);
-
-  for (unsigned int i = 0; i < count; i++) {
-    items[i] = char_to_tile(s[i]);
-  }
-}
-
-static inline bool is_drawlist_empty(void) {
-  return VRAM_Buffer1[0] == 0;
-}
-
-static inline void set_palette_bg_all(u8 bg,
-                                      u8 pal0_1, u8 pal0_2, u8 pal0_3,
-                                      u8 pal1_1, u8 pal1_2, u8 pal1_3,
-                                      u8 pal2_1, u8 pal2_2, u8 pal2_3,
-                                      u8 pal3_1, u8 pal3_2, u8 pal3_3)
-{
-  u8 *buf = drawlist_alloc(0x3f00, false, 16);
-
-  buf[0*4 + 0] = bg;
-  buf[0*4 + 1] = pal0_1;
-  buf[0*4 + 2] = pal0_2;
-  buf[0*4 + 3] = pal0_3;
-
-  buf[1*4 + 0] = bg;
-  buf[1*4 + 1] = pal1_1;
-  buf[1*4 + 2] = pal1_2;
-  buf[1*4 + 3] = pal1_3;
-
-  buf[2*4 + 0] = bg;
-  buf[2*4 + 1] = pal2_1;
-  buf[2*4 + 2] = pal2_2;
-  buf[2*4 + 3] = pal2_3;
-
-  buf[3*4 + 0] = bg;
-  buf[3*4 + 1] = pal3_1;
-  buf[3*4 + 2] = pal3_2;
-  buf[3*4 + 3] = pal3_3;
-}
-
-static inline void set_palette_bg3(u8 bg, u8 pal1, u8 pal2, u8 pal3) {
-  u8 *buf = drawlist_alloc(0x3f0c, false, 4);
-
-  buf[0*4 + 0] = bg;
-  buf[0*4 + 1] = pal1;
-  buf[0*4 + 2] = pal2;
-  buf[0*4 + 3] = pal3;
-}
-
-static inline void set_palette_spr0(u8 bg, u8 pal1, u8 pal2, u8 pal3) {
-  u8 *buf = drawlist_alloc(0x3f10, false, 4);
-
-  buf[0*4 + 0] = bg;
-  buf[0*4 + 1] = pal1;
-  buf[0*4 + 2] = pal2;
-  buf[0*4 + 3] = pal3;
-}
-
-static inline void set_bgtile_attr(u16 x, u16 y, u8 tl, u8 tr, u8 bl, u8 br) {
-  u8 *buf = drawlist_alloc(ppu_addr_xy_attr(x, y), false, 1);
-  buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
-}
-
-static inline void set_bgtile_attrs_nt0(u8 attr) {
-  // This sets every nametable attribute except for the last one
-  // (the last two 16x16 tiles in the nametable do not have its palette set)
-  // It's not an issue in practice, because it gets overwritten by the area drawing code
-
-  DRAW_BGTILES_RLE(ppu_addr_xy_attr(0, 0), 0x3f, PPU_NT_ATTR(attr, attr, attr, attr));
-}
-
 static inline void draw_top_statusbar(void) {
   // Specialized from WriteGameText, TopStatusBarLine
 
@@ -225,14 +119,17 @@ static inline void draw_top_statusbar(void) {
   draw_text(18, 2, "WORLD  TIME");
 
   // 0 for the score's ones digit, then the coins indicator
-  DRAW_BGTILES(ppu_addr_xy(8, 3),
-               BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
-               BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
+  u8 *buf = drawlist_bgtiles_alloc(8, 3, 5);
+  buf[0] = BGTILE_0;
+  buf[1] = BGTILE_BLANK_0;
+  buf[2] = BGTILE_BLANK_0;
+  buf[3] = BGTILE_STATUS_COIN;
+  buf[4] = BGTILE_MULTIPLY;
 
-  set_bgtile_attrs_nt0(2);
+  drawlist_set_attr_nt0(2);
 
   // Set the coin status to the coin palette
-  set_bgtile_attr(8, 0,
+  drawlist_set_attrs(8, 0,
                   2, 2,
                   2, 3);
 }
@@ -268,23 +165,35 @@ static inline void draw_world_lives(void) {
   }
 #endif
 
+  u8 *buf;
+
   // x ##
-  DRAW_BGTILES(ppu_addr_xy(13, 14),
-               BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MULTIPLY, BGTILE_BLANK_0,
-               lives_tens_tile, lives_ones_tile,
-               BGTILE_BLANK_0);
+  buf = drawlist_bgtiles_alloc(13, 14, 7);
+  buf[0] = BGTILE_BLANK_0;
+  buf[1] = BGTILE_BLANK_0;
+  buf[2] = BGTILE_MULTIPLY;
+  buf[3] = BGTILE_BLANK_0;
+  buf[4] = lives_tens_tile;
+  buf[5] = lives_ones_tile;
+  buf[6] = BGTILE_BLANK_0;
 
   // WORLD #-#
-  DRAW_BGTILES(ppu_addr_xy(11, 10),
-               BGTILE_W, BGTILE_O, BGTILE_R, BGTILE_L, BGTILE_D,
-               BGTILE_BLANK_0,
-               world_tile, BGTILE_DASH, level_tile);
+  buf = drawlist_bgtiles_alloc(11, 10, 9);
+  buf[0] = BGTILE_W;
+  buf[1] = BGTILE_O;
+  buf[2] = BGTILE_R;
+  buf[3] = BGTILE_L;
+  buf[4] = BGTILE_D;
+  buf[5] = BGTILE_BLANK_0;
+  buf[6] = world_tile;
+  buf[7] = BGTILE_DASH;
+  buf[8] = level_tile;
 
-  DRAW_BGTILES_RLE(ppu_addr_xy(12, 16), 7, BGTILE_BLANK_0);
+  drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
 
-  set_bgtile_attr(16, 12,
-                  2, 2,
-                  3, 2);
+  drawlist_set_attrs(16, 12,
+                     2, 2,
+                     3, 2);
 }
 
 static inline void draw_timeup(void) {
@@ -334,7 +243,7 @@ static inline void draw_gameover(void) {
   draw_text(11, 11, "GAME OVER");
 
   draw_text(11, 15, "CONTINUE");
-  DRAW_BGTILES_RLE(ppu_addr_xy(12, 16), 7, BGTILE_BLANK_0);
+  drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
   draw_text(11, 18, "RETRY");
 #endif
 }
@@ -399,7 +308,7 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
 }
 
 static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
-  u8 *buf = drawlist_alloc(ppu_addr_xy(xpos, ypos), false, length);
+  u8 *buf = drawlist_bgtiles_alloc(xpos, ypos, length);
 
   for (int i = 0; i < length; i++) {
     buf[i] = number_to_tile(digits[i]);
