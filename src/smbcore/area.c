@@ -68,7 +68,6 @@ static void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 
 static struct_ycr07 ChkLrgObjLength(u8 param_1);
 static void ChkLrgObjFixedLength(u8 param_1, u8 param_2);
 static struct_yr07 GetLrgObjAttrib(u8 param_1);
-static u8 GetAreaObjYPosition(u8 param_1);
 
 #ifdef SMB1_MODE
 static void MushroomLedge(u8 param_1);
@@ -1357,7 +1356,7 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
     if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
-      actor->y = 0x0100 + GetAreaObjYPosition(bVar2);
+      actor->y = 0x0100 + (bVar2 + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT);
       InitPiranhaPlant(actor);
     }
@@ -1586,8 +1585,7 @@ void BulletBillCannon(const u8 param_1) {
     }
   }
 
-  const u8 y = GetAreaObjYPosition(bVar1);
-  Cannons[Cannon_Or_Whirlpool_Offset].y = y;
+  Cannons[Cannon_Or_Whirlpool_Offset].y = (bVar1 + MT_Y_TOP_MARGIN) * 16;
   Cannons[Cannon_Or_Whirlpool_Offset].x = AreaDrawCursorRight_X;
 
   Cannon_Or_Whirlpool_Offset += 1;
@@ -1628,9 +1626,8 @@ void Jumpspring(const u8 param_1) {
   expect(jumpspring);
 
   jumpspring->x = AreaDrawCursorRight_X;
-  const u8 bVar2 = GetAreaObjYPosition(bVar1);
-  jumpspring->jumpspring_fixed_y = bVar2;
-  jumpspring->y = 0x0100 + bVar2;
+  jumpspring->y = 0x0100 + (bVar1 + MT_Y_TOP_MARGIN) * 16;
+  jumpspring->jumpspring_fixed_y = (bVar1 + MT_Y_TOP_MARGIN) * 16;
 
   // Original incremented the value
   expect_weak(!actor_is_active(jumpspring));
@@ -1786,12 +1783,6 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
   res.r07 = AreaData[AreaObjOffsetBuffer[param_1]] & 0xf;
   return res;
 }
-
-
-// SMB:9bd3
-// SM2MAIN:7a14
-// Signature: [r07] -> [A]
-u8 GetAreaObjYPosition(const u8 param_1) { return param_1 * 0x10 + 0x20; }
 
 
 // SMB:9c03
@@ -2144,7 +2135,7 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
-      actor->y = 0x0100 + GetAreaObjYPosition(val);
+      actor->y = 0x0100 + (val + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
       InitPiranhaPlant(actor);
 
