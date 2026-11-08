@@ -99,11 +99,14 @@ static inline u8 _poison_u8_random(void) {
 // The poor-man's approach is to set it to a random value so that tests would likely fail if the poisoned value is read.
 #define poison_u8(var) var = _poison_u8_random();
 
+#define poison_i8(var) var = (i8)_poison_u8_random();
+
 #define poison_u8_enum(var, type) var = (type)_poison_u8_random();
 
 #else
 
 #define poison_u8(var)
+#define poison_i8(var)
 #define poison_u8_enum(var, type)
 
 #endif

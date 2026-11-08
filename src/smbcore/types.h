@@ -147,9 +147,9 @@ drawlist_add_int(ppu_addr, true, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const int[])
 // Get the PPU address for the tile at nametable 1, position (x, y).
 #define PPU_ADDR_NT1_XY(x, y) (0x2400 | ((y)*32) | (x))
 
-#define PPU_ADDR_NT0_XY_ATTR(x, y) (0x23C0 | ((y/4)*8) | (x/4))
+#define PPU_ADDR_NT0_XY_ATTR(x, y) (0x23C0 | (((y)/4)*8) | ((x)/4))
 
-#define PPU_ADDR_NT1_XY_ATTR(x, y) (0x27C0 | ((y/4)*8) | (x/4))
+#define PPU_ADDR_NT1_XY_ATTR(x, y) (0x27C0 | (((y)/4)*8) | ((x)/4))
 
 #define PPU_NT_ATTR(topleft, topright, bottomleft, bottomright) \
   (((bottomright)<<6) | ((bottomleft)<<4) | ((topright)<<2) | (topleft))

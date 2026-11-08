@@ -420,7 +420,11 @@ struct SMB_vars {
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
-  u16 CurrentNTAddr;
+
+  // Where to draw new area tiles, in pixels.
+  // The original had a PPU address as the variable (known as CurrentNTAddr)
+  u16 AreaDrawCursorRight_X;
+
   u8 ScrollLock;
   u8 CurrentPageLoc;
   u8 CurrentColumnPos;

@@ -5,6 +5,27 @@
 #include "util.h"
 #include "vars.h"
 
+static inline u16 cursor_to_ppuaddr(u16 x) {
+  u16 tile_x = x / 8;
+  tile_x = tile_x % 64;
+
+  if (tile_x < 32) {
+    return PPU_ADDR_NT0_XY(tile_x, MT_Y_TOP_MARGIN*2);
+  } else {
+    return PPU_ADDR_NT1_XY(tile_x - 32, MT_Y_TOP_MARGIN*2);
+  }
+}
+
+static inline u16 cursor_to_ppuaddr_attrtable(u16 x) {
+  u16 tile_x = x / 8;
+  tile_x = tile_x % 64;
+
+  if (tile_x < 32) {
+    return PPU_ADDR_NT0_XY_ATTR(tile_x, MT_Y_TOP_MARGIN*2);
+  } else {
+    return PPU_ADDR_NT1_XY_ATTR(tile_x - 32, MT_Y_TOP_MARGIN*2);
+  }
+}
 
 static void RenderAreaGraphics(const bool left_side);
 static void RenderAttributeTables(void);
@@ -162,7 +183,7 @@ void RenderAreaGraphics(const bool left_side) {
 
   const bool even_column = (CurrentColumnPos & 1) == 0;
 
-  u8 *buf = drawlist_priority_alloc(CurrentNTAddr, true, 13*2);
+  u8 *buf = drawlist_priority_alloc(cursor_to_ppuaddr(AreaDrawCursorRight_X), true, 13*2);
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
@@ -189,13 +210,7 @@ void RenderAreaGraphics(const bool left_side) {
     AttributeBuffer[tmp1] |= bVar8;
   }
 
-  CurrentNTAddr += 1;
-
-  if ((CurrentNTAddr & 0x1f) == 0) {
-    CurrentNTAddr &= 0xff00;
-    CurrentNTAddr ^= 0x0400;
-    CurrentNTAddr |= 0x0080;
-  }
+  AreaDrawCursorRight_X += 8;
 }
 
 
@@ -203,25 +218,10 @@ void RenderAreaGraphics(const bool left_side) {
 // SM2MAIN:6847
 // Signature: [] -> []
 void RenderAttributeTables(void) {
-  bool even_page = (CurrentNTAddr & 0x0400) == 0;
-  const u8 nt_lo = (CurrentNTAddr - 4) & 0x1f;
-  if (nt_lo >= 32 - 4) {
-    even_page = !even_page;
-  }
-
-  // NES note: this bit is unlikely to be set, because CurrentNTAddr seems to always be a multiple of 4.
-  // But this is what the original game does.
-  const u8 carry_bug = CurrentNTAddr & 0x02 ? 1 : 0;
-
-  const u16 attrtable = even_page ? 0x23c0 : 0x27c0;
-
-  const u16 ppuaddr = (attrtable | (nt_lo >> 2)) + carry_bug;
-
-  // The original only added the low byte of ppuaddr
-  expect_weak((ppuaddr & 0xff) < (0x100 - 7*8));
+  const u16 ppuaddr = cursor_to_ppuaddr_attrtable(AreaDrawCursorRight_X - 4*8);
 
   for (int i = 0; i < 7; i++) {
-    u8 *buf = drawlist_priority_alloc(ppuaddr + (i+1)*8, false, 1);
+    u8 *buf = drawlist_priority_alloc(ppuaddr + i*8, false, 1);
     buf[0] = AttributeBuffer[i];
     AttributeBuffer[i] = 0;
   }
@@ -293,12 +293,10 @@ void AreaParserTaskHandler(void) {
   }
   if (param_1 == AREAPARSERTASKS_UNK_0) {
     IncrementColumnPos();
+    RenderAttributeTables();
   }
 
   AreaParserTaskNum -= 1;
-  if (AreaParserTaskNum == 0) {
-    RenderAttributeTables();
-  }
 }
 
 

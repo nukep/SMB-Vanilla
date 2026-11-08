@@ -285,7 +285,7 @@ V_u16       (0x71B, 0x71D, ScreenRight)
 
 V_i8        (0x071E, ColumnSets)
 V_u8        (0x071F, AreaParserTaskNum)
-V_u16       (0x0720, 0x721, CurrentNTAddr)
+// V_u16       (0x0720, 0x721, CurrentNTAddr)
 V_u8        (0x0723, ScrollLock)
 V_u8        (0x0725, CurrentPageLoc)
 V_u8        (0x0726, CurrentColumnPos)

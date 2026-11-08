@@ -622,9 +622,9 @@ static void clear_extra1(void) {
   ScreenLeft = 0;
   ScreenRight = 0;
 
-  ColumnSets = 0;
+  poison_i8(ColumnSets);
   AreaParserTaskNum = 0;
-  CurrentNTAddr = 0;
+  poison_u8(AreaDrawCursorRight_X);
   ScrollLock = 0;
   CurrentPageLoc = 0;
   CurrentColumnPos = 0;
@@ -2322,18 +2322,21 @@ void InitializeArea(void) {
   CurrentPageLoc = ScreenLeft >> 8;
 
   // Note: BackloadingFlag behaves like a boolean when read. The original would set this to exactly ScreenLeft_PageLoc. Our port tests non-zero and assigns a boolean (0 or 1).
-  BackloadingFlag = (ScreenLeft >> 8) != 0;
+  BackloadingFlag = ScreenLeft >= 0x0100;
 
   GetScreenPosition();
 
-  const bool screenright_is_even_page = (ScreenRight & 0x100) == 0;
+  // Note: the original compared ScreenRight to check if it's on the even page.
+  // This port checks ScreenLeft because it's semantically more correct.
+  const bool is_even_page = (ScreenLeft & 0x100) == 0;
 
-  CurrentNTAddr = screenright_is_even_page ? 0x2080 : 0x2480;
-  BlockBufferColumnPos = screenright_is_even_page ? 0 : 16;
+  AreaDrawCursorRight_X = ScreenLeft;
+
+  BlockBufferColumnPos = is_even_page ? 0 : 16;
   AreaObjectLength[0] -= 1;
   AreaObjectLength[1] -= 1;
   AreaObjectLength[2] -= 1;
-  ColumnSets = 0xb;
+  ColumnSets = 11;
 #ifdef SMB1_MODE
   GetAreaDataAddrs();
   if (PrimaryHardMode || (WorldNumber >= 4 && (WorldNumber != 4 || LevelNumber >= 2))) {
