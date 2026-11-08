@@ -1127,11 +1127,11 @@ void FadeToBlue(void) {
 
   const u8 val = blue_tints[BlueColorOfs];
 
-  DRAW_BGTILES(PPU_ADDR_PALETTE_BG(0,0),
-             val, 0x30, 0x0f, 0x0f,
-             val, 0x30, 0x10, 0x00,
-             val, 0x21, 0x12, 0x21,
-             val, 0x27, 0x17, 0x00);
+  set_palette_bg_all(val,
+                     0x30, 0x0f, 0x0f,
+                     0x30, 0x10, 0x00,
+                     0x21, 0x12, 0x21,
+                     0x27, 0x17, 0x00);
 
   BlueColorOfs += 1;
 

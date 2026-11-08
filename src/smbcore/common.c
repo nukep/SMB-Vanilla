@@ -2009,8 +2009,7 @@ void GetPlayerColors(void) {
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
 
-  DRAW_BGTILES(PPU_ADDR_PALETTE_SPR(0, 0),
-             bgpal, pal1, pal2, pal3);
+  set_palette_spr0(bgpal, pal1, pal2, pal3);
 }
 
 
@@ -2122,12 +2121,13 @@ void ColorRotation(void) {
   expect(ColorRotateOffset < 6);
   expect(is_areatype_valid(AreaType));
 
+  const u8 bg = palette_0[AreaType];
+  const u8 pal1 = coin_palettes[ColorRotateOffset];
+  const u8 pal2 = palette_2[AreaType];
+  const u8 pal3 = palette_3[AreaType];
+
   // Rotate the second palette color in particular. This is the coin/block color.
-  DRAW_BGTILES(PPU_ADDR_PALETTE_BG(3, 0),
-             palette_0[AreaType],
-             coin_palettes[ColorRotateOffset],
-             palette_2[AreaType],
-             palette_3[AreaType]);
+  set_palette_bg3(bg, pal1, pal2, pal3);
 
   ColorRotateOffset += 1;
 

@@ -154,9 +154,6 @@ drawlist_add_int(ppu_addr, true, _DRAW_BGTILES_COUNT(__VA_ARGS__), (const int[])
 #define PPU_NT_ATTR(topleft, topright, bottomleft, bottomright) \
   (((bottomright)<<6) | ((bottomleft)<<4) | ((topright)<<2) | (topleft))
 
-#define PPU_ADDR_PALETTE_BG(palette, i) (0x3f00 | ((palette)*4 + (i)))
-#define PPU_ADDR_PALETTE_SPR(palette, i) (0x3f10 | ((palette)*4 + (i)))
-
 // The status bar takes up this many metatiles worth of space
 #define MT_Y_TOP_MARGIN 2
 

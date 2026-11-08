@@ -135,6 +135,72 @@ static inline bool is_vram1_empty(void) {
   return VRAM_Buffer1[0] == 0;
 }
 
+static inline void set_palette_bg_all(u8 bg,
+                                      u8 pal0_1, u8 pal0_2, u8 pal0_3,
+                                      u8 pal1_1, u8 pal1_2, u8 pal1_3,
+                                      u8 pal2_1, u8 pal2_2, u8 pal2_3,
+                                      u8 pal3_1, u8 pal3_2, u8 pal3_3)
+{
+  u8 *buf = drawlist_alloc(0x3f00, false, 16);
+
+  buf[0*4 + 0] = bg;
+  buf[0*4 + 1] = pal0_1;
+  buf[0*4 + 2] = pal0_2;
+  buf[0*4 + 3] = pal0_3;
+
+  buf[1*4 + 0] = bg;
+  buf[1*4 + 1] = pal1_1;
+  buf[1*4 + 2] = pal1_2;
+  buf[1*4 + 3] = pal1_3;
+
+  buf[2*4 + 0] = bg;
+  buf[2*4 + 1] = pal2_1;
+  buf[2*4 + 2] = pal2_2;
+  buf[2*4 + 3] = pal2_3;
+
+  buf[3*4 + 0] = bg;
+  buf[3*4 + 1] = pal3_1;
+  buf[3*4 + 2] = pal3_2;
+  buf[3*4 + 3] = pal3_3;
+}
+
+static inline void set_palette_bg3(u8 bg, u8 pal1, u8 pal2, u8 pal3) {
+  u8 *buf = drawlist_alloc(0x3f0c, false, 4);
+
+  buf[0*4 + 0] = bg;
+  buf[0*4 + 1] = pal1;
+  buf[0*4 + 2] = pal2;
+  buf[0*4 + 3] = pal3;
+}
+
+static inline void set_palette_spr0(u8 bg, u8 pal1, u8 pal2, u8 pal3) {
+  u8 *buf = drawlist_alloc(0x3f10, false, 4);
+
+  buf[0*4 + 0] = bg;
+  buf[0*4 + 1] = pal1;
+  buf[0*4 + 2] = pal2;
+  buf[0*4 + 3] = pal3;
+}
+
+static inline void set_bgtile_attr(u16 x, u16 y, u8 tl, u8 tr, u8 bl, u8 br) {
+  u8 xpos = x % 64;
+  u8 ypos = y;
+  if (xpos < 32) {
+    DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(xpos, ypos),
+                 PPU_NT_ATTR(tl, tr, bl, br));
+  } else {
+    DRAW_BGTILES(PPU_ADDR_NT1_XY_ATTR(xpos - 32, ypos),
+                 PPU_NT_ATTR(tl, tr, bl, br));
+  }
+}
+
+static inline void set_bgtile_attrs_nt0(u8 attr) {
+  // This sets every nametable attribute except for the last one
+  // (the last two 16x16 tiles in the nametable do not have its palette set)
+  // It's not an issue in practice, because it gets overwritten by the area drawing code
+
+  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(attr, attr, attr, attr));
+}
 
 static inline void draw_top_statusbar(void) {
   // Specialized from WriteGameText, TopStatusBarLine
@@ -158,14 +224,17 @@ static inline void draw_top_statusbar(void) {
 
   draw_text(18, 2, "WORLD  TIME");
 
+  // 0 for the score's ones digit, then the coins indicator
   DRAW_BGTILES(PPU_ADDR_NT0_XY(8, 3),
              BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
              BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(2, 2, 2, 2));
+  set_bgtile_attrs_nt0(2);
 
-  DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(8, 0),
-             PPU_NT_ATTR(2, 2, 2, 3));
+  // Set the coin status to the coin palette
+  set_bgtile_attr(8, 0,
+                  2, 2,
+                  2, 3);
 }
 
 static inline void draw_world_lives(void) {
@@ -213,9 +282,9 @@ static inline void draw_world_lives(void) {
 
   DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
 
-  DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(16,12),
-             PPU_NT_ATTR(2, 2,
-                         3, 2));
+  set_bgtile_attr(16, 12,
+                  2, 2,
+                  3, 2);
 }
 
 static inline void draw_timeup(void) {
