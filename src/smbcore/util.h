@@ -108,17 +108,7 @@ static inline u16 ppu_addr_xy(u16 x, u16 y) {
 }
 
 static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
-  u16 ppu_addr;
-
-  x = x % 64;
-
-  if (x < 32) {
-    ppu_addr = PPU_ADDR_NT0_XY(x, y);
-  } else {
-    ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
-  }
-
-  u8 *buf = drawlist_alloc(ppu_addr, false, 1);
+  u8 *buf = drawlist_alloc(ppu_addr_xy(x, y), false, 1);
   buf[0] = tile;
 }
 
@@ -146,7 +136,7 @@ static inline void draw_text(u16 x, u16 y, const char *s) {
   }
 }
 
-static inline bool is_vram1_empty(void) {
+static inline bool is_drawlist_empty(void) {
   return VRAM_Buffer1[0] == 0;
 }
 

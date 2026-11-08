@@ -2133,55 +2133,12 @@ void ColorRotation(void) {
   }
 }
 
-static inline void draw_block_metatile(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
+static inline void draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
+  DRAW_BGTILES(ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0),
+               BGTILE_BLANK_0, BGTILE_BLANK_0);
 
-  const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
-  const u16 addr = nametable + (y*2*32) + x*2;
-
-  // BlockGfxData
-  static const u8 block_tiles[_BMT_NUM][4] = {
-    { BGTILE_BRICK_T,        BGTILE_BRICK_T,        BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR, BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR },
-    { BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0 },
-    { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
-  };
-
-  expect((addr & 0xff) < 256-32);
-
-  DRAW_BGTILES(addr,      block_tiles[idx][0], block_tiles[idx][1]);
-  DRAW_BGTILES(addr + 32, block_tiles[idx][2], block_tiles[idx][3]);
-}
-
-// Very similar to draw_block_metatile(), but uses the second VRAM Buffer normally used for drawing the area.
-static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
-
-  const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
-  const u16 addr1 = nametable + ((y*2 + 0)*32) + x*2;
-  const u16 addr2 = nametable + ((y*2 + 1)*32) + x*2;
-
-  // BlockGfxData
-  static const u8 block_tiles[_BMT_NUM][4] = {
-    { BGTILE_BRICK_T,        BGTILE_BRICK_T,        BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR, BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR },
-    { BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0 },
-    { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
-  };
-
-  u8 *buf1 = drawlist_priority_alloc(addr1, false, 2);
-  buf1[0] = block_tiles[idx][0];
-  buf1[1] = block_tiles[idx][1];
-
-  u8 *buf2 = drawlist_priority_alloc(addr2, false, 2);
-  buf2[0] = block_tiles[idx][2];
-  buf2[1] = block_tiles[idx][3];
+  DRAW_BGTILES(ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1),
+               BGTILE_BLANK_0, BGTILE_BLANK_0);
 }
 
 
@@ -2192,11 +2149,18 @@ static void set_and_draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
   // This is added for this port
   set_metatile(mt_x, mt_y, MT_0);
 
-  if (AreaType != AREA_WATER) {
-    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID);
-  } else {
-    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID_UNDERWATER);
-  }
+  const u16 addr1 = ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0);
+  const u16 addr2 = ppu_addr_xy(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1);
+
+  const enum SMB_tilebg tile = AreaType != AREA_WATER ? BGTILE_BLANK_0 : BGTILE_BLANK_2;
+
+  u8 *buf1 = drawlist_priority_alloc(addr1, false, 2);
+  buf1[0] = tile;
+  buf1[1] = tile;
+
+  u8 *buf2 = drawlist_priority_alloc(addr2, false, 2);
+  buf2[0] = tile;
+  buf2[1] = tile;
 }
 
 
@@ -4794,7 +4758,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   // Inlined: DestroyBlockMetatile
-  draw_block_metatile(mt_x, mt_y, BMT_VOID);
+  draw_blank_metatile(mt_x, mt_y);
 
   // These are only read from BlockObjMT_Updater.
   block->mt_x = mt_x;
@@ -5136,17 +5100,20 @@ void BlockObjectsCore(struct SMB_block *block) {
 // SM2MAIN:8aa5
 // Signature: [] -> []
 void BlockObjMT_Updater(void) {
+  if (!is_drawlist_empty()) {
+    return;
+  }
+
+  struct SMB_block *block = NULL;
+
   for (int i = 1; i >= 0; i--) {
-    struct SMB_block *block = &Blocks[i];
-
-    if (!is_vram1_empty()) {
-      continue;
+    if (Blocks[i].is_metatile_replacement_queued) {
+      block = &Blocks[i];
+      break;
     }
+  }
 
-    if (!block->is_metatile_replacement_queued) {
-      continue;
-    }
-
+  if (block) {
     const enum SMB_metatile mt = block->metatile;
 
     const u16 mt_x = block->mt_x;
@@ -5154,27 +5121,33 @@ void BlockObjMT_Updater(void) {
 
     set_metatile(mt_x, mt_y, mt);
 
+    u16 x = mt_x * 2;
+    u16 y = (mt_y + MT_Y_TOP_MARGIN) * 2;
+
     // Inlined: ReplaceBlockMetatile
     // Inlined: WriteBlockMetatile
     // Inlined: PutBlockMetatile
     switch (mt) {
     case MT_0:
-      draw_block_metatile(mt_x, mt_y, BMT_VOID);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BLANK_0, BGTILE_BLANK_0);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BLANK_0, BGTILE_BLANK_0);
       break;
+
     case MT_BRICK_2:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
-      break;
-    case MT_BRICK:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
-      break;
     case MT_BRICK_2_COINS:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BRICK_T, BGTILE_BRICK_T);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BRICK, BGTILE_BRICK);
       break;
+
+    case MT_BRICK:
     case MT_BRICK_COINS:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BRICK, BGTILE_BRICK);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BRICK, BGTILE_BRICK);
       break;
+
     default:
-      draw_block_metatile(mt_x, mt_y, BMT_BLOCK_EMPTY);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 0), BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR);
+      DRAW_BGTILES(ppu_addr_xy(x, y + 1), BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR);
       break;
     }
 
@@ -7797,7 +7770,7 @@ void BridgeCollapse(void) {
         const u16 mt_y = (y / 2) + 6;
 
         // Inlined: RemBridge
-        draw_block_metatile(mt_x, mt_y, BMT_VOID);
+        draw_blank_metatile(mt_x, mt_y);
 
         Square2SoundQueue = SOUND_SQ2_KABOOM;
         NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
