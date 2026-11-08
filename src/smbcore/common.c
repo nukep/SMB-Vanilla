@@ -8335,13 +8335,12 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
 
 // SMB:d541
 // SM2MAIN:a17b
-static inline u16 SetupPlatformRope(const bool cond1, const struct SMB_actor *actor) {
-  // Note: Reworked just to return a PPU address
+static inline void get_platform_rope_position(bool going_down, u16 x, u16 y, u16 *rx, u16 *ry) {
+  // Note: Reworked just to return the x/y position
   // Original Signature: [A, Y] -> [X, r00, r01]
+  // Also known as SetupPlatformRope
 
-  const u8 ypos = (actor->y & 0xff) + (cond1 ? 0 : 8);
-
-  u16 xpos = actor->x;
+  u16 xpos = x;
 
   if (!SecondaryHardMode) {
     // NES note: There's a carry bug here.
@@ -8357,25 +8356,20 @@ static inline u16 SetupPlatformRope(const bool cond1, const struct SMB_actor *ac
     xpos += 8;
   }
 
-  const u16 nametable = ((xpos & 0x100) == 0) ? 0x2000 : 0x2400;
+  u16 x_tile_pos = (xpos / 16) * 2;
+  u16 y_tile_pos = y / 8 + (going_down ? 0 : 1);
 
-  const u8 y_tile_pos = ypos >> 3;
-  const u8 x_tile_pos = (xpos & 0xff) >> 3;
+  if ((y & 0xff) >= 0xe8) {
+    // Note: the original clears bit 6 of the PPU nametable address.
+    // This corresponds with bit 1 of the y position.
+    // It doesn't clear bit 0, likely because it assumes bit 0 is also cleared.
+    // This is not always true, so it's probably an oversight.
 
-  u16 addr = nametable | (y_tile_pos << 5) | (x_tile_pos & 0xfe);
-
-  //                             v bits 7-4 of x
-  // PPU address: 0010 0Nyy yyyx xxx0
-  //                     ^ bits 7-3 of y
-  //                    ^ nametable if x is on odd page
-
-  if ((actor->y & 0xff) >= 0xe8) {
-    // Turn off bit 6
-    // Probably to prevent the address from going into the attribute table
-    addr &= (u16)(~0x0040);
+    y_tile_pos &= (u16)(~2);
   }
 
-  return addr;
+  *rx = x_tile_pos;
+  *ry = y_tile_pos;
 }
 
 
@@ -8478,34 +8472,29 @@ void BalancePlatform(struct SMB_actor *actor) {
     PositionPlayerOnVPlat(&Actors[actor->platform_collision_flag]);
   }
 
-  const i16 yvel = LOAD_i16(actor->y_speed,
-                            actor->y_speed_frac);
-  const i8 yspd = actor->y_speed;
+  const i16 yspeed = LOAD_i16(actor->y_speed, actor->y_speed_frac);
 
-  if ((yvel != 0) && (VRAM_Buffer1_Offset < 32)) {
+  if ((yspeed != 0) && (VRAM_Buffer1_Offset < 32)) {
     // Draw or erase both ends of the platform ropes
 
     // Note: This whole block is reworked to be easier to understand.
-    // The logic for writing to the vram is different, but the output is exactly the same.
 
-    const bool cond = yspd >= 0;
+    const bool going_down = yspeed >= 0;
 
+    u16 x1, y1;
+    u16 x2, y2;
 
-    // Right hand side
+    get_platform_rope_position(going_down, actor->x, actor->y, &x1, &y1);
 
-    const u16 ppuaddr_1 = SetupPlatformRope(cond, actor);
+    get_platform_rope_position(!going_down, other->x, other->y, &x2, &y2);
 
-    DRAW_BGTILES(ppuaddr_1,
-               cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
-               cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
-
-    // Left hand side
-
-    const u16 ppuaddr_2 = SetupPlatformRope(!cond, other);
-
-    DRAW_BGTILES(ppuaddr_2,
-               !cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
-               !cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
+    if (going_down) {
+      DRAW_BGTILES(ppu_addr_xy(x1, y1), BGTILE_FLAGPOLE_ROPE_L, BGTILE_FLAGPOLE_ROPE_R);
+      DRAW_BGTILES(ppu_addr_xy(x2, y2), BGTILE_BLANK_0, BGTILE_BLANK_0);
+    } else {
+      DRAW_BGTILES(ppu_addr_xy(x1, y1), BGTILE_BLANK_0, BGTILE_BLANK_0);
+      DRAW_BGTILES(ppu_addr_xy(x2, y2), BGTILE_FLAGPOLE_ROPE_L, BGTILE_FLAGPOLE_ROPE_R);
+    }
   }
 }
 

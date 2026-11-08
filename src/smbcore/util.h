@@ -96,6 +96,17 @@ static inline void reset_nametables(void) {
   }
 }
 
+static inline u16 ppu_addr_xy(u16 x, u16 y) {
+  x = x % 64;
+  y = y % 32;
+
+  if (x < 32) {
+    return PPU_ADDR_NT0_XY(x, y);
+  } else {
+    return PPU_ADDR_NT1_XY(x - 32, y);
+  }
+}
+
 static inline void draw_bgtile(u16 x, u16 y, enum SMB_tilebg tile) {
   u16 ppu_addr;
 
@@ -190,11 +201,11 @@ static inline void set_bgtile_attr(u16 x, u16 y, u8 tl, u8 tr, u8 bl, u8 br) {
   u8 xpos = x % 64;
   u8 ypos = y;
   if (xpos < 32) {
-    DRAW_BGTILES(PPU_ADDR_NT0_XY_ATTR(xpos, ypos),
-                 PPU_NT_ATTR(tl, tr, bl, br));
+    u8 *buf = drawlist_alloc(PPU_ADDR_NT0_XY_ATTR(xpos, ypos), false, 1);
+    buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
   } else {
-    DRAW_BGTILES(PPU_ADDR_NT1_XY_ATTR(xpos - 32, ypos),
-                 PPU_NT_ATTR(tl, tr, bl, br));
+    u8 *buf = drawlist_alloc(PPU_ADDR_NT1_XY_ATTR(xpos - 32, ypos), false, 1);
+    buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
   }
 }
 
