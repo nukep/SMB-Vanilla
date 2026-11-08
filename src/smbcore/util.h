@@ -7,6 +7,10 @@
 #include "ctx.h"
 #include "types.h"
 
+#define expect_is_enemyoff(x) expect((x) < 6)
+#define expect_is_powerupoff(x) expect((x) == 5)
+
+
 // See Testrunner_Smb2jMemoryTainted for details
 static inline void TESTRUNNER_TAINTSMB2JMEMORY(void) {
 #ifdef SMB2J_MODE
@@ -338,16 +342,6 @@ static inline void draw_gameover(void) {
   draw_text(11, 18, "RETRY");
 #endif
 }
-
-// temporary checks until the arrays are properly bounds-checkable
-// TODO: look into separating out the backing arrays
-
-#define expect_is_enemyoff(x) expect((x) < 6)
-#define expect_is_fireballoff(x) expect((x) < 2)
-#define expect_is_blockoff(x) expect((x) < 4)
-#define expect_is_miscoff(x) expect((x) < 9)
-#define expect_is_bubbleoff(x) expect((x) < 3)
-#define expect_is_powerupoff(x) expect((x) == 5)
 
 static inline bool is_opermodetask_valid(void) {
   switch (OperMode) {

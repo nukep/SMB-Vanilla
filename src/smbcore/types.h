@@ -31,24 +31,6 @@ static inline enum SMB_areatype areatype_deserialize(const u8 value) {
 #define BLOCK_BUFFER_1_OFFSET 0x00
 #define BLOCK_BUFFER_2_OFFSET 0xd0
 
-// Calculate a sprite offset that wraparounds: offset + n*4, modulo 256.
-//
-// NES note: The sprite data is page $0200 in memory. It's 256 bytes.
-// The accesses should be constrained there, but edge cases could possibly occur
-// in the SPRITE_* macros we have where it goes into $0300.
-// (TODO: find such cases)
-//
-// It's common to see something like this in the disassembly:
-//
-//     STA $021A, Y
-//
-// which would access the 5th tile's attribute component ($021A = $0200 + 6*4 + 2).
-// The Y register is a multiple of 4 that offsets this.
-// But if Y is sufficiently large, it can cross into page $0300, which contains the VRAM buffer.
-//
-// Because of that, we're careful about wrapping the value whenever the NES does.
-
-
 #define SPRITE_Y_OFFSCREEN 0xf8
 
 // Draw vertically
