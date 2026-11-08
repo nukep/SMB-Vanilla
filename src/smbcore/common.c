@@ -1069,10 +1069,10 @@ void DrawMushroomIcon(void) {
   reset_and_init_vram1();
 
   if (NumberOfPlayers == 0) {
-    DRAW_BGTILES_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
+    DRAW_BGTILES_VERTICAL(ppu_addr_xy(9, 18),
                         BGTILE_MUSHROOM_ICON, BGTILE_BLANK_0, BGTILE_BLANK_0);
   } else {
-    DRAW_BGTILES_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
+    DRAW_BGTILES_VERTICAL(ppu_addr_xy(9, 18),
                         BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
   }
 
@@ -2026,10 +2026,8 @@ void WriteBottomStatusLine(void) {
 
   const u8 level_number_display = LevelNumber + 1;
 
-  DRAW_BGTILES(PPU_ADDR_NT0_XY(19, 3),
-             world_number_display,
-             BGTILE_DASH,
-             level_number_display);
+  DRAW_BGTILES(ppu_addr_xy(19, 3),
+               world_number_display, BGTILE_DASH, level_number_display);
 
   // Note: Moved ScreenRoutineTask increment to caller
 }

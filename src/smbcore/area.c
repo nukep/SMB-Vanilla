@@ -6,25 +6,11 @@
 #include "vars.h"
 
 static inline u16 cursor_to_ppuaddr(u16 x) {
-  u16 tile_x = x / 8;
-  tile_x = tile_x % 64;
-
-  if (tile_x < 32) {
-    return PPU_ADDR_NT0_XY(tile_x, MT_Y_TOP_MARGIN*2);
-  } else {
-    return PPU_ADDR_NT1_XY(tile_x - 32, MT_Y_TOP_MARGIN*2);
-  }
+  return ppu_addr_xy(x / 8, MT_Y_TOP_MARGIN * 2);
 }
 
 static inline u16 cursor_to_ppuaddr_attrtable(u16 x) {
-  u16 tile_x = x / 8;
-  tile_x = tile_x % 64;
-
-  if (tile_x < 32) {
-    return PPU_ADDR_NT0_XY_ATTR(tile_x, MT_Y_TOP_MARGIN*2);
-  } else {
-    return PPU_ADDR_NT1_XY_ATTR(tile_x - 32, MT_Y_TOP_MARGIN*2);
-  }
+  return ppu_addr_xy_attr(x / 8, MT_Y_TOP_MARGIN * 2);
 }
 
 static void RenderAreaGraphics(const u16 cursor_x);
@@ -2004,11 +1990,9 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
   // Draw the attribute data
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
-                 PPU_NT_ATTR(2, 2, 2, 2));
+  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 12), 6, PPU_NT_ATTR(2, 2, 2, 2));
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
-                 PPU_NT_ATTR(2, 2, 2, 2));
+  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 16), 5, PPU_NT_ATTR(2, 2, 2, 2));
 }
 
 // SM2MAIN:675e
@@ -2023,11 +2007,9 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 
   // Draw the attribute data
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 12), 6,
-                 PPU_NT_ATTR(2, 2, 2, 2));
+  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 12), 6, PPU_NT_ATTR(2, 2, 2, 2));
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT1_XY_ATTR(4, 16), 5,
-                 PPU_NT_ATTR(2, 2, 2, 2));
+  DRAW_BGTILES_RLE(ppu_addr_xy_attr(32 + 4, 16), 5, PPU_NT_ATTR(2, 2, 2, 2));
 }
 
 

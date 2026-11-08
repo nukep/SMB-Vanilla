@@ -1148,8 +1148,8 @@ void EraseLivesLines(void) {
 
   const u8 length = 21;
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(6, 20), length, BGTILE_BLANK_0);
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(6, 21), length, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(ppu_addr_xy(6, 20), length, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(ppu_addr_xy(6, 21), length, BGTILE_BLANK_0);
 
   OperMode_Task += 1;
   EraseEndingCounters();

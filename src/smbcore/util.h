@@ -101,9 +101,21 @@ static inline u16 ppu_addr_xy(u16 x, u16 y) {
   y = y % 32;
 
   if (x < 32) {
-    return PPU_ADDR_NT0_XY(x, y);
+    return 0x2000 | (y*32) | (x);
   } else {
-    return PPU_ADDR_NT1_XY(x - 32, y);
+    return 0x2400 | (y*32) | (x - 32);
+  }
+}
+
+
+static inline u16 ppu_addr_xy_attr(u16 x, u16 y) {
+  x = x % 64;
+  y = y % 32;
+
+  if (x < 32) {
+    return 0x23C0 | ((y/4)*8) | (x/4);
+  } else {
+    return 0x27C0 | ((y/4)*8) | ((x - 32)/4);
   }
 }
 
@@ -119,17 +131,7 @@ static inline void draw_text(u16 x, u16 y, const char *s) {
     count += 1;
   }
 
-  u16 ppu_addr;
-
-  x = x % 64;
-
-  if (x < 32) {
-    ppu_addr = PPU_ADDR_NT0_XY(x, y);
-  } else {
-    ppu_addr = PPU_ADDR_NT1_XY(x - 32, y);
-  }
-
-  u8 *items = drawlist_alloc(ppu_addr, false, count);
+  u8 *items = drawlist_alloc(ppu_addr_xy(x, y), false, count);
 
   for (unsigned int i = 0; i < count; i++) {
     items[i] = char_to_tile(s[i]);
@@ -188,15 +190,8 @@ static inline void set_palette_spr0(u8 bg, u8 pal1, u8 pal2, u8 pal3) {
 }
 
 static inline void set_bgtile_attr(u16 x, u16 y, u8 tl, u8 tr, u8 bl, u8 br) {
-  u8 xpos = x % 64;
-  u8 ypos = y;
-  if (xpos < 32) {
-    u8 *buf = drawlist_alloc(PPU_ADDR_NT0_XY_ATTR(xpos, ypos), false, 1);
-    buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
-  } else {
-    u8 *buf = drawlist_alloc(PPU_ADDR_NT1_XY_ATTR(xpos - 32, ypos), false, 1);
-    buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
-  }
+  u8 *buf = drawlist_alloc(ppu_addr_xy_attr(x, y), false, 1);
+  buf[0] = PPU_NT_ATTR(tl, tr, bl, br);
 }
 
 static inline void set_bgtile_attrs_nt0(u8 attr) {
@@ -204,7 +199,7 @@ static inline void set_bgtile_attrs_nt0(u8 attr) {
   // (the last two 16x16 tiles in the nametable do not have its palette set)
   // It's not an issue in practice, because it gets overwritten by the area drawing code
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY_ATTR(0, 0), 0x3f, PPU_NT_ATTR(attr, attr, attr, attr));
+  DRAW_BGTILES_RLE(ppu_addr_xy_attr(0, 0), 0x3f, PPU_NT_ATTR(attr, attr, attr, attr));
 }
 
 static inline void draw_top_statusbar(void) {
@@ -230,9 +225,9 @@ static inline void draw_top_statusbar(void) {
   draw_text(18, 2, "WORLD  TIME");
 
   // 0 for the score's ones digit, then the coins indicator
-  DRAW_BGTILES(PPU_ADDR_NT0_XY(8, 3),
-             BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
-             BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
+  DRAW_BGTILES(ppu_addr_xy(8, 3),
+               BGTILE_0, BGTILE_BLANK_0, BGTILE_BLANK_0,
+               BGTILE_STATUS_COIN, BGTILE_MULTIPLY);
 
   set_bgtile_attrs_nt0(2);
 
@@ -274,18 +269,18 @@ static inline void draw_world_lives(void) {
 #endif
 
   // x ##
-  DRAW_BGTILES(PPU_ADDR_NT0_XY(13, 14),
-             BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MULTIPLY, BGTILE_BLANK_0,
-             lives_tens_tile, lives_ones_tile,
-             BGTILE_BLANK_0);
+  DRAW_BGTILES(ppu_addr_xy(13, 14),
+               BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MULTIPLY, BGTILE_BLANK_0,
+               lives_tens_tile, lives_ones_tile,
+               BGTILE_BLANK_0);
 
   // WORLD #-#
-  DRAW_BGTILES(PPU_ADDR_NT0_XY(11, 10),
-             BGTILE_W, BGTILE_O, BGTILE_R, BGTILE_L, BGTILE_D,
-             BGTILE_BLANK_0,
-             world_tile, BGTILE_DASH, level_tile);
+  DRAW_BGTILES(ppu_addr_xy(11, 10),
+               BGTILE_W, BGTILE_O, BGTILE_R, BGTILE_L, BGTILE_D,
+               BGTILE_BLANK_0,
+               world_tile, BGTILE_DASH, level_tile);
 
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(ppu_addr_xy(12, 16), 7, BGTILE_BLANK_0);
 
   set_bgtile_attr(16, 12,
                   2, 2,
@@ -339,7 +334,7 @@ static inline void draw_gameover(void) {
   draw_text(11, 11, "GAME OVER");
 
   draw_text(11, 15, "CONTINUE");
-  DRAW_BGTILES_RLE(PPU_ADDR_NT0_XY(12, 16), 7, BGTILE_BLANK_0);
+  DRAW_BGTILES_RLE(ppu_addr_xy(12, 16), 7, BGTILE_BLANK_0);
   draw_text(11, 18, "RETRY");
 #endif
 }
@@ -404,9 +399,7 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
 }
 
 static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
-  const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
-
-  u8 *buf = drawlist_alloc(ppuaddr, false, length);
+  u8 *buf = drawlist_alloc(ppu_addr_xy(xpos, ypos), false, length);
 
   for (int i = 0; i < length; i++) {
     buf[i] = number_to_tile(digits[i]);
