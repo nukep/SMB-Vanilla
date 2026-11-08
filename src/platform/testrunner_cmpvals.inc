@@ -266,7 +266,6 @@ if (!Testrunner_Smb2jMemoryTainted) {
   V_u8_array  (0x0D0, Block_Buffers)
 }
 
-V_u8        (BlockBufferColumnPos)
 V_u8_array  (13, MetatileBuffer)
 V_u8        (JumpCoinMiscOffset)
 V_bool      (BrickCoinTimerFlag)
@@ -328,8 +327,6 @@ V_u16       (ScreenRight)
 // V_i8        (ColumnSets)
 V_u8        (AreaParserTaskNum)
 V_u8        (ScrollLock)
-V_u8        (CurrentPageLoc)
-V_u8        (CurrentColumnPos)
 V_u8        (TerrainControl)
 V_bool      (BackloadingFlag)
 V_u8        (AreaObjectPageLoc)

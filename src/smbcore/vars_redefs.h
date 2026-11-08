@@ -103,7 +103,7 @@
 #define StompChainCounter                VAR(StompChainCounter)
 
 #define Block_Buffers                    VAR_array(Block_Buffers)
-#define BlockBufferColumnPos             VAR(BlockBufferColumnPos)
+#define AreaDrawCursorRight_X            VAR(AreaDrawCursorRight_X)
 #define MetatileBuffer                   VAR_array(MetatileBuffer)
 #define JumpCoinMiscOffset               VAR(JumpCoinMiscOffset)
 #define BrickCoinTimerFlag               VAR(BrickCoinTimerFlag)
@@ -158,10 +158,7 @@
 
 #define ColumnSets                       VAR(ColumnSets)
 #define AreaParserTaskNum                VAR(AreaParserTaskNum)
-#define AreaDrawCursorRight_X            VAR(AreaDrawCursorRight_X)
 #define ScrollLock                       VAR(ScrollLock)
-#define CurrentPageLoc                   VAR(CurrentPageLoc)
-#define CurrentColumnPos                 VAR(CurrentColumnPos)
 #define TerrainControl                   VAR(TerrainControl)
 #define BackloadingFlag                  VAR(BackloadingFlag)
 #define AreaObjectPageLoc                VAR(AreaObjectPageLoc)

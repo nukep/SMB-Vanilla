@@ -534,7 +534,6 @@ static void clear_blockbuffers(void) {
 
 // Sets all variables that would be in $6a0-$74b inclusive to 0.
 static void clear_extra1(void) {
-  BlockBufferColumnPos = 0;
   for (int i = 0; i < 13; i++) {
     MetatileBuffer[i] = MT_0;
   }
@@ -624,10 +623,8 @@ static void clear_extra1(void) {
 
   poison_i8(ColumnSets);
   AreaParserTaskNum = 0;
-  poison_u8(AreaDrawCursorRight_X);
   ScrollLock = 0;
-  CurrentPageLoc = 0;
-  CurrentColumnPos = 0;
+  poison_u8(AreaDrawCursorRight_X);
   TerrainControl = 0;
   BackloadingFlag = false;
   AreaObjectPageLoc = 0;
@@ -2315,24 +2312,13 @@ void InitializeArea(void) {
     ScreenLeft = EntrancePage << 8;
   }
 
-  // Note: clear_extra1() sets this to 0
-  // Doing it here again to be explicit
-  CurrentColumnPos = 0;
-
-  CurrentPageLoc = ScreenLeft >> 8;
+  AreaDrawCursorRight_X = ScreenLeft;
 
   // Note: BackloadingFlag behaves like a boolean when read. The original would set this to exactly ScreenLeft_PageLoc. Our port tests non-zero and assigns a boolean (0 or 1).
   BackloadingFlag = ScreenLeft >= 0x0100;
 
   GetScreenPosition();
 
-  // Note: the original compared ScreenRight to check if it's on the even page.
-  // This port checks ScreenLeft because it's semantically more correct.
-  const bool is_even_page = (ScreenLeft & 0x100) == 0;
-
-  AreaDrawCursorRight_X = ScreenLeft;
-
-  BlockBufferColumnPos = is_even_page ? 0 : 16;
   AreaObjectLength[0] -= 1;
   AreaObjectLength[1] -= 1;
   AreaObjectLength[2] -= 1;
@@ -5334,7 +5320,7 @@ void EnemiesAndLoopsCore(struct SMB_actor *actor) {
 // Signature: [Y] -> []
 void ExecGameLoopback(const u8 param_1) {
   Player.x -= 0x400;
-  CurrentPageLoc -= 4;
+  AreaDrawCursorRight_X -= 0x0400;
 
   ScreenLeft -= 0x400;
   ScreenRight -= 0x400;
@@ -5353,9 +5339,9 @@ void ExecGameLoopback(const u8 param_1) {
 // Signature: [X] -> []
 void ProcLoopCommand(struct SMB_actor *actor) {
   do {
-    if (LoopCommand != 0 && CurrentColumnPos == 0) {
+    if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
       for (int idx = ssw(0xb,0xc)-1; idx >= 0; idx--) {
-        if (WorldNumber != LoopCmdWorldNumber[idx] || CurrentPageLoc != LoopCmdPageNumber[idx]) {
+        if (WorldNumber != LoopCmdWorldNumber[idx] || (AreaDrawCursorRight_X >> 8) != LoopCmdPageNumber[idx]) {
           continue;
         }
 

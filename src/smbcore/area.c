@@ -27,9 +27,8 @@ static inline u16 cursor_to_ppuaddr_attrtable(u16 x) {
   }
 }
 
-static void RenderAreaGraphics(const bool left_side);
-static void RenderAttributeTables(void);
-static void IncrementColumnPos(void);
+static void RenderAreaGraphics(const u16 cursor_x);
+static void RenderAttributeTables(const u16 cursor_x);
 static void AreaParserCore(void);
 static void ProcessAreaData(void);
 static u8 decode_area_data_to_idx(const u8 data0, const u8 data1);
@@ -69,7 +68,6 @@ static void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 
 static struct_ycr07 ChkLrgObjLength(u8 param_1);
 static void ChkLrgObjFixedLength(u8 param_1, u8 param_2);
 static struct_yr07 GetLrgObjAttrib(u8 param_1);
-static u8 GetAreaObjXPosition(void);
 static u8 GetAreaObjYPosition(u8 param_1);
 
 #ifdef SMB1_MODE
@@ -177,13 +175,14 @@ enum {
 
 // SMB:88ae
 // SM2MAIN:678b
-void RenderAreaGraphics(const bool left_side) {
+void RenderAreaGraphics(const u16 cursor_x) {
   // Original Signature: [] -> []
-  // Updated to indicate whether we're rendering the left or right side of the metatile
+  // Updated with a parameter for where to render
 
-  const bool even_column = (CurrentColumnPos & 1) == 0;
+  const bool left_side = cursor_x % 16 < 8;
+  const bool even_column = cursor_x % 32 < 16;
 
-  u8 *buf = drawlist_priority_alloc(cursor_to_ppuaddr(AreaDrawCursorRight_X), true, 13*2);
+  u8 *buf = drawlist_priority_alloc(cursor_to_ppuaddr(cursor_x), true, 13*2);
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
@@ -210,15 +209,17 @@ void RenderAreaGraphics(const bool left_side) {
     AttributeBuffer[tmp1] |= bVar8;
   }
 
-  AreaDrawCursorRight_X += 8;
+  // Note: Increment of area draw cursor moved to caller
 }
 
 
 // SMB:896a
 // SM2MAIN:6847
-// Signature: [] -> []
-void RenderAttributeTables(void) {
-  const u16 ppuaddr = cursor_to_ppuaddr_attrtable(AreaDrawCursorRight_X - 4*8);
+void RenderAttributeTables(u16 cursor_x) {
+  // Original signature: [] -> []
+  // Updated with a parameter for where to render
+
+  const u16 ppuaddr = cursor_to_ppuaddr_attrtable(cursor_x);
 
   for (int i = 0; i < 7; i++) {
     u8 *buf = drawlist_priority_alloc(ppuaddr + i*8, false, 1);
@@ -235,16 +236,16 @@ void AreaParserTaskHandler_all(void) {
   expect(AreaParserTaskNum == 0);
 
   AreaParserCore();
-  RenderAreaGraphics(true);
-  RenderAreaGraphics(false);
-  IncrementColumnPos();
+  RenderAreaGraphics(AreaDrawCursorRight_X);
+  RenderAreaGraphics(AreaDrawCursorRight_X + 8);
+  AreaDrawCursorRight_X += 16;
 
   AreaParserCore();
-  RenderAreaGraphics(true);
-  RenderAreaGraphics(false);
-  IncrementColumnPos();
+  RenderAreaGraphics(AreaDrawCursorRight_X);
+  RenderAreaGraphics(AreaDrawCursorRight_X + 8);
+  AreaDrawCursorRight_X += 16;
 
-  RenderAttributeTables();
+  RenderAttributeTables(AreaDrawCursorRight_X - 32);
 }
 
 // SMB:92b0
@@ -274,44 +275,29 @@ void AreaParserTaskHandler(void) {
     AreaParserCore();
   }
   if (param_1 == AREAPARSERTASKS_UNK_6) {
-    RenderAreaGraphics(true);
+    RenderAreaGraphics(AreaDrawCursorRight_X);
   }
   if (param_1 == AREAPARSERTASKS_UNK_5) {
-    RenderAreaGraphics(false);
+    RenderAreaGraphics(AreaDrawCursorRight_X + 8);
   }
   if (param_1 == AREAPARSERTASKS_UNK_4) {
-    IncrementColumnPos();
+    AreaDrawCursorRight_X += 16;
   }
   if (param_1 == AREAPARSERTASKS_UNK_3) {
     AreaParserCore();
   }
   if (param_1 == AREAPARSERTASKS_UNK_2) {
-    RenderAreaGraphics(true);
+    RenderAreaGraphics(AreaDrawCursorRight_X);
   }
   if (param_1 == AREAPARSERTASKS_UNK_1) {
-    RenderAreaGraphics(false);
+    RenderAreaGraphics(AreaDrawCursorRight_X + 8);
   }
   if (param_1 == AREAPARSERTASKS_UNK_0) {
-    IncrementColumnPos();
-    RenderAttributeTables();
+    AreaDrawCursorRight_X += 16;
+    RenderAttributeTables(AreaDrawCursorRight_X - 32);
   }
 
   AreaParserTaskNum -= 1;
-}
-
-
-// SMB:92db
-// SM2MAIN:70ec
-// Signature: [] -> []
-void IncrementColumnPos(void) {
-  CurrentColumnPos += 1;
-  if ((CurrentColumnPos & 0xf) == 0) {
-    CurrentPageLoc += 1;
-    CurrentColumnPos = 0;
-  }
-
-  BlockBufferColumnPos += 1;
-  BlockBufferColumnPos &= 0x1f;
 }
 
 
@@ -387,7 +373,6 @@ void AreaParserCore(void) {
 
   expect(BackgroundScenery <= 3);
   expect(ForegroundScenery <= 3);
-  expect(CurrentColumnPos < 16);
 
   if (BackgroundScenery != 0) {
     // NES note: In the original, if the page location is > 0x82, it breaks a loop that calculates modulo 3.
@@ -400,7 +385,7 @@ void AreaParserCore(void) {
     // To get from page 24 to 0x82, the player would travel 106 pages.
     // If the player ran nonstop from page 24 to 0x82, it would take between 424 to 530 time units.
 
-    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][CurrentPageLoc % 3][CurrentColumnPos];
+    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][(AreaDrawCursorRight_X >> 8) % 3][(AreaDrawCursorRight_X / 16) % 16];
 
     if (back_scenery_data != 0) {
       const u8 type = back_scenery_data & 0xf;
@@ -508,7 +493,7 @@ void AreaParserCore(void) {
 
   // Inlined: GetBlockBufferAddr
 
-  const u16 mt_x = BlockBufferColumnPos;
+  const u16 mt_x = (AreaDrawCursorRight_X / 16) % 32;
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
@@ -551,7 +536,7 @@ void ProcessAreaData(void) {
           }
 
           if (first_nibble != 0xe || !BackloadingFlag) {
-            if (CurrentPageLoc > AreaObjectPageLoc) {
+            if ((AreaDrawCursorRight_X >> 8) > AreaObjectPageLoc) {
               // SetBehind
               behind_area_parser_flag = true;
               decode = false;
@@ -584,7 +569,7 @@ void ProcessAreaData(void) {
 
             if (AreaObjectLength[objoff] < 0x80) {
               decode_area_data_dispatch(objoff, idx);
-            } else if (AreaObjectPageLoc == CurrentPageLoc) {
+            } else if (AreaObjectPageLoc == (AreaDrawCursorRight_X >> 8)) {
               if (BackloadingFlag) {
                 BackloadingFlag = false;
 
@@ -594,7 +579,7 @@ void ProcessAreaData(void) {
                 }
 
                 return;
-              } else if ((data0 >> 4) == CurrentColumnPos) {
+              } else if ((data0 >> 4) == (AreaDrawCursorRight_X / 16) % 16) {
                 AreaObjOffsetBuffer[objoff] = AreaDataOffset;
                 decode_area_data_dispatch(objoff, idx);
                 AreaDataOffset += 2;
@@ -1158,7 +1143,8 @@ void TreeLedge(const u8 param_1) {
 
   if (areaobjlen >= 0x80) {
     AreaObjectLength[param_1] = sVar2.y;
-    if (CurrentPageLoc != 0 || CurrentColumnPos != 0) {
+
+    if (AreaDrawCursorRight_X >= 16) {
       NoUnder(MT_TREELEDGE_L, bVar1);
       return;
     }
@@ -1249,7 +1235,7 @@ void CastleObject(const u8 objoff) {
     MetatileBuffer[i] = castle_metatiles[i - start_at_y][j];
   }
 
-  if (CurrentPageLoc != 0) {
+  if ((AreaDrawCursorRight_X >> 8) != 0) {
     if ((j == 1) || ((start_at_y == 0 && (j == 3)))) {
       // Put stopper block after the door
       // If it's a tall castle, ensure it's the first door
@@ -1260,7 +1246,7 @@ void CastleObject(const u8 objoff) {
 
       expect(actor);
 
-      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+      actor->x = AreaDrawCursorRight_X;
       actor->y = 0x0190;
       actor_activate(actor, A_STARFLAG);
     }
@@ -1370,7 +1356,7 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
 
     if (actor) {
       // Inlined: SetupPiranhaPlant
-      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->x = AreaDrawCursorRight_X + 8;
       actor->y = 0x0100 + GetAreaObjYPosition(bVar2);
       actor_activate(actor, A_PIRANHA_PLANT);
       InitPiranhaPlant(actor);
@@ -1480,7 +1466,7 @@ void FlagpoleObject(void) {
   RenderUnderPart(MT_FLAGPOLE_M, 1, 8);
   MetatileBuffer[10] = MT_STAIR_BLOCK;
 
-  u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  u16 x = AreaDrawCursorRight_X;
   x -= 8;
 
   struct SMB_actor *flagpole = &Actors[5];
@@ -1602,7 +1588,7 @@ void BulletBillCannon(const u8 param_1) {
 
   const u8 y = GetAreaObjYPosition(bVar1);
   Cannons[Cannon_Or_Whirlpool_Offset].y = y;
-  Cannons[Cannon_Or_Whirlpool_Offset].x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  Cannons[Cannon_Or_Whirlpool_Offset].x = AreaDrawCursorRight_X;
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {
@@ -1641,7 +1627,7 @@ void Jumpspring(const u8 param_1) {
 
   expect(jumpspring);
 
-  jumpspring->x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+  jumpspring->x = AreaDrawCursorRight_X;
   const u8 bVar2 = GetAreaObjYPosition(bVar1);
   jumpspring->jumpspring_fixed_y = bVar2;
   jumpspring->y = 0x0100 + bVar2;
@@ -1662,7 +1648,7 @@ void Hole_Empty(const u8 param_1) {
   const struct_ycr07 sVar3 = ChkLrgObjLength(param_1);
   const u8 bVar2 = sVar3.y;
   if ((sVar3.c) && (AreaType == AREA_WATER)) {
-    u16 x = (CurrentPageLoc << 8) + GetAreaObjXPosition();
+    u16 x = AreaDrawCursorRight_X;
 
     x -= 0x10;
 
@@ -1800,12 +1786,6 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
   res.r07 = AreaData[AreaObjOffsetBuffer[param_1]] & 0xf;
   return res;
 }
-
-
-// SMB:9bcb
-// SM2MAIN:7a0c
-// Signature: [] -> [A]
-u8 GetAreaObjXPosition(void) { return CurrentColumnPos << 4; }
 
 
 // SMB:9bd3
@@ -2163,7 +2143,7 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
 
     if (actor) {
       // Inlined: SetupPiranhaPlant
-      actor->x = (CurrentPageLoc << 8) + GetAreaObjXPosition() + 8;
+      actor->x = AreaDrawCursorRight_X + 8;
       actor->y = 0x0100 + GetAreaObjYPosition(val);
       actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
       InitPiranhaPlant(actor);

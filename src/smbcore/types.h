@@ -211,7 +211,7 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
 
     XSOA(0x06AE, Miscs, hammerenemy_offset);
     XARRAY(0x06A1, MetatileBuffer);
-    X(0x06A0, BlockBufferColumnPos);
+    X(0x06A0, ((AreaDrawCursorRight_X / 16) % 32));    // BlockBufferColumnPos in the original
 
 #undef XSOA
 #undef XARRAY
