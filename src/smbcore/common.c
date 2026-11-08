@@ -2384,7 +2384,9 @@ void InitializeArea(void) {
   ColumnSets = 0xb;
 #ifdef SMB1_MODE
   GetAreaDataAddrs();
-  if (PrimaryHardMode || (WorldNumber >= 4 && (WorldNumber != 4 || LevelNumber >= 2))) {
+
+  // If primary hard mode, or on World 5-3 and after
+  if (PrimaryHardMode || WorldNumber >= 5 || (WorldNumber == 4 && LevelNumber >= 2)) {
     SecondaryHardMode = true;
   }
 #endif
@@ -2394,7 +2396,9 @@ void InitializeArea(void) {
   } else {
     AltHard_GetAreaDataAddrs();
   }
-  if (HardWorldFlag || (WorldNumber >= 3 && (WorldNumber != 3 || LevelNumber >= 3))) {
+
+  // If playing hard worlds, or on World 4-4 and after
+  if (HardWorldFlag || WorldNumber >= 4 || (WorldNumber == 3 && LevelNumber >= 3)) {
     SecondaryHardMode = true;
   }
 #endif
