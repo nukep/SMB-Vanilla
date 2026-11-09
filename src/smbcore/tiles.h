@@ -461,7 +461,7 @@ static inline bool metatile_is_jumpspring(const enum SMB_metatile mt) {
   return mt == MT_JUMPSPRING_T || mt == MT_JUMPSPRING_B;
 }
 
-enum bgtiles {
+enum SMB_tilebg {
   BGTILE_0 = 0, BGTILE_1, BGTILE_2, BGTILE_3, BGTILE_4, BGTILE_5, BGTILE_6, BGTILE_7, BGTILE_8, BGTILE_9,
   BGTILE_A, BGTILE_B, BGTILE_C, BGTILE_D, BGTILE_E, BGTILE_F, BGTILE_G, BGTILE_H, BGTILE_I, BGTILE_J, BGTILE_K, BGTILE_L, BGTILE_M, BGTILE_N, BGTILE_O, BGTILE_P, BGTILE_Q, BGTILE_R, BGTILE_S, BGTILE_T, BGTILE_U, BGTILE_V, BGTILE_W, BGTILE_X, BGTILE_Y, BGTILE_Z,
 
@@ -605,7 +605,7 @@ enum bgtiles {
   BGTILE_CASTLE_DOOR_TR,
   BGTILE_CASTLE_TOP_L,
   BGTILE_CASTLE_TOP_R,
-  BGTILE__0x9f,
+  BGTILE_CROWN,
 
   // A0
   BGTILE_FENCE_BL,
@@ -627,7 +627,7 @@ enum bgtiles {
   BGTILE_STAIR_BLOCK_TR,
   BGTILE_STAIR_BLOCK_BR,
 
-  BGTILE__0xaf,
+  BGTILE_PERIOD,
 
   BGTILE_CLOUD_BLOCK_TL,
   BGTILE_CLOUD_BLOCK_BL,
@@ -717,7 +717,7 @@ enum bgtiles {
   BGTILE__0xff,
 };
 
-enum spritetiles {
+enum SMB_tilesprite {
   STILE_PLAYER__0x00 = 0x00,
   STILE_PLAYER__0x01,
   STILE_PLAYER__0x02,
@@ -906,6 +906,33 @@ enum spritetiles {
 #endif
 
 };
+
+static inline enum SMB_tilebg number_to_tile(u8 n) {
+  // BG tile 0 is digit 0, so it's the same
+  // if n >= 10, it overflows to other tiles
+  return (enum SMB_tilebg)n;
+}
+
+// Converts a C character to a corresponding background tile.
+// Returns 0xff if none matches
+static inline enum SMB_tilebg char_to_tile(char c) {
+  if (c >= '0' && c <= '9') {
+    return (enum SMB_tilebg)(BGTILE_0 + (c - '0'));
+  }
+  if (c >= 'a' && c <= 'z') {
+    return (enum SMB_tilebg)(BGTILE_A + (c - 'a'));
+  }
+  if (c >= 'A' && c <= 'Z') {
+    return (enum SMB_tilebg)(BGTILE_A + (c - 'A'));
+  }
+  if (c == ' ') { return BGTILE_BLANK_0; }
+  if (c == '!') { return BGTILE_EXCLAMATION; }
+  if (c == '.') { return BGTILE_PERIOD; }
+  if (c == '-') { return BGTILE_DASH; }
+  if (c == '*') { return BGTILE_MULTIPLY; }
+
+  return BGTILE__0xff;
+}
 
 #endif
 

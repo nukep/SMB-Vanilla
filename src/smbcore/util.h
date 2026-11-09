@@ -7,6 +7,10 @@
 #include "ctx.h"
 #include "types.h"
 
+#define expect_is_enemyoff(x) expect((x) < 6)
+#define expect_is_powerupoff(x) expect((x) == 5)
+
+
 // See Testrunner_Smb2jMemoryTainted for details
 static inline void TESTRUNNER_TAINTSMB2JMEMORY(void) {
 #ifdef SMB2J_MODE
@@ -52,16 +56,197 @@ static inline void hide_sprite(int sprite_id) {
   Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
 }
 
+static inline void reset_and_init_vram1(void) {
+  VRAM_Buffer1_Offset = 0;
+  VRAM_Buffer1[0] = 0;
+}
 
-// temporary checks until the arrays are properly bounds-checkable
-// TODO: look into separating out the backing arrays
+static inline void reset_and_init_vram2(void) {
+  VRAM_Buffer2_Offset = 0;
+  VRAM_Buffer2[0] = 0;
+}
 
-#define expect_is_enemyoff(x) expect((x) < 6)
-#define expect_is_fireballoff(x) expect((x) < 2)
-#define expect_is_blockoff(x) expect((x) < 4)
-#define expect_is_miscoff(x) expect((x) < 9)
-#define expect_is_bubbleoff(x) expect((x) < 3)
-#define expect_is_powerupoff(x) expect((x) == 5)
+static inline void use_vram1(void) {
+  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+}
+
+static inline void reset_nametables(void) {
+  // From InitializeNameTables
+
+  // Inlined: WriteNTAddr
+
+  // Fill the nametable with blank tiles
+  for (int i = 0; i < 0x3C0; i++) {
+    PPURAM(0x2400 + i) = BGTILE_BLANK_0;
+  }
+  // ... and clear the colors of all metatiles to the first palette
+  for (int i = 0; i < 0x40; i++) {
+    PPURAM(0x2400 + 0x3C0 + i) = 0x00;
+  }
+
+  // Inlined: WriteNTAddr
+
+  // Fill the nametable with blank tiles
+  for (int i = 0; i < 0x3C0; i++) {
+    PPURAM(0x2000 + i) = BGTILE_BLANK_0;
+  }
+  // ... and clear the colors of all metatiles to the first palette
+  for (int i = 0; i < 0x40; i++) {
+    PPURAM(0x2000 + 0x3C0 + i) = 0x00;
+  }
+}
+
+static inline void draw_top_statusbar(void) {
+  // Specialized from WriteGameText, TopStatusBarLine
+
+#ifdef SMB1_MODE
+  const bool set_name_to_luigi = NumberOfPlayers != 0 && (CurrentPlayer & 1) != 0;
+#endif
+#ifdef SMB2J_MODE
+  // NES note: On the original SMB2J, PatchPlayerNamePal overwrites the buffer containing the text "MARIO".
+  // This port checks a variable.
+
+  const bool set_name_to_luigi = PatchCurrentPlayer != 0;
+#endif
+
+
+  if (!set_name_to_luigi) {
+    draw_text(3, 2, "MARIO");
+  } else {
+    draw_text(3, 2, "LUIGI");
+  }
+
+  draw_text(18, 2, "WORLD  TIME");
+
+  // 0 for the score's ones digit, then the coins indicator
+  u8 *buf = drawlist_bgtiles_alloc(8, 3, 5);
+  buf[0] = BGTILE_0;
+  buf[1] = BGTILE_BLANK_0;
+  buf[2] = BGTILE_BLANK_0;
+  buf[3] = BGTILE_STATUS_COIN;
+  buf[4] = BGTILE_MULTIPLY;
+
+  drawlist_set_attr_nt0(2);
+
+  // Set the coin status to the coin palette
+  drawlist_set_attrs(8, 0,
+                  2, 2,
+                  2, 3);
+}
+
+static inline void draw_world_lives(void) {
+  // Specialized from WriteGameText, WorldLivesDisplay
+
+  const u8 lives = NumberofLives + 1;
+
+  enum SMB_tilebg lives_tens_tile;
+  enum SMB_tilebg lives_ones_tile;
+
+  if (lives < 10) {
+    // Draw the number of lives if under 10
+    lives_tens_tile = BGTILE_BLANK_0;
+    lives_ones_tile = number_to_tile(lives);
+  } else {
+    // Draw crown tile, then the number of lives
+    lives_tens_tile = BGTILE_CROWN;
+    lives_ones_tile = number_to_tile(lives - 10);
+  }
+
+  const u8 world = WorldNumber + 1;
+  const u8 level = LevelNumber + 1;
+  enum SMB_tilebg world_tile = number_to_tile(world);
+  enum SMB_tilebg level_tile = number_to_tile(level);
+
+#ifdef SMB2J_MODE
+  if (HardWorldFlag) {
+    // Worlds A-D
+    const u8 world_letter = WorldNumber % 4;
+    world_tile = (enum SMB_tilebg)(BGTILE_A + world_letter);
+  }
+#endif
+
+  u8 *buf;
+
+  // x ##
+  buf = drawlist_bgtiles_alloc(13, 14, 7);
+  buf[0] = BGTILE_BLANK_0;
+  buf[1] = BGTILE_BLANK_0;
+  buf[2] = BGTILE_MULTIPLY;
+  buf[3] = BGTILE_BLANK_0;
+  buf[4] = lives_tens_tile;
+  buf[5] = lives_ones_tile;
+  buf[6] = BGTILE_BLANK_0;
+
+  // WORLD #-#
+  buf = drawlist_bgtiles_alloc(11, 10, 9);
+  buf[0] = BGTILE_W;
+  buf[1] = BGTILE_O;
+  buf[2] = BGTILE_R;
+  buf[3] = BGTILE_L;
+  buf[4] = BGTILE_D;
+  buf[5] = BGTILE_BLANK_0;
+  buf[6] = world_tile;
+  buf[7] = BGTILE_DASH;
+  buf[8] = level_tile;
+
+  drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
+
+  drawlist_set_attrs(16, 12,
+                     2, 2,
+                     3, 2);
+}
+
+static inline void draw_timeup(void) {
+  // Specialized from WriteGameText, TwoPlayerTimeUp/OnePlayerTimeUp/TimeUp
+
+#ifdef SMB1_MODE
+  if (NumberOfPlayers != 0) {
+    // Print player name
+
+    bool luigi = (CurrentPlayer & 1) != 0;
+
+    if (OperMode != OM_UNK_3) {
+      luigi = !luigi;
+    }
+
+    if (!luigi) {
+      draw_text(13, 14, "MARIO");
+    } else {
+      draw_text(13, 14, "LUIGI");
+    }
+  }
+#endif
+
+  draw_text(12, 16, "TIME UP");
+}
+
+static inline void draw_gameover(void) {
+  // Specialized from WriteGameText, TwoPlayerGameOver/OnePlayerGameOver/GameOver
+
+#ifdef SMB1_MODE
+  if (NumberOfPlayers != 0) {
+    // Print player name
+
+    bool luigi = (CurrentPlayer & 1) != 0;
+
+    if (!luigi) {
+      draw_text(13, 14, "MARIO");
+    } else {
+      draw_text(13, 14, "LUIGI");
+    }
+  }
+
+  draw_text(11, 16, "GAME OVER");
+#endif
+
+#ifdef SMB2J_MODE
+  draw_text(11, 11, "GAME OVER");
+
+  draw_text(11, 15, "CONTINUE");
+  drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
+  draw_text(11, 18, "RETRY");
+#endif
+}
 
 static inline bool is_opermodetask_valid(void) {
   switch (OperMode) {
@@ -122,24 +307,14 @@ static inline void add_to_digits_6(u8 *digits, i32 amount) {
   add_to_digits(digits, 6, amount);
 }
 
-static inline void draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
-  const u16 ppuaddr = PPU_ADDR_NT0_XY(xpos, ypos);
-
-  // VRAM_Buffer1_Offset is not big enough to wraparound
-  expect(VRAM_Buffer1_Offset < 256 - 3 - length);
-
-  u8 off = VRAM_Buffer1_Offset;
-
-  VRAM_Buffer1[off++] = ppuaddr >> 8;
-  VRAM_Buffer1[off++] = ppuaddr & 0xff;
-  VRAM_Buffer1[off++] = length;
+static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, const u8 length) {
+  u8 *buf = drawlist_bgtiles_alloc(xpos, ypos, length);
 
   for (int i = 0; i < length; i++) {
-    VRAM_Buffer1[off++] = digits[i];
+    buf[i] = number_to_tile(digits[i]);
   }
 
-  VRAM_Buffer1[off] = 0;
-  VRAM_Buffer1_Offset = off;
+  return buf;
 }
 
 // Specialized from OutputNumbers
@@ -148,13 +323,12 @@ static inline void draw_top_score_digits(void) {
   const u8 ypos = 23;
   const u8 length = 6;
 
-  draw_digits(xpos, ypos, &ScoreDigits_Top[0], length);
+  u8 *buf = draw_digits(xpos, ypos, &ScoreDigits_Top[0], length);
 
   // Replace the leading 0 with a blank tile
 
-  const u8 off = VRAM_Buffer1_Offset;
-  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
-    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  if (buf[0] == BGTILE_0) {
+    buf[0] = BGTILE_BLANK_0;
   }
 }
 
@@ -163,13 +337,12 @@ static inline void draw_player_score_digits_helper(const u8 *digits) {
   const u8 ypos = 3;
   const u8 length = 6;
 
-  draw_digits(xpos, ypos, digits, length);
+  u8 *buf = draw_digits(xpos, ypos, digits, length);
 
   // Replace the leading 0 with a blank tile
 
-  const u8 off = VRAM_Buffer1_Offset;
-  if (VRAM_Buffer1[off - 6] == BGTILE_0) {
-    VRAM_Buffer1[off - 6] = BGTILE_BLANK_0;
+  if (buf[0] == BGTILE_0) {
+    buf[0] = BGTILE_BLANK_0;
   }
 }
 

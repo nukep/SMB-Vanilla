@@ -78,14 +78,12 @@ void NMI(void) {
   update_screen(buf, vram_length);
   
   if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
-    VRAM_Buffer1_Offset = 0;
-    VRAM_Buffer1[0] = 0;
+    reset_and_init_vram1();
   } else {
-    VRAM_Buffer2_Offset = 0;
-    VRAM_Buffer2[0] = 0;
+    reset_and_init_vram2();
   }
 
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
 
   if (turn_screen_on) {
     ppu_screen_on();
@@ -218,99 +216,6 @@ void PrintVictoryMessages(void) {
 
     expect(OperMode_Task == OMT_2_UNK_3);
     OperMode_Task = OMT_2_UNK_4;
-  }
-}
-
-
-// SMB:8808
-// Signature: [A] -> []
-void WriteGameText(const u8 param_1) {
-  // param_1 is 0,1,2,3, 4,5,6
-
-  // param_1=0: 0: Top status bar line
-
-  // param_1=1: 2: World and Lives display
-
-  // param_1=2: 5: One-player time-up message: "TIME UP"
-  // param_1=2: 4: Two-player time up message: "MARIO TIME UP"
-
-  // param_1=3: 7: One-player game over message: "GAME OVER"
-  // param_1=3: 6: Two-player game over message: "MARIO GAME OVER"
-
-  // param_1=4,5,6: 9 and 8: Warp zone message: "WELCOME TO WARP ZONE!"
-
-  static u8 const p1_l[7] = {0,2,5,7,9,9,9};
-  static u8 const p2_l[7] = {0,2,4,6,8,8,8};
-
-  u8 offset;
-  if (NumberOfPlayers == 0) {
-    offset = GameTextOffsets[p1_l[param_1]];
-  } else {
-    offset = GameTextOffsets[p2_l[param_1]];
-  }
-
-  bool terminated = false;
-  for (int i = 0; i < 256; i++) {
-    const u8 val = GameText[offset];
-    if (val == 0xff) {
-      VRAM_Buffer1[i] = 0;
-      terminated = true;
-      break;
-    }
-    VRAM_Buffer1[i] = val;
-    offset += 1;
-  }
-  if (!terminated) {
-    VRAM_Buffer1[0] = 0;
-  }
-
-  if (param_1 >= 4) {
-    // Wrote the "Welcome to warp zone!" message
-
-    // Write the specific warp zone numbers
-    for (int i = 0; i < 3; i++) {
-      VRAM_Buffer1[0x1b + i*4] = WarpZoneNumbers[(param_1 - 4) * 4 + i];
-    }
-    VRAM_Buffer1_Offset = 0x2c;
-    return;
-  }
-
-  if (param_1 == 1) {
-    // Wrote the world and lives display screen
-
-    const u8 lives_tile = NumberofLives + 1;
-
-    if (lives_tile < 10) {
-      // Draw the number of lives if under 10
-      VRAM_Buffer1[8] = lives_tile;
-    } else {
-      // Draw crown tile, then the number of lives
-      VRAM_Buffer1[7] = 0x9f;
-      VRAM_Buffer1[8] = lives_tile - 10;
-    }
-
-    // Write the world and level numbers
-    const u8 world_number_display = WorldNumber + 1;
-    const u8 level_number_display = LevelNumber + 1;
-    VRAM_Buffer1[19] = world_number_display;
-    VRAM_Buffer1[21] = level_number_display;
-
-    return;
-  }
-
-  if (NumberOfPlayers != 0) {
-    bool set_name_to_luigi = (CurrentPlayer & 1) != 0;
-
-    if ((param_1 == 2) && (OperMode != OM_UNK_3)) {
-      // Time up message
-      set_name_to_luigi = !set_name_to_luigi;
-    }
-
-    if (set_name_to_luigi) {
-      for (int i = 0; i < 5; i++) {
-        VRAM_Buffer1[i + 3] = LuigiName[i];
-      }
-    }
   }
 }
 

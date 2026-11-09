@@ -158,9 +158,11 @@ V_u8        (0x010F, FlagpoleScore)
 
 V_u8_array  (0x0200, 0x100, Sprite_Data)
 
-V_u8_array  (0x0300, 0x63, VRAM_Data1)
+V_u8        (0x0300, VRAM_Buffer1_Offset)
+V_u8_array  (0x0301, 0x100, VRAM_Buffer1)
 
-V_u8_array  (0x0340, 0xC0, VRAM_Data2)
+V_u8        (0x0340, VRAM_Buffer2_Offset)
+V_u8_array  (0x0341, 0x100, VRAM_Buffer2)
 
 V_u8        (0x0363, BowserBodyControls)
 V_u8        (0x0364, BowserFeetCounter)
@@ -223,7 +225,7 @@ V_u8        (0x0499, Player.bbox_ctrl)
 
 V_u8_enum_array  (0x0500, 0x1A0, Block_Buffers, enum SMB_metatile)
 
-V_u8        (0x06A0, BlockBufferColumnPos)
+// V_u8        (0x06A0, BlockBufferColumnPos)
 V_u8_enum_array  (0x06A1, 13, MetatileBuffer, enum SMB_metatile)
 V_u8        (0x06B7, JumpCoinMiscOffset)
 V_bool      (0x06BC, BrickCoinTimerFlag)
@@ -283,10 +285,10 @@ V_u16       (0x71B, 0x71D, ScreenRight)
 
 V_i8        (0x071E, ColumnSets)
 V_u8        (0x071F, AreaParserTaskNum)
-V_u16       (0x0720, 0x721, CurrentNTAddr)
+// V_u16       (0x0720, 0x721, CurrentNTAddr)
 V_u8        (0x0723, ScrollLock)
-V_u8        (0x0725, CurrentPageLoc)
-V_u8        (0x0726, CurrentColumnPos)
+// V_u8        (0x0725, CurrentPageLoc)
+// V_u8        (0x0726, CurrentColumnPos)
 V_u8        (0x0727, TerrainControl)
 V_bool      (0x0728, BackloadingFlag)
 V_u8        (0x072A, AreaObjectPageLoc)

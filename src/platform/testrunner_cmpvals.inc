@@ -198,11 +198,8 @@ V_u8        (FlagpoleScore)
 
 V_u8_array  (0x100, Sprite_Data)
 
-// V_u8_array  (0x63, VRAM_Data1)
-// V_u8_array  (0xC0, VRAM_Data2)
-
 // TODO: enable most of the page $0300 vars
-// They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Data2 overflows
+// They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Buffer2 overflows
 
 // V_u8        (BowserBodyControls)
 // V_u8        (BowserFeetCounter)
@@ -269,7 +266,6 @@ if (!Testrunner_Smb2jMemoryTainted) {
   V_u8_array  (0x0D0, Block_Buffers)
 }
 
-V_u8        (BlockBufferColumnPos)
 V_u8_array  (13, MetatileBuffer)
 V_u8        (JumpCoinMiscOffset)
 V_bool      (BrickCoinTimerFlag)
@@ -328,12 +324,9 @@ V_u16       (MsgCounter)
 V_u16       (ScreenLeft)
 V_u16       (ScreenRight)
 
-V_i8        (ColumnSets)
+// V_i8        (ColumnSets)
 V_u8        (AreaParserTaskNum)
-V_u16       (CurrentNTAddr)
 V_u8        (ScrollLock)
-V_u8        (CurrentPageLoc)
-V_u8        (CurrentColumnPos)
 V_u8        (TerrainControl)
 V_bool      (BackloadingFlag)
 V_u8        (AreaObjectPageLoc)

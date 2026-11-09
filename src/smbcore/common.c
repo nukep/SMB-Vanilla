@@ -327,29 +327,8 @@ static void clear_zero_one_pages(void) {
 
 // Sets all variables that would be in page $0300 to 0.
 static void clear_vram_page(void) {
-  VRAM_Buffer1_Offset = 0;
-  for (int i = 0; i < 0x340-0x301; i++) {
-    VRAM_Buffer1[i] = 0;
-  }
-  VRAM_Buffer2_Offset = 0;
-  for (int i = 0; i < 0x363-0x341; i++) {
-    VRAM_Buffer2[i] = 0;
-  }
-
-  // There are some gaps that other variables do not touch. Very temporary.
-  // This is only done for the sake of RAM tests.
-  // TODO - remove, once VRAM is fully decoupled from RAM model
-#define FILLGAP(a, b) for (int i = (a) - 0x341; i < (b) + 1 - 0x341; i++) { VRAM_Buffer2[i] = 0; }
-  // Inclusive ranges
-  FILLGAP(0x36b, 0x387);
-  FILLGAP(0x38d, 0x397);
-  FILLGAP(0x39c, 0x39c);
-  FILLGAP(0x39e, 0x39f);
-  FILLGAP(0x3a7, 0x3ac);
-  FILLGAP(0x3b4, 0x3b7);
-  FILLGAP(0x3bf, 0x3c3);
-  FILLGAP(0x3cb, 0x3cf);
-#undef FILLGAP
+  reset_and_init_vram1();
+  reset_and_init_vram2();
 
   BowserBodyControls = 0;
   BowserFeetCounter = 0;
@@ -555,7 +534,6 @@ static void clear_blockbuffers(void) {
 
 // Sets all variables that would be in $6a0-$74b inclusive to 0.
 static void clear_extra1(void) {
-  BlockBufferColumnPos = 0;
   for (int i = 0; i < 13; i++) {
     MetatileBuffer[i] = MT_0;
   }
@@ -643,12 +621,10 @@ static void clear_extra1(void) {
   ScreenLeft = 0;
   ScreenRight = 0;
 
-  ColumnSets = 0;
+  poison_i8(ColumnSets);
   AreaParserTaskNum = 0;
-  CurrentNTAddr = 0;
   ScrollLock = 0;
-  CurrentPageLoc = 0;
-  CurrentColumnPos = 0;
+  poison_u8(AreaDrawCursorRight_X);
   TerrainControl = 0;
   BackloadingFlag = false;
   AreaObjectPageLoc = 0;
@@ -826,7 +802,7 @@ void InitializeMemory_boot(const bool warm) {
 
   OperMode = OM_UNK_0;
   OperMode_Task = OMT_0_UNK_0;
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
   DisableScreenFlag = false;
   ScrollAmount = 0;
   GamePauseStatus = 0;
@@ -1090,17 +1066,20 @@ void DrawMushroomIcon(void) {
 #ifdef SMB1_MODE
   // NES note: Inlined MushroomIconData table, and the effective writes to the VRAM buffer.
 
-  VRAM_Buffer1_Offset = 0;
+  reset_and_init_vram1();
+
+  u8 *buf = drawlist_bgtiles_alloc_vertical(9, 18, 3);
 
   if (NumberOfPlayers == 0) {
-    VRAM1_DRAW_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
-                        BGTILE_MUSHROOM_ICON, BGTILE_BLANK_0, BGTILE_BLANK_0);
+    buf[0] = BGTILE_MUSHROOM_ICON;
+    buf[1] = BGTILE_BLANK_0;
+    buf[2] = BGTILE_BLANK_0;
   } else {
-    VRAM1_DRAW_VERTICAL(PPU_ADDR_NT0_XY(9, 18),
-                        BGTILE_BLANK_0, BGTILE_BLANK_0, BGTILE_MUSHROOM_ICON);
+    buf[0] = BGTILE_BLANK_0;
+    buf[1] = BGTILE_BLANK_0;
+    buf[2] = BGTILE_MUSHROOM_ICON;
   }
 
-  VRAM_Buffer1[VRAM_Buffer1_Offset++] = 0;
 #endif
 #ifdef SMB2J_MODE
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_MENUCURSORTEMPLATE;
@@ -1284,11 +1263,9 @@ void GameMenuRoutine(void) {
       WorldSelectNumber = (WorldSelectNumber + 1) & 7;
       GoContinue(WorldSelectNumber);
 
-      VRAM_Buffer1_Offset = 0;
-
       // Draw digit for the world number
-      VRAM1_DRAW(PPU_ADDR_NT0_XY(19, 3),
-                 WorldNumber + 1);
+      reset_and_init_vram1();
+      drawlist_set_bgtile(19, 3, number_to_tile(WorldNumber + 1));
     }
   }
 #endif
@@ -1750,7 +1727,7 @@ void ScreenRoutines(void) {
     return;
   }
   if (param_1 == SRT_UNK_2) {
-    WriteGameText(0);
+    draw_top_statusbar();
     ScreenRoutineTask = SRT_UNK_3;
     return;
   }
@@ -1763,7 +1740,7 @@ void ScreenRoutines(void) {
     // Inlined: DisplayTimeUp
     if (GameTimerExpiredFlag) {
       GameTimerExpiredFlag = false;
-      WriteGameText(2);
+      draw_timeup();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
       ScreenRoutineTask = SRT_UNK_5;
@@ -1807,7 +1784,6 @@ void ScreenRoutines(void) {
     if (ColumnSets < 0) {
       ScreenRoutineTask = SRT_UNK_9;
     }
-    expect(VRAM_Buffer_AddrCtrl == ADDRCTRL_VRAM_BUFFER2);
     return;
   }
   if (param_1 == SRT_UNK_9) {
@@ -1971,7 +1947,7 @@ void GetBackgroundColor(void) {
     expect(BackgroundColorCtrl >= 4 && BackgroundColorCtrl < 8);
 
     switch (BackgroundColorCtrl) {
-    case 4: VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1; break;
+    case 4: use_vram1(); break;
     case 5: VRAM_Buffer_AddrCtrl = ADDRCTRL_DAYSNOWPALETTEDATA; break;
     case 6: VRAM_Buffer_AddrCtrl = ADDRCTRL_NIGHTSNOWPALETTEDATA; break;
     case 7: VRAM_Buffer_AddrCtrl = ADDRCTRL_CASTLEPALETTEDATA; break;
@@ -2034,8 +2010,7 @@ void GetPlayerColors(void) {
     pal1 = 0x37; pal2 = 0x27; pal3 = 0x16;
   }
 
-  VRAM1_DRAW(PPU_ADDR_PALETTE_SPR(0, 0),
-             bgpal, pal1, pal2, pal3);
+  drawlist_set_palette_spr0(bgpal, pal1, pal2, pal3);
 }
 
 
@@ -2055,10 +2030,10 @@ void WriteBottomStatusLine(void) {
 
   const u8 level_number_display = LevelNumber + 1;
 
-  VRAM1_DRAW(PPU_ADDR_NT0_XY(19, 3),
-             world_number_display,
-             BGTILE_DASH,
-             level_number_display);
+  u8 *buf = drawlist_bgtiles_alloc(19, 3, 3);
+  buf[0] = world_number_display;
+  buf[1] = BGTILE_DASH;
+  buf[2] = level_number_display;
 
   // Note: Moved ScreenRoutineTask increment to caller
 }
@@ -2071,13 +2046,17 @@ void DisplayIntermediate(void) {
   if (OperMode == OM_UNK_3) {
 
     expect(OperMode_Task == OMT_3_UNK_1);
+
 #ifdef SMB1_MODE
     ScreenTimer = 0x12;
-    WriteGameText(3);
+#endif
+
+    draw_gameover();
+
+#ifdef SMB1_MODE
     OperMode_Task = OMT_3_UNK_2;
 #endif
 #ifdef SMB2J_MODE
-    WriteGameText(3);
     if (WorldNumber != 8) {
       OperMode_Task = OMT_3_UNK_2;
     } else {
@@ -2100,7 +2079,7 @@ void DisplayIntermediate(void) {
     }
 
     DrawPlayer_Intermediate();
-    WriteGameText(1);
+    draw_world_lives();
     // Inlined: ResetScreenTimer
     ScreenTimer = 7;
     DisableScreenFlag = false;
@@ -2143,12 +2122,13 @@ void ColorRotation(void) {
   expect(ColorRotateOffset < 6);
   expect(is_areatype_valid(AreaType));
 
+  const u8 bg = palette_0[AreaType];
+  const u8 pal1 = coin_palettes[ColorRotateOffset];
+  const u8 pal2 = palette_2[AreaType];
+  const u8 pal3 = palette_3[AreaType];
+
   // Rotate the second palette color in particular. This is the coin/block color.
-  VRAM1_DRAW(PPU_ADDR_PALETTE_BG(3, 0),
-             palette_0[AreaType],
-             coin_palettes[ColorRotateOffset],
-             palette_2[AreaType],
-             palette_3[AreaType]);
+  drawlist_set_palette_bg3(bg, pal1, pal2, pal3);
 
   ColorRotateOffset += 1;
 
@@ -2157,60 +2137,14 @@ void ColorRotation(void) {
   }
 }
 
-static inline void draw_block_metatile(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
+static inline void draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
+  u8 *buf1 = drawlist_bgtiles_alloc(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 0, 2);
+  buf1[0] = BGTILE_BLANK_0;
+  buf1[1] = BGTILE_BLANK_0;
 
-  const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
-  const u16 addr = nametable + (y*2*32) + x*2;
-
-  // BlockGfxData
-  static const u8 block_tiles[_BMT_NUM][4] = {
-    { BGTILE_BRICK_T,        BGTILE_BRICK_T,        BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR, BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR },
-    { BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0 },
-    { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
-  };
-
-  expect((addr & 0xff) < 256-32);
-
-  VRAM1_DRAW(addr,      block_tiles[idx][0], block_tiles[idx][1]);
-  VRAM1_DRAW(addr + 32, block_tiles[idx][2], block_tiles[idx][3]);
-}
-
-// Very similar to draw_block_metatile(), but uses the second VRAM Buffer normally used for drawing the area.
-static inline void draw_block_metatile_vram2(const u16 mt_x, const u16 mt_y, const enum block_gfx_idx idx) {
-  const u8 x  = mt_x % 16;
-  const u8 y  = mt_y + MT_Y_TOP_MARGIN;
-  const u8 nt = (mt_x & 0x10) == 0 ? 0 : 1;
-
-  const u16 nametable = nt == 0 ? 0x2000 : 0x2400;
-  const u16 addr = nametable + (y*2*32) + x*2;
-
-  // BlockGfxData
-  static const u8 block_tiles[_BMT_NUM][4] = {
-    { BGTILE_BRICK_T,        BGTILE_BRICK_T,        BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK,          BGTILE_BRICK },
-    { BGTILE_BLOCK_EMPTY_TL, BGTILE_BLOCK_EMPTY_TR, BGTILE_BLOCK_EMPTY_BL, BGTILE_BLOCK_EMPTY_BR },
-    { BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0,        BGTILE_BLANK_0 },
-    { BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2,        BGTILE_BLANK_2 }
-  };
-
-  VRAM_Buffer2[0] = addr >> 8;
-  VRAM_Buffer2[1] = addr & 0xff;
-  VRAM_Buffer2[2] = 2;
-  VRAM_Buffer2[3] = block_tiles[idx][0];
-  VRAM_Buffer2[4] = block_tiles[idx][1];
-
-  VRAM_Buffer2[5] = addr >> 8;
-  VRAM_Buffer2[6] = (addr & 0xff) + 32;
-  VRAM_Buffer2[7] = 2;
-  VRAM_Buffer2[8] = block_tiles[idx][2];
-  VRAM_Buffer2[9] = block_tiles[idx][3];
-
-  VRAM_Buffer2[10] = 0;
+  u8 *buf2 = drawlist_bgtiles_alloc(mt_x * 2, (mt_y + MT_Y_TOP_MARGIN) * 2 + 1, 2);
+  buf2[0] = BGTILE_BLANK_0;
+  buf2[1] = BGTILE_BLANK_0;
 }
 
 
@@ -2221,13 +2155,18 @@ static void set_and_draw_blank_metatile(const u16 mt_x, const u16 mt_y) {
   // This is added for this port
   set_metatile(mt_x, mt_y, MT_0);
 
-  if (AreaType != AREA_WATER) {
-    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID);
-  } else {
-    draw_block_metatile_vram2(mt_x, mt_y, BMT_VOID_UNDERWATER);
-  }
+  const u16 x = mt_x * 2;
+  const u16 y = (mt_y + MT_Y_TOP_MARGIN) * 2;
 
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER2;
+  const enum SMB_tilebg tile = AreaType != AREA_WATER ? BGTILE_BLANK_0 : BGTILE_BLANK_2;
+
+  u8 *buf1 = drawlist_priority_bgtiles_alloc(x, y + 0, 2);
+  u8 *buf2 = drawlist_priority_bgtiles_alloc(x, y + 1, 2);
+
+  buf1[0] = tile;
+  buf1[1] = tile;
+  buf2[0] = tile;
+  buf2[1] = tile;
 }
 
 
@@ -2239,30 +2178,10 @@ void InitializeNameTables(void) {
   NameTableSelect = 0;
 #endif
 
-  // Inlined: WriteNTAddr
+  reset_nametables();
 
-  // Fill the nametable with blank tiles
-  for (int i = 0; i < 0x3C0; i++) {
-    PPURAM(0x2400 + i) = BGTILE_BLANK_0;
-  }
-  // ... and clear the colors of all metatiles to the first palette
-  for (int i = 0; i < 0x40; i++) {
-    PPURAM(0x2400 + 0x3C0 + i) = 0x00;
-  }
+  reset_and_init_vram1();
 
-  // Inlined: WriteNTAddr
-
-  // Fill the nametable with blank tiles
-  for (int i = 0; i < 0x3C0; i++) {
-    PPURAM(0x2000 + i) = BGTILE_BLANK_0;
-  }
-  // ... and clear the colors of all metatiles to the first palette
-  for (int i = 0; i < 0x40; i++) {
-    PPURAM(0x2000 + 0x3C0 + i) = 0x00;
-  }
-
-  VRAM_Buffer1_Offset = 0;
-  VRAM_Buffer1[0] = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
 }
@@ -2363,25 +2282,17 @@ void InitializeArea(void) {
     ScreenLeft = EntrancePage << 8;
   }
 
-  // Note: clear_extra1() sets this to 0
-  // Doing it here again to be explicit
-  CurrentColumnPos = 0;
-
-  CurrentPageLoc = ScreenLeft >> 8;
+  AreaDrawCursorRight_X = ScreenLeft;
 
   // Note: BackloadingFlag behaves like a boolean when read. The original would set this to exactly ScreenLeft_PageLoc. Our port tests non-zero and assigns a boolean (0 or 1).
-  BackloadingFlag = (ScreenLeft >> 8) != 0;
+  BackloadingFlag = ScreenLeft >= 0x0100;
 
   GetScreenPosition();
 
-  const bool screenright_is_even_page = (ScreenRight & 0x100) == 0;
-
-  CurrentNTAddr = screenright_is_even_page ? 0x2080 : 0x2480;
-  BlockBufferColumnPos = screenright_is_even_page ? 0 : 16;
   AreaObjectLength[0] -= 1;
   AreaObjectLength[1] -= 1;
   AreaObjectLength[2] -= 1;
-  ColumnSets = 0xb;
+  ColumnSets = 11;
 #ifdef SMB1_MODE
   GetAreaDataAddrs();
 
@@ -2581,9 +2492,8 @@ void Entrance_GameTimerSetup(void) {
 
   // NES note: The GetPlayerColors subroutine sets the X register to the vram offset.
   // The eventual call to SetupBubble is the only place that indirectly uses it.
-  // We've extracted it out to the caller because it's a bug.
-  // This always seems to be 0 (TODO: verify this)
-  u8 buggy_argument_1 = VRAM_Buffer1_Offset;
+  // This always seems to be 0.
+  u8 buggy_argument_1 = 0;
 
   GetPlayerColors();
 
@@ -2931,7 +2841,6 @@ void UpdScrollVar(void) {
 
     if (ScrollThirtyTwo >= 32) {
       ScrollThirtyTwo -= 32;
-      VRAM_Buffer2_Offset = 0;
       AreaParserTaskHandler();
     }
   } else {
@@ -4859,7 +4768,7 @@ void PlayerHeadCollision(const u16 mt_x, const u16 mt_y) {
   struct SMB_block *block = &Blocks[BlockOffsetToggle];
 
   // Inlined: DestroyBlockMetatile
-  draw_block_metatile(mt_x, mt_y, BMT_VOID);
+  draw_blank_metatile(mt_x, mt_y);
 
   // These are only read from BlockObjMT_Updater.
   block->mt_x = mt_x;
@@ -5201,17 +5110,20 @@ void BlockObjectsCore(struct SMB_block *block) {
 // SM2MAIN:8aa5
 // Signature: [] -> []
 void BlockObjMT_Updater(void) {
+  if (!drawlist_is_empty()) {
+    return;
+  }
+
+  struct SMB_block *block = NULL;
+
   for (int i = 1; i >= 0; i--) {
-    struct SMB_block *block = &Blocks[i];
-
-    if (VRAM_Buffer1[0] != 0) {
-      continue;
+    if (Blocks[i].is_metatile_replacement_queued) {
+      block = &Blocks[i];
+      break;
     }
+  }
 
-    if (!block->is_metatile_replacement_queued) {
-      continue;
-    }
-
+  if (block) {
     const enum SMB_metatile mt = block->metatile;
 
     const u16 mt_x = block->mt_x;
@@ -5219,27 +5131,44 @@ void BlockObjMT_Updater(void) {
 
     set_metatile(mt_x, mt_y, mt);
 
+    u16 x = mt_x * 2;
+    u16 y = (mt_y + MT_Y_TOP_MARGIN) * 2;
+
+    u8 *buf1 = drawlist_bgtiles_alloc(x, y + 0, 2);
+    u8 *buf2 = drawlist_bgtiles_alloc(x, y + 1, 2);
+
     // Inlined: ReplaceBlockMetatile
     // Inlined: WriteBlockMetatile
     // Inlined: PutBlockMetatile
     switch (mt) {
     case MT_0:
-      draw_block_metatile(mt_x, mt_y, BMT_VOID);
+      buf1[0] = BGTILE_BLANK_0;
+      buf1[1] = BGTILE_BLANK_0;
+      buf2[0] = BGTILE_BLANK_0;
+      buf2[1] = BGTILE_BLANK_0;
       break;
+
     case MT_BRICK_2:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
-      break;
-    case MT_BRICK:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
-      break;
     case MT_BRICK_2_COINS:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK_2);
+      buf1[0] = BGTILE_BRICK_T;
+      buf1[1] = BGTILE_BRICK_T;
+      buf2[0] = BGTILE_BRICK;
+      buf2[1] = BGTILE_BRICK;
       break;
+
+    case MT_BRICK:
     case MT_BRICK_COINS:
-      draw_block_metatile(mt_x, mt_y, BMT_BRICK);
+      buf1[0] = BGTILE_BRICK;
+      buf1[1] = BGTILE_BRICK;
+      buf2[0] = BGTILE_BRICK;
+      buf2[1] = BGTILE_BRICK;
       break;
+
     default:
-      draw_block_metatile(mt_x, mt_y, BMT_BLOCK_EMPTY);
+      buf1[0] = BGTILE_BLOCK_EMPTY_TL;
+      buf1[1] = BGTILE_BLOCK_EMPTY_TR;
+      buf2[0] = BGTILE_BLOCK_EMPTY_BL;
+      buf2[1] = BGTILE_BLOCK_EMPTY_BR;
       break;
     }
 
@@ -5385,7 +5314,7 @@ void EnemiesAndLoopsCore(struct SMB_actor *actor) {
 // Signature: [Y] -> []
 void ExecGameLoopback(const u8 param_1) {
   Player.x -= 0x400;
-  CurrentPageLoc -= 4;
+  AreaDrawCursorRight_X -= 0x0400;
 
   ScreenLeft -= 0x400;
   ScreenRight -= 0x400;
@@ -5404,9 +5333,9 @@ void ExecGameLoopback(const u8 param_1) {
 // Signature: [X] -> []
 void ProcLoopCommand(struct SMB_actor *actor) {
   do {
-    if (LoopCommand != 0 && CurrentColumnPos == 0) {
+    if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
       for (int idx = ssw(0xb,0xc)-1; idx >= 0; idx--) {
-        if (WorldNumber != LoopCmdWorldNumber[idx] || CurrentPageLoc != LoopCmdPageNumber[idx]) {
+        if (WorldNumber != LoopCmdWorldNumber[idx] || (AreaDrawCursorRight_X >> 8) != LoopCmdPageNumber[idx]) {
           continue;
         }
 
@@ -7862,7 +7791,7 @@ void BridgeCollapse(void) {
         const u16 mt_y = (y / 2) + 6;
 
         // Inlined: RemBridge
-        draw_block_metatile(mt_x, mt_y, BMT_VOID);
+        draw_blank_metatile(mt_x, mt_y);
 
         Square2SoundQueue = SOUND_SQ2_KABOOM;
         NoiseSoundQueue = SOUND_NOISE_BRICKSHATTER;
@@ -8400,13 +8329,12 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
 
 // SMB:d541
 // SM2MAIN:a17b
-static inline u16 SetupPlatformRope(const bool cond1, const struct SMB_actor *actor) {
-  // Note: Reworked just to return a PPU address
+static inline void get_platform_rope_position(bool going_down, u16 x, u16 y, u16 *rx, u16 *ry) {
+  // Note: Reworked just to return the x/y position
   // Original Signature: [A, Y] -> [X, r00, r01]
+  // Also known as SetupPlatformRope
 
-  const u8 ypos = (actor->y & 0xff) + (cond1 ? 0 : 8);
-
-  u16 xpos = actor->x;
+  u16 xpos = x;
 
   if (!SecondaryHardMode) {
     // NES note: There's a carry bug here.
@@ -8422,25 +8350,20 @@ static inline u16 SetupPlatformRope(const bool cond1, const struct SMB_actor *ac
     xpos += 8;
   }
 
-  const u16 nametable = ((xpos & 0x100) == 0) ? 0x2000 : 0x2400;
+  u16 x_tile_pos = (xpos / 16) * 2;
+  u16 y_tile_pos = y / 8 + (going_down ? 0 : 1);
 
-  const u8 y_tile_pos = ypos >> 3;
-  const u8 x_tile_pos = (xpos & 0xff) >> 3;
+  if ((y & 0xff) >= 0xe8) {
+    // Note: the original clears bit 6 of the PPU nametable address.
+    // This corresponds with bit 1 of the y position.
+    // It doesn't clear bit 0, likely because it assumes bit 0 is also cleared.
+    // This is not always true, so it's probably an oversight.
 
-  u16 addr = nametable | (y_tile_pos << 5) | (x_tile_pos & 0xfe);
-
-  //                             v bits 7-4 of x
-  // PPU address: 0010 0Nyy yyyx xxx0
-  //                     ^ bits 7-3 of y
-  //                    ^ nametable if x is on odd page
-
-  if ((actor->y & 0xff) >= 0xe8) {
-    // Turn off bit 6
-    // Probably to prevent the address from going into the attribute table
-    addr &= (u16)(~0x0040);
+    y_tile_pos &= (u16)(~2);
   }
 
-  return addr;
+  *rx = x_tile_pos;
+  *ry = y_tile_pos;
 }
 
 
@@ -8543,34 +8466,36 @@ void BalancePlatform(struct SMB_actor *actor) {
     PositionPlayerOnVPlat(&Actors[actor->platform_collision_flag]);
   }
 
-  const i16 yvel = LOAD_i16(actor->y_speed,
-                            actor->y_speed_frac);
-  const i8 yspd = actor->y_speed;
+  const i16 yspeed = LOAD_i16(actor->y_speed, actor->y_speed_frac);
 
-  if ((yvel != 0) && (VRAM_Buffer1_Offset < 32)) {
+  if ((yspeed != 0) && (VRAM_Buffer1_Offset < 32)) {
     // Draw or erase both ends of the platform ropes
 
     // Note: This whole block is reworked to be easier to understand.
-    // The logic for writing to the vram is different, but the output is exactly the same.
 
-    const bool cond = yspd >= 0;
+    const bool going_down = yspeed >= 0;
 
+    u16 x1, y1;
+    u16 x2, y2;
 
-    // Right hand side
+    get_platform_rope_position(going_down, actor->x, actor->y, &x1, &y1);
 
-    const u16 ppuaddr_1 = SetupPlatformRope(cond, actor);
+    get_platform_rope_position(!going_down, other->x, other->y, &x2, &y2);
 
-    VRAM1_DRAW(ppuaddr_1,
-               cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
-               cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
+    u8 *buf1 = drawlist_bgtiles_alloc(x1, y1, 2);
+    u8 *buf2 = drawlist_bgtiles_alloc(x2, y2, 2);
 
-    // Left hand side
-
-    const u16 ppuaddr_2 = SetupPlatformRope(!cond, other);
-
-    VRAM1_DRAW(ppuaddr_2,
-               !cond ? BGTILE_FLAGPOLE_ROPE_L : BGTILE_BLANK_0,
-               !cond ? BGTILE_FLAGPOLE_ROPE_R : BGTILE_BLANK_0);
+    if (going_down) {
+      buf1[0] = BGTILE_FLAGPOLE_ROPE_L;
+      buf1[1] = BGTILE_FLAGPOLE_ROPE_R;
+      buf2[0] = BGTILE_BLANK_0;
+      buf2[1] = BGTILE_BLANK_0;
+    } else {
+      buf1[0] = BGTILE_BLANK_0;
+      buf1[1] = BGTILE_BLANK_0;
+      buf2[0] = BGTILE_FLAGPOLE_ROPE_L;
+      buf2[1] = BGTILE_FLAGPOLE_ROPE_R;
+    }
   }
 }
 

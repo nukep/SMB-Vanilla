@@ -312,11 +312,13 @@ struct SMB_vars {
 
   u8 Sprite_Data[0x100];
 
-  u8 VRAM_Data1[0x63];
+  u8 VRAM_Buffer1_Offset;
+  u8 VRAM_Buffer1[0x100];
 
+  u8 VRAM_Buffer2_Offset;
   // goes up to 35E inclusive, if the game is rendering 1 column at a time.
   // goes up to 3D1 inclusive, if the game is rendering 4 columns at a time
-  u8 VRAM_Data2[0xC0];
+  u8 VRAM_Buffer2[0x100];
 
   u8 BowserBodyControls;
   u8 BowserFeetCounter;
@@ -358,7 +360,10 @@ struct SMB_vars {
 
   enum SMB_metatile Block_Buffers[0x1A0];
 
-  u8 BlockBufferColumnPos;
+  // Where on the screen to draw area tiles, represented as pixels.
+  // Replaces CurrentPageLoc, CurrentColumnPos, BlockBufferColumnPos, CurrentNTAddr from the original games
+  u16 AreaDrawCursorRight_X;
+
   enum SMB_metatile MetatileBuffer[13];         // note: this overflows rarely. but MetatileBuffer[13] is accessed in World 4-3 in this TAS: https://tasvideos.org/6913S
   u8 JumpCoinMiscOffset;
   bool BrickCoinTimerFlag;
@@ -418,10 +423,8 @@ struct SMB_vars {
 
   i8 ColumnSets;
   u8 AreaParserTaskNum;
-  u16 CurrentNTAddr;
+
   u8 ScrollLock;
-  u8 CurrentPageLoc;
-  u8 CurrentColumnPos;
   u8 TerrainControl;
   bool BackloadingFlag;          // behaves as a boolean. values are many values (up to about 17) in the original, and is tested for 0/non-0
   u8 AreaObjectPageLoc;

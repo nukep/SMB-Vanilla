@@ -190,14 +190,12 @@ void NMI(void) {
   update_screen(buf, vram_length);
 
   if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
-    VRAM_Buffer1_Offset = 0;
-    VRAM_Buffer1[0] = 0;
+    reset_and_init_vram1();
   } else {
-    VRAM_Buffer2_Offset = 0;
-    VRAM_Buffer2[0] = 0;
+    reset_and_init_vram2();
   }
 
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_VRAM_BUFFER1;
+  use_vram1();
 
   if (turn_screen_on) {
     ppu_screen_on();
@@ -390,50 +388,6 @@ void EndCastleAward(void) {
         OperMode_Task = OMT_2_UNK_4;
       }
     }
-  }
-}
-
-
-// SM2MAIN:671b
-// Signature: [A] -> []
-void WriteGameText(const u8 param_1) {
-  u8 offset = GameTextOffsets[param_1];
-
-  bool terminated = false;
-  for (int i = 0; i < 256; i++) {
-    if (GameText[offset] == 0xff) {
-      VRAM_Buffer1[i] = 0;
-      terminated = true;
-      break;
-    }
-    VRAM_Buffer1[i] = GameText[offset];
-    offset += 1;
-  }
-
-  if (!terminated) {
-    VRAM_Buffer1[0] = 0;
-  }
-
-  if (param_1 == 1) {
-    // Wrote the world and lives display screen
-
-    const u8 lives_tile = NumberofLives + 1;
-
-    if (lives_tile < 10) {
-      // Draw the number of lives if under 10
-      VRAM_Buffer1[8] = lives_tile;
-    } else {
-      // Draw crown tile, then the number of lives
-      VRAM_Buffer1[7] = 0x9f;
-      VRAM_Buffer1[8] = lives_tile - 10;
-    }
-
-    // Write the world and level numbers
-    // Inlined: GetWorldNumForDisplay
-    const u8 world_number_display = !HardWorldFlag ? WorldNumber + 1 : (WorldNumber & 3) + 10;
-    const u8 level_number_display = LevelNumber + 1;
-    VRAM_Buffer1[19] = world_number_display;
-    VRAM_Buffer1[21] = level_number_display;
   }
 }
 
@@ -898,23 +852,22 @@ static void LoadLuigiPhysics(void) {
 void PatchPlayerNamePal(void) {
   expect(CurrentPlayer <= 1);
 
-  // Note: Inlined the offsets. The code assumes a length of 5 for both names, anyway.
+  // Note: The original overwrites the following:
+  // - Player's palette - used by GetPlayerColors
+  // - Player's name in status bar - used by draw_top_statusbar
+  // - Player's name in "Thank you" speech - TODO
 
-  // Note: The original overwrites the player's palette, which is eventually
-  // used by GetPlayerColors.
-  // This is removed in favor of just checking in GetPlayerColors if Mario or Luigi is playing.
+  // This is removed in favor of just checking a variable in the above functions to do what this function _would_ have done.
   // TODO: This subroutine name is now a misnomer. Change it.
 
   PatchCurrentPlayer = CurrentPlayer;
 
   if (CurrentPlayer == 0) {
     for (int i = 0; i < 5; i++) {
-      TopStatusBarLine[i + 3] = PlayerNameMario[i];
       ThankYouMessage[i + 13] = PlayerNameMario[i];
     }
   } else {
     for (int i = 0; i < 5; i++) {
-      TopStatusBarLine[i + 3] = PlayerNameLuigi[i];
       ThankYouMessage[i + 13] = PlayerNameLuigi[i];
     }
   }
@@ -1027,7 +980,7 @@ void ScreenSubsForFinalRoom(void) {
   }
   if (ScreenRoutineTask == SRT_W8SMB2J_UNK_1) {
     // Inlined: WriteTopStatusLine
-    WriteGameText(0);
+    draw_top_statusbar();
     ScreenRoutineTask = SRT_W8SMB2J_UNK_2;
     return;
   }
@@ -1174,17 +1127,13 @@ void FadeToBlue(void) {
 
   const u8 val = blue_tints[BlueColorOfs];
 
-  const u8 oldoff = VRAM_Buffer1_Offset;
-
-  VRAM_Buffer1_Offset = 0;
-
-  VRAM1_DRAW(PPU_ADDR_PALETTE_BG(0,0),
-             val, 0x30, 0x0f, 0x0f,
-             val, 0x30, 0x10, 0x00,
-             val, 0x21, 0x12, 0x21,
-             val, 0x27, 0x17, 0x00);
-
-  VRAM_Buffer1_Offset = oldoff;
+  drawlist_set_palette_bg_all(
+    val,
+    0x30, 0x0f, 0x0f,
+    0x30, 0x10, 0x00,
+    0x21, 0x12, 0x21,
+    0x27, 0x17, 0x00
+  );
 
   BlueColorOfs += 1;
 
@@ -1201,15 +1150,8 @@ void EraseLivesLines(void) {
 
   const u8 length = 21;
 
-  // Saving and restoring the offset, in case it's not 0
-  // TODO: is this ever not 0?
-  const u8 saved_vramoff = VRAM_Buffer1_Offset;
-  VRAM_Buffer1_Offset = 0;
-
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 20), length, BGTILE_BLANK_0);
-  VRAM1_DRAW_RLE(PPU_ADDR_NT0_XY(6, 21), length, BGTILE_BLANK_0);
-
-  VRAM_Buffer1_Offset = saved_vramoff;
+  drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
+  drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
   OperMode_Task += 1;
   EraseEndingCounters();
