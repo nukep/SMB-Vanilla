@@ -8,31 +8,28 @@
 static inline u8 FDS_drive_status(void) { return 0; }
 
 // SM2MAIN:c0f4
-// Signature: [] -> [A, Y, Z]
-struct_ayz LoadFiles(void) {
+void LoadFiles(const u8 file_list_number) {
+  // Original signature: [] -> [A, Y, Z]
+  // Changed to take a file list number parameter, and to always succeed
+
   // The FDS version calls FDS BIOS subroutines to read the files from disk, but in the port, we're just gonna load from a buffer.
   // The BIOS call is responsible for a lot of lag frames on the original hardware! Fortunately we don't deal with those here.
 
-  u8 files = 0;
-  bool success = false;
-
   switch (FileListNumber) {
   case 0: // Worlds 1-4: SM2CHAR1, SM2MAIN, SM2SAVE
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR1)) { return; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_MAIN)) { return; }
 
     Sm2Data3Loaded = false;
 
     // TODO - check for other values
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { return; }
 
-    success = true;
-    files = 3;
     break;
   case 1: // Worlds 5-8: SM2DATA2
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA2)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA2)) { return; }
 
     // SM2DATA3 should not be loaded
     expect(!Sm2Data3Loaded);
@@ -40,17 +37,12 @@ struct_ayz LoadFiles(void) {
     // TODO - check for other values
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
-    success = true;
-    files = 1;
     break;
   case 2: // Ending, w9: SM2CHAR2, SM2DATA3, SM2SAVE
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR2)) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA3)) { goto end; }
-    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { goto end; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_CHAR2)) { return; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_DATA3)) { return; }
+    if (!smb2j_load_file(SMB_STATE, SMB2J_FILE_SAVE)) { return; }
     Sm2Data3Loaded = true;
-
-    success = true;
-    files = 3;
 
     // The FDS BIOS call overwrites some zero-page variables that are used during the ending.
     // This is a supremely gross hack.
@@ -89,23 +81,9 @@ struct_ayz LoadFiles(void) {
     // TODO - check for other values
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
 
-    success = true;
-    files = 1;
     break;
   default:
     break;
-  }
-
-end:
-  {
-    // A is the error code, should there be an error
-    // Y is how many files were read
-    // Z is set to 1 if the load is successful
-    struct_ayz res;
-    res.a = 0;
-    res.y = files;
-    res.z = success;
-    return res;
   }
 }
 
@@ -475,26 +453,11 @@ void HardWorldsCheckpoint(void) {
 // SM2MAIN:bfd2
 // Signature: [] -> []
 void LoadHardWorlds(void) {
-  u8 bVar1;
-  bool bVar2;
-  struct_ayz sVar3;
-
   if (HardWorldFlag) {
     FileListNumber = 3;
-    sVar3 = LoadFiles();
-    bVar1 = sVar3.a;
-    if (sVar3.z) {
-      bVar2 = CheckFileCount(sVar3.y);
-      if (bVar2) {
-        goto NoLoadHW;
-      }
-      bVar1 = 0x40;
-    }
-    DiskIOTask += 1;
-    DiskErrorHandler(bVar1);
-    return;
+    LoadFiles(3);
   }
-NoLoadHW:
+
   LoadAreaPointer();
   if (HardWorldFlag) {
     ChangeHalfwayPages();
@@ -544,26 +507,11 @@ void AttractModeDiskRoutines(void) {
 // SM2MAIN:c016
 // Signature: [] -> []
 void LoadWorlds1Thru4(void) {
-  u8 bVar1;
-  bool bVar2;
-  struct_ayz sVar3;
-
   if (NotColdFlag != 0 && (HardWorldFlag || WorldNumber >= 4)) {
     FileListNumber = 0;
-    sVar3 = LoadFiles();
-    bVar1 = sVar3.a;
-    if (sVar3.z) {
-      bVar2 = CheckFileCount(sVar3.y);
-      if (bVar2) {
-        goto InitWorldPos;
-      }
-      bVar1 = 0x40;
-    }
-    DiskIOTask += 1;
-    DiskErrorHandler(bVar1);
-    return;
+    LoadFiles(0);
   }
-InitWorldPos:
+
   NotColdFlag = 1;
   WorldNumber = 0;
   HardWorldFlag = false;
@@ -607,7 +555,6 @@ void GameModeDiskRoutines(void) {
 // SM2MAIN:c05d
 // Signature: [] -> []
 void LoadWorlds5Thru8(void) {
-  bool bVar2;
   expect(OperMode == OM_UNK_1);
   expect(OperMode_Task == OMT_1_START);
 
@@ -623,21 +570,13 @@ void LoadWorlds5Thru8(void) {
     OperMode_Task = OMT_1_UNK_0;
     return;
   }
+
   FileListNumber = 1;
-  const struct_ayz sVar3 = LoadFiles();
-  u8 bVar1 = sVar3.a;
-  if (sVar3.z) {
-    bVar2 = CheckFileCount(sVar3.y);
-    if (bVar2) {
-      // Inlined: ResetDiskIOTask
-      DiskIOTask = 0;
-      OperMode_Task = OMT_1_UNK_0;
-      return;
-    }
-    bVar1 = 0x40;
-  }
-  DiskIOTask += 1;
-  DiskErrorHandler(bVar1);
+  LoadFiles(1);
+
+  // Inlined: ResetDiskIOTask
+  DiskIOTask = 0;
+  OperMode_Task = OMT_1_UNK_0;
 }
 
 
@@ -673,36 +612,21 @@ void VictoryModeDiskRoutines(void) {
 // SM2MAIN:c09e
 // Signature: [] -> []
 void LoadEnding(void) {
-  bool bVar1;
-
   FileListNumber = 2;
-  const struct_ayz sVar2 = LoadFiles();
-  if (sVar2.z) {
-    bVar1 = CheckFileCount(sVar2.y);
-    if (!bVar1) {
-      GamesBeatenCount = 0;
-    }
-    GamesBeatenCount += 1;
-    if (GamesBeatenCount > 0x18) {
-      GamesBeatenCount = 0x18;
-    }
-    InitializeNameTables();
-    // Inlined: ResetDiskIOTask
-    DiskIOTask = 0;
-    expect(OperMode == OM_UNK_2);
-    expect(OperMode_Task == OMT_2_W8SMB2J_UNK_5);
-    OperMode_Task = OMT_2_W8SMB2J_UNK_6;
-    WriteNameToVictoryMsg();
-  } else {
-    DiskIOTask += 1;
-    DiskErrorHandler(sVar2.a);
+  LoadFiles(2);
+
+  GamesBeatenCount += 1;
+  if (GamesBeatenCount > 0x18) {
+    GamesBeatenCount = 0x18;
   }
+  InitializeNameTables();
+  // Inlined: ResetDiskIOTask
+  DiskIOTask = 0;
+  expect(OperMode == OM_UNK_2);
+  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_5);
+  OperMode_Task = OMT_2_W8SMB2J_UNK_6;
+  WriteNameToVictoryMsg();
 }
-
-
-// SM2MAIN:c0ca
-// Signature: [Y] -> [Z]
-bool CheckFileCount(const u8 param_1) { return param_1 == FileCount[FileListNumber]; }
 
 
 // SM2MAIN:c113

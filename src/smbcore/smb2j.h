@@ -6,7 +6,7 @@
 
 bool smb2j_load_file(struct SMB_state *state, int file_id);
 
-struct_ayz smb2j_LoadFiles(void);
+void smb2j_LoadFiles(const u8 file_list_number);
 #define LoadFiles smb2j_LoadFiles
 
 void smb2j_ScrollScreen(u8 scroll_amount);
@@ -923,9 +923,6 @@ void smb2j_VictoryModeDiskRoutines(void);
 
 void smb2j_LoadEnding(void);
 #define LoadEnding smb2j_LoadEnding
-
-bool smb2j_CheckFileCount(u8 param_1);
-#define CheckFileCount smb2j_CheckFileCount
 
 void smb2j_DiskScreen(void);
 #define DiskScreen smb2j_DiskScreen
