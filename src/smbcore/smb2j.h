@@ -12,9 +12,6 @@ void smb2j_LoadFiles(const u8 file_list_number);
 void smb2j_ScrollScreen(u8 scroll_amount);
 #define ScrollScreen smb2j_ScrollScreen
 
-void smb2j_UpdateGamesBeaten(void);
-#define UpdateGamesBeaten smb2j_UpdateGamesBeaten
-
 void smb2j_Reset(void);
 #define Reset smb2j_Reset
 
@@ -903,26 +900,14 @@ void smb2j_TitleScreenMode(void);
 void smb2j_HardWorldsCheckpoint(void);
 #define HardWorldsCheckpoint smb2j_HardWorldsCheckpoint
 
-void smb2j_LoadHardWorlds(void);
-#define LoadHardWorlds smb2j_LoadHardWorlds
-
 void smb2j_AttractModeDiskRoutines(void);
 #define AttractModeDiskRoutines smb2j_AttractModeDiskRoutines
-
-void smb2j_LoadWorlds1Thru4(void);
-#define LoadWorlds1Thru4 smb2j_LoadWorlds1Thru4
 
 void smb2j_GameModeDiskRoutines(void);
 #define GameModeDiskRoutines smb2j_GameModeDiskRoutines
 
-void smb2j_LoadWorlds5Thru8(void);
-#define LoadWorlds5Thru8 smb2j_LoadWorlds5Thru8
-
 void smb2j_VictoryModeDiskRoutines(void);
 #define VictoryModeDiskRoutines smb2j_VictoryModeDiskRoutines
-
-void smb2j_LoadEnding(void);
-#define LoadEnding smb2j_LoadEnding
 
 void smb2j_DiskScreen(void);
 #define DiskScreen smb2j_DiskScreen

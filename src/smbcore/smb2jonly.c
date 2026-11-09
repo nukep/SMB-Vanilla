@@ -220,18 +220,6 @@ void NMI(void) {
 }
 
 
-// SM2DATA3::c759
-// Signature: [] -> []
-void UpdateGamesBeaten(void) {
-  // The FDS version would use an FDS BIOS subroutine
-  smb2j_save_games_beaten(GamesBeatenCount);
-
-  // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
-  // TODO: identify which ones are corrupted
-  Left_Right_Buttons = 0xff;
-
-  BackToNormal();
-}
 // SM2MAIN:n/a
 // Signature: [A] -> []
 void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
@@ -414,17 +402,16 @@ void ChkToStunEnemies(struct SMB_actor *actor) {
 // SM2MAIN:bfc2
 // Signature: [] -> []
 void HardWorldsCheckpoint(void) {
-  switch (DiskIOTask) {
-  case 0: DiskScreen(); break;
-  case 1: LoadHardWorlds(); break;
-  default: unreachable(); break;
+  expect(DiskIOTask <= 1);
+  if (DiskIOTask == 0) {
+    DiskScreen();
+    return;
   }
-}
 
+  DiskIOTask = 0;
 
-// SM2MAIN:bfd2
-// Signature: [] -> []
-void LoadHardWorlds(void) {
+  // Inlined: LoadHardWorlds
+
   if (HardWorldFlag) {
     FileListNumber = 3;
     LoadFiles(3);
@@ -438,8 +425,6 @@ void LoadHardWorlds(void) {
   FetchNewGameTimerFlag = true;
   expect(OperMode == OM_UNK_0);
   OperMode = OM_UNK_1;
-  // Inlined: ResetDiskIOTask
-  DiskIOTask = 0;
   OperMode_Task = OMT_1_START;
   DemoTimer = 0;
 }
@@ -450,17 +435,21 @@ void LoadHardWorlds(void) {
 void AttractModeDiskRoutines(void) {
   // Note: This is related to TitleScreenMode
 
-  switch (DiskIOTask) {
-  case 0: DiskScreen(); break;
-  case 1: LoadWorlds1Thru4(); break;
-  default: unreachable(); break;
+  expect(DiskIOTask <= 1);
+  if (DiskIOTask == 0) {
+    DiskScreen();
+    return;
   }
-}
 
+  DiskIOTask = 0;
 
-// SM2MAIN:c016
-// Signature: [] -> []
-void LoadWorlds1Thru4(void) {
+  expect(OperMode == OM_UNK_0);
+  expect(OperMode_Task == OMT_0_START);
+
+  OperMode_Task = OMT_0_UNK_0;
+
+  // Inlined: LoadWorlds1Thru4
+
   if (NotColdFlag != 0 && (HardWorldFlag || WorldNumber >= 4)) {
     FileListNumber = 0;
     LoadFiles(0);
@@ -469,67 +458,52 @@ void LoadWorlds1Thru4(void) {
   NotColdFlag = 1;
   WorldNumber = 0;
   HardWorldFlag = false;
-  // Inlined: ResetDiskIOTask
-  DiskIOTask = 0;
-  expect(OperMode == OM_UNK_0);
-  expect(OperMode_Task == OMT_0_START);
-  OperMode_Task = OMT_0_UNK_0;
 }
 
 
 // SM2MAIN:c04d
 // Signature: [] -> []
 void GameModeDiskRoutines(void) {
-  switch (DiskIOTask) {
-  case 0: DiskScreen(); break;
-  case 1: LoadWorlds5Thru8(); break;
-  default: unreachable(); break;
+  expect(DiskIOTask <= 1);
+  if (DiskIOTask == 0) {
+    DiskScreen();
+    return;
   }
-}
 
+  DiskIOTask = 0;
 
-// SM2MAIN:c05d
-// Signature: [] -> []
-void LoadWorlds5Thru8(void) {
+  // Inlined: LoadWorlds5Thru8
+
   expect(OperMode == OM_UNK_1);
   expect(OperMode_Task == OMT_1_START);
 
+  OperMode_Task = OMT_1_UNK_0;
+
   if (WorldNumber < 4) {
-    // Inlined: ResetDiskIOTask
-    DiskIOTask = 0;
-    OperMode_Task = OMT_1_UNK_0;
     return;
   }
   if (FileListNumber != 0) {
-    // Inlined: ResetDiskIOTask
-    DiskIOTask = 0;
-    OperMode_Task = OMT_1_UNK_0;
     return;
   }
 
   FileListNumber = 1;
   LoadFiles(1);
-
-  // Inlined: ResetDiskIOTask
-  DiskIOTask = 0;
-  OperMode_Task = OMT_1_UNK_0;
 }
 
 
 // SM2MAIN:c08e
 // Signature: [] -> []
 void VictoryModeDiskRoutines(void) {
-  switch (DiskIOTask) {
-  case 0: DiskScreen(); break;
-  case 1: LoadEnding(); break;
-  default: unreachable(); break;
+  expect(DiskIOTask <= 1);
+  if (DiskIOTask == 0) {
+    DiskScreen();
+    return;
   }
-}
 
+  DiskIOTask = 0;
 
-// SM2MAIN:c09e
-// Signature: [] -> []
-void LoadEnding(void) {
+  // Inlined: LoadEnding
+
   FileListNumber = 2;
   LoadFiles(2);
 
@@ -538,8 +512,6 @@ void LoadEnding(void) {
     GamesBeatenCount = 0x18;
   }
   InitializeNameTables();
-  // Inlined: ResetDiskIOTask
-  DiskIOTask = 0;
   expect(OperMode == OM_UNK_2);
   expect(OperMode_Task == OMT_2_W8SMB2J_UNK_5);
   OperMode_Task = OMT_2_W8SMB2J_UNK_6;
@@ -553,7 +525,7 @@ void DiskScreen(void) {
   ppu_screen_off();
   DisableScreenFlag = true;
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_DISKSCREENPALETTE;
-  DiskIOTask += 1;
+  DiskIOTask = 1;
 }
 
 
@@ -953,14 +925,14 @@ void RunMushroomRetainers(void) {
     return;
   }
 
-  if (!HardWorldFlag) {
-    expect(OperMode == OM_UNK_2);
-    expect(OperMode_Task == OMT_2_W8SMB2J_UNK_12);
-    OperMode_Task = OMT_2_W8SMB2J_UNK_13;
+  if (HardWorldFlag) {
+    BackToNormal();
     return;
   }
 
-  BackToNormal();
+  expect(OperMode == OM_UNK_2);
+  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_12);
+  OperMode_Task = OMT_2_W8SMB2J_UNK_13;
 }
 
 
@@ -970,8 +942,10 @@ void BackToNormal(void) {
   // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
   AltSoundEngineLoaded = false;
 
-  DiskIOTask = 0;
   if (!HardWorldFlag && CompletedWorlds == 0xff) {
+    // Fantasy World 9
+    // Activated if not playing hard worlds, and if the player completed worlds 1-8
+
     CompletedWorlds = 0;
     NumberofLives = 0;
     FantasyW9MsgFlag = 0;
@@ -997,11 +971,24 @@ void BackToNormal(void) {
 // SM2DATA3:c738
 // Signature: [] -> []
 void EndingDiskRoutines(void) {
-  switch (DiskIOTask) {
-  case 0: DiskScreen(); break;
-  case 1: UpdateGamesBeaten(); break;
-  default: unreachable(); break;
+  expect(DiskIOTask <= 1);
+  if (DiskIOTask == 0) {
+    DiskScreen();
+    return;
   }
+
+  DiskIOTask = 0;
+
+  // Inlined: UpdateGamesBeaten
+
+  // The FDS version would use an FDS BIOS subroutine
+  smb2j_save_games_beaten(GamesBeatenCount);
+
+  // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
+  // TODO: identify which ones are corrupted
+  Left_Right_Buttons = 0xff;
+
+  BackToNormal();
 }
 
 
