@@ -41,10 +41,6 @@
 
 #define EnemyGraphicsTable               RAMARRAY_CONST(0xB3ED, 258)
 #define PlayerGraphicsTable              RAMARRAY_CONST(0xBAF2, 208)
-#define FileCount                        RAMARRAY_CONST(0xC0F0, 4)
-#define DiskErrorMainMsg                 RAMARRAY(0xC149, 21)
-#define DiskErrorMsgOffsets              RAMARRAY_CONST(0xC15E, 4)
-#define DiskErrorMsgs                    RAMARRAY_CONST(0xC162, 32)
 
 #define WorldAddrOffsets                 RAMARRAY_CONST(0xC357, 9)
 #define AreaAddrOffsets                  RAMARRAY_CONST(0xC360, 0x28)

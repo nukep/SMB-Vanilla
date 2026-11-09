@@ -936,9 +936,6 @@ void smb2j_WaitForReinsert(void);
 void smb2j_ResetDiskVars(void);
 #define ResetDiskVars smb2j_ResetDiskVars
 
-void smb2j_DiskErrorHandler(u8 param_1);
-#define DiskErrorHandler smb2j_DiskErrorHandler
-
 void smb2j_GameOverMenu(void);
 #define GameOverMenu smb2j_GameOverMenu
 

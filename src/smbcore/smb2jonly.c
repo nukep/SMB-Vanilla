@@ -227,19 +227,11 @@ void NMI(void) {
 // Signature: [] -> []
 void UpdateGamesBeaten(void) {
   // The FDS version would use an FDS BIOS subroutine
-  bool const success = smb2j_save_games_beaten(GamesBeatenCount);
+  smb2j_save_games_beaten(GamesBeatenCount);
 
   // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
   // TODO: identify which ones are corrupted
   Left_Right_Buttons = 0xff;
-
-  u8 const error_code = 0;
-
-  if (!success) {
-    DiskIOTask += 1;
-    DiskErrorHandler(error_code);
-    return;
-  }
 
   BackToNormal();
 }
@@ -666,33 +658,6 @@ void WaitForReinsert(void) {
 void ResetDiskVars(void) {
   DiskIOTask = 0;
   FileListNumber = 0;
-}
-
-
-// SM2MAIN:c182
-// Signature: [A] -> []
-void DiskErrorHandler(const u8 param_1) {
-  DiskErrorMainMsg[19] = param_1 & 0xf;
-  DiskErrorMainMsg[18] = param_1 >> 4;
-
-  u8 bVar1;
-  if (param_1 == 7) {
-    bVar1 = DiskErrorMsgOffsets[3];
-  } else if (param_1 == 2) {
-    bVar1 = DiskErrorMsgOffsets[2];
-  } else if (param_1 == 1) {
-    bVar1 = DiskErrorMsgOffsets[1];
-  } else {
-    bVar1 = DiskErrorMsgOffsets[0];
-  }
-
-  for (int i = 0; i < 8; i++) {
-    DiskErrorMainMsg[i+3] = DiskErrorMsgs[bVar1 + i - 7];
-  }
-
-  VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_DISKERRORMAIN;
-  MoveAllSpritesOffscreen();
-  InitializeNameTables();
 }
 
 
