@@ -70,8 +70,6 @@
 #define AreaMusicEnvData                 RAMARRAY_CONST(0xDF9A, AreaMusicEnvData_IntendedLength+1)
 #define WaterEventMusEnvData             RAMARRAY_CONST(0xDFA2, WaterEventMusicEnvData_IntendedLength+1)
 
-#define LeavesYPos                       RAMARRAY(0xC52C, 12)
-#define LeavesXPos                       RAMARRAY(0xC538, 12)
 #define FlashMRSpriteDataOfs             RAMARRAY_CONST(0xC7A1, 7)
 #define MRSpriteDataOfs                  RAMARRAY_CONST(0xC7A7, 8)
 #define MRetainerYPos                    RAMARRAY_CONST(0xC7AE, 8)

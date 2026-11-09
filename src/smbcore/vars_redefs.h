@@ -339,6 +339,9 @@
 
 #define Testrunner_Smb2jMemoryTainted VAR(Testrunner_Smb2jMemoryTainted)
 
+#define LeavesXPos                VAR(LeavesXPos)
+#define LeavesYPos                VAR(LeavesYPos)
+
 #endif
 
 

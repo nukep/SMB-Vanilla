@@ -618,6 +618,12 @@ struct SMB_vars {
   u8 PatternNumber;
   u8 MusicOffset_FDSSND;
 
+  // Leaves positions - SMB2J only
+  // Note: The original SMB2J would modify the lookups.
+  // This port treats them as variables.
+
+  u8 LeavesXPos[12];
+  u8 LeavesYPos[12];
 };
 
 #endif

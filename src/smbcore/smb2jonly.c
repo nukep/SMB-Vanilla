@@ -4,6 +4,24 @@
 #include "vars_redefs.h"
 
 
+static void initialize_leaves_positions(void) {
+  // In the original SMB2J, these lookups were mutable!
+
+  static const u8 x[12] = {
+    0x30, 0x30, 0x30, 0x60, 0x60, 0xa0,
+    0xa0, 0xa0, 0xd0, 0xd0, 0xd0, 0x60,
+  };
+  static const u8 y[12] = {
+    0x30, 0x70, 0xb8, 0x50, 0x98, 0x30,
+    0x70, 0xb8, 0x50, 0x98, 0x30, 0x70,
+  };
+
+  for (int i = 0; i < 12; i++) {
+    LeavesXPos[i] = x[i];
+    LeavesYPos[i] = y[i];
+  }
+}
+
 // SM2MAIN:c0f4
 void LoadFiles(const u8 file_list_number) {
   // Original signature: [] -> [A, Y, Z]
@@ -33,6 +51,8 @@ void LoadFiles(const u8 file_list_number) {
 
     // TODO - check for other values
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
+
+    initialize_leaves_positions();
 
     break;
   case 2: // Ending, w9: SM2CHAR2, SM2DATA3, SM2SAVE
@@ -77,6 +97,8 @@ void LoadFiles(const u8 file_list_number) {
 
     // TODO - check for other values
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
+
+    initialize_leaves_positions();
 
     break;
   default:
@@ -672,18 +694,6 @@ void BlowPlayerAround(void) {
 // SM2DATA2+SM2DATA4:c550
 // Signature: [] -> []
 void SimulateWind(void) {
-  // TODO: bring in LeavesXPos/LeavesYPos,
-  // figure out a way to accumulate it
-
-  // static const u8 xpos[12] = {
-  //   0x30, 0x30, 0x30, 0x60, 0x60, 0xa0,
-  //   0xa0, 0xa0, 0xd0, 0xd0, 0xd0, 0x60,
-  // };
-  // static const u8 ypos[12] = {
-  //   0x30, 0x70, 0xb8, 0x50, 0x98, 0x30,
-  //   0x70, 0xb8, 0x50, 0x98, 0x30, 0x70,
-  // };
-
   static const u8 tile[12] = {
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_0,
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_1, STILE_LEAF_0,
