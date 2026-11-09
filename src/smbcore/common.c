@@ -2564,7 +2564,22 @@ void PlayerLoseLife(void) {
   if ((LevelNumber & 2) != 0) {
     bVar1 += 1;
   }
+
+  // Note: The original SMB2J patched HalfwayPageNybbles, right after loading the hard world levels from disk.
+  // This port instead checks if we're in hard worlds and uses the other lookup directly.
+
+#ifdef SMB1_MODE
   bVar1 = HalfwayPageNybbles[bVar1];
+#endif
+
+#ifdef SMB2J_MODE
+  if (!HardWorldFlag) {
+    bVar1 = HalfwayPageNybbles[bVar1];
+  } else {
+    bVar1 = AtoDHalfwayPages[bVar1];
+  }
+#endif
+
   if ((LevelNumber & 1) == 0) {
     bVar1 >>= 4;
   }

@@ -1,6 +1,14 @@
 #ifndef SMBCORE_SMB2J_ROMARRAYS_H
 #define SMBCORE_SMB2J_ROMARRAYS_H
 
+// VRAM addr ctrl memory
+#define ThankYouMessage                  RAMARRAY(0x6C3D, 20)
+#define MenuCursorTemplate               RAMARRAY(0xC511, 7)
+#define TitleScreenGfxData               RAMARRAY(0xC62B, 357)
+#define ThankYouMessageFinal             RAMARRAY(0xC893, 24)
+#define HurrahMsg                        RAMARRAY(0xC8D7, 20)
+
+
 #define EndOfCastleMusicEnvData_IntendedLength 4
 #define AreaMusicEnvData_IntendedLength 8
 #define WaterEventMusicEnvData_IntendedLength 40
@@ -25,9 +33,8 @@
 
 #define MetatileGraphics_Low             RAMARRAY_CONST(0x69E5, 4)
 #define MetatileGraphics_High            RAMARRAY_CONST(0x69E9, 4)
-#define ThankYouMessage                  RAMARRAY(0x6C3D, 20)
 
-#define HalfwayPageNybbles               RAMARRAY(0x6FFD, 18)
+#define HalfwayPageNybbles               RAMARRAY_CONST(0x6FFD, 18)
 #define StaircaseHeightData              RAMARRAY_CONST(0x78EC, 9)
 #define StaircaseRowData                 RAMARRAY_CONST(0x78F5, 9)
 
@@ -49,13 +56,11 @@
 #define EnemyDataAddrs                   RAMARRAY_CONST(0xC398, 104)
 #define AreaDataHOffsets                 RAMARRAY_CONST(0xC400, 4)
 #define AreaDataAddrs                    RAMARRAY_CONST(0xC404, 106)
-#define MenuCursorTemplate               RAMARRAY(0xC511, 7)
 #define MenuCursorTiles                  RAMARRAY_CONST(0xC518, 3)
 #define DemoActionData                   RAMARRAY_CONST(0xC530, 17)
 #define DemoTimingData                   RAMARRAY_CONST(0xC541, 18)
 #define PlayerNameMario                  RAMARRAY_CONST(0xC5EB, 5)
 #define PlayerNameLuigi                  RAMARRAY_CONST(0xC5F0, 5)
-#define TitleScreenGfxData               RAMARRAY(0xC62B, 357)
 
 #define MusicHeaderData                  RAMARRAY_CONST(0xD949, 0xD9EF - 0xD949)
 
@@ -73,8 +78,6 @@
 #define MRetainerXPos                    RAMARRAY_CONST(0xC7B5, 8)
 #define EndPlayerName_Mario              RAMARRAY_CONST(0xC84E, 5)
 #define EndPlayerName_Luigi              RAMARRAY_CONST(0xC853, 5)
-#define ThankYouMessageFinal             RAMARRAY(0xC893, 24)
-#define HurrahMsg                        RAMARRAY(0xC8D7, 20)
 #define ModTableData                     RAMARRAY_CONST(0xCF86, 32)
 #define MusicHeaderData_smb2jalt         RAMARRAY_CONST(0xCFFA, 59)
 #define VictoryMusEnvData                RAMARRAY_CONST(0xD23C, 17)

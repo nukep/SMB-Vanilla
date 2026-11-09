@@ -418,9 +418,6 @@ void HardWorldsCheckpoint(void) {
   }
 
   LoadAreaPointer();
-  if (HardWorldFlag) {
-    ChangeHalfwayPages();
-  }
   Hidden1UpFlag = true;
   FetchNewGameTimerFlag = true;
   expect(OperMode == OM_UNK_0);
@@ -1063,11 +1060,3 @@ void WriteNameToVictoryMsg(void) {
   }
 }
 
-
-// SM2DATA4:c3d6
-// Signature: [] -> []
-void ChangeHalfwayPages(void) {
-  for (int i = 0; i < 8; i++) {
-    HalfwayPageNybbles[i] = AtoDHalfwayPages[i];
-  }
-}

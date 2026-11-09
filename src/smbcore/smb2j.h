@@ -921,9 +921,6 @@ void smb2j_LoadPhysicsData(void);
 void smb2j_LoadMarioPhysics(void);
 #define LoadMarioPhysics smb2j_LoadMarioPhysics
 
-void smb2j_ChangeHalfwayPages(void);
-#define ChangeHalfwayPages smb2j_ChangeHalfwayPages
-
 void smb2j_GameMenuRoutine(void);
 #define GameMenuRoutine smb2j_GameMenuRoutine
 
