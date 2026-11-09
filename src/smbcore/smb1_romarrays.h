@@ -5,12 +5,6 @@
 #define AreaMusicEnvData_IntendedLength 8
 #define WaterEventMusicEnvData_IntendedLength 40
 
-// This is a constant in SMB1, but changes in SMB2J. This definition is here for symmetry with smb2j.
-#define PiranhaPlantCompareOperand       0x21
-
-// If using Mario's physics
-#define MarioPhysics true
-
 #define VRAM_AddrTable_Low               RAMARRAY_CONST(0x805A, 19)
 #define VRAM_AddrTable_High              RAMARRAY_CONST(0x806D, 19)
 #define DemoActionData                   RAMARRAY_CONST(0x8340, 21)

@@ -624,6 +624,15 @@ struct SMB_vars {
 
   u8 LeavesXPos[12];
   u8 LeavesYPos[12];
+
+  // SMB2J only. The original game modifies an instruction opcode
+  u8 PhysicsInstructionOpcode;
+
+  // SMB2J only. The original game modifies an instruction operand
+  u8 PiranhaPlantCompareOperand;
+
+  // SMB2J only
+  u8 GamesBeatenCount;
 };
 
 #endif

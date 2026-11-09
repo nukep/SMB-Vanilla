@@ -607,7 +607,7 @@ void LoadPhysicsData(void) {
 // SM2MAIN:c24a
 // Signature: [] -> []
 void LoadMarioPhysics(void) {
-  // The original game modifies an instruction to "ASL" (restores a bitshift intruction that's there by default)
+  // The original game modifies an instruction to "ASL" (restores a bitshift instruction that's there by default)
   PhysicsInstructionOpcode = 0x0e;
 
   // NES note: This originally updated lookup tables used by PlayerPhysicsSub.

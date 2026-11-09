@@ -8304,10 +8304,17 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
         const struct_ncr00 sVar4 = PlayerEnemyDiff(actor);
         const u8 bVar3 = sVar4.n ? -sVar4.r00 : sVar4.r00;
 
+#ifdef SMB1_MODE
+        if (bVar3 < 0x21) {
+          return;
+        }
+#endif
+#ifdef SMB2J_MODE
         if (bVar3 < PiranhaPlantCompareOperand) {
           // PutinPipe
           return;
         }
+#endif
       }
 
       actor->piranha_plant_y_speed *= -1;

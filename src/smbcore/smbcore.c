@@ -71,7 +71,7 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
   if (file_id == SMB2J_FILE_SAVE) {
     // treat the save byte specially
 
-    state->rammem[0xD29F] = smb2j_load_games_beaten();
+    state->vars.GamesBeatenCount = smb2j_load_games_beaten();
 
     return true;
   }
@@ -137,6 +137,9 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
 
 bool load_smb2j(struct SMB_state *state) {
   state->which_game = GAME_SMB2J;
+
+  state->vars.PhysicsInstructionOpcode = 0x0e;
+  state->vars.PiranhaPlantCompareOperand = 0x21;
 
   // Load these automatically
   smb2j_load_file(state, SMB2J_FILE_CHAR1);
