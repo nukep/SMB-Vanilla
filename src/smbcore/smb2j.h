@@ -927,15 +927,6 @@ void smb2j_LoadEnding(void);
 void smb2j_DiskScreen(void);
 #define DiskScreen smb2j_DiskScreen
 
-void smb2j_WaitForEject(void);
-#define WaitForEject smb2j_WaitForEject
-
-void smb2j_WaitForReinsert(void);
-#define WaitForReinsert smb2j_WaitForReinsert
-
-void smb2j_ResetDiskVars(void);
-#define ResetDiskVars smb2j_ResetDiskVars
-
 void smb2j_GameOverMenu(void);
 #define GameOverMenu smb2j_GameOverMenu
 

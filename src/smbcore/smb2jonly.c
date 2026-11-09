@@ -4,9 +4,6 @@
 #include "vars_redefs.h"
 
 
-// read $4032
-static inline u8 FDS_drive_status(void) { return 0; }
-
 // SM2MAIN:c0f4
 void LoadFiles(const u8 file_list_number) {
   // Original signature: [] -> [A, Y, Z]
@@ -417,28 +414,11 @@ void ChkToStunEnemies(struct SMB_actor *actor) {
 // SM2MAIN:bfc2
 // Signature: [] -> []
 void HardWorldsCheckpoint(void) {
-  const u8 param_1 = DiskIOTask;
-  if (param_1 == 0) {
-    DiskScreen();
-    return;
+  switch (DiskIOTask) {
+  case 0: DiskScreen(); break;
+  case 1: LoadHardWorlds(); break;
+  default: unreachable(); break;
   }
-  if (param_1 == 1) {
-    LoadHardWorlds();
-    return;
-  }
-  if (param_1 == 2) {
-    WaitForEject();
-    return;
-  }
-  if (param_1 == 3) {
-    WaitForReinsert();
-    return;
-  }
-  if (param_1 == 4) {
-    ResetDiskVars();
-    return;
-  }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -470,29 +450,11 @@ void LoadHardWorlds(void) {
 void AttractModeDiskRoutines(void) {
   // Note: This is related to TitleScreenMode
 
-  const u8 param_1 = DiskIOTask;
-
-  if (param_1 == 0) {
-    DiskScreen();
-    return;
+  switch (DiskIOTask) {
+  case 0: DiskScreen(); break;
+  case 1: LoadWorlds1Thru4(); break;
+  default: unreachable(); break;
   }
-  if (param_1 == 1) {
-    LoadWorlds1Thru4();
-    return;
-  }
-  if (param_1 == 2) {
-    WaitForEject();
-    return;
-  }
-  if (param_1 == 3) {
-    WaitForReinsert();
-    return;
-  }
-  if (param_1 == 4) {
-    ResetDiskVars();
-    return;
-  }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -518,29 +480,11 @@ void LoadWorlds1Thru4(void) {
 // SM2MAIN:c04d
 // Signature: [] -> []
 void GameModeDiskRoutines(void) {
-  const u8 param_1 = DiskIOTask;
-
-  if (param_1 == 0) {
-    DiskScreen();
-    return;
+  switch (DiskIOTask) {
+  case 0: DiskScreen(); break;
+  case 1: LoadWorlds5Thru8(); break;
+  default: unreachable(); break;
   }
-  if (param_1 == 1) {
-    LoadWorlds5Thru8();
-    return;
-  }
-  if (param_1 == 2) {
-    WaitForEject();
-    return;
-  }
-  if (param_1 == 3) {
-    WaitForReinsert();
-    return;
-  }
-  if (param_1 == 4) {
-    ResetDiskVars();
-    return;
-  }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -575,29 +519,11 @@ void LoadWorlds5Thru8(void) {
 // SM2MAIN:c08e
 // Signature: [] -> []
 void VictoryModeDiskRoutines(void) {
-  const u8 param_1 = DiskIOTask;
-
-  if (param_1 == 0) {
-    DiskScreen();
-    return;
+  switch (DiskIOTask) {
+  case 0: DiskScreen(); break;
+  case 1: LoadEnding(); break;
+  default: unreachable(); break;
   }
-  if (param_1 == 1) {
-    LoadEnding();
-    return;
-  }
-  if (param_1 == 2) {
-    WaitForEject();
-    return;
-  }
-  if (param_1 == 3) {
-    WaitForReinsert();
-    return;
-  }
-  if (param_1 == 4) {
-    ResetDiskVars();
-    return;
-  }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -628,36 +554,6 @@ void DiskScreen(void) {
   DisableScreenFlag = true;
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_DISKSCREENPALETTE;
   DiskIOTask += 1;
-}
-
-
-// SM2MAIN:c126
-// Signature: [] -> []
-void WaitForEject(void) {
-  NameTableSelect = 0;
-  DisableScreenFlag = false;
-  const u8 bVar1 = FDS_drive_status();
-  if ((bVar1 & 1) != 0) {
-    DiskIOTask += 1;
-  }
-}
-
-
-// SM2MAIN:c138
-// Signature: [] -> []
-void WaitForReinsert(void) {
-  const u8 bVar1 = FDS_drive_status();
-  if ((bVar1 & 1) == 0) {
-    DiskIOTask += 1;
-  }
-}
-
-
-// SM2MAIN:c140
-// Signature: [] -> []
-void ResetDiskVars(void) {
-  DiskIOTask = 0;
-  FileListNumber = 0;
 }
 
 
@@ -1101,27 +997,11 @@ void BackToNormal(void) {
 // SM2DATA3:c738
 // Signature: [] -> []
 void EndingDiskRoutines(void) {
-  if (DiskIOTask == 0) {
-    DiskScreen();
-    return;
+  switch (DiskIOTask) {
+  case 0: DiskScreen(); break;
+  case 1: UpdateGamesBeaten(); break;
+  default: unreachable(); break;
   }
-  if (DiskIOTask == 1) {
-    UpdateGamesBeaten();
-    return;
-  }
-  if (DiskIOTask == 2) {
-    WaitForEject();
-    return;
-  }
-  if (DiskIOTask == 3) {
-    WaitForReinsert();
-    return;
-  }
-  if (DiskIOTask == 4) {
-    ResetDiskVars();
-    return;
-  }
-  jmpengine_overflow(DiskIOTask);
 }
 
 
