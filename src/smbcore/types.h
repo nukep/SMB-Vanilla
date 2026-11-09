@@ -2,6 +2,7 @@
 #define SMBCORE_TYPES_H
 
 #include "vars.h"
+#include "vars_redefs.h"
 
 static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
   // just a simple cast
@@ -62,6 +63,14 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
     // This access would be out of bounds
     // Read whichever variable would be read in the original memory layout
 
+    // This happens when mt_y mod 16 = 13, 14, or 15.
+    // Common cases include:
+    // - Powerups on the top of the screen (e.g. the 1-UP in World 1-2), which use mt_y = -1 ~= 15.
+    // - Fireballs that hit the bottom of the screen, which often use mt_y = 13
+
+    // It would be possible to fix this by returning a value like MT_0, but this breaks some TAS runs.
+    // e.g. https://tasvideos.org/7094S, which acceses 0x6AD and reads MetatileBuffer[12] = 0x54 = MT_STONE
+
     // cannot be >= 0x1d0
     expect(blockoff < 0x1d0);
 
@@ -71,26 +80,22 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
 // struct-of-arrays access
 #define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return metatile_deserialize(sname[blockoff - ((addr) - 0x500)].var); }
 
-    // mt_y = 15
-
-    X(0x06CF, DuplicateObj_Offset);
-    X(0x06CE, FireballCounter);
-    X(0x06CD, EnemyFrenzyQueue);
-    X(0x06CC, SecondaryHardMode);
-    X(0x06CB, EnemyFrenzyBuffer);
-    XARRAY(0x06C7, Unused_0x6C7);
-
-    // mt_y = 14
-
-    XSOA(0x06BE, Miscs, collision_flag);
-    X(0x06BC, BrickCoinTimerFlag);
-    X(0x06B7, JumpCoinMiscOffset);
-
-    // mt_y = 13
-
-    XSOA(0x06AE, Miscs, hammerenemy_offset);
-    XARRAY(0x06A1, MetatileBuffer);
-    X(0x06A0, ((AreaDrawCursorRight_X / 16) % 32));    // BlockBufferColumnPos in the original
+    X(0x06CF, DuplicateObj_Offset);                 // 31,15
+    X(0x06CE, FireballCounter);                     // 30,15
+    X(0x06CD, EnemyFrenzyQueue);                    // 29,15
+    X(0x06CC, SecondaryHardMode);                   // 28,15
+    X(0x06CB, EnemyFrenzyBuffer);                   // 27,15
+    XARRAY(0x06C7, Unused_0x6C7);                   // 23-26,15
+    XSOA(0x06BE, Miscs, collision_flag);            // 30-31,14 and 16-22,15
+    X(0x06BC, BrickCoinTimerFlag);                  // 28,14
+    X(0x06BB, 0);                                   // 27,14
+    X(0x06BA, 0);                                   // 26,14
+    X(0x06B9, 0);                                   // 25,14
+    X(0x06B8, 0);                                   // 24,14
+    X(0x06B7, JumpCoinMiscOffset);                  // 23,14
+    XSOA(0x06AE, Miscs, hammerenemy_offset);        // 30-31,13 and 16-22,14
+    XARRAY(0x06A1, MetatileBuffer);                 // 17-29,13
+    X(0x06A0, ((AreaDrawCursorRight_X / 16) % 32)); // 16,13    - BlockBufferColumnPos in the original
 
 #undef XSOA
 #undef XARRAY
