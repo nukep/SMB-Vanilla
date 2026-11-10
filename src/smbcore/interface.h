@@ -51,6 +51,23 @@ extern thread_local struct SMB_state *SMB_STATE;
 extern struct SMB_state *SMB_STATE;
 #endif
 
+static inline u8 asset_data_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
+  if (index >= size) {
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+  }
+
+  return arr[index];
+}
+
+static inline void asset_data_bounded_lookup_set(const char *name, u8 *arr, usize size, usize index, u8 value) {
+  if (index >= size) {
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+    return;
+  }
+
+  arr[index] = value;
+}
+
 #define RAM(offset) (SMB_STATE->rammem[offset])
 #define RAM_bool(offset) (((bool*)SMB_STATE->rammem)[offset])
 #define RAM_i8(offset) (((i8*)SMB_STATE->rammem)[offset])
@@ -58,7 +75,21 @@ extern struct SMB_state *SMB_STATE;
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
 
-#define ASSETDATA(name) (SMB_STATE->opts.assets->asset_data.array_##name.data)
+#define ASSETDATA(name, i) asset_data_bounded_lookup( \
+  #name, \
+  SMB_STATE->opts.assets->asset_data.array_##name.data, \
+  SMB_STATE->opts.assets->asset_data.array_##name.size, \
+  i \
+)
+
+#define ASSETDATA_SET(name, i, v) asset_data_bounded_lookup_set( \
+  #name, \
+  SMB_STATE->opts.assets->asset_data.array_##name.data, \
+  SMB_STATE->opts.assets->asset_data.array_##name.size, \
+  i, \
+  v \
+)
+
 
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])

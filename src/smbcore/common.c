@@ -203,7 +203,7 @@ void set_world_and_level(u8 world, u8 level) {
   u8 off = 0;
   for (int i = 0; i < level; i++) {
     // skip "intermission" areas
-    if (AreaAddrOffsets[WorldAddrOffsets[world] + off] == 0x29) {
+    if (get_AreaAddrOffsets(get_WorldAddrOffsets(world) + off) == 0x29) {
       off += 1;
     }
     off += 1;
@@ -1084,8 +1084,8 @@ void DrawMushroomIcon(void) {
 #ifdef SMB2J_MODE
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_MENUCURSORTEMPLATE;
   // Inlined: SetupMenuCursor
-  MenuCursorTemplate[3] = MenuCursorTiles[CurrentPlayer];
-  MenuCursorTemplate[5] = MenuCursorTiles[CurrentPlayer + 1];
+  set_MenuCursorTemplate(3, get_MenuCursorTiles(CurrentPlayer));
+  set_MenuCursorTemplate(5, get_MenuCursorTiles(CurrentPlayer + 1));
 #endif
 }
 
@@ -1449,14 +1449,14 @@ void TitleScreenMode(void) {
 // Signature: [] -> [C]
 bool DemoEngine(void) {
   if (DemoActionTimer == 0) {
-    DemoActionTimer = DemoTimingData[DemoAction];
+    DemoActionTimer = get_DemoTimingData(DemoAction);
     DemoAction += 1;
     if (DemoActionTimer == 0) {
       return true;
     }
   }
   DemoActionTimer -= 1;
-  SavedJoypadBits1 = DemoActionData[DemoAction - 1];
+  SavedJoypadBits1 = get_DemoActionData(DemoAction - 1);
   return false;
 }
 
@@ -2231,16 +2231,16 @@ void InitializeGame(void) {
   PatchPlayerNamePal();
 
   // Inlined: SetupMenuCursor
-  MenuCursorTemplate[3] = MenuCursorTiles[0];
-  MenuCursorTemplate[5] = MenuCursorTiles[1];
+  set_MenuCursorTemplate(3, get_MenuCursorTiles(0));
+  set_MenuCursorTemplate(5, get_MenuCursorTiles(1));
 
   // Draw a star for each beaten game on the title screen
 
-  for (int i = 0; i < 12; i++) {
-    TitleScreenGfxData[0x33 + i] = i < GamesBeatenCount ? 0xf1 : 0x26;
+  for (usize i = 0; i < 12; i++) {
+    set_TitleScreenGfxData(0x33 + i, i < GamesBeatenCount ? 0xf1 : 0x26);
   }
-  for (int i = 12; i < 24; i++) {
-    TitleScreenGfxData[0x4d + i-12] = i < GamesBeatenCount ? 0xf1 : 0x26;
+  for (usize i = 12; i < 24; i++) {
+    set_TitleScreenGfxData(0x4d + i - 12, i < GamesBeatenCount ? 0xf1 : 0x26);
   }
 #endif
 
@@ -2569,14 +2569,14 @@ void PlayerLoseLife(void) {
   // This port instead checks if we're in hard worlds and uses the other lookup directly.
 
 #ifdef SMB1_MODE
-  bVar1 = HalfwayPageNybbles[bVar1];
+  bVar1 = get_HalfwayPageNybbles(bVar1);
 #endif
 
 #ifdef SMB2J_MODE
   if (!HardWorldFlag) {
-    bVar1 = HalfwayPageNybbles[bVar1];
+    bVar1 = get_HalfwayPageNybbles(bVar1);
   } else {
-    bVar1 = AtoDHalfwayPages[bVar1];
+    bVar1 = get_AtoDHalfwayPages(bVar1);
   }
 #endif
 
@@ -3380,7 +3380,7 @@ void PlayerEndLevel(void) {
   }
   LevelNumber += 1;
 #ifdef SMB1_MODE
-  if (LevelNumber == 3 && CoinTallyFor1Ups >= Hidden1UpCoinAmts[WorldNumber]) {
+  if (LevelNumber == 3 && CoinTallyFor1Ups >= get_Hidden1UpCoinAmts(WorldNumber)) {
     Hidden1UpFlag = true;
   }
 #endif
@@ -5339,7 +5339,7 @@ void ExecGameLoopback(const u8 param_1) {
   AreaObjectPageSel = false;
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
-  AreaDataOffset = AreaDataOfsLoopback[param_1];
+  AreaDataOffset = get_AreaDataOfsLoopback(param_1);
 }
 
 
@@ -5349,18 +5349,19 @@ void ExecGameLoopback(const u8 param_1) {
 void ProcLoopCommand(struct SMB_actor *actor) {
   do {
     if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
-      for (int idx = ssw(0xb,0xc)-1; idx >= 0; idx--) {
-        if (WorldNumber != LoopCmdWorldNumber[idx] || (AreaDrawCursorRight_X >> 8) != LoopCmdPageNumber[idx]) {
+      for (int i = ssw(0xb,0xc)-1; i >= 0; i--) {
+        const usize idx = (usize)i;
+        if (WorldNumber != get_LoopCmdWorldNumber(idx) || (AreaDrawCursorRight_X >> 8) != get_LoopCmdPageNumber(idx)) {
           continue;
         }
 
-        if ((Player.y & 0xff) == LoopCmdYPosition[idx] && Player.state == PLAYERSTATE_UNK_0) {
+        if ((Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0) {
           MultiLoopCorrectCntr += 1;
         }
 
 #ifdef SMB1_MODE
         if (WorldNumber != 6) {
-          if ((Player.y & 0xff) != LoopCmdYPosition[idx] || Player.state != PLAYERSTATE_UNK_0) {
+          if ((Player.y & 0xff) != get_LoopCmdYPosition(idx) || Player.state != PLAYERSTATE_UNK_0) {
             ExecGameLoopback(idx);
             KillAllEnemies();
           }
@@ -5376,7 +5377,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
         const u8 cmp_val = 3;
     #endif
     #ifdef SMB2J_MODE
-        const u8 cmp_val = MultiLoopCount[idx];
+        const u8 cmp_val = get_MultiLoopCount(idx);
     #endif
         if (MultiLoopPassCntr == cmp_val) {
           if (MultiLoopCorrectCntr != cmp_val) {
@@ -6221,7 +6222,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
 
     const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
     actor->bowser_flame_rng = rng;
-    PutAtRightExtent(FlameYPosData[rng], actor);
+    PutAtRightExtent(get_FlameYPosData(rng), actor);
     expect(actor_is(actor, A_BOWSER_FLAME));
     actor_activate(actor, A_BOWSER_FLAME);
     return;
@@ -6232,7 +6233,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
   sub_low_wraparound(&actor->x, 0xe);
 
   actor->y = 0x0100 + ((bowser_front->y + 8) & 0xff);
-  actor->y_speed_frac = (actor->y & 0xff) <= FlameYPosData[rng] ? 1 : -1;
+  actor->y_speed_frac = (actor->y & 0xff) <= get_FlameYPosData(rng) ? 1 : -1;
 
   actor->bowser_flame_rng = rng;
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
@@ -8046,7 +8047,7 @@ void ProcBowserFlame(struct SMB_actor *actor) {
     actor->x = x >> 8;
     actor->x_frac = x & 0xff;
 
-    if ((actor->y & 0xff) != FlameYPosData[actor->bowser_flame_rng]) {
+    if ((actor->y & 0xff) != get_FlameYPosData(actor->bowser_flame_rng)) {
       add_low_wraparound(&actor->y,
                          actor->y_speed_frac);
     }
@@ -8840,7 +8841,7 @@ static void bowser_hit_fireball(struct SMB_actor *actor, struct SMB_actor *float
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor->x_speed = 0;
   actor->y_speed = -2;
-  actor->id = actor_id_deserialize(BowserIdentities[WorldNumber]);
+  actor->id = actor_id_deserialize(get_BowserIdentities(WorldNumber));
 
   actor_state_set_raw(actor, (WorldNumber < 3) ? 3 : 0);
   actor_state_set_defeated(actor);
@@ -9660,25 +9661,25 @@ static void handle_vertical_pipe(void) {
     u8 bVar1;
 #ifdef SMB1_MODE
     if ((Player.x & 0xff) < 0x60) {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4);
     } else if ((Player.x & 0xff) < 0xa0) {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 1];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4 + 1);
     } else {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 2];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4 + 2);
     }
     WorldNumber = bVar1 - 1;
 #endif
 
 #ifdef SMB2J_MODE
     if (HardWorldFlag) {
-      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf] - 9;
+      bVar1 = get_WarpZoneNumbers(WarpZoneControl & 0xf) - 9;
     } else {
-      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf];
+      bVar1 = get_WarpZoneNumbers(WarpZoneControl & 0xf);
     }
     WorldNumber = bVar1 - 1;
 #endif
 
-    AreaPointer = AreaAddrOffsets[WorldAddrOffsets[WorldNumber]];
+    AreaPointer = get_AreaAddrOffsets(get_WorldAddrOffsets(WorldNumber));
     EventMusicQueue = MUSIC_EVENT_STOP;
     EntrancePage = 0;
     AreaNumber = 0;
@@ -10879,14 +10880,14 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 spridx,
 {
   u8 tableoff_tmp = tableoff;
 
-  const u8 left_tileidx_1  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_1 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_1  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_1 = get_EnemyGraphicsTable(tableoff_tmp + 1);
   tableoff_tmp += 2;
-  const u8 left_tileidx_2  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_2 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_2  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_2 = get_EnemyGraphicsTable(tableoff_tmp + 1);
   tableoff_tmp += 2;
-  const u8 left_tileidx_3  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_3 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_3  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_3 = get_EnemyGraphicsTable(tableoff_tmp + 1);
 
   u8 t0 = left_tileidx_1;
   u8 t1 = right_tileidx_1;
@@ -11077,12 +11078,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       tableoff = TOFF_LAKITU_2;
     }
 
-    u8 t0 = EnemyGraphicsTable[tableoff + 0];
-    u8 t1 = EnemyGraphicsTable[tableoff + 1];
-    u8 t2 = EnemyGraphicsTable[tableoff + 2];
-    u8 t3 = EnemyGraphicsTable[tableoff + 3];
-    u8 t4 = EnemyGraphicsTable[tableoff + 4];
-    u8 t5 = EnemyGraphicsTable[tableoff + 5];
+    u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
+    u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
+    u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
+    u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
+    u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
+    u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
 
     if (flip_horz) {
       SWAP(t0, t1);
@@ -11146,12 +11147,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       // Spiny eggs shouldn't be "defeated". They'd appear as regular spinys once defeated.
       expect_weak(!is_defeated);
 
-      u8 t0 = EnemyGraphicsTable[tableoff + 1];
-      u8 t1 = EnemyGraphicsTable[tableoff + 0];
-      u8 t2 = EnemyGraphicsTable[tableoff + 3];
-      u8 t3 = EnemyGraphicsTable[tableoff + 2];
-      u8 t4 = EnemyGraphicsTable[tableoff + 5];
-      u8 t5 = EnemyGraphicsTable[tableoff + 4];
+      u8 t0 = get_EnemyGraphicsTable(tableoff + 1);
+      u8 t1 = get_EnemyGraphicsTable(tableoff + 0);
+      u8 t2 = get_EnemyGraphicsTable(tableoff + 3);
+      u8 t3 = get_EnemyGraphicsTable(tableoff + 2);
+      u8 t4 = get_EnemyGraphicsTable(tableoff + 5);
+      u8 t5 = get_EnemyGraphicsTable(tableoff + 4);
 
       draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
       draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_FLIP180);
@@ -11476,12 +11477,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 #endif
 
 #ifdef SMB1_MODE
-      u8 t0 = EnemyGraphicsTable[tableoff + 0];
-      u8 t1 = EnemyGraphicsTable[tableoff + 1];
-      u8 t2 = EnemyGraphicsTable[tableoff + 2];
-      u8 t3 = EnemyGraphicsTable[tableoff + 3];
-      u8 t4 = EnemyGraphicsTable[tableoff + 4];
-      u8 t5 = EnemyGraphicsTable[tableoff + 5];
+      u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
+      u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
+      u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
+      u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
+      u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
+      u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
 
       // Only for world 8. For worlds 9 and greater (in glitched levels), the last sprite is not flipped
       const u8 last_sprite_flags = WorldNumber == 7 ? SPRITE_FLAGS_FLIPHORZ : SPRITE_FLAGS_NONE;

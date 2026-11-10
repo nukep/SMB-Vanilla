@@ -167,8 +167,8 @@ void RenderAreaGraphics(const u16 cursor_x) {
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
-    const u8 lo = MetatileGraphics_Low[mt >> 6];
-    const u8 hi = MetatileGraphics_High[mt >> 6];
+    const u8 lo = get_MetatileGraphics_Low(mt >> 6);
+    const u8 hi = get_MetatileGraphics_High(mt >> 6);
 
     const u8 *data = rom_ptr((hi << 8) | lo);
 
@@ -1598,7 +1598,7 @@ void StaircaseObject(const u8 param_1) {
     StaircaseControl = 9;
   }
   StaircaseControl -= 1;
-  RenderUnderPart(MT_STAIR_BLOCK, StaircaseRowData[StaircaseControl], StaircaseHeightData[StaircaseControl]);
+  RenderUnderPart(MT_STAIR_BLOCK, get_StaircaseRowData(StaircaseControl), get_StaircaseHeightData(StaircaseControl));
 }
 
 
@@ -1785,7 +1785,7 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
 // Signature: [] -> []
 void LoadAreaPointer(void) {
   // Inlined: FindAreaPointer
-  const u8 area_pointer = AreaAddrOffsets[(u8)(WorldAddrOffsets[WorldNumber] + AreaNumber)];
+  const u8 area_pointer = get_AreaAddrOffsets((u8)(get_WorldAddrOffsets(WorldNumber) + AreaNumber));
   const u8 area_type = (area_pointer & 0x60) >> 5;
 
   AreaPointer = area_pointer;
@@ -1805,14 +1805,14 @@ void GetAreaDataAddrs(void) {
 
   {
 #ifdef SMB1_MODE
-    const u8 off = EnemyAddrHOffsets[area_type] + loffset;
-    const u8 lo = EnemyDataAddrLow[off];
-    const u8 hi = EnemyDataAddrHigh[off];
+    const u8 off = get_EnemyAddrHOffsets(area_type) + loffset;
+    const u8 lo = get_EnemyDataAddrLow(off);
+    const u8 hi = get_EnemyDataAddrHigh(off);
 #endif
 #ifdef SMB2J_MODE
-    const u8 off = (EnemyAddrHOffsets[area_type] + loffset) * 2;
-    const u8 lo = EnemyDataAddrs[off];
-    const u8 hi = EnemyDataAddrs[off + 1];
+    const u8 off = (get_EnemyAddrHOffsets(area_type) + loffset) * 2;
+    const u8 lo = get_EnemyDataAddrs(off);
+    const u8 hi = get_EnemyDataAddrs(off + 1);
 #endif
     const u16 addr = (hi << 8) | lo;
     EnemyData = rom_ptr(addr);
@@ -1820,14 +1820,14 @@ void GetAreaDataAddrs(void) {
 
   {
 #ifdef SMB1_MODE
-    const u8 off = AreaDataHOffsets[area_type] + loffset;
-    const u8 lo = AreaDataAddrLow[off];
-    const u8 hi = AreaDataAddrHigh[off];
+    const u8 off = get_AreaDataHOffsets(area_type) + loffset;
+    const u8 lo = get_AreaDataAddrLow(off);
+    const u8 hi = get_AreaDataAddrHigh(off);
 #endif
 #ifdef SMB2J_MODE
-    const u8 off = (AreaDataHOffsets[area_type] + loffset) * 2;
-    const u8 lo = AreaDataAddrs[off];
-    const u8 hi = AreaDataAddrs[off + 1];
+    const u8 off = (get_AreaDataHOffsets(area_type) + loffset) * 2;
+    const u8 lo = get_AreaDataAddrs(off);
+    const u8 hi = get_AreaDataAddrs(off + 1);
 #endif
     const u16 addr = (hi << 8) | lo;
     AreaData = rom_ptr(addr);
@@ -1882,17 +1882,17 @@ void AltHard_GetAreaDataAddrs(void) {
   AreaAddrsLOffset = loffset;
 
   {
-    const u8 off = AltHard_EnemyAddrHOffsets[area_type] + loffset;
-    const u8 lo = AltHard_EnemyDataAddrs[(u8)(off * 2)];
-    const u8 hi = AltHard_EnemyDataAddrs[(u8)(off * 2) + 1];
+    const u8 off = get_AltHard_EnemyAddrHOffsets(area_type) + loffset;
+    const u8 lo = get_AltHard_EnemyDataAddrs((u8)(off * 2));
+    const u8 hi = get_AltHard_EnemyDataAddrs((u8)(off * 2) + 1);
     const u16 addr = (hi << 8) | lo;
     EnemyData = rom_ptr(addr);
   }
 
   {
-    const u8 off = (AltHard_AreaDataHOffsets[area_type] + loffset) * 2;
-    const u8 lo = AltHard_AreaDataAddrs[off];
-    const u8 hi = AltHard_AreaDataAddrs[off + 1];
+    const u8 off = (get_AltHard_AreaDataHOffsets(area_type) + loffset) * 2;
+    const u8 lo = get_AltHard_AreaDataAddrs(off);
+    const u8 hi = get_AltHard_AreaDataAddrs(off + 1);
     const u16 addr = (hi << 8) | lo;
     AreaData = rom_ptr(addr);
   }
@@ -1993,9 +1993,9 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
   // Draw the warp zone numbers
 
-  drawlist_set_bgtile(32 + 5 + 0,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 0]));
-  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 1]));
-  drawlist_set_bgtile(32 + 5 + 16, 17, number_to_tile(WarpZoneNumbers[offset * 4 + 2]));
+  drawlist_set_bgtile(32 + 5 + 0,  17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 0)));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 1)));
+  drawlist_set_bgtile(32 + 5 + 16, 17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 2)));
 
   // Draw the attribute data
 
@@ -2011,7 +2011,7 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 
   // Draw the warp zone number
 
-  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[idx]));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(get_WarpZoneNumbers(idx)));
 
   // Draw the attribute data
 

@@ -163,8 +163,8 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
   default:
     {
       // Get the other ones from ROM
-      const u8 hi = VRAM_AddrTable[addr_ctrl * 2 + 1];
-      const u8 lo = VRAM_AddrTable[addr_ctrl * 2];
+      const u8 hi = get_VRAM_AddrTable(addr_ctrl * 2 + 1);
+      const u8 lo = get_VRAM_AddrTable(addr_ctrl * 2);
       const u16 addr = (hi << 8) | lo;
 
       // TODO - get actual length of the arrays
@@ -639,12 +639,12 @@ void PatchPlayerNamePal(void) {
   PatchCurrentPlayer = CurrentPlayer;
 
   if (CurrentPlayer == 0) {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessage[i + 13] = PlayerNameMario[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessage(i + 13, get_PlayerNameMario(i));
     }
   } else {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessage[i + 13] = PlayerNameLuigi[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessage(i + 13, get_PlayerNameLuigi(i));
     }
   }
 }
@@ -1031,13 +1031,13 @@ void MushroomRetainersForW8(void) {
   do {
     // DrawMRetLoop
 
-    if (CurrentFlashMRet < 4 || FlashMRSpriteDataOfs[CurrentFlashMRet - 4] != MRSpriteDataOfs[MRetainerOffset]) {
-      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[MRetainerOffset]);
+    if (CurrentFlashMRet < 4 || get_FlashMRSpriteDataOfs(CurrentFlashMRet - 4) != get_MRSpriteDataOfs(MRetainerOffset)) {
+      Actors[0].sprite_index = SPROFF_TO_SPRIDX(get_MRSpriteDataOfs(MRetainerOffset));
       Actors[0].id = A_RETAINER;
 
-      set_16_lo(&Actors[0].y, MRetainerYPos[MRetainerOffset]);
+      set_16_lo(&Actors[0].y, get_MRetainerYPos(MRetainerOffset));
 
-      Enemy_Rel_XPos = MRetainerXPos[MRetainerOffset];
+      Enemy_Rel_XPos = get_MRetainerXPos(MRetainerOffset);
 
       WorldNumber = 0;
 
@@ -1058,14 +1058,14 @@ void MushroomRetainersForW8(void) {
 void WriteNameToVictoryMsg(void) {
   ScreenRoutineTask = SRT_UNK_0;
   if (CurrentPlayer == 0) {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessageFinal[i + 0xd] = EndPlayerName_Mario[i];
-      HurrahMsg[i + 0xe] = EndPlayerName_Mario[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Mario(i));
     }
   } else {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessageFinal[i + 0xd] = EndPlayerName_Luigi[i];
-      HurrahMsg[i + 0xe] = EndPlayerName_Luigi[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Luigi(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Luigi(i));
     }
   }
 }

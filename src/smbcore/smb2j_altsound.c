@@ -3,9 +3,9 @@
 #include "interface.h"
 #include "vars_redefs.h"
 
-#undef MusicLengthLookupTbl
+#undef get_MusicLengthLookupTbl
 
-#define MusicLengthLookupTbl AltSound_MusicLengthLookupTbl
+#define get_MusicLengthLookupTbl get_AltSound_MusicLengthLookupTbl
 
 
 #undef MusicData
@@ -166,21 +166,21 @@ static void LoadHeader(const u8 y) {
   // also known as LoadPatternHeader
   // Get the offset of the header within the data
 
-  const u8 off = MusicHeaderData_smb2jalt[y - 1];
+  const u8 off = get_MusicHeaderData_smb2jalt(y - 1);
 
-  NoteLengthTblAdder = MusicHeaderData_smb2jalt[off];
-  const u8 lo        = MusicHeaderData_smb2jalt[off + 1];
-  const u8 hi        = MusicHeaderData_smb2jalt[off + 2];
-  MusicOffset_Triangle = MusicHeaderData_smb2jalt[off + 3];
-  MusicOffset_Square1  = MusicHeaderData_smb2jalt[off + 4];
-  MusicOffset_Noise    = MusicHeaderData_smb2jalt[off + 5];
+  NoteLengthTblAdder = get_MusicHeaderData_smb2jalt(off);
+  const u8 lo        = get_MusicHeaderData_smb2jalt(off + 1);
+  const u8 hi        = get_MusicHeaderData_smb2jalt(off + 2);
+  MusicOffset_Triangle = get_MusicHeaderData_smb2jalt(off + 3);
+  MusicOffset_Square1  = get_MusicHeaderData_smb2jalt(off + 4);
+  MusicOffset_Noise    = get_MusicHeaderData_smb2jalt(off + 5);
 
   const u16 addr = (hi << 8) | lo;
   MusicData = rom_ptr(addr);
 
-  MusicOffset_FDSSND = MusicHeaderData_smb2jalt[off + 6];
+  MusicOffset_FDSSND = get_MusicHeaderData_smb2jalt(off + 6);
 
-  const u8 waveform_id = MusicHeaderData_smb2jalt[off + 7];
+  const u8 waveform_id = get_MusicHeaderData_smb2jalt(off + 7);
 
   ProcessWaveformData(waveform_id);
 
@@ -226,7 +226,7 @@ static void HandleSquare2Music(void) {
   }
 
   if (Square2SoundBuffer == SOUND_SQ2_NONE) {
-    apu_sq2_vol(VictoryMusEnvData[Squ2_EnvelopeDataCtrl]);
+    apu_sq2_vol(get_VictoryMusEnvData(Squ2_EnvelopeDataCtrl));
     if (Squ2_EnvelopeDataCtrl != 0) {
       Squ2_EnvelopeDataCtrl -= 1;
     }
@@ -263,7 +263,7 @@ void HandleSquare1Music(void) {
   expect(musicevent_is_valid(EventMusicBuffer));
 
   if (EventMusicBuffer != MUSIC_EVENT_STOP && EventMusicBuffer != MUSIC_EVENT_DEATH) {
-    apu_sq1_vol(VictoryMusEnvData[Squ1_EnvelopeDataCtrl]);
+    apu_sq1_vol(get_VictoryMusEnvData(Squ1_EnvelopeDataCtrl));
     if (Squ1_EnvelopeDataCtrl != 0) {
       Squ1_EnvelopeDataCtrl -= 1;
     }
@@ -329,8 +329,8 @@ static void GetModulationTable(void) {
 
   u8 n = FDSSND_ModTableNumber / 2;
 
-  for (int i = 0; i < 16; i++) {
-    const u8 data = ModTableData[n + i];
+  for (usize i = 0; i < 16; i++) {
+    const u8 data = get_ModTableData(n + i);
     fdssnd_modtblappend(data >> 4);
     fdssnd_modtblappend(data & 0xf);
   }
@@ -469,7 +469,7 @@ static struct_ay ProcessLengthData(const u8 param_1) {
 
   offset = (param_1 & 7) + NoteLengthTblAdder;
 
-  sVar2.a = MusicLengthLookupTbl[offset];
+  sVar2.a = get_MusicLengthLookupTbl(offset);
   sVar2.y = offset;
   return sVar2;
 }
@@ -514,24 +514,24 @@ static void ProcessWaveformData(const u8 waveform_id) {
   // 0..7 inclusive
   const u8 header_offset = find_first_bit_position(waveform_id) - 1;
 
-  const u8 data_offset = WaveformEntries[header_offset];
+  const u8 data_offset = get_WaveformEntries(header_offset);
 
-  u8 lo = WaveformEntries[data_offset];
-  u8 hi = WaveformEntries[data_offset+1];
+  u8 lo = get_WaveformEntries(data_offset);
+  u8 hi = get_WaveformEntries(data_offset + 1);
 
   const u8 *waveform_data = rom_ptr((hi << 8) | lo);
 
-  FDSSND_MasterEnvSet = WaveformEntries[data_offset+2];
+  FDSSND_MasterEnvSet = get_WaveformEntries(data_offset + 2);
 
-  lo = WaveformEntries[data_offset+3];
-  hi = WaveformEntries[data_offset+4];
+  lo = get_WaveformEntries(data_offset + 3);
+  hi = get_WaveformEntries(data_offset + 4);
   FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo);
 
-  lo = WaveformEntries[data_offset+5];
-  hi = WaveformEntries[data_offset+6];
+  lo = get_WaveformEntries(data_offset + 5);
+  hi = get_WaveformEntries(data_offset + 6);
   FDSSND_SweepModData = rom_ptr((hi << 8) | lo);
 
-  FDSSND_ModTableNumber = WaveformEntries[data_offset+7];
+  FDSSND_ModTableNumber = get_WaveformEntries(data_offset + 7);
   // Should be an even number
   expect(FDSSND_ModTableNumber % 2 == 0);
 

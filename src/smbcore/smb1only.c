@@ -54,8 +54,8 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
     {
       // Get the other ones from ROM
 
-      const u8 hi = VRAM_AddrTable_High[addr_ctrl];
-      const u8 lo = VRAM_AddrTable_Low[addr_ctrl];
+      const u8 hi = get_VRAM_AddrTable_High(addr_ctrl);
+      const u8 lo = get_VRAM_AddrTable_Low(addr_ctrl);
       const u16 addr = (hi << 8) | lo;
 
       // TODO - get actual length of the arrays
