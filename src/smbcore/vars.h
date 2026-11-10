@@ -364,7 +364,7 @@ struct SMB_vars {
   // Replaces CurrentPageLoc, CurrentColumnPos, BlockBufferColumnPos, CurrentNTAddr from the original games
   u16 AreaDrawCursorRight_X;
 
-  enum SMB_metatile MetatileBuffer[13];         // note: this overflows rarely. but MetatileBuffer[13] is accessed in World 4-3 in this TAS: https://tasvideos.org/6913S
+  enum SMB_metatile MetatileBuffer[13];
   u8 JumpCoinMiscOffset;
   bool BrickCoinTimerFlag;
   u8 Unused_0x6C7[4];            // exists as an array to handle the get_metatile() overflow case
