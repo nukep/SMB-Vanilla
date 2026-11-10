@@ -19,6 +19,7 @@ bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result
   u8 headerbuf[16];
 
   result->which_game = GAME_UNKNOWN;
+  result->fds = false;
 
   if (!SMB_istream_read(stream, 0, headerbuf, 16)) {
     // Couldn't read. The file's probably smaller than this.
@@ -47,8 +48,17 @@ bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result
   result->name.size = sz; \
   if (has_header) { result->name.offset += 0x10; }
 
+  // FDS
+  SET_SLICE(smb1_prg0, 0x214D, 0x4000);
+  SET_SLICE(smb1_prg1, 0x615E, 0x4000);
+  SET_SLICE(smb1_chr,  0x013C, 0x2000);
+  result->which_game = GAME_SMB1;
+  result->fds = true;
+  return true;
+
   if (set_smb1) {
-    SET_SLICE(smb1_prg, 0x0000, 0x8000);
+    SET_SLICE(smb1_prg0, 0x0000, 0x4000);
+    SET_SLICE(smb1_prg1, 0x4000, 0x4000);
     SET_SLICE(smb1_chr, 0x8000, 0x2000);
   }
 
@@ -72,12 +82,14 @@ bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result
       return false;
     }
     result->which_game = GAME_SMB2J;
+    result->fds = true;
   } else {
     if (!is_fds_verification_at(stream, 0x0000)) {
       return false;
     }
     // Probably SMB2J. Could also be SMB1 on FDS.
     result->which_game = GAME_SMB2J;
+    result->fds = true;
   }
 
   return true;

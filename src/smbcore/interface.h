@@ -26,7 +26,10 @@ struct SMB_romdata {
 
   struct SMB_consts consts;
 
-  usize smb1_prg_offset;
+  bool fds;
+
+  usize smb1_prg0_offset;
+  usize smb1_prg1_offset;
   usize smb1_chr_offset;
 
   usize smb2j_char1_offset;

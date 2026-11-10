@@ -65,48 +65,87 @@ static void load_smb1_consts(struct SMB_romdata *romdata) {
   const usize AreaMusicEnvData_IntendedLength = 8;
   const usize WaterEventMusicEnvData_IntendedLength = 40;
 
-  const usize offset1 = romdata->smb1_prg_offset;
-  const usize org1 = 0x8000;
+  const usize offset1 = romdata->smb1_prg0_offset;
+  const usize offset2 = romdata->smb1_prg1_offset;
 
   romdata->consts.rom = romdata->loaded_rom_buffer;
 
   romdata->consts.offset1 = offset1;
-  romdata->consts.org1 = org1;
+  romdata->consts.offset2 = offset2;
 
-  LOAD1(VRAM_AddrTable_Low,               0x805A, 19);
-  LOAD1(VRAM_AddrTable_High,              0x806D, 19);
-  LOAD1(DemoActionData,                   0x8340, 21);
-  LOAD1(DemoTimingData,                   0x8355, 22);
-  LOAD1(WarpZoneNumbers,                  0x87F2, 12);
+  if (romdata->fds) {
+    const usize org1 = 0x6000;
+    const usize org2 = 0xA000;
 
-  LOAD1(HalfwayPageNybbles,               0x91BD, 16);
-  LOAD1(StaircaseHeightData,              0x9AA5, 9);
-  LOAD1(StaircaseRowData,                 0x9AAE, 9);
-  LOAD1(AreaDataOfsLoopback,              0x9BF8, 11);
-  LOAD1(WorldAddrOffsets,                 0x9CB4, 8);
-  LOAD1(AreaAddrOffsets,                  0x9CBC, 0x24);
-  LOAD1(EnemyAddrHOffsets,                0x9CE0, 4);
-  LOAD1(EnemyDataAddrLow,                 0x9CE4, 34);
-  LOAD1(EnemyDataAddrHigh,                0x9D06, 34);
-  LOAD1(AreaDataHOffsets,                 0x9D28, 4);
-  LOAD1(AreaDataAddrLow,                  0x9D2C, 34);
-  LOAD1(AreaDataAddrHigh,                 0x9D4E, 34);
-  LOAD1(Hidden1UpCoinAmts,                0xB2C2, 8);
+    romdata->consts.org1 = org1;
+    romdata->consts.org2 = org2;
 
-  LOAD1(LoopCmdWorldNumber,               0xC06B, 11);
-  LOAD1(LoopCmdPageNumber,                0xC076, 11);
-  LOAD1(LoopCmdYPosition,                 0xC081, 11);
+    LOAD1(VRAM_AddrTable_Low,               0x605f, 19);
+    LOAD1(VRAM_AddrTable_High,              0x6072, 19);
+    LOAD1(DemoActionData,                   0x6346, 21);
+    LOAD1(DemoTimingData,                   0x635B, 22);
+    LOAD1(WarpZoneNumbers,                  0x67F8, 12);
+    LOAD1(HalfwayPageNybbles,               0x71C7, 16);
+    LOAD1(StaircaseHeightData,              0x7AAF, 9);
+    LOAD1(StaircaseRowData,                 0x7AB8, 9);
+    LOAD1(AreaDataOfsLoopback,              0x7C00, 11);
+    LOAD1(WorldAddrOffsets,                 0x7CBC, 8);
+    LOAD1(AreaAddrOffsets,                  0x7CC4, 0x24);
+    LOAD1(EnemyAddrHOffsets,                0x7CE8, 4);
+    LOAD1(EnemyDataAddrLow,                 0x7CEC, 34);
+    LOAD1(EnemyDataAddrHigh,                0x7D0E, 34);
+    LOAD1(AreaDataHOffsets,                 0x7D30, 4);
+    LOAD1(AreaDataAddrLow,                  0x7D34, 34);
+    LOAD1(AreaDataAddrHigh,                 0x7D56, 34);
+    LOAD1(Hidden1UpCoinAmts,                0x92CA, 8);
 
-  LOAD1(BowserIdentities,                 0xD736, 8);
+    LOAD2(LoopCmdWorldNumber,               0xA073, 11);
+    LOAD2(LoopCmdPageNumber,                0xA07E, 11);
+    LOAD2(LoopCmdYPosition,                 0xA089, 11);
+    LOAD2(BowserIdentities,                 0xB73B, 8);
+    LOAD2(EnemyGraphicsTable,               0xC742, 258);
+    LOAD2(MusicHeaderData,                  0xD90D, 0xD9B8 - 0xD90D);
+    LOAD2(MusicLengthLookupTbl,             0xDF66, 48);
+    LOAD2(EndOfCastleMusicEnvData,          0xDF96, EndOfCastleMusicEnvData_IntendedLength+1);
+    LOAD2(AreaMusicEnvData,                 0xDF9A, AreaMusicEnvData_IntendedLength+1);
+    LOAD2(WaterEventMusEnvData,             0xDFA2, WaterEventMusicEnvData_IntendedLength+1);
+  } else {
+    const usize org1 = 0x8000;
+    const usize org2 = 0xC000;
 
-  LOAD1(EnemyGraphicsTable,               0xE73E, 258);
+    romdata->consts.org1 = org1;
+    romdata->consts.org2 = org2;
 
-  LOAD1(MusicHeaderData,                  0xF90D, 0xF9B8 - 0xF90D);
-  LOAD1(MusicLengthLookupTbl,             0xFF66, 48);
+    LOAD1(VRAM_AddrTable_Low,               0x805A, 19);
+    LOAD1(VRAM_AddrTable_High,              0x806D, 19);
+    LOAD1(DemoActionData,                   0x8340, 21);
+    LOAD1(DemoTimingData,                   0x8355, 22);
+    LOAD1(WarpZoneNumbers,                  0x87F2, 12);
+    LOAD1(HalfwayPageNybbles,               0x91BD, 16);
+    LOAD1(StaircaseHeightData,              0x9AA5, 9);
+    LOAD1(StaircaseRowData,                 0x9AAE, 9);
+    LOAD1(AreaDataOfsLoopback,              0x9BF8, 11);
+    LOAD1(WorldAddrOffsets,                 0x9CB4, 8);
+    LOAD1(AreaAddrOffsets,                  0x9CBC, 0x24);
+    LOAD1(EnemyAddrHOffsets,                0x9CE0, 4);
+    LOAD1(EnemyDataAddrLow,                 0x9CE4, 34);
+    LOAD1(EnemyDataAddrHigh,                0x9D06, 34);
+    LOAD1(AreaDataHOffsets,                 0x9D28, 4);
+    LOAD1(AreaDataAddrLow,                  0x9D2C, 34);
+    LOAD1(AreaDataAddrHigh,                 0x9D4E, 34);
+    LOAD1(Hidden1UpCoinAmts,                0xB2C2, 8);
 
-  LOAD1(EndOfCastleMusicEnvData,          0xFF96, EndOfCastleMusicEnvData_IntendedLength+1);
-  LOAD1(AreaMusicEnvData,                 0xFF9A, AreaMusicEnvData_IntendedLength+1);
-  LOAD1(WaterEventMusEnvData,             0xFFA2, WaterEventMusicEnvData_IntendedLength+1);
+    LOAD2(LoopCmdWorldNumber,               0xC06B, 11);
+    LOAD2(LoopCmdPageNumber,                0xC076, 11);
+    LOAD2(LoopCmdYPosition,                 0xC081, 11);
+    LOAD2(BowserIdentities,                 0xD736, 8);
+    LOAD2(EnemyGraphicsTable,               0xE73E, 258);
+    LOAD2(MusicHeaderData,                  0xF90D, 0xF9B8 - 0xF90D);
+    LOAD2(MusicLengthLookupTbl,             0xFF66, 48);
+    LOAD2(EndOfCastleMusicEnvData,          0xFF96, EndOfCastleMusicEnvData_IntendedLength+1);
+    LOAD2(AreaMusicEnvData,                 0xFF9A, AreaMusicEnvData_IntendedLength+1);
+    LOAD2(WaterEventMusEnvData,             0xFFA2, WaterEventMusicEnvData_IntendedLength+1);
+  }
 
   // The SMB1 title screen data is from CHRROM. Load from that.
 
@@ -226,14 +265,14 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
   expect(consts->rom);
 
   if (state->opts.which_game == GAME_SMB1) {
-    if (addr < consts->org1) {
-      return nullptr;
+    if (addr >= consts->org2 && addr < consts->org2 + 0x4000) {
+      return &consts->rom[addr - consts->org2 + consts->offset2];
     }
 
-    return &consts->rom[addr - consts->org1 + consts->offset1];
-  }
-
-  if (state->opts.which_game == GAME_SMB2J) {
+    if (addr >= consts->org1 && addr < consts->org1 + 0x4000) {
+      return &consts->rom[addr - consts->org1 + consts->offset1];
+    }
+  } else if (state->opts.which_game == GAME_SMB2J) {
     /* File address ranges, and diagram:
      *
      * SM2MAIN  [6000,e000)
@@ -295,6 +334,8 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
     }
 
   }
+
+  trace_tmp("invalid rom_ptr: %02X:%04X", filenum, addr);
 
   return nullptr;
 }
@@ -606,11 +647,14 @@ bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_
 
   romdata->which_game = GAME_UNKNOWN;
 
+  romdata->fds = result.fds;
+
   // The sizes are ignored from the result for now.
 
   if (result.which_game == GAME_SMB1) {
     romdata->which_game = GAME_SMB1;
-    romdata->smb1_prg_offset = result.smb1_prg.offset;
+    romdata->smb1_prg0_offset = result.smb1_prg0.offset;
+    romdata->smb1_prg1_offset = result.smb1_prg1.offset;
     romdata->smb1_chr_offset = result.smb1_chr.offset;
   }
   if (result.which_game == GAME_SMB2J) {

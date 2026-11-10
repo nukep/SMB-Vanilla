@@ -14,7 +14,10 @@ struct SMB_detectrom_result {
   // One of: GAME_UNKNOWN, GAME_SMB1, GAME_SMB2J, ...
   enum SMB_gamekind which_game;
 
-  struct SMB_detectrom_result_slice smb1_prg;
+  bool fds;
+
+  struct SMB_detectrom_result_slice smb1_prg0;
+  struct SMB_detectrom_result_slice smb1_prg1;
   struct SMB_detectrom_result_slice smb1_chr;
 
   struct SMB_detectrom_result_slice smb2j_char1;
