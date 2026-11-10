@@ -12,6 +12,12 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
+
+#define EndOfCastleMusicEnvData_IntendedLength    4
+#define AreaMusicEnvData_IntendedLength           8
+#define WaterEventMusicEnvData_IntendedLength     40
+
+
 static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);

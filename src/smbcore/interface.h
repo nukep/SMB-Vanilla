@@ -3,6 +3,7 @@
 
 #include "api.h"
 #include "base.h"
+#include "asset_data.h"
 #include "vars.h"
 
 struct ppu_state {
@@ -15,6 +16,8 @@ struct SMB_assets {
   const struct SMB_istream_class *stream;
   void *stream_userdata;
   int which_game;
+
+  struct SMB_asset_data asset_data;
 
   usize smb1_prg_offset;
   usize smb1_chr_offset;
@@ -55,6 +58,8 @@ extern struct SMB_state *SMB_STATE;
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
 
+#define ASSETDATA(name) (SMB_STATE->opts.assets->asset_data.array_##name.data)
+
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])
 #define RAM_CONST(offset) ((const u8)SMB_STATE->rammem[offset])
@@ -88,112 +93,6 @@ static inline const u8 * rom_ptr(const u16 addr) {
 
   return &RAM(addr);
 }
-
-// Array bounds checking is only available in C++
-#ifndef __cplusplus
-#  undef CHECK_ARRAY_BOUNDS
-#endif
-
-#ifndef CHECK_ARRAY_BOUNDS
-
-// Access the RAM buffer directly, as pointers
-
-#  define RAMARRAY(addr, length) (&RAM(addr))
-#  define RAMARRAY_bool(addr, length) (&RAM_bool(addr))
-#  define RAMARRAY_i8(addr, length) (&RAM_i8(addr))
-#  define RAMARRAY_CONST(addr, length) ((const u8*)(&RAM(addr)))
-
-#else
-
-extern "C++" {
-
-// Represents a byte (or byte-sized) array at a specific address.
-template <typename T=u8>
-class RamByteArray {
-  static_assert(sizeof(T) == 1, "T must be byte-sized");
-
-private:
-  u16 addr;
-  u16 length;
-  int offset;
-
-public:
-  RamByteArray(u16 addr) : addr(addr), length(0), offset(0) {}
-  RamByteArray(u16 addr, u16 length) : addr(addr), length(length), offset(0) {}
-  RamByteArray(u16 addr, u16 length, int offset) : addr(addr), length(length), offset(offset) {}
-  T &operator*() const {
-    return *(T*)(&RAM(addr + offset));
-  }
-  T *operator&() const {
-    return (T*)(&RAM(addr + offset));
-  }
-  RamByteArray<T> operator+(int i) const {
-    // Adding an array by a constant gives another array.
-    return RamByteArray<T>(addr, length, offset + i);
-  }
-  T &operator[](int i) const {
-    const int idx = offset + i;
-    // equivalent to LDA addr,X
-    u16 eff = addr + idx;
-
-    // TODO: account for zero-page wraparound for some variables.
-    // some arrays in zero-page use addressing modes that wraparound, while others do not.
-    //
-    // e.g.
-    //    b930: b9 d7 00  lda $00d7, y
-    // and
-    //    b9c5: b5 0f     lda $0f, x
-    //
-    // i haven't observed a wraparound ever happening in practice, but this should be verified
-
-    if (length != 0) {
-      if (unlikely(idx < 0 || idx >= length)) {
-        warning("Out of bounds for array $%04X length %d. accessed $%04X[%d] (= $%04X)\n", addr, length, addr+offset, i, eff);
-      }
-    }
-
-    return *(T*)(&RAM(eff));
-  }
-};
-
-// Represents a byte array at a specific address.
-// Read-only, can't write to these
-class ConstRamByteArray {
-private:
-  u16 addr;
-  u16 length;
-
-public:
-  ConstRamByteArray(u16 addr) : addr(addr), length(0) {}
-  ConstRamByteArray(u16 addr, u16 length) : addr(addr), length(length) {}
-  const u8 &operator*() const {
-    return RAM(addr);
-  }
-  const u8 *operator&() const {
-    return &RAM(addr);
-  }
-  const u8 &operator[](int i) const {
-    // equivalent to LDA addr,X
-    u16 eff = addr + i;
-
-    if (length != 0) {
-      if (unlikely(i < 0 || i >= length)) {
-        warning("Out of bounds for array $%04X length %d. accessed $%04X[%d] (= $%04X)\n", addr, length, addr, i, eff);
-      }
-    }
-
-    return RAM(eff);
-  }
-};
-
-}
-
-#define RAMARRAY(addr, length) RamByteArray<u8>(addr, length)
-#define RAMARRAY_bool(addr, length) RamByteArray<bool>(addr, length)
-#define RAMARRAY_i8(addr, length) RamByteArray<i8>(addr, length)
-#define RAMARRAY_CONST(addr, length) ConstRamByteArray(addr, length)
-
-#endif
 
 static inline bool assets_read(struct SMB_assets *assets, usize offset, u8 *buf, usize size) {
   return assets->stream->read(assets->stream_userdata, offset, buf, size);

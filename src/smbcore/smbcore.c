@@ -51,12 +51,141 @@ thread_local struct SMB_state *SMB_STATE;
 struct SMB_state *SMB_STATE;
 #endif
 
+#define LOAD(name, addr, sz) \
+  assets->asset_data.array_##name.data = (temporary_buf_todo + (addr)); \
+  assets->asset_data.array_##name.size = sz;
+
+
+static void load_smb1_assetdata(struct SMB_assets *assets, u8 *temporary_buf_todo) {
+  memset(&assets->asset_data, 0, sizeof(assets->asset_data));
+
+  const usize EndOfCastleMusicEnvData_IntendedLength = 4;
+  const usize AreaMusicEnvData_IntendedLength = 8;
+  const usize WaterEventMusicEnvData_IntendedLength = 40;
+
+  LOAD(VRAM_AddrTable_Low,               0x805A, 19);
+  LOAD(VRAM_AddrTable_High,              0x806D, 19);
+  LOAD(DemoActionData,                   0x8340, 21);
+  LOAD(DemoTimingData,                   0x8355, 22);
+  LOAD(WarpZoneNumbers,                  0x87F2, 12);
+  LOAD(MetatileGraphics_Low,             0x8B08, 4);
+  LOAD(MetatileGraphics_High,            0x8B0C, 4);
+
+  LOAD(HalfwayPageNybbles,               0x91BD, 16);
+  LOAD(StaircaseHeightData,              0x9AA5, 9);
+  LOAD(StaircaseRowData,                 0x9AAE, 9);
+  LOAD(AreaDataOfsLoopback,              0x9BF8, 11);
+  LOAD(WorldAddrOffsets,                 0x9CB4, 8);
+  LOAD(AreaAddrOffsets,                  0x9CBC, 0x24);
+  LOAD(EnemyAddrHOffsets,                0x9CE0, 4);
+  LOAD(EnemyDataAddrLow,                 0x9CE4, 34);
+  LOAD(EnemyDataAddrHigh,                0x9D06, 34);
+  LOAD(AreaDataHOffsets,                 0x9D28, 4);
+  LOAD(AreaDataAddrLow,                  0x9D2C, 34);
+  LOAD(AreaDataAddrHigh,                 0x9D4E, 34);
+  LOAD(Hidden1UpCoinAmts,                0xB2C2, 8);
+
+  LOAD(LoopCmdWorldNumber,               0xC06B, 11);
+  LOAD(LoopCmdPageNumber,                0xC076, 11);
+  LOAD(LoopCmdYPosition,                 0xC081, 11);
+  LOAD(FlameYPosData,                    0xC59D, 4);
+
+  LOAD(BowserIdentities,                 0xD736, 8);
+
+  LOAD(EnemyGraphicsTable,               0xE73E, 258);
+
+  LOAD(MusicHeaderData,                  0xF90D, 0xF9B8 - 0xF90D);
+  LOAD(MusicLengthLookupTbl,             0xFF66, 48);
+
+  LOAD(EndOfCastleMusicEnvData,          0xFF96, EndOfCastleMusicEnvData_IntendedLength+1);
+  LOAD(AreaMusicEnvData,                 0xFF9A, AreaMusicEnvData_IntendedLength+1);
+  LOAD(WaterEventMusEnvData,             0xFFA2, WaterEventMusicEnvData_IntendedLength+1);
+}
+
+static void load_smb2j_assetdata(struct SMB_assets *assets, u8 *temporary_buf_todo) {
+  memset(&assets->asset_data, 0, sizeof(assets->asset_data));
+
+  const usize EndOfCastleMusicEnvData_IntendedLength = 4;
+  const usize AreaMusicEnvData_IntendedLength = 8;
+  const usize WaterEventMusicEnvData_IntendedLength = 40;
+
+  LOAD(ThankYouMessage,                  0x6C3D, 20);
+  LOAD(MenuCursorTemplate,               0xC511, 7);
+  LOAD(TitleScreenGfxData,               0xC62B, 357);
+  LOAD(ThankYouMessageFinal,             0xC893, 24);
+  LOAD(HurrahMsg,                        0xC8D7, 20);
+
+  LOAD(VRAM_AddrTable,                   0x6060, 62);
+
+  LOAD(WarpZoneNumbers,                  0x670C, 11);
+
+  LOAD(MetatileGraphics_Low,             0x69E5, 4);
+  LOAD(MetatileGraphics_High,            0x69E9, 4);
+
+  LOAD(HalfwayPageNybbles,               0x6FFD, 18);
+  LOAD(StaircaseHeightData,              0x78EC, 9);
+  LOAD(StaircaseRowData,                 0x78F5, 9);
+
+  LOAD(LoopCmdWorldNumber,               0x8C47, 12);
+  LOAD(LoopCmdPageNumber,                0x8C53, 12);
+  LOAD(LoopCmdYPosition,                 0x8C5F, 12);
+  LOAD(MultiLoopCount,                   0x8C6B, 12);
+  LOAD(FlameYPosData,                    0x91AE, 4);
+
+  LOAD(BowserIdentities,                 0xA376, 9);
+
+  LOAD(EnemyGraphicsTable,               0xB3ED, 258);
+  LOAD(PlayerGraphicsTable,              0xBAF2, 208);
+
+  LOAD(WorldAddrOffsets,                 0xC357, 9);
+  LOAD(AreaAddrOffsets,                  0xC360, 0x28);
+  LOAD(AreaDataOfsLoopback,              0xC388, 12);
+  LOAD(EnemyAddrHOffsets,                0xC394, 4);
+  LOAD(EnemyDataAddrs,                   0xC398, 104);
+  LOAD(AreaDataHOffsets,                 0xC400, 4);
+  LOAD(AreaDataAddrs,                    0xC404, 106);
+  LOAD(MenuCursorTiles,                  0xC518, 3);
+  LOAD(DemoActionData,                   0xC530, 17);
+  LOAD(DemoTimingData,                   0xC541, 18);
+  LOAD(PlayerNameMario,                  0xC5EB, 5);
+  LOAD(PlayerNameLuigi,                  0xC5F0, 5);
+
+  LOAD(MusicHeaderData,                  0xD949, 0xD9EF - 0xD949);
+
+  LOAD(MusicLengthLookupTbl,             0xDF66, 48);
+
+  LOAD(EndOfCastleMusicEnvData,          0xDF96, EndOfCastleMusicEnvData_IntendedLength+1);
+  LOAD(AreaMusicEnvData,                 0xDF9A, AreaMusicEnvData_IntendedLength+1);
+  LOAD(WaterEventMusEnvData,             0xDFA2, WaterEventMusicEnvData_IntendedLength+1);
+
+  LOAD(FlashMRSpriteDataOfs,             0xC7A1, 7);
+  LOAD(MRSpriteDataOfs,                  0xC7A7, 8);
+  LOAD(MRetainerYPos,                    0xC7AE, 8);
+  LOAD(MRetainerXPos,                    0xC7B5, 8);
+  LOAD(EndPlayerName_Mario,              0xC84E, 5);
+  LOAD(EndPlayerName_Luigi,              0xC853, 5);
+  LOAD(ModTableData,                     0xCF86, 32);
+  LOAD(MusicHeaderData_smb2jalt,         0xCFFA, 59);
+  LOAD(VictoryMusEnvData,                0xD23C, 17);
+  LOAD(WaveformEntries,                  0xD24C, 18);
+  LOAD(AltSound_MusicLengthLookupTbl,    0xD28F, 16);
+  LOAD(AltHard_EnemyAddrHOffsets,        0xC372, 4);
+  LOAD(AltHard_EnemyDataAddrs,           0xC376, 42);
+  LOAD(AltHard_AreaDataHOffsets,         0xC3A0, 4);
+  LOAD(AltHard_AreaDataAddrs,            0xC3A4, 42);
+  LOAD(AtoDHalfwayPages,                 0xC3CE, 8);
+}
+
+#undef LOAD
+
 static bool load_smb1(struct SMB_state *state) {
   struct SMB_assets *assets = state->opts.assets;
 
   if (!assets_read(assets, assets->smb1_prg_offset, state->rammem + 0x8000, 0x8000)) { return false; }
 
   if (!assets_read(assets, assets->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
+
+  load_smb1_assetdata(assets, state->rammem);
 
   state->which_game = GAME_SMB1;
   update_pattern_tables(state);
@@ -136,6 +265,8 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
 }
 
 bool load_smb2j(struct SMB_state *state) {
+  struct SMB_assets *assets = state->opts.assets;
+
   state->which_game = GAME_SMB2J;
 
   state->vars.PhysicsInstructionOpcode = 0x0e;
@@ -145,6 +276,9 @@ bool load_smb2j(struct SMB_state *state) {
   smb2j_load_file(state, SMB2J_FILE_CHAR1);
   smb2j_load_file(state, SMB2J_FILE_MAIN);
   smb2j_load_file(state, SMB2J_FILE_SAVE);
+
+  load_smb2j_assetdata(assets, state->rammem);
+
   return true;
 }
 
