@@ -52,9 +52,6 @@ extern struct SMB_state *SMB_STATE;
 #endif
 
 static inline u8 asset_data_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
-#ifdef SMB2J_MODE
-  printf("FILE: %s %d\n", name, SMB_STATE->vars.FileListNumber);
-#endif
   if (index >= size) {
     warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
   }

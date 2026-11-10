@@ -185,54 +185,6 @@ static bool load_smb1(struct SMB_state *state) {
   return true;
 }
 
-static void compare_lookups_item(const u8 *a, const u8 *b, const char *name, u16 addr, usize size) {
-  if (memcmp(&a[addr], &b[addr], size) != 0) {
-    printf("NOT equal: %04X : %s\n", addr, name);
-  } else {
-    printf("Equal! %s\n", name);
-  }
-}
-
-static void compare_lookups(const u8 *a, const u8 *b, int from_file, int to_file) {
-  if (a[0x6000] == 0) {
-    // not initialized yet
-    return;
-  }
-  if (from_file == -1) {
-    return;
-  }
-
-#define exclude(filenum) if (from_file != filenum && to_file != filenum)
-#define X(name, addr, size) compare_lookups_item(a, b, #name, addr, size);
-#define X0123 X
-#define X012_(a,b,c) exclude(3) X(a,b,c)
-#define X01__(a,b,c) exclude(2) exclude(3) X(a,b,c)
-#define X01_3(a,b,c) exclude(2) X(a,b,c)
-  X0123(AreaAddrOffsets,                0xC360, 40)
-  X012_(AreaDataAddrs,                  0xC404, 106)
-  X012_(AreaDataHOffsets,               0xC400, 4)
-  X0123(AreaMusicEnvData,               0xDF9A, 9)
-  X01__(BowserIdentities,               0xA376, 9)
-  X01_3(EndOfCastleMusicEnvData,        0xDF96, 5)
-  X012_(EnemyAddrHOffsets,              0xC394, 4)
-  X012_(EnemyDataAddrs,                 0xC398, 104)
-  X0123(EnemyGraphicsTable,             0xB3ED, 258)
-  X01__(LoopCmdPageNumber,              0x8C53, 12)
-  X01__(LoopCmdWorldNumber,             0x8C47, 12)
-  X01__(LoopCmdYPosition,               0x8C5F, 12)
-  X0123(MetatileGraphics_High,          0x69E9, 4)
-  X0123(MetatileGraphics_Low,           0x69E5, 4)
-  X01__(MultiLoopCount,                 0x8C6B, 12)
-  X0123(MusicHeaderData,                0xD949, 166)
-  X0123(MusicLengthLookupTbl,           0xDF66, 48)
-  X0123(StaircaseHeightData,            0x78EC, 9)
-  X0123(StaircaseRowData,               0x78F5, 9)
-  X0123(VRAM_AddrTable,                 0x6060, 62)
-  X01_3(WarpZoneNumbers,                0x670C, 11)
-  X0123(WaterEventMusEnvData,           0xDFA2, 41)
-  X0123(WorldAddrOffsets,               0xC357, 9)
-#undef X
-}
 
 bool smb2j_load_file(struct SMB_state *state, const int file_id) {
   // offset, size, org, type
@@ -268,19 +220,11 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
     return true;
   }
 
-  static u8 rammem_before[0x10000];
-  memcpy(&rammem_before[0], &state->rammem[0], 0x10000);
-
-  static int last_filenum = -1;
-  int cur_filenum = SMB_STATE->vars.FileListNumber;
-
 #define FILE_ENTRY(id, name, patch_offset, size) \
   if (file_id == id) { \
     if (!assets_read(assets, assets->name, state->rammem + patch_offset, size)) { \
       return false; \
     } \
-    compare_lookups(&rammem_before[0], &state->rammem[0], last_filenum, cur_filenum); \
-    last_filenum = cur_filenum; \
     return true; \
   }
 
