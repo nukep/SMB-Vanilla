@@ -156,10 +156,6 @@ static void load_smb2j_assetdata(struct SMB_assets *assets, u8 *temporary_buf_to
   LOAD(AreaMusicEnvData,                 0xDF9A, AreaMusicEnvData_IntendedLength+1);
   LOAD(WaterEventMusEnvData,             0xDFA2, WaterEventMusicEnvData_IntendedLength+1);
 
-  LOAD(FlashMRSpriteDataOfs,             0xC7A1, 7);
-  LOAD(MRSpriteDataOfs,                  0xC7A7, 8);
-  LOAD(MRetainerYPos,                    0xC7AE, 8);
-  LOAD(MRetainerXPos,                    0xC7B5, 8);
   LOAD(EndPlayerName_Mario,              0xC84E, 5);
   LOAD(EndPlayerName_Luigi,              0xC853, 5);
   LOAD(ModTableData,                     0xCF86, 32);

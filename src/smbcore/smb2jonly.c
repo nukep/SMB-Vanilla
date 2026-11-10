@@ -1002,6 +1002,20 @@ void EndingDiskRoutines(void) {
 // SM2DATA3:c7bd
 // Signature: [] -> []
 void MushroomRetainersForW8(void) {
+  static const u8 sprite_indices[8] = {
+    0x20, 0x14, 0x1a, 0x20, 0x26, 0x2c, 0x32, 0x38
+  };
+  static const u8 flash_sprite_indices[7] = {
+    0x14, 0x2c, 0x38, 0x1a, 0x26, 0x32, 0x20
+  };
+
+  static const u8 x_lookup[8] = {
+    0xb8, 0x38, 0x48, 0x60, 0x80, 0xa0, 0xb8, 0xc8
+  };
+  static const u8 y_lookup[8] = {
+    0xe0, 0xb8, 0x90, 0x70, 0x68, 0x70, 0x90, 0xb8
+  };
+
   if (MushroomRetDelay != 0) {
     MushroomRetDelay -= 1;
     return;
@@ -1021,31 +1035,29 @@ void MushroomRetainersForW8(void) {
     Square2SoundQueue = SOUND_SQ2_COIN;
   }
 
-  const u8 bVar1 = MRetainerOffset;
-
-  // DrawMRetainers
-
   EndControlCntr += 1;
   const u8 bStack0000 = WorldNumber;
 
-  do {
-    // DrawMRetLoop
+  expect(MRetainerOffset < 8);
+  expect(CurrentFlashMRet < 11);
 
-    if (CurrentFlashMRet < 4 || get_FlashMRSpriteDataOfs(CurrentFlashMRet - 4) != get_MRSpriteDataOfs(MRetainerOffset)) {
-      Actors[0].sprite_index = SPROFF_TO_SPRIDX(get_MRSpriteDataOfs(MRetainerOffset));
-      Actors[0].id = A_RETAINER;
-
-      set_16_lo(&Actors[0].y, get_MRetainerYPos(MRetainerOffset));
-
-      Enemy_Rel_XPos = get_MRetainerXPos(MRetainerOffset);
-
-      WorldNumber = 0;
-
-      EnemyGfxHandler(&Actors[0]);
+  for (usize i = MRetainerOffset; i > 0; i--) {
+    if (CurrentFlashMRet >= 4 && flash_sprite_indices[CurrentFlashMRet - 4] == sprite_indices[i]) {
+      continue;
     }
-  } while (MRetainerOffset -= 1, MRetainerOffset != 0);
 
-  MRetainerOffset = bVar1;
+    Actors[0].sprite_index = sprite_indices[i];
+    Actors[0].id = A_RETAINER;
+
+    set_16_lo(&Actors[0].y, y_lookup[i]);
+
+    Enemy_Rel_XPos = x_lookup[i];
+
+    WorldNumber = 0;
+
+    EnemyGfxHandler(&Actors[0]);
+  }
+
   WorldNumber = bStack0000;
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;

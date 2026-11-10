@@ -73,10 +73,6 @@ struct SMB_asset_data {
   struct SMB_asset_data_boundedarray array_PlayerNameMario;
   struct SMB_asset_data_boundedarray array_PlayerNameLuigi;
 
-  struct SMB_asset_data_boundedarray array_FlashMRSpriteDataOfs;
-  struct SMB_asset_data_boundedarray array_MRSpriteDataOfs;
-  struct SMB_asset_data_boundedarray array_MRetainerYPos;
-  struct SMB_asset_data_boundedarray array_MRetainerXPos;
   struct SMB_asset_data_boundedarray array_EndPlayerName_Mario;
   struct SMB_asset_data_boundedarray array_EndPlayerName_Luigi;
   struct SMB_asset_data_boundedarray array_ModTableData;

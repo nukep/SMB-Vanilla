@@ -25,12 +25,6 @@ static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
 #endif
 }
 
-static inline int SPROFF_TO_SPRIDX(u8 offset) {
-  expect(offset % 4 == 0);
-
-  return offset/4;
-}
-
 enum SMB_sprite_flags {
   SPRITE_FLAGS_NONE = 0,
   SPRITE_FLAGS_DRAWBEHIND = 1,

@@ -74,10 +74,6 @@
 #define get_PlayerNameMario(i)                ASSETDATA(PlayerNameMario, i)
 #define get_PlayerNameLuigi(i)                ASSETDATA(PlayerNameLuigi, i)
 
-#define get_FlashMRSpriteDataOfs(i)           ASSETDATA(FlashMRSpriteDataOfs, i)
-#define get_MRSpriteDataOfs(i)                ASSETDATA(MRSpriteDataOfs, i)
-#define get_MRetainerYPos(i)                  ASSETDATA(MRetainerYPos, i)
-#define get_MRetainerXPos(i)                  ASSETDATA(MRetainerXPos, i)
 #define get_EndPlayerName_Mario(i)            ASSETDATA(EndPlayerName_Mario, i)
 #define get_EndPlayerName_Luigi(i)            ASSETDATA(EndPlayerName_Luigi, i)
 #define get_ModTableData(i)                   ASSETDATA(ModTableData, i)
