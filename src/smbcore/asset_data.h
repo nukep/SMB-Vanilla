@@ -39,7 +39,6 @@ struct SMB_asset_data {
   struct SMB_asset_data_boundedarray array_LoopCmdWorldNumber;
   struct SMB_asset_data_boundedarray array_LoopCmdPageNumber;
   struct SMB_asset_data_boundedarray array_LoopCmdYPosition;
-  struct SMB_asset_data_boundedarray array_FlameYPosData;
 
   struct SMB_asset_data_boundedarray array_BowserIdentities;
 

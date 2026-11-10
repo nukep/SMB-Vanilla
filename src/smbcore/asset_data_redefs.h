@@ -21,7 +21,6 @@
 #define get_LoopCmdWorldNumber(i)             ASSETDATA(LoopCmdWorldNumber, i)
 #define get_LoopCmdPageNumber(i)              ASSETDATA(LoopCmdPageNumber, i)
 #define get_LoopCmdYPosition(i)               ASSETDATA(LoopCmdYPosition, i)
-#define get_FlameYPosData(i)                  ASSETDATA(FlameYPosData, i)
 
 #define get_BowserIdentities(i)               ASSETDATA(BowserIdentities, i)
 

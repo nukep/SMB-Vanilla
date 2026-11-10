@@ -88,7 +88,6 @@ static void load_smb1_assetdata(struct SMB_assets *assets, u8 *temporary_buf_tod
   LOAD(LoopCmdWorldNumber,               0xC06B, 11);
   LOAD(LoopCmdPageNumber,                0xC076, 11);
   LOAD(LoopCmdYPosition,                 0xC081, 11);
-  LOAD(FlameYPosData,                    0xC59D, 4);
 
   LOAD(BowserIdentities,                 0xD736, 8);
 
@@ -130,7 +129,6 @@ static void load_smb2j_assetdata(struct SMB_assets *assets, u8 *temporary_buf_to
   LOAD(LoopCmdPageNumber,                0x8C53, 12);
   LOAD(LoopCmdYPosition,                 0x8C5F, 12);
   LOAD(MultiLoopCount,                   0x8C6B, 12);
-  LOAD(FlameYPosData,                    0x91AE, 4);
 
   LOAD(BowserIdentities,                 0xA376, 9);
 

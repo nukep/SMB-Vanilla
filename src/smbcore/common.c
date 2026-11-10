@@ -6199,6 +6199,12 @@ void InitBowser(struct SMB_actor *actor) {
   BowserMovementSpeed = 2;
 }
 
+static inline u8 flame_y_pos(u8 index) {
+  static const u8 flame_y_pos_data[4] = {
+    0x90, 0x80, 0x70, 0x90
+  };
+  return flame_y_pos_data[index & 3];
+}
 
 // SMB:c5a3
 // SM2MAIN:91b4
@@ -6222,7 +6228,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
 
     const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
     actor->bowser_flame_rng = rng;
-    PutAtRightExtent(get_FlameYPosData(rng), actor);
+    PutAtRightExtent(flame_y_pos(rng), actor);
     expect(actor_is(actor, A_BOWSER_FLAME));
     actor_activate(actor, A_BOWSER_FLAME);
     return;
@@ -6233,7 +6239,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
   sub_low_wraparound(&actor->x, 0xe);
 
   actor->y = 0x0100 + ((bowser_front->y + 8) & 0xff);
-  actor->y_speed_frac = (actor->y & 0xff) <= get_FlameYPosData(rng) ? 1 : -1;
+  actor->y_speed_frac = (actor->y & 0xff) <= flame_y_pos(rng) ? 1 : -1;
 
   actor->bowser_flame_rng = rng;
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
@@ -8047,7 +8053,7 @@ void ProcBowserFlame(struct SMB_actor *actor) {
     actor->x = x >> 8;
     actor->x_frac = x & 0xff;
 
-    if ((actor->y & 0xff) != get_FlameYPosData(actor->bowser_flame_rng)) {
+    if ((actor->y & 0xff) != flame_y_pos(actor->bowser_flame_rng)) {
       add_low_wraparound(&actor->y,
                          actor->y_speed_frac);
     }
