@@ -133,7 +133,6 @@ static void load_smb2j_assetdata(struct SMB_assets *assets, u8 *temporary_buf_to
   LOAD(BowserIdentities,                 0xA376, 9);
 
   LOAD(EnemyGraphicsTable,               0xB3ED, 258);
-  LOAD(PlayerGraphicsTable,              0xBAF2, 208);
 
   LOAD(WorldAddrOffsets,                 0xC357, 9);
   LOAD(AreaAddrOffsets,                  0xC360, 0x28);

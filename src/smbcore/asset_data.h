@@ -65,8 +65,6 @@ struct SMB_asset_data {
 
   struct SMB_asset_data_boundedarray array_MultiLoopCount;
 
-  struct SMB_asset_data_boundedarray array_PlayerGraphicsTable;
-
   struct SMB_asset_data_boundedarray array_EnemyDataAddrs;
   struct SMB_asset_data_boundedarray array_AreaDataAddrs;
   struct SMB_asset_data_boundedarray array_MenuCursorTiles;

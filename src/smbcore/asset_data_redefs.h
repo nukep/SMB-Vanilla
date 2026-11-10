@@ -66,8 +66,6 @@
 
 #define get_MultiLoopCount(i)                 ASSETDATA(MultiLoopCount, i)
 
-#define get_PlayerGraphicsTable(i)            ASSETDATA(PlayerGraphicsTable, i)
-
 #define get_EnemyDataAddrs(i)                 ASSETDATA(EnemyDataAddrs, i)
 #define get_AreaDataAddrs(i)                  ASSETDATA(AreaDataAddrs, i)
 #define get_MenuCursorTiles(i)                ASSETDATA(MenuCursorTiles, i)
