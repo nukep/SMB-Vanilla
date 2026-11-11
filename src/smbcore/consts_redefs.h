@@ -13,6 +13,7 @@
 #define get_StaircaseHeightData(i)            ASSETDATA(StaircaseHeightData, i)
 #define get_StaircaseRowData(i)               ASSETDATA(StaircaseRowData, i)
 #define get_AreaDataOfsLoopback(i)            ASSETDATA(AreaDataOfsLoopback, i)
+
 #define get_WorldAddrOffsets(i)               ASSETDATA(WorldAddrOffsets, i)
 #define get_AreaAddrOffsets(i)                ASSETDATA(AreaAddrOffsets, i)
 #define get_EnemyAddrHOffsets(i)              ASSETDATA(EnemyAddrHOffsets, i)
@@ -84,6 +85,7 @@
 #define get_AltHard_AreaDataHOffsets(i)       ASSETDATA(AltHard_AreaDataHOffsets, i)
 #define get_AltHard_AreaDataAddrs(i)          ASSETDATA(AltHard_AreaDataAddrs, i)
 #define get_AtoDHalfwayPages(i)               ASSETDATA(AtoDHalfwayPages, i)
+
 #endif
 
 #endif

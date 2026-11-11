@@ -14,6 +14,13 @@ struct SMB_consts_boundedarray_mutable {
 };
 
 struct SMB_consts {
+  // Temporary, used for rom_ptr() lookups
+  const u8 *rom;
+
+  // Temporary, used for rom_ptr() lookups
+  usize offset1, offset2, offset3, offset4;
+  usize org1, org2, org3, org4;
+
   struct SMB_consts_boundedarray array_VRAM_AddrTable_Low;
   struct SMB_consts_boundedarray array_VRAM_AddrTable_High;
   struct SMB_consts_boundedarray array_DemoActionData;
@@ -26,14 +33,18 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_StaircaseHeightData;
   struct SMB_consts_boundedarray array_StaircaseRowData;
   struct SMB_consts_boundedarray array_AreaDataOfsLoopback;
+
   struct SMB_consts_boundedarray array_WorldAddrOffsets;
   struct SMB_consts_boundedarray array_AreaAddrOffsets;
   struct SMB_consts_boundedarray array_EnemyAddrHOffsets;
   struct SMB_consts_boundedarray array_EnemyDataAddrLow;
   struct SMB_consts_boundedarray array_EnemyDataAddrHigh;
+  struct SMB_consts_boundedarray array_EnemyDataAddrs;    // smb2j
   struct SMB_consts_boundedarray array_AreaDataHOffsets;
   struct SMB_consts_boundedarray array_AreaDataAddrLow;
   struct SMB_consts_boundedarray array_AreaDataAddrHigh;
+  struct SMB_consts_boundedarray array_AreaDataAddrs;     // smb2j
+
   struct SMB_consts_boundedarray array_Hidden1UpCoinAmts;
 
   struct SMB_consts_boundedarray array_LoopCmdWorldNumber;
@@ -65,8 +76,6 @@ struct SMB_consts {
 
   struct SMB_consts_boundedarray array_MultiLoopCount;
 
-  struct SMB_consts_boundedarray array_EnemyDataAddrs;
-  struct SMB_consts_boundedarray array_AreaDataAddrs;
   struct SMB_consts_boundedarray array_MenuCursorTiles;
   struct SMB_consts_boundedarray array_PlayerNameMario;
   struct SMB_consts_boundedarray array_PlayerNameLuigi;

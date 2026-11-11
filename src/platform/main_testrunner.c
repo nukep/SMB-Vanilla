@@ -329,7 +329,7 @@ int main(int argc, char *argv[]) {
 
   struct SMB_state_options *opts = SMB_state_get_opts(smb_state);
 
-  opts->romdata = romdata;
+  opts->consts = SMB_romdata_get_consts(romdata);
   opts->which_game = SMB_romdata_which_game(romdata);
   opts->userdata = &userdata;
   opts->joy1 = joy1;

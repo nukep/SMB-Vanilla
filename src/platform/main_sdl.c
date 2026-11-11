@@ -653,7 +653,7 @@ int main(int argc, char *argv[]) {
 
   struct SMB_state_options *opts = SMB_state_get_opts(smb_state);
 
-  opts->romdata = fe.romdata;
+  opts->consts = SMB_romdata_get_consts(fe.romdata);
   opts->which_game = SMB_romdata_which_game(fe.romdata);
 
   opts->userdata = &fe;
@@ -670,6 +670,15 @@ int main(int argc, char *argv[]) {
 
   opts->joy1 = joy1;
   opts->joy2 = joy2;
+
+  u8 *patterns;
+
+  patterns = malloc(SMB_romdata_patterns_size(fe.romdata));
+
+  usize num_tiles = SMB_romdata_patterns_load(fe.romdata, patterns);
+
+  update_pattern_tables(&fe, patterns);
+
 
   SMB_start_on_level(smb_state, cfg.world, cfg.level);
   fe.smb_state = smb_state;

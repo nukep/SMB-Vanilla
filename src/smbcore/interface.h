@@ -17,6 +17,9 @@ struct SMB_romdata {
   void *stream_userdata;
   int which_game;
 
+  // Lazy-loaded
+  u8 *loaded_rom_buffer;
+
   struct SMB_consts consts;
 
   usize smb1_prg_offset;
@@ -31,7 +34,6 @@ struct SMB_romdata {
 };
 
 struct SMB_state {
-  u8 rammem[0x10000];
   u8 chrrom[0x2000];
   u8 ppuram[0x4000];
   struct SMB_vars vars;
@@ -68,24 +70,20 @@ static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize si
   arr[index] = value;
 }
 
-#define RAM(offset) (SMB_STATE->rammem[offset])
-#define RAM_bool(offset) (((bool*)SMB_STATE->rammem)[offset])
-#define RAM_i8(offset) (((i8*)SMB_STATE->rammem)[offset])
-
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
 
 #define ASSETDATA(name, i) consts_bounded_lookup( \
   #name, \
-  SMB_STATE->opts.romdata->consts.array_##name.data, \
-  SMB_STATE->opts.romdata->consts.array_##name.size, \
+  SMB_STATE->opts.consts->array_##name.data, \
+  SMB_STATE->opts.consts->array_##name.size, \
   i \
 )
 
 #define ASSETDATA_SET(name, i, v) consts_bounded_lookup_set( \
   #name, \
-  SMB_STATE->opts.romdata->consts.array_##name.data, \
-  SMB_STATE->opts.romdata->consts.array_##name.size, \
+  SMB_STATE->opts.consts->array_##name.data, \
+  SMB_STATE->opts.consts->array_##name.size, \
   i, \
   v \
 )
@@ -118,11 +116,7 @@ static inline const u8 * rom_ptr(const u16 addr) {
     return 0;
   }
 
-  if (unlikely(addr < 0x6000)) {
-    warning("Attempt to resolve a pointer to non-ROM. Address: $%04X\n", addr);
-  }
-
-  return &RAM(addr);
+  return SMB_state_rom_ptr(SMB_STATE, addr);
 }
 
 static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {

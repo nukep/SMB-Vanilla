@@ -69,11 +69,14 @@ SMB_BOOLFUNC bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const 
 SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, struct SMB_istream_buffer_obj *obj);
 SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata);
 int SMB_romdata_which_game(struct SMB_romdata *romdata);
+struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata);
+usize SMB_romdata_patterns_size(struct SMB_romdata *romdata);
+usize SMB_romdata_patterns_load(struct SMB_romdata *romdata, u8 *dest);
 SMB_BOOLFUNC bool SMB_romdata_fini(struct SMB_romdata *romdata);
 
 struct SMB_state_options {
-  // This is a reference. The caller must initialize and finalize this object.
-  struct SMB_romdata *romdata;
+  // This is a reference. The caller manages this object.
+  struct SMB_consts *consts;
 
   int which_game;
 
@@ -108,6 +111,8 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 SMB_BOOLFUNC bool SMB_tick(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
 struct SMB_vars *SMB_get_vars(struct SMB_state *state);
+
+const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr);
 
 struct SMB_vars;
 
