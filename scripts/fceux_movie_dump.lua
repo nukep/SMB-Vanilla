@@ -1,8 +1,7 @@
--- record the controller inputs at the start of each nmi call
--- this is the way to provide movies to our port
--- we can't simply use fc2 movie files, because they don't describe lag frames.
--- our vanilla port doesn't have lag frames (this is usually a feature, but it's a real problem when importing fc2 files)
--- as a bonus, this also records the RAM before each nmi so we can do fun things like regression tests
+-- Record the controller inputs and RAM at the start of each NMI call.
+-- Writes to movie-buttons.txt and movie-ram.txt.
+-- Useful for testing!
+-- The recording produced by this script excludes lag frames. Movies for emulators include lag frames, which is why we can't just read these movies directly in the port.
 
 -- Instructions:
 -- 1. Load a movie into FCEUX with the game loaded. The game should be paused on the first frame.
