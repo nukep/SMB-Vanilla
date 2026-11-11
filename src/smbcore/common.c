@@ -12165,9 +12165,8 @@ static inline u8 process_player_action(void) {
     }
   }
 
-  if (play_frames != 0) {
-    expect(Player.anim_ctrl < play_frames);
-  }
+  // Note: Player.anim_ctrl might be >= play_frames > 0
+  // Example: https://tasvideos.org/6280M at Fantasy World 9-4, when the player grabs the flag pole underwater
 
   u8 res = Player.anim_ctrl + idx;
 
