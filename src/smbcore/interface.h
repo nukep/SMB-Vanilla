@@ -3,7 +3,7 @@
 
 #include "api.h"
 #include "base.h"
-#include "asset_data.h"
+#include "consts.h"
 #include "vars.h"
 
 struct ppu_state {
@@ -12,12 +12,12 @@ struct ppu_state {
   bool screen_on;
 };
 
-struct SMB_assets {
+struct SMB_romdata {
   const struct SMB_istream_class *stream;
   void *stream_userdata;
   int which_game;
 
-  struct SMB_asset_data asset_data;
+  struct SMB_consts consts;
 
   usize smb1_prg_offset;
   usize smb1_chr_offset;
@@ -35,7 +35,7 @@ struct SMB_state {
   u8 chrrom[0x2000];
   u8 ppuram[0x4000];
   struct SMB_vars vars;
-  int which_game;
+  bool started;
   bool reset_occurred;
   u8 start_on_world;
   u8 start_on_level;
@@ -51,7 +51,7 @@ extern thread_local struct SMB_state *SMB_STATE;
 extern struct SMB_state *SMB_STATE;
 #endif
 
-static inline u8 asset_data_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
+static inline u8 consts_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
   if (index >= size) {
     warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
   }
@@ -59,7 +59,7 @@ static inline u8 asset_data_bounded_lookup(const char *name, const u8 *arr, usiz
   return arr[index];
 }
 
-static inline void asset_data_bounded_lookup_set(const char *name, u8 *arr, usize size, usize index, u8 value) {
+static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize size, usize index, u8 value) {
   if (index >= size) {
     warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
     return;
@@ -75,17 +75,17 @@ static inline void asset_data_bounded_lookup_set(const char *name, u8 *arr, usiz
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
 
-#define ASSETDATA(name, i) asset_data_bounded_lookup( \
+#define ASSETDATA(name, i) consts_bounded_lookup( \
   #name, \
-  SMB_STATE->opts.assets->asset_data.array_##name.data, \
-  SMB_STATE->opts.assets->asset_data.array_##name.size, \
+  SMB_STATE->opts.romdata->consts.array_##name.data, \
+  SMB_STATE->opts.romdata->consts.array_##name.size, \
   i \
 )
 
-#define ASSETDATA_SET(name, i, v) asset_data_bounded_lookup_set( \
+#define ASSETDATA_SET(name, i, v) consts_bounded_lookup_set( \
   #name, \
-  SMB_STATE->opts.assets->asset_data.array_##name.data, \
-  SMB_STATE->opts.assets->asset_data.array_##name.size, \
+  SMB_STATE->opts.romdata->consts.array_##name.data, \
+  SMB_STATE->opts.romdata->consts.array_##name.size, \
   i, \
   v \
 )
@@ -125,11 +125,11 @@ static inline const u8 * rom_ptr(const u16 addr) {
   return &RAM(addr);
 }
 
-static inline bool assets_read(struct SMB_assets *assets, usize offset, u8 *buf, usize size) {
-  return assets->stream->read(assets->stream_userdata, offset, buf, size);
+static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
+  return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
 }
-static inline bool assets_get_size(struct SMB_assets *assets, usize *out) {
-  return assets->stream->size(assets->stream_userdata, out);
+static inline bool assets_get_size(struct SMB_romdata *romdata, usize *out) {
+  return romdata->stream->size(romdata->stream_userdata, out);
 }
 
 static inline u8 smb2j_load_games_beaten() {

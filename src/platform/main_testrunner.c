@@ -10,7 +10,7 @@
 #define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
 
 struct testrunner_userdata {
-  struct SMB_assets *assets;
+  struct SMB_romdata *romdata;
   struct SMB_state *smb_state;
   struct SMB_buttons joy1_buttons;
 
@@ -264,7 +264,9 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 up
     userdata->joy1_buttons.select = movie_buttons.select;
     userdata->joy1_buttons.start = movie_buttons.start;
 
-    SMB_tick(userdata->smb_state);
+    if (!SMB_tick(userdata->smb_state)) {
+      error("SMB_tick() failed");
+    }
     framecounter += 1;
   }
 
@@ -305,34 +307,34 @@ int main(int argc, char *argv[]) {
     printf("Up to frame: %d\n", upto_frame);
   }
 
-  struct SMB_state *smb_state = malloc(SMB_state_size());
+  struct SMB_state *smb_state = 0;
   struct testrunner_userdata userdata = {0};
 
-  if (!smb_state) {
+  struct SMB_romdata *romdata = malloc(SMB_romdata_size());
+
+  if (!SMB_romdata_init_from_file(romdata, rom_filename)) {
+    log_error("Could not open ROM");
     return 1;
   }
 
-  struct SMB_assets *assets = malloc(SMB_assets_size());
+  smb_state = SMB_state_create();
 
-  if (!SMB_assets_init_from_rom_file(assets, rom_filename)) {
-    log_error("Could not open ROM");
+  if (!smb_state) {
+    log_error("Could not initialize game");
     return 1;
   }
 
   userdata.smb_state = smb_state;
   userdata.mode_failframe = mode_failframe;
 
-  struct SMB_state_options opts = {0};
-  opts.assets = assets;
-  opts.userdata = &userdata;
-  opts.joy1 = joy1;
-  opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
-  opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
+  struct SMB_state_options *opts = SMB_state_get_opts(smb_state);
 
-  if (!SMB_state_init(smb_state, &opts)) {
-    log_error("Could not initialize game");
-    return 1;
-  }
+  opts->romdata = romdata;
+  opts->which_game = SMB_romdata_which_game(romdata);
+  opts->userdata = &userdata;
+  opts->joy1 = joy1;
+  opts->smb2j_load_games_beaten = smb2j_load_games_beaten;
+  opts->smb2j_save_games_beaten = smb2j_save_games_beaten;
 
   struct Movie movie;
   char buttons_filename[1024];

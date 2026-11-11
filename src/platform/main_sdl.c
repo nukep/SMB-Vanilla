@@ -61,7 +61,7 @@ struct sdl_key_scancodes {
 };
 
 struct frontend_userdata {
-  struct SMB_assets *assets;
+  struct SMB_romdata *romdata;
   struct SMB_state *smb_state;
   struct SMB_audio *audio;
   struct Movie *movie;
@@ -276,7 +276,10 @@ int sdl_tick(void *userdata) {
   advance_movie(fe);
 
   if (fe->smb_gl) {
-    SMB_tick(smb_state);
+    if (!SMB_tick(smb_state)) {
+      log_error("SMB_tick() failed");
+      return 1;
+    }
 
     if (!SMBgl_render_frame(fe->smb_gl)) {
       log_error("Error rendering GL frame");
@@ -295,7 +298,10 @@ int sdl_tick(void *userdata) {
     // draw_tile is invoked for each tile during SMB_tick, and will update the pixel buffer
     SMBraster_set_buffer(fe->smb_raster, surf->pixels, fe->pixels_stride);
     SMBraster_clear(fe->smb_raster);
-    SMB_tick(smb_state);
+    if (!SMB_tick(smb_state)) {
+      log_error("SMB_tick() failed");
+      return 1;
+    }
 
     SDL_UnlockSurface(surf);
 
@@ -415,15 +421,10 @@ static char* prompt_for_rom_filename(SDL_Window *window) {
 int main(int argc, char *argv[]) {
   /******** Declare/allocate some memory ********/
 
-  struct SMB_state *smb_state = malloc(SMB_state_size());
+  struct SMB_state *smb_state = 0;
   struct frontend_userdata fe = {0};
   struct config cfg = {0};
   SDL_GLContext glcontext = 0;
-  struct SMB_state_options opts = {0};
-
-  if (!smb_state) {
-    goto exit;
-  }
 
   if (!config_init(&cfg)) {
     goto exit;
@@ -602,40 +603,40 @@ int main(int argc, char *argv[]) {
 
   /******** Find and open ROM ********/
 
-  fe.assets = 0;
+  fe.romdata = 0;
 
   if (cfg.general.rom_filename) {
-    fe.assets = malloc(SMB_assets_size());
-    if (!SMB_assets_init_from_rom_file(fe.assets, cfg.general.rom_filename)) {
+    fe.romdata = malloc(SMB_romdata_size());
+    if (!SMB_romdata_init_from_file(fe.romdata, cfg.general.rom_filename)) {
       // TODO
       const char *reason = "";
       log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
-      free(fe.assets);
-      fe.assets = 0;
+      free(fe.romdata);
+      fe.romdata = 0;
     }
   }
 
-  if (!fe.assets) {
+  if (!fe.romdata) {
     // Prompt the user
     char *rom_filename = prompt_for_rom_filename(fe.window);
 
     if (rom_filename) {
       log_info("User chose ROM file: %s", rom_filename);
 
-      fe.assets = malloc(SMB_assets_size());
-      if (!SMB_assets_init_from_rom_file(fe.assets, rom_filename)) {
+      fe.romdata = malloc(SMB_romdata_size());
+      if (!SMB_romdata_init_from_file(fe.romdata, rom_filename)) {
         // TODO
         const char *reason = "";
         log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
-        free(fe.assets);
-        fe.assets = 0;
+        free(fe.romdata);
+        fe.romdata = 0;
       }
 
       free(rom_filename);
     }
   }
 
-  if (!fe.assets) {
+  if (!fe.romdata) {
     log_error("Please provide a SMB1 or SMB2J (Lost Levels) rom!");
     goto exit;
   }
@@ -643,27 +644,33 @@ int main(int argc, char *argv[]) {
 
   /******** Load ROM, initialize SMB state ********/
 
-  opts.assets = fe.assets;
+  smb_state = SMB_state_create();
 
-  opts.userdata = &fe;
-
-  opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
-  opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
-
-  opts.apu_write_register = apu_write_register;
-  opts.apu_end_frame = apu_end_frame;
-
-  opts.update_pattern_tables = update_pattern_tables;
-  opts.update_palette = update_palette;
-  opts.draw_tile = draw_tile;
-
-  opts.joy1 = joy1;
-  opts.joy2 = joy2;
-
-  if (!SMB_state_init(smb_state, &opts)) {
+  if (!smb_state) {
     log_error("Could not initialize game");
     goto exit;
   }
+
+  struct SMB_state_options *opts = SMB_state_get_opts(smb_state);
+
+  opts->romdata = fe.romdata;
+  opts->which_game = SMB_romdata_which_game(fe.romdata);
+
+  opts->userdata = &fe;
+
+  opts->smb2j_load_games_beaten = smb2j_load_games_beaten;
+  opts->smb2j_save_games_beaten = smb2j_save_games_beaten;
+
+  opts->apu_write_register = apu_write_register;
+  opts->apu_end_frame = apu_end_frame;
+
+  opts->update_pattern_tables = update_pattern_tables;
+  opts->update_palette = update_palette;
+  opts->draw_tile = draw_tile;
+
+  opts->joy1 = joy1;
+  opts->joy2 = joy2;
+
   SMB_start_on_level(smb_state, cfg.world, cfg.level);
   fe.smb_state = smb_state;
 
@@ -697,7 +704,10 @@ int main(int argc, char *argv[]) {
     if (fe.movie) {
       for (int i = 0; i < skipto; i++) {
         if (advance_movie(&fe)) {
-          SMB_tick(smb_state);
+          if (!SMB_tick(smb_state)) {
+            log_error("SMB_tick() failed");
+            break;
+          }
         } else {
           // movie is not valid
           break;
@@ -732,7 +742,7 @@ int main(int argc, char *argv[]) {
 exit:
 
   if (smb_state) {
-    free(smb_state);
+    SMB_state_destroy(smb_state);
   }
 
   if (fe.smb_gl) {
@@ -743,11 +753,11 @@ exit:
     SMBraster_fini(fe.smb_raster);
     free(fe.smb_raster);
   }
-  if (fe.assets) {
-    if (!SMB_assets_fini(fe.assets)) {
-      log_error("Could not finalize assets");
+  if (fe.romdata) {
+    if (!SMB_romdata_fini(fe.romdata)) {
+      log_error("Could not finalize romdata");
     }
-    free(fe.assets);
+    free(fe.romdata);
   }
   if (fe.movie) {
     movie_fini(fe.movie);

@@ -18,7 +18,7 @@ extern "C" {
 #include "smb2j.h"
 #endif
 
-#include "asset_data_redefs.h"
+#include "consts_redefs.h"
 #include "vars_redefs.h"
 #include "consts.h"
 #include "types.h"
