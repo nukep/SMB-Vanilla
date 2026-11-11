@@ -1232,7 +1232,12 @@ void CastleObject(const u8 objoff) {
     } else if (j == 2) {
       struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
-      expect(actor);
+      // If there are too many actors, this is the powerup slot
+      // Example: https://tasvideos.org/6280M at the end of World 2-1
+
+      if (!actor) {
+        actor = &Actors[5];
+      }
 
       actor->x = AreaDrawCursorRight_X;
       actor->y = 0x0190;
@@ -1606,13 +1611,14 @@ void Jumpspring(const u8 param_1) {
 
   struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
   
-#ifdef SMB2J_MODE
   if (!jumpspring) {
+#ifdef SMB2J_MODE
     return;
-  }
 #endif
 
-  expect(jumpspring);
+    // If there are too many actors, this is the powerup slot
+    jumpspring = &Actors[5];
+  }
 
   jumpspring->x = AreaDrawCursorRight_X;
   jumpspring->y = 0x0100 + (bVar1 + MT_Y_TOP_MARGIN) * 16;

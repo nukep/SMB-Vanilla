@@ -263,6 +263,9 @@ static inline bool is_opermodetask_valid(void) {
 }
 
 static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
+  // Inlined: FindEmptyEnemySlot
+  // The original sets the carry flag to 0 if it's found, 1 if not found
+
   for (int i = 0; i < 5; i++) {
     if (!actor_is_active(&Actors[i])) {
       return &Actors[i];
