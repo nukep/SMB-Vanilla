@@ -176,12 +176,19 @@ static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
   LOAD1(EnemyDataAddrs,                   0xC398, 104);
   LOAD1(AreaDataHOffsets,                 0xC400, 4);
   LOAD1(AreaDataAddrs,                    0xC404, 106);
+
   LOAD4(WorldAddrOffsets_wAtoD,           0xC357, 9);
   LOAD4(AreaAddrOffsets_wAtoD,            0xC360, 0x28);
+    LOAD4(AltHard_EnemyAddrHOffsets,        0xC372, 4);
+    LOAD4(AltHard_EnemyDataAddrs,           0xC376, 42);
   LOAD4(EnemyAddrHOffsets_wAtoD,          0xC394, 4);
   LOAD4(EnemyDataAddrs_wAtoD,             0xC398, 104);
+    LOAD4(AltHard_AreaDataHOffsets,         0xC3A0, 4);
+    LOAD4(AltHard_AreaDataAddrs,            0xC3A4, 42);
   LOAD4(AreaDataHOffsets_wAtoD,           0xC400, 4);
   LOAD4(AreaDataAddrs_wAtoD,              0xC404, 106);
+
+  LOAD4(AtoDHalfwayPages,                 0xC3CE, 8);
 
   LOAD1(AreaDataOfsLoopback,              0xC388, 12);
   LOAD1(MenuCursorTiles,                  0xC518, 3);
@@ -205,11 +212,6 @@ static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
   LOAD3(VictoryMusEnvData,                0xD23C, 17);
   LOAD3(WaveformEntries,                  0xD24C, 18);
   LOAD3(AltSound_MusicLengthLookupTbl,    0xD28F, 16);
-  LOAD4(AltHard_EnemyAddrHOffsets,        0xC372, 4);
-  LOAD4(AltHard_EnemyDataAddrs,           0xC376, 42);
-  LOAD4(AltHard_AreaDataHOffsets,         0xC3A0, 4);
-  LOAD4(AltHard_AreaDataAddrs,            0xC3A4, 42);
-  LOAD4(AtoDHalfwayPages,                 0xC3CE, 8);
 }
 
 #undef LOADx
@@ -305,6 +307,99 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr) {
 
   return NULL;
 }
+
+bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u8 area_pointer) {
+  printf("  load area ptr: %02X\n", area_pointer);
+  SMB_STATE = state;
+
+  bool smb1 = state->opts.which_game == GAME_SMB1;
+  bool smb2j = state->opts.which_game == GAME_SMB2J;
+  bool smb2j_hardworlds = smb2j && state->vars.FileListNumber == 3;
+
+  if (!smb1 && !smb2j) {
+    return false;
+  }
+
+  const u8 area_type = (area_pointer & 0x60) >> 5;
+  const u8 loffset = area_pointer & 0x1f;
+
+  u8 lo, hi;
+
+  if (smb1) {
+    const u8 off = ASSETDATA(EnemyAddrHOffsets, area_type) + loffset;
+    lo = ASSETDATA(EnemyDataAddrLow, off);
+    hi = ASSETDATA(EnemyDataAddrHigh, off);
+  } else {
+    if (!smb2j_hardworlds) {
+      const u8 off = (ASSETDATA(EnemyAddrHOffsets, area_type) + loffset) * 2;
+      lo = ASSETDATA(EnemyDataAddrs, off);
+      hi = ASSETDATA(EnemyDataAddrs, off + 1);
+    } else {
+      const u8 off = (ASSETDATA(EnemyAddrHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = ASSETDATA(EnemyDataAddrs_wAtoD, off);
+      hi = ASSETDATA(EnemyDataAddrs_wAtoD, off + 1);
+    }
+  }
+
+  const u16 enemy_data_addr = (hi << 8) | lo;
+
+  if (smb1) {
+    const u8 off = ASSETDATA(AreaDataHOffsets, area_type) + loffset;
+    lo = ASSETDATA(AreaDataAddrLow, off);
+    hi = ASSETDATA(AreaDataAddrHigh, off);
+  } else {
+    if (!smb2j_hardworlds) {
+      const u8 off = (ASSETDATA(AreaDataHOffsets, area_type) + loffset) * 2;
+      lo = ASSETDATA(AreaDataAddrs, off);
+      hi = ASSETDATA(AreaDataAddrs, off + 1);
+    } else {
+      const u8 off = (ASSETDATA(AreaDataHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = ASSETDATA(AreaDataAddrs_wAtoD, off);
+      hi = ASSETDATA(AreaDataAddrs_wAtoD, off + 1);
+    }
+  }
+
+  const u16 area_data_addr = (hi << 8) | lo;
+
+  // TODO - user areatype_deserialize
+  dest->area_type = area_type;
+  dest->area_pointer = area_pointer;
+  dest->area_loffset = loffset;
+  dest->intermission = area_pointer == 0x29;
+  dest->area_data = rom_ptr(area_data_addr);
+  dest->enemy_data = rom_ptr(enemy_data_addr);
+  return true;
+}
+
+SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u8 world_number, u8 area_number) {
+  SMB_STATE = state;
+
+  bool smb1 = state->opts.which_game == GAME_SMB1;
+  bool smb2j = state->opts.which_game == GAME_SMB2J;
+  bool smb2j_hardworlds = smb2j && state->vars.FileListNumber == 3;
+
+  printf("load area: %d-%d. %d\n", world_number+1, area_number+1, smb2j_hardworlds);
+
+  if (!smb1 && !smb2j) {
+    return false;
+  }
+
+  u8 area_pointer;
+
+  if (!smb2j_hardworlds) {
+    area_pointer = ASSETDATA(AreaAddrOffsets, (u8)(ASSETDATA(WorldAddrOffsets, world_number) + area_number));
+  } else {
+    area_pointer = ASSETDATA(AreaAddrOffsets_wAtoD, (u8)(ASSETDATA(WorldAddrOffsets_wAtoD, world_number) + area_number));
+  }
+
+  return SMB_state_load_area_from_areapointer(state, dest, area_pointer);
+}
+
+SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct SMB_music_pattern *dest, u8 pattern_number) {
+  return true;
+}
+
+
 
 static bool load_smb1(struct SMB_state *state) {
   // if (!assets_read(romdata, romdata->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
@@ -505,7 +600,11 @@ usize SMB_romdata_patterns_size(struct SMB_romdata *romdata) {
 
 usize SMB_romdata_patterns_load(struct SMB_romdata *romdata, u8 *dest) {
   usize size = SMB_romdata_patterns_size(romdata);
-  assets_read(romdata, romdata->smb1_chr_offset, dest, size);
+  if (romdata->which_game == GAME_SMB1) {
+    assets_read(romdata, romdata->smb1_chr_offset, dest, size);
+  } else {
+    assets_read(romdata, romdata->smb2j_char1_offset, dest, size);
+  }
   return size / 0x10;
 }
 

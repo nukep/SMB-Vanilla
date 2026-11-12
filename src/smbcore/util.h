@@ -4,6 +4,7 @@
 #ifndef SMBCORE_UTIL_H
 #define SMBCORE_UTIL_H
 
+#include "api.h"
 #include "ctx.h"
 #include "types.h"
 
@@ -25,75 +26,18 @@ static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
 #endif
 }
 
-static inline u8 get_WorldAddrOffsets_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_WorldAddrOffsets_wAtoD(i);
-  }
-#endif
 
-  return get_WorldAddrOffsets(i);
+SMB_BOOLFUNC static inline bool load_area(struct SMB_area *dest, u8 world, u8 area) {
+  return SMB_state_load_area(SMB_STATE, dest, world, area);
 }
 
-static inline u8 get_AreaAddrOffsets_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_AreaAddrOffsets_wAtoD(i);
-  }
-#endif
-
-  return get_AreaAddrOffsets(i);
+SMB_BOOLFUNC static inline bool load_area_from_areapointer(struct SMB_area *dest, u8 area_pointer) {
+  return SMB_state_load_area_from_areapointer(SMB_STATE, dest, area_pointer);
 }
 
-static inline u8 get_EnemyAddrHOffsets_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_EnemyAddrHOffsets_wAtoD(i);
-  }
-#endif
-
-  return get_EnemyAddrHOffsets(i);
+SMB_BOOLFUNC static inline bool load_music_pattern(struct SMB_music_pattern *dest, u8 pattern_number) {
+  return SMB_state_load_music_pattern(SMB_STATE, dest, pattern_number);
 }
-
-static inline u8 get_AreaDataHOffsets_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_AreaDataHOffsets_wAtoD(i);
-  }
-#endif
-
-  return get_AreaDataHOffsets(i);
-}
-
-#ifdef SMB2J_MODE
-
-static inline u8 get_EnemyDataAddrs_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_EnemyDataAddrs_wAtoD(i);
-  }
-#endif
-
-  return get_EnemyDataAddrs(i);
-}
-
-static inline u8 get_AreaDataAddrs_select(u8 i) {
-#ifdef SMB2J_MODE
-  const bool hardworlds = FileListNumber == 3;
-  if (hardworlds) {
-    return get_AreaDataAddrs_wAtoD(i);
-  }
-#endif
-
-  return get_AreaDataAddrs(i);
-}
-
-#endif
 
 
 enum SMB_sprite_flags {

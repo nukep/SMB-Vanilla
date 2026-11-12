@@ -102,6 +102,25 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_AtoDHalfwayPages;
 };
 
+struct SMB_music_pattern {
+  const u8 *note_length_lookups;
+  const u8 *note_length_lookups_faster;
+  const u8 *triangle;
+  const u8 *square1;
+  const u8 *square2;
+  const u8 *noise;
+};
+
+struct SMB_area {
+  u8 area_type;
+  u8 area_pointer;
+  u8 area_loffset;
+  bool intermission;
+  const u8 *area_data;
+  const u8 *enemy_data;
+};
+
+
 enum SMB_actor_id {
   A_GREEN_KOOPA=0,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges

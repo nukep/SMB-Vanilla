@@ -454,7 +454,9 @@ struct SMB_vars {
   u8 JoypadBitMask2;
   enum SMB_areatype AreaType;
   u8 AreaAddrsLOffset;
-  u8 AreaPointer;
+
+  struct SMB_area LoadedArea;   // replaces AreaPointer
+
   u8 EntrancePage;
   u8 AltEntranceControl;
   u8 CurrentPlayer;

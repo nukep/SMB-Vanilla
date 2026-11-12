@@ -1785,11 +1785,13 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
 // Signature: [] -> []
 void LoadAreaPointer(void) {
   // Inlined: FindAreaPointer
-  const u8 area_pointer = get_AreaAddrOffsets_select((u8)(get_WorldAddrOffsets_select(WorldNumber) + AreaNumber));
-  const u8 area_type = (area_pointer & 0x60) >> 5;
 
-  AreaPointer = area_pointer;
-  AreaType = areatype_deserialize(area_type);
+  struct SMB_area area;
+
+  expect(load_area(&area, WorldNumber, AreaNumber));
+
+  LoadedArea = area;
+  AreaType = areatype_deserialize(area.area_type);
 }
 
 
@@ -1798,40 +1800,11 @@ void LoadAreaPointer(void) {
 // Signature: [] -> []
 void GetAreaDataAddrs(void) {
   // Inlined: GetAreaType
-  const u8 area_type = (AreaPointer & 0x60) >> 5;
-  const u8 loffset = AreaPointer & 0x1f;
-  AreaType = areatype_deserialize(area_type);
-  AreaAddrsLOffset = loffset;
+  AreaType = areatype_deserialize(LoadedArea.area_type);
+  AreaAddrsLOffset = LoadedArea.area_loffset;
 
-  {
-#ifdef SMB1_MODE
-    const u8 off = get_EnemyAddrHOffsets_select(area_type) + loffset;
-    const u8 lo = get_EnemyDataAddrLow(off);
-    const u8 hi = get_EnemyDataAddrHigh(off);
-#endif
-#ifdef SMB2J_MODE
-    const u8 off = (get_EnemyAddrHOffsets_select(area_type) + loffset) * 2;
-    const u8 lo = get_EnemyDataAddrs_select(off);
-    const u8 hi = get_EnemyDataAddrs_select(off + 1);
-#endif
-    const u16 addr = (hi << 8) | lo;
-    EnemyData = rom_ptr(addr);
-  }
-
-  {
-#ifdef SMB1_MODE
-    const u8 off = get_AreaDataHOffsets_select(area_type) + loffset;
-    const u8 lo = get_AreaDataAddrLow(off);
-    const u8 hi = get_AreaDataAddrHigh(off);
-#endif
-#ifdef SMB2J_MODE
-    const u8 off = (get_AreaDataHOffsets_select(area_type) + loffset) * 2;
-    const u8 lo = get_AreaDataAddrs_select(off);
-    const u8 hi = get_AreaDataAddrs_select(off + 1);
-#endif
-    const u16 addr = (hi << 8) | lo;
-    AreaData = rom_ptr(addr);
-  }
+  EnemyData = LoadedArea.enemy_data;
+  AreaData = LoadedArea.area_data;
 
   const u8 area_data_0 = AreaData[0];
   // gg ppp fff
@@ -1875,9 +1848,10 @@ void GetAreaDataAddrs(void) {
 // SM2DATA4:c2c3
 // Signature: [] -> []
 void AltHard_GetAreaDataAddrs(void) {
+  const u16 area_pointer = LoadedArea.area_pointer;
   // Inlined: GetAreaType
-  const u8 area_type = (AreaPointer & 0x60) >> 5;
-  const u8 loffset = AreaPointer & 0x1f;
+  const u8 area_type = (area_pointer & 0x60) >> 5;
+  const u8 loffset = area_pointer & 0x1f;
   AreaType = areatype_deserialize(area_type);
   AreaAddrsLOffset = loffset;
 

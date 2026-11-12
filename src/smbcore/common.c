@@ -193,23 +193,25 @@ static void imposegravity_misc(struct SMB_misc *misc, const bool do_subtract, co
 
 // Custom feature for this port :)
 void set_world_and_level(u8 world, u8 level) {
-  // This hack only works in SMB1 right now
-  // TODO: implement for SMB2J
+  // This is a hack!
+  struct SMB_area area;
 
-#ifdef SMB1_MODE
   WorldNumber = world;
   LevelNumber = level;
 
   u8 off = 0;
   for (int i = 0; i < level; i++) {
     // skip "intermission" areas
-    if (get_AreaAddrOffsets_select(get_WorldAddrOffsets_select(world) + off) == 0x29) {
+
+    expect(load_area(&area, world, off));
+
+    if (area.intermission) {
       off += 1;
     }
+
     off += 1;
   }
   AreaNumber = off;
-#endif
 }
 
 // Sets all variables that would be in page $0000 and $0100 to 0.
@@ -669,7 +671,7 @@ static void clear_extra1(void) {
 static void clear_extra2(void) {
   AreaType = AREA_WATER;
   AreaAddrsLOffset = 0;
-  AreaPointer = 0;
+  LoadedArea = (struct SMB_area){0};
   EntrancePage = 0;
   AltEntranceControl = 0;
   CurrentPlayer = 0;
@@ -5497,7 +5499,8 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 #endif
 
       if (cond) {
-        AreaPointer = EnemyData[(u8)(EnemyDataOffset + 1)];
+        expect(load_area_from_areapointer(&LoadedArea, EnemyData[(u8)(EnemyDataOffset + 1)]));
+
         EntrancePage = EnemyData[(u8)(EnemyDataOffset + 2)] & 0x1f;
       }
 
@@ -9685,7 +9688,8 @@ static void handle_vertical_pipe(void) {
     WorldNumber = bVar1 - 1;
 #endif
 
-    AreaPointer = get_AreaAddrOffsets_select(get_WorldAddrOffsets_select(WorldNumber));
+    expect(load_area(&LoadedArea, WorldNumber, 0));
+
     EventMusicQueue = MUSIC_EVENT_STOP;
     EntrancePage = 0;
     AreaNumber = 0;
