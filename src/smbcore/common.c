@@ -203,7 +203,7 @@ void set_world_and_level(u8 world, u8 level) {
   u8 off = 0;
   for (int i = 0; i < level; i++) {
     // skip "intermission" areas
-    if (get_AreaAddrOffsets(get_WorldAddrOffsets(world) + off) == 0x29) {
+    if (get_AreaAddrOffsets_select(get_WorldAddrOffsets_select(world) + off) == 0x29) {
       off += 1;
     }
     off += 1;
@@ -9685,7 +9685,7 @@ static void handle_vertical_pipe(void) {
     WorldNumber = bVar1 - 1;
 #endif
 
-    AreaPointer = get_AreaAddrOffsets(get_WorldAddrOffsets(WorldNumber));
+    AreaPointer = get_AreaAddrOffsets_select(get_WorldAddrOffsets_select(WorldNumber));
     EventMusicQueue = MUSIC_EVENT_STOP;
     EntrancePage = 0;
     AreaNumber = 0;

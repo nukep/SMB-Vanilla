@@ -168,12 +168,20 @@ static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
 
   LOAD1(EnemyGraphicsTable,               0xB3ED, 258);
 
+  // These differ between SM2MAIN and SM2DATA4
+  // TODO - these lengths are likely the maximums of both w1-4 and w5-8. check them.
   LOAD1(WorldAddrOffsets,                 0xC357, 9);
   LOAD1(AreaAddrOffsets,                  0xC360, 0x28);
   LOAD1(EnemyAddrHOffsets,                0xC394, 4);
   LOAD1(EnemyDataAddrs,                   0xC398, 104);
   LOAD1(AreaDataHOffsets,                 0xC400, 4);
   LOAD1(AreaDataAddrs,                    0xC404, 106);
+  LOAD4(WorldAddrOffsets_wAtoD,           0xC357, 9);
+  LOAD4(AreaAddrOffsets_wAtoD,            0xC360, 0x28);
+  LOAD4(EnemyAddrHOffsets_wAtoD,          0xC394, 4);
+  LOAD4(EnemyDataAddrs_wAtoD,             0xC398, 104);
+  LOAD4(AreaDataHOffsets_wAtoD,           0xC400, 4);
+  LOAD4(AreaDataAddrs_wAtoD,              0xC404, 106);
 
   LOAD1(AreaDataOfsLoopback,              0xC388, 12);
   LOAD1(MenuCursorTiles,                  0xC518, 3);

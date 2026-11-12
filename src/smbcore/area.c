@@ -1785,7 +1785,7 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
 // Signature: [] -> []
 void LoadAreaPointer(void) {
   // Inlined: FindAreaPointer
-  const u8 area_pointer = get_AreaAddrOffsets((u8)(get_WorldAddrOffsets(WorldNumber) + AreaNumber));
+  const u8 area_pointer = get_AreaAddrOffsets_select((u8)(get_WorldAddrOffsets_select(WorldNumber) + AreaNumber));
   const u8 area_type = (area_pointer & 0x60) >> 5;
 
   AreaPointer = area_pointer;
@@ -1805,14 +1805,14 @@ void GetAreaDataAddrs(void) {
 
   {
 #ifdef SMB1_MODE
-    const u8 off = get_EnemyAddrHOffsets(area_type) + loffset;
+    const u8 off = get_EnemyAddrHOffsets_select(area_type) + loffset;
     const u8 lo = get_EnemyDataAddrLow(off);
     const u8 hi = get_EnemyDataAddrHigh(off);
 #endif
 #ifdef SMB2J_MODE
-    const u8 off = (get_EnemyAddrHOffsets(area_type) + loffset) * 2;
-    const u8 lo = get_EnemyDataAddrs(off);
-    const u8 hi = get_EnemyDataAddrs(off + 1);
+    const u8 off = (get_EnemyAddrHOffsets_select(area_type) + loffset) * 2;
+    const u8 lo = get_EnemyDataAddrs_select(off);
+    const u8 hi = get_EnemyDataAddrs_select(off + 1);
 #endif
     const u16 addr = (hi << 8) | lo;
     EnemyData = rom_ptr(addr);
@@ -1820,14 +1820,14 @@ void GetAreaDataAddrs(void) {
 
   {
 #ifdef SMB1_MODE
-    const u8 off = get_AreaDataHOffsets(area_type) + loffset;
+    const u8 off = get_AreaDataHOffsets_select(area_type) + loffset;
     const u8 lo = get_AreaDataAddrLow(off);
     const u8 hi = get_AreaDataAddrHigh(off);
 #endif
 #ifdef SMB2J_MODE
-    const u8 off = (get_AreaDataHOffsets(area_type) + loffset) * 2;
-    const u8 lo = get_AreaDataAddrs(off);
-    const u8 hi = get_AreaDataAddrs(off + 1);
+    const u8 off = (get_AreaDataHOffsets_select(area_type) + loffset) * 2;
+    const u8 lo = get_AreaDataAddrs_select(off);
+    const u8 hi = get_AreaDataAddrs_select(off + 1);
 #endif
     const u16 addr = (hi << 8) | lo;
     AreaData = rom_ptr(addr);

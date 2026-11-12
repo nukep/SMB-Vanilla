@@ -25,6 +25,77 @@ static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
 #endif
 }
 
+static inline u8 get_WorldAddrOffsets_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_WorldAddrOffsets_wAtoD(i);
+  }
+#endif
+
+  return get_WorldAddrOffsets(i);
+}
+
+static inline u8 get_AreaAddrOffsets_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_AreaAddrOffsets_wAtoD(i);
+  }
+#endif
+
+  return get_AreaAddrOffsets(i);
+}
+
+static inline u8 get_EnemyAddrHOffsets_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_EnemyAddrHOffsets_wAtoD(i);
+  }
+#endif
+
+  return get_EnemyAddrHOffsets(i);
+}
+
+static inline u8 get_AreaDataHOffsets_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_AreaDataHOffsets_wAtoD(i);
+  }
+#endif
+
+  return get_AreaDataHOffsets(i);
+}
+
+#ifdef SMB2J_MODE
+
+static inline u8 get_EnemyDataAddrs_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_EnemyDataAddrs_wAtoD(i);
+  }
+#endif
+
+  return get_EnemyDataAddrs(i);
+}
+
+static inline u8 get_AreaDataAddrs_select(u8 i) {
+#ifdef SMB2J_MODE
+  const bool hardworlds = FileListNumber == 3;
+  if (hardworlds) {
+    return get_AreaDataAddrs_wAtoD(i);
+  }
+#endif
+
+  return get_AreaDataAddrs(i);
+}
+
+#endif
+
+
 enum SMB_sprite_flags {
   SPRITE_FLAGS_NONE = 0,
   SPRITE_FLAGS_DRAWBEHIND = 1,

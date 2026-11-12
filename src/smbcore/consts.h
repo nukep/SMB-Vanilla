@@ -45,6 +45,14 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_AreaDataAddrHigh;
   struct SMB_consts_boundedarray array_AreaDataAddrs;     // smb2j
 
+  // smb2j worlds a-d
+  struct SMB_consts_boundedarray array_WorldAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray array_AreaAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray array_EnemyAddrHOffsets_wAtoD;
+  struct SMB_consts_boundedarray array_EnemyDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray array_AreaDataHOffsets_wAtoD;
+  struct SMB_consts_boundedarray array_AreaDataAddrs_wAtoD;
+
   struct SMB_consts_boundedarray array_Hidden1UpCoinAmts;
 
   struct SMB_consts_boundedarray array_LoopCmdWorldNumber;

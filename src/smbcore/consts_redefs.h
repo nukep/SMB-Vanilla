@@ -86,6 +86,13 @@
 #define get_AltHard_AreaDataAddrs(i)          ASSETDATA(AltHard_AreaDataAddrs, i)
 #define get_AtoDHalfwayPages(i)               ASSETDATA(AtoDHalfwayPages, i)
 
+#define get_WorldAddrOffsets_wAtoD(i)         ASSETDATA(WorldAddrOffsets_wAtoD, i)
+#define get_AreaAddrOffsets_wAtoD(i)          ASSETDATA(AreaAddrOffsets_wAtoD, i)
+#define get_EnemyAddrHOffsets_wAtoD(i)        ASSETDATA(EnemyAddrHOffsets_wAtoD, i)
+#define get_EnemyDataAddrs_wAtoD(i)           ASSETDATA(EnemyDataAddrs_wAtoD, i)
+#define get_AreaDataHOffsets_wAtoD(i)         ASSETDATA(AreaDataHOffsets_wAtoD, i)
+#define get_AreaDataAddrs_wAtoD(i)            ASSETDATA(AreaDataAddrs_wAtoD, i)
+
 #endif
 
 #endif
