@@ -109,14 +109,14 @@ static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize si
 
 #define PPU_STATE (SMB_STATE->ppu)
 
-static inline const u8 * rom_ptr(const u16 addr) {
+static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
   if (unlikely(addr == 0)) {
     // Null pointer
     // We might get this on startup if RAM is uninitialized
     return 0;
   }
 
-  return SMB_state_rom_ptr(SMB_STATE, addr);
+  return SMB_state_rom_ptr(SMB_STATE, addr, filenum);
 }
 
 static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {

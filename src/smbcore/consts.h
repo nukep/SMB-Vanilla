@@ -52,6 +52,7 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_EnemyDataAddrs_wAtoD;
   struct SMB_consts_boundedarray array_AreaDataHOffsets_wAtoD;
   struct SMB_consts_boundedarray array_AreaDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray array_AtoDHalfwayPages;
 
   struct SMB_consts_boundedarray array_Hidden1UpCoinAmts;
 
@@ -95,11 +96,6 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_VictoryMusEnvData;
   struct SMB_consts_boundedarray array_WaveformEntries;
   struct SMB_consts_boundedarray array_AltSound_MusicLengthLookupTbl;
-  struct SMB_consts_boundedarray array_AltHard_EnemyAddrHOffsets;
-  struct SMB_consts_boundedarray array_AltHard_EnemyDataAddrs;
-  struct SMB_consts_boundedarray array_AltHard_AreaDataHOffsets;
-  struct SMB_consts_boundedarray array_AltHard_AreaDataAddrs;
-  struct SMB_consts_boundedarray array_AtoDHalfwayPages;
 };
 
 struct SMB_music_pattern {

@@ -170,7 +170,7 @@ void RenderAreaGraphics(const u16 cursor_x) {
     const u8 lo = get_MetatileGraphics_Low(mt >> 6);
     const u8 hi = get_MetatileGraphics_High(mt >> 6);
 
-    const u8 *data = rom_ptr((hi << 8) | lo);
+    const u8 *data = rom_ptr((hi << 8) | lo, 0);
 
     const u8 bVar2 = (mt << 2) | (left_side ? 0 : 2);
     buf[i*2 + 0] = data[bVar2];
@@ -1784,14 +1784,9 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
 // SM2MAIN:c2a4
 // Signature: [] -> []
 void LoadAreaPointer(void) {
-  // Inlined: FindAreaPointer
+  expect(load_area(&LoadedArea, get_canonical_worldnumber(), AreaNumber));
 
-  struct SMB_area area;
-
-  expect(load_area(&area, WorldNumber, AreaNumber));
-
-  LoadedArea = area;
-  AreaType = areatype_deserialize(area.area_type);
+  AreaType = areatype_deserialize(LoadedArea.area_type);
 }
 
 
@@ -1843,69 +1838,6 @@ void GetAreaDataAddrs(void) {
 
 
 #ifdef SMB2J_MODE
-
-
-// SM2DATA4:c2c3
-// Signature: [] -> []
-void AltHard_GetAreaDataAddrs(void) {
-  const u16 area_pointer = LoadedArea.area_pointer;
-  // Inlined: GetAreaType
-  const u8 area_type = (area_pointer & 0x60) >> 5;
-  const u8 loffset = area_pointer & 0x1f;
-  AreaType = areatype_deserialize(area_type);
-  AreaAddrsLOffset = loffset;
-
-  {
-    const u8 off = get_AltHard_EnemyAddrHOffsets(area_type) + loffset;
-    const u8 lo = get_AltHard_EnemyDataAddrs((u8)(off * 2));
-    const u8 hi = get_AltHard_EnemyDataAddrs((u8)(off * 2) + 1);
-    const u16 addr = (hi << 8) | lo;
-    EnemyData = rom_ptr(addr);
-  }
-
-  {
-    const u8 off = (get_AltHard_AreaDataHOffsets(area_type) + loffset) * 2;
-    const u8 lo = get_AltHard_AreaDataAddrs(off);
-    const u8 hi = get_AltHard_AreaDataAddrs(off + 1);
-    const u16 addr = (hi << 8) | lo;
-    AreaData = rom_ptr(addr);
-  }
-
-  const u8 area_data_0 = AreaData[0];
-  // gg ppp fff
-
-  const u8 area_data_1 = AreaData[1];
-  // aa bb tttt
-
-  const u8 gg = area_data_0 >> 6;
-  const u8 ppp = (area_data_0 & 0x38) >> 3;
-  const u8 fff = area_data_0 & 7;
-
-  if (fff >= 4) {
-    ForegroundScenery = 0;
-    BackgroundColorCtrl = fff;
-  } else {
-    ForegroundScenery = fff;
-  }
-  PlayerEntranceCtrl = ppp;
-  GameTimerSetting = gg;
-
-  const u8 aa = area_data_1 >> 6;
-  const u8 bb = (area_data_1 & 0x30) >> 4;
-  const u8 tttt = area_data_1 & 0xf;
-
-  TerrainControl = tttt;
-  BackgroundScenery = bb;
-  AreaStyle = aa;
-  if (aa == 3) {
-    AreaStyle = 0;
-    CloudTypeOverride = true;
-  } else {
-    AreaStyle = aa;
-  }
-
-  AreaData += 2;
-}
 
 static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
   if (HardWorldFlag) {

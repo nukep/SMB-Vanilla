@@ -16,8 +16,8 @@ bool smb2j_load_file(struct SMB_state *state, int file_id);
 void smb2j_Reset(void);
 void smb2j_NMI(void);
 
-void smb1_set_world_and_level(u8 world, u8 level);
-void smb2j_set_world_and_level(u8 world, u8 level);
+void smb1_set_world_and_level(u16 world, u8 level);
+void smb2j_set_world_and_level(u16 world, u8 level);
 
 
 struct sprite {
@@ -179,14 +179,10 @@ static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
 
   LOAD4(WorldAddrOffsets_wAtoD,           0xC357, 9);
   LOAD4(AreaAddrOffsets_wAtoD,            0xC360, 0x28);
-    LOAD4(AltHard_EnemyAddrHOffsets,        0xC372, 4);
-    LOAD4(AltHard_EnemyDataAddrs,           0xC376, 42);
-  LOAD4(EnemyAddrHOffsets_wAtoD,          0xC394, 4);
-  LOAD4(EnemyDataAddrs_wAtoD,             0xC398, 104);
-    LOAD4(AltHard_AreaDataHOffsets,         0xC3A0, 4);
-    LOAD4(AltHard_AreaDataAddrs,            0xC3A4, 42);
-  LOAD4(AreaDataHOffsets_wAtoD,           0xC400, 4);
-  LOAD4(AreaDataAddrs_wAtoD,              0xC404, 106);
+  LOAD4(EnemyAddrHOffsets_wAtoD,          0xC372, 4);
+  LOAD4(EnemyDataAddrs_wAtoD,             0xC376, 42);
+  LOAD4(AreaDataHOffsets_wAtoD,           0xC3A0, 4);
+  LOAD4(AreaDataAddrs_wAtoD,              0xC3A4, 42);
 
   LOAD4(AtoDHalfwayPages,                 0xC3CE, 8);
 
@@ -220,7 +216,7 @@ static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
 #undef LOAD3
 #undef LOAD4
 
-const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr) {
+const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
   // TODO - holy crap, this is terrible.
   // Thankfully, this is temporary.
 
@@ -257,8 +253,6 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr) {
      *
      * Note: S is SM2SAVE
      */
-
-    const u8 filenum = state->vars.FileListNumber;
 
     if (filenum == 0) {
       // SM2MAIN only
@@ -308,13 +302,12 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr) {
   return NULL;
 }
 
-bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u8 area_pointer) {
-  printf("  load area ptr: %02X\n", area_pointer);
+bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u16 world, u8 area, u8 area_pointer) {
   SMB_STATE = state;
 
   bool smb1 = state->opts.which_game == GAME_SMB1;
   bool smb2j = state->opts.which_game == GAME_SMB2J;
-  bool smb2j_hardworlds = smb2j && state->vars.FileListNumber == 3;
+  bool smb2j_hardworlds = smb2j && world >= 0x100;
 
   if (!smb1 && !smb2j) {
     return false;
@@ -359,6 +352,20 @@ bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_ar
     }
   }
 
+  u8 filenum = 0;
+  if (smb2j) {
+    if (smb2j_hardworlds) {
+      // Hard worlds
+      filenum = 3;
+    } else if (world == 8) {
+      // Fantasy Word 9
+      filenum = 2;
+    } else if (world >= 4) {
+      // Worlds 4-8
+      filenum = 1;
+    }
+  }
+
   const u16 area_data_addr = (hi << 8) | lo;
 
   // TODO - user areatype_deserialize
@@ -366,19 +373,19 @@ bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_ar
   dest->area_pointer = area_pointer;
   dest->area_loffset = loffset;
   dest->intermission = area_pointer == 0x29;
-  dest->area_data = rom_ptr(area_data_addr);
-  dest->enemy_data = rom_ptr(enemy_data_addr);
+  dest->area_data = rom_ptr(area_data_addr, filenum);
+  dest->enemy_data = rom_ptr(enemy_data_addr, filenum);
   return true;
 }
 
-SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u8 world_number, u8 area_number) {
+SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u16 world_number, u8 area_number) {
+  // SMB2J hard worlds start at 0x100 (for this port)
+
   SMB_STATE = state;
 
   bool smb1 = state->opts.which_game == GAME_SMB1;
   bool smb2j = state->opts.which_game == GAME_SMB2J;
-  bool smb2j_hardworlds = smb2j && state->vars.FileListNumber == 3;
-
-  printf("load area: %d-%d. %d\n", world_number+1, area_number+1, smb2j_hardworlds);
+  bool smb2j_hardworlds = smb2j && world_number >= 0x100;
 
   if (!smb1 && !smb2j) {
     return false;
@@ -389,10 +396,10 @@ SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *
   if (!smb2j_hardworlds) {
     area_pointer = ASSETDATA(AreaAddrOffsets, (u8)(ASSETDATA(WorldAddrOffsets, world_number) + area_number));
   } else {
-    area_pointer = ASSETDATA(AreaAddrOffsets_wAtoD, (u8)(ASSETDATA(WorldAddrOffsets_wAtoD, world_number) + area_number));
+    area_pointer = ASSETDATA(AreaAddrOffsets_wAtoD, (u8)(ASSETDATA(WorldAddrOffsets_wAtoD, world_number - 0x100) + area_number));
   }
 
-  return SMB_state_load_area_from_areapointer(state, dest, area_pointer);
+  return SMB_state_load_area_from_areapointer(state, dest, world_number, area_number, area_pointer);
 }
 
 SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct SMB_music_pattern *dest, u8 pattern_number) {

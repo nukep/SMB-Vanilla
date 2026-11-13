@@ -195,3 +195,16 @@ The `load_area()` call happens before SM2DATA2 is loaded.
 When the player dies and the level restarts, it loads the correct data.
 It's caused by `rom_ptr()` resolving to SM2MAIN, which is called earlier in this rewrite.
 
+Files for worlds:
+SM2MAIN: Worlds 1-4
+SM2DATA2: Worlds 5-8
+SM2DATA3: World 9
+SM2DATA4: Worlds A-D
+
+I don't believe there's a way to exploit out-of-bounds areas in SMB2J right now, or loading certain worlds before loading their respective files.
+If there were, it'd make this harder.
+It might be possible, but supporting such glitches can be a future "enhancement".
+
+GameModeDiskRoutines will load SM2DATA2 if playing World 5-1 or greater.
+This is always run at the start of new levels.
+

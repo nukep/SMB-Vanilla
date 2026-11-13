@@ -80,18 +80,11 @@
 #define get_VictoryMusEnvData(i)              ASSETDATA(VictoryMusEnvData, i)
 #define get_WaveformEntries(i)                ASSETDATA(WaveformEntries, i)
 #define get_AltSound_MusicLengthLookupTbl(i)  ASSETDATA(AltSound_MusicLengthLookupTbl, i)
-#define get_AltHard_EnemyAddrHOffsets(i)      ASSETDATA(AltHard_EnemyAddrHOffsets, i)
-#define get_AltHard_EnemyDataAddrs(i)         ASSETDATA(AltHard_EnemyDataAddrs, i)
-#define get_AltHard_AreaDataHOffsets(i)       ASSETDATA(AltHard_AreaDataHOffsets, i)
-#define get_AltHard_AreaDataAddrs(i)          ASSETDATA(AltHard_AreaDataAddrs, i)
-#define get_AtoDHalfwayPages(i)               ASSETDATA(AtoDHalfwayPages, i)
-
-#define get_WorldAddrOffsets_wAtoD(i)         ASSETDATA(WorldAddrOffsets_wAtoD, i)
-#define get_AreaAddrOffsets_wAtoD(i)          ASSETDATA(AreaAddrOffsets_wAtoD, i)
 #define get_EnemyAddrHOffsets_wAtoD(i)        ASSETDATA(EnemyAddrHOffsets_wAtoD, i)
 #define get_EnemyDataAddrs_wAtoD(i)           ASSETDATA(EnemyDataAddrs_wAtoD, i)
 #define get_AreaDataHOffsets_wAtoD(i)         ASSETDATA(AreaDataHOffsets_wAtoD, i)
 #define get_AreaDataAddrs_wAtoD(i)            ASSETDATA(AreaDataAddrs_wAtoD, i)
+#define get_AtoDHalfwayPages(i)               ASSETDATA(AtoDHalfwayPages, i)
 
 #endif
 

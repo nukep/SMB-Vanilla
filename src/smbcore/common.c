@@ -192,9 +192,14 @@ static void imposegravity_misc(struct SMB_misc *misc, const bool do_subtract, co
 }
 
 // Custom feature for this port :)
-void set_world_and_level(u8 world, u8 level) {
+void set_world_and_level(u16 world, u8 level) {
   // This is a hack!
   struct SMB_area area;
+
+#ifdef SMB2J_MODE
+  // TODO. More work is needed to make this work for SMB2J.
+  return;
+#endif
 
   WorldNumber = world;
   LevelNumber = level;
@@ -2304,11 +2309,7 @@ void InitializeArea(void) {
   }
 #endif
 #ifdef SMB2J_MODE
-  if (FileListNumber != 3) {
-    GetAreaDataAddrs();
-  } else {
-    AltHard_GetAreaDataAddrs();
-  }
+  GetAreaDataAddrs();
 
   // If playing hard worlds, or on World 4-4 and after
   if (HardWorldFlag || WorldNumber >= 4 || (WorldNumber == 3 && LevelNumber >= 3)) {
@@ -5499,7 +5500,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 #endif
 
       if (cond) {
-        expect(load_area_from_areapointer(&LoadedArea, EnemyData[(u8)(EnemyDataOffset + 1)]));
+        expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, EnemyData[(u8)(EnemyDataOffset + 1)]));
 
         EntrancePage = EnemyData[(u8)(EnemyDataOffset + 2)] & 0x1f;
       }
@@ -9688,7 +9689,7 @@ static void handle_vertical_pipe(void) {
     WorldNumber = bVar1 - 1;
 #endif
 
-    expect(load_area(&LoadedArea, WorldNumber, 0));
+    expect(load_area(&LoadedArea, get_canonical_worldnumber(), 0));
 
     EventMusicQueue = MUSIC_EVENT_STOP;
     EntrancePage = 0;

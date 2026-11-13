@@ -113,10 +113,10 @@ SMB_BOOLFUNC bool SMB_tick(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
 struct SMB_vars *SMB_get_vars(struct SMB_state *state);
 
-const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr);
+const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum);
 
-SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u8 world, u8 area);
-SMB_BOOLFUNC bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u8 area_pointer);
+SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u16 world, u8 area);
+SMB_BOOLFUNC bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u16 world, u8 area, u8 area_pointer);
 
 SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct SMB_music_pattern *dest, u8 pattern_number);
 

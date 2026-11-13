@@ -170,7 +170,7 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
       // TODO - get actual length of the arrays
       *length = 0x10000 - addr;
 
-      return rom_ptr(addr);
+      return rom_ptr(addr, FileListNumber);
     }
   }
 }
@@ -498,15 +498,10 @@ void GameModeDiskRoutines(void) {
 
   OperMode_Task = OMT_1_UNK_0;
 
-  if (WorldNumber < 4) {
-    return;
+  if (FileListNumber == 0 && WorldNumber >= 4) {
+    FileListNumber = 1;
+    LoadFiles(1);
   }
-  if (FileListNumber != 0) {
-    return;
-  }
-
-  FileListNumber = 1;
-  LoadFiles(1);
 }
 
 

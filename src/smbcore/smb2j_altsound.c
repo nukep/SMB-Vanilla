@@ -176,7 +176,7 @@ static void LoadHeader(const u8 y) {
   MusicOffset_Noise    = get_MusicHeaderData_smb2jalt(off + 5);
 
   const u16 addr = (hi << 8) | lo;
-  MusicData = rom_ptr(addr);
+  MusicData = rom_ptr(addr, 2);
 
   MusicOffset_FDSSND = get_MusicHeaderData_smb2jalt(off + 6);
 
@@ -519,17 +519,17 @@ static void ProcessWaveformData(const u8 waveform_id) {
   u8 lo = get_WaveformEntries(data_offset);
   u8 hi = get_WaveformEntries(data_offset + 1);
 
-  const u8 *waveform_data = rom_ptr((hi << 8) | lo);
+  const u8 *waveform_data = rom_ptr((hi << 8) | lo, 2);
 
   FDSSND_MasterEnvSet = get_WaveformEntries(data_offset + 2);
 
   lo = get_WaveformEntries(data_offset + 3);
   hi = get_WaveformEntries(data_offset + 4);
-  FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo);
+  FDSSND_VolumeEnvData = rom_ptr((hi << 8) | lo, 2);
 
   lo = get_WaveformEntries(data_offset + 5);
   hi = get_WaveformEntries(data_offset + 6);
-  FDSSND_SweepModData = rom_ptr((hi << 8) | lo);
+  FDSSND_SweepModData = rom_ptr((hi << 8) | lo, 2);
 
   FDSSND_ModTableNumber = get_WaveformEntries(data_offset + 7);
   // Should be an even number

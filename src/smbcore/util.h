@@ -26,13 +26,22 @@ static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
 #endif
 }
 
+static inline u16 get_canonical_worldnumber(void) {
+  u16 world = WorldNumber;
+#ifdef SMB2J_MODE
+  if (HardWorldFlag) {
+    world += 0x100;
+  }
+#endif
+  return world;
+}
 
-SMB_BOOLFUNC static inline bool load_area(struct SMB_area *dest, u8 world, u8 area) {
+SMB_BOOLFUNC static inline bool load_area(struct SMB_area *dest, u16 world, u8 area) {
   return SMB_state_load_area(SMB_STATE, dest, world, area);
 }
 
-SMB_BOOLFUNC static inline bool load_area_from_areapointer(struct SMB_area *dest, u8 area_pointer) {
-  return SMB_state_load_area_from_areapointer(SMB_STATE, dest, area_pointer);
+SMB_BOOLFUNC static inline bool load_area_from_areapointer(struct SMB_area *dest, u16 world, u8 area, u8 area_pointer) {
+  return SMB_state_load_area_from_areapointer(SMB_STATE, dest, world, area, area_pointer);
 }
 
 SMB_BOOLFUNC static inline bool load_music_pattern(struct SMB_music_pattern *dest, u8 pattern_number) {

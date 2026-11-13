@@ -13,7 +13,7 @@ void smb1_NMI(void);
 bool smb1_TransposePlayers(void);
 #define TransposePlayers smb1_TransposePlayers
 
-void smb1_set_world_and_level(u8 world, u8 level);
+void smb1_set_world_and_level(u16 world, u8 level);
 #define set_world_and_level smb1_set_world_and_level
 
 void smb1_InitializeMemory_boot(bool warm);

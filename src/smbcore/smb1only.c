@@ -61,7 +61,7 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
       // TODO - get actual length of the arrays
       *length = 0x10000 - addr;
 
-      return rom_ptr(addr);
+      return rom_ptr(addr, 0);
     }
   }
 }
