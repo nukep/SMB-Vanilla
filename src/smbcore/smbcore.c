@@ -683,6 +683,10 @@ u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 
 struct SMB_vars *SMB_get_vars(struct SMB_state *state) { return &state->vars; }
 
+void SMB_state_set_buttons(struct SMB_state *state, const struct SMB_buttons *buttons) {
+  state->buttons = *buttons;
+}
+
 bool SMB_tick(struct SMB_state *state) {
   // Set a global variable while it's being ticked
   SMB_STATE = state;

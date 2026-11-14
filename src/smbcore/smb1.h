@@ -28,9 +28,6 @@ void smb1_update_screen(const u8 *buf, const u16 buf_length);
 void smb1_ReadJoypads(void);
 #define ReadJoypads smb1_ReadJoypads
 
-void smb1_ReadPortBits(u8 joynum);
-#define ReadPortBits smb1_ReadPortBits
-
 void smb1_update_prng(u8 *prng);
 #define update_prng smb1_update_prng
 

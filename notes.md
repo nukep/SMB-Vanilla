@@ -208,3 +208,30 @@ It might be possible, but supporting such glitches can be a future "enhancement"
 GameModeDiskRoutines will load SM2DATA2 if playing World 5-1 or greater.
 This is always run at the start of new levels.
 
+A philosophy of this port is to make assumptions in the code based on the original ROM data. It allows opportunities to simplify logic for the benefit of readability and understanding the original intent. The tradeoff is that modified ROM data won't always behave as it would in the originals.
+
+There are remnants of the area loading logic I want to eliminate.
+I want to get rid of `AreaAddrsLOffset`, which is derived from which area is loaded. But it's used for warp zones, and my SMB2J movies actually don't cover every warp zone.
+I'll need to defer this until I have full coverage.
+
+
+LoadAreaPointer() is often followed by InitializeArea().
+
+InitializeArea() is always followed by LoadAreaPointer(), with one exception:
+- GameMode(), OperMode == OM_UNK_1, OperMode_Task == OMT_1_UNK_0
+
+
+LoadAreaPointer() is just a way to queue up loading the actual area at a later time.
+It also sets AreaType, which is unread between that and the next write.
+
+AreaAddrOffsets[WorldAddrOffsets[world] + area]
+
+Remaining TODO:
+- Set button inputs with SMB_state_set_buttons()
+- Remove joy1 and joy2 callbacks
+- Support SMB2J extra tile patterns for ending in new API
+- Remove update_pattern_tables callback
+- Fix SMB1 title screen. Broken because game logic doesn't write title screen data to PPU anymore.
+- Look at music and rom_ptr
+- Fully parse area and music data (will probably be done at a later date)
+

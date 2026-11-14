@@ -65,8 +65,7 @@ struct frontend_userdata {
   struct SMB_state *smb_state;
   struct SMB_audio *audio;
   struct Movie *movie;
-  struct SMB_buttons player1_buttons;
-  struct SMB_buttons player2_buttons;
+  struct SMB_buttons buttons;
   bool rendering_enabled;
   struct config *cfg;
 
@@ -84,16 +83,6 @@ struct frontend_userdata {
   SDL_Surface *surf;
   int pixels_stride;
 };
-
-void joy1(void *userdata, struct SMB_buttons *buttons) {
-  struct frontend_userdata *fe = userdata;
-  *buttons = fe->player1_buttons;
-}
-void joy2(void *userdata, struct SMB_buttons *buttons) {
-  struct frontend_userdata *fe = userdata;
-  *buttons = fe->player2_buttons;
-}
-
 
 void update_pattern_tables(void *userdata, const u8 *chrrom) {
   struct frontend_userdata *fe = userdata;
@@ -158,14 +147,14 @@ bool advance_movie(struct frontend_userdata *fe) {
 
   bool use_movie_buttons = movie_next(fe->movie, &movie_buttons, 0);
   if (use_movie_buttons) {
-    fe->player1_buttons.u = movie_buttons.u;
-    fe->player1_buttons.d = movie_buttons.d;
-    fe->player1_buttons.l = movie_buttons.l;
-    fe->player1_buttons.r = movie_buttons.r;
-    fe->player1_buttons.b = movie_buttons.b;
-    fe->player1_buttons.a = movie_buttons.a;
-    fe->player1_buttons.select = movie_buttons.select;
-    fe->player1_buttons.start = movie_buttons.start;
+    fe->buttons.u = movie_buttons.u;
+    fe->buttons.d = movie_buttons.d;
+    fe->buttons.l = movie_buttons.l;
+    fe->buttons.r = movie_buttons.r;
+    fe->buttons.b = movie_buttons.b;
+    fe->buttons.a = movie_buttons.a;
+    fe->buttons.select = movie_buttons.select;
+    fe->buttons.start = movie_buttons.start;
   }
   return use_movie_buttons;
 }
@@ -192,14 +181,14 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
         free(fe->movie);
         fe->movie = 0;
 
-        fe->player1_buttons.u = false;
-        fe->player1_buttons.d = false;
-        fe->player1_buttons.l = false;
-        fe->player1_buttons.r = false;
-        fe->player1_buttons.b = false;
-        fe->player1_buttons.a = false;
-        fe->player1_buttons.select = false;
-        fe->player1_buttons.start = false;
+        fe->buttons.u = false;
+        fe->buttons.d = false;
+        fe->buttons.l = false;
+        fe->buttons.r = false;
+        fe->buttons.b = false;
+        fe->buttons.a = false;
+        fe->buttons.select = false;
+        fe->buttons.start = false;
       }
       break;
 
@@ -208,7 +197,7 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
     }
   }
 
-#define KEY(key)  if (sc == fe->sdl_key_scancodes.key) { fe->player1_buttons.key = isdown; }
+#define KEY(key)  if (sc == fe->sdl_key_scancodes.key) { fe->buttons.key = isdown; }
   KEY(u);
   KEY(d);
   KEY(l);
@@ -274,6 +263,8 @@ int sdl_tick(void *userdata) {
 
   // Overwrite the player buttons if a movie exists with remaining frames
   advance_movie(fe);
+
+  SMB_state_set_buttons(smb_state, &fe->buttons);
 
   if (fe->smb_gl) {
     if (!SMB_tick(smb_state)) {
@@ -668,9 +659,6 @@ int main(int argc, char *argv[]) {
   opts->update_palette = update_palette;
   opts->draw_tile = draw_tile;
 
-  opts->joy1 = joy1;
-  opts->joy2 = joy2;
-
   u8 *patterns;
 
   patterns = malloc(SMB_romdata_patterns_size(fe.romdata));
@@ -713,6 +701,8 @@ int main(int argc, char *argv[]) {
     if (fe.movie) {
       for (int i = 0; i < skipto; i++) {
         if (advance_movie(&fe)) {
+          SMB_state_set_buttons(smb_state, &fe.buttons);
+
           if (!SMB_tick(smb_state)) {
             log_error("SMB_tick() failed");
             break;

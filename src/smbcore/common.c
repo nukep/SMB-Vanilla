@@ -982,50 +982,51 @@ void update_screen(const u8 *buf, const u16 buf_length) {
 #undef READ
 }
 
+
 // SMB:8e5c, SM2MAIN:6cd5
 // Signature: [] -> []
 void ReadJoypads(void) {
-  // joystick_strobe(1);
-  // joystick_strobe(0);
-  ReadPortBits(0);
-  ReadPortBits(1);
-}
+  // Inlined: ReadPortBits
 
-// SMB:8e6a, SM2MAIN:6ce3
-// Signature: [X] -> []
-void ReadPortBits(u8 joynum) {
+  // This port uses the same joypad inputs for both player 1 and player 2,
+  // as opposed to the original SMB1 that used different joypads.
+
   struct SMB_buttons buttons = {0};
 
-  u8 *bits;
-  u8 *bitmask;
+  joy1or2(&buttons);
 
-  if (joynum == 0) {
-    joy1(&buttons);
-    bits    = &SavedJoypadBits1;
-    bitmask = &JoypadBitMask1;
-  } else {
-    joy2(&buttons);
-    bits    = &SavedJoypadBits2;
-    bitmask = &JoypadBitMask2;
-  }
+  u8 bits = BUTTON_NONE;
 
-  *bits = BUTTON_NONE;
-  *bits |= buttons.a      ? BUTTON_A : 0;
-  *bits |= buttons.b      ? BUTTON_B : 0;
-  *bits |= buttons.select ? BUTTON_SELECT : 0;
-  *bits |= buttons.start  ? BUTTON_START : 0;
-  *bits |= buttons.u      ? BUTTON_U : 0;
-  *bits |= buttons.d      ? BUTTON_D : 0;
-  *bits |= buttons.l      ? BUTTON_L : 0;
-  *bits |= buttons.r      ? BUTTON_R : 0;
+  if (buttons.a)      { bits |= BUTTON_A; }
+  if (buttons.b)      { bits |= BUTTON_B; }
+  if (buttons.select) { bits |= BUTTON_SELECT; }
+  if (buttons.start)  { bits |= BUTTON_START; }
+  if (buttons.u)      { bits |= BUTTON_U; }
+  if (buttons.d)      { bits |= BUTTON_D; }
+  if (buttons.l)      { bits |= BUTTON_L; }
+  if (buttons.r)      { bits |= BUTTON_R; }
+
+
+  SavedJoypadBits1 = bits;
+  SavedJoypadBits2 = bits;
 
   // If Select or Start were pressed last time this was called, then "unpress" them.
-  if ((*bits & (BUTTON_SELECT | BUTTON_START) & *bitmask) != 0) {
-    *bits &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
+
+  // Player 1
+  if ((SavedJoypadBits1 & (BUTTON_SELECT | BUTTON_START) & JoypadBitMask1) != 0) {
+    SavedJoypadBits1 &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
   } else {
-    *bitmask = *bits;
+    JoypadBitMask1 = bits;
+  }
+
+  // Player 2
+  if ((SavedJoypadBits2 & (BUTTON_SELECT | BUTTON_START) & JoypadBitMask2) != 0) {
+    SavedJoypadBits2 &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
+  } else {
+    JoypadBitMask2 = bits;
   }
 }
+
 
 // SMB1 and SMB2J's Pseudo-Random Number Generator
 //

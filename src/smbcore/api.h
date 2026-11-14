@@ -92,9 +92,6 @@ struct SMB_state_options {
 
   void (*apu_write_register)(void *userdata, u16 addr, u8 data);
   void (*apu_end_frame)(void *userdata);
-
-  void (*joy1)(void *userdata, struct SMB_buttons *buttons);
-  void (*joy2)(void *userdata, struct SMB_buttons *buttons);
 };
 
 struct SMB_state;
@@ -112,6 +109,8 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 SMB_BOOLFUNC bool SMB_tick(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
 struct SMB_vars *SMB_get_vars(struct SMB_state *state);
+
+void SMB_state_set_buttons(struct SMB_state *state, const struct SMB_buttons *buttons);
 
 const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum);
 

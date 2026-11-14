@@ -12,16 +12,10 @@
 struct testrunner_userdata {
   struct SMB_romdata *romdata;
   struct SMB_state *smb_state;
-  struct SMB_buttons joy1_buttons;
 
   bool mode_failframe;
   int failframe_result;
 };
-
-void joy1(void *userdata, struct SMB_buttons *buttons) {
-  struct testrunner_userdata *ud = userdata;
-  *buttons = ud->joy1_buttons;
-}
 
 u8 smb2j_load_games_beaten(void *userdata) {
   // A decent test value - lets us test Worlds A-D
@@ -255,14 +249,18 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 up
       break;
     }
 
-    userdata->joy1_buttons.u = movie_buttons.u;
-    userdata->joy1_buttons.d = movie_buttons.d;
-    userdata->joy1_buttons.l = movie_buttons.l;
-    userdata->joy1_buttons.r = movie_buttons.r;
-    userdata->joy1_buttons.a = movie_buttons.a;
-    userdata->joy1_buttons.b = movie_buttons.b;
-    userdata->joy1_buttons.select = movie_buttons.select;
-    userdata->joy1_buttons.start = movie_buttons.start;
+    struct SMB_buttons buttons;
+
+    buttons.u = movie_buttons.u;
+    buttons.d = movie_buttons.d;
+    buttons.l = movie_buttons.l;
+    buttons.r = movie_buttons.r;
+    buttons.a = movie_buttons.a;
+    buttons.b = movie_buttons.b;
+    buttons.select = movie_buttons.select;
+    buttons.start = movie_buttons.start;
+
+    SMB_state_set_buttons(userdata->smb_state, &buttons);
 
     if (!SMB_tick(userdata->smb_state)) {
       error("SMB_tick() failed");
@@ -332,7 +330,6 @@ int main(int argc, char *argv[]) {
   opts->consts = SMB_romdata_get_consts(romdata);
   opts->which_game = SMB_romdata_which_game(romdata);
   opts->userdata = &userdata;
-  opts->joy1 = joy1;
   opts->smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts->smb2j_save_games_beaten = smb2j_save_games_beaten;
 

@@ -37,6 +37,7 @@ struct SMB_state {
   u8 chrrom[0x2000];
   u8 ppuram[0x4000];
   struct SMB_vars vars;
+  struct SMB_buttons buttons;
   bool started;
   bool reset_occurred;
   u8 start_on_world;
@@ -173,19 +174,8 @@ static inline void apu_end_frame() {
     SMB_STATE->opts.apu_end_frame(SMB_STATE->opts.userdata);
   }
 }
-static inline void joy1(struct SMB_buttons *buttons) {
-  if (SMB_STATE->opts.joy1) {
-    return SMB_STATE->opts.joy1(SMB_STATE->opts.userdata, buttons);
-  } else {
-    *buttons = (struct SMB_buttons){0};
-  }
-}
-static inline void joy2(struct SMB_buttons *buttons) {
-  if (SMB_STATE->opts.joy2) {
-    return SMB_STATE->opts.joy2(SMB_STATE->opts.userdata, buttons);
-  } else {
-    *buttons = (struct SMB_buttons){0};
-  }
+static inline void joy1or2(struct SMB_buttons *buttons) {
+  *buttons = SMB_STATE->buttons;
 }
 
 #define APU_REG(name, addr) \
