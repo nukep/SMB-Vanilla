@@ -33,15 +33,6 @@ struct SMB_tile {
   bool flip_vert;
   i32 x;
   i32 y;
-
-  u8 extra_type;
-  union {
-  u8 extra_spriteidx;
-  struct {
-    u16 x;
-    u16 y;
-  } extra_bg;
-  };
 };
 
 struct SMB_istream_class {
@@ -86,9 +77,8 @@ struct SMB_state_options {
   u8 (*smb2j_load_games_beaten)(void *userdata);
   bool (*smb2j_save_games_beaten)(void *userdata, u8 games_beaten);
 
-  void (*update_pattern_tables)(void *userdata, const u8 *chrrom);
   void (*update_palette)(void *userdata, const u8 *palette_indices);
-  void (*draw_tile)(void *userdata, const struct SMB_tile tile);
+  void (*draw_tile)(void *userdata, const struct SMB_tile *tile);
 
   void (*apu_write_register)(void *userdata, u16 addr, u8 data);
   void (*apu_end_frame)(void *userdata);

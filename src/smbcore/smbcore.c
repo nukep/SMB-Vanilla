@@ -36,9 +36,6 @@ static inline void transfer_sprite_data(struct sprite sprites[64], const u8 *dat
     sprites[i].tile.flip_horz = (attr & 0x40) != 0;
     sprites[i].tile.flip_vert = (attr & 0x80) != 0;
 
-    sprites[i].tile.extra_type = TILE_TYPE_SPRITE;
-    sprites[i].tile.extra_spriteidx = i;
-
     sprites[i].draw_behind = (attr & 0x20) != 0;
   }
 }
@@ -770,11 +767,8 @@ static inline void draw_nametable_tile(int x, int y, u16 ppu_offset, int tilex,
   tile.paletteidx = paletteidx;
   tile.flip_horz = false;
   tile.flip_vert = false;
-  tile.extra_type = TILE_TYPE_BG;
-  tile.extra_bg.x = tilex;
-  tile.extra_bg.y = tilex;
 
-  draw_tile(tile);
+  draw_tile(&tile);
 }
 
 static inline void draw_nametable_rect(int x, int y, u16 ppu_offset, int fromx,
@@ -799,7 +793,7 @@ void draw_graphics(const struct sprite sprites[64]) {
 
   for (int spriteidx = 64-1; spriteidx >= 0; spriteidx--) {
     if (sprites[spriteidx].draw_behind) {
-      draw_tile(sprites[spriteidx].tile);
+      draw_tile(&sprites[spriteidx].tile);
     }
   }
 
@@ -821,7 +815,7 @@ void draw_graphics(const struct sprite sprites[64]) {
 
   for (int spriteidx = 64-1; spriteidx >= 0; spriteidx--) {
     if (!sprites[spriteidx].draw_behind) {
-      draw_tile(sprites[spriteidx].tile);
+      draw_tile(&sprites[spriteidx].tile);
     }
   }
 }

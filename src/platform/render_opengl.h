@@ -17,8 +17,8 @@ void SMBgl_fini(struct SMBgl *gl);
 void SMBgl_provide_palette_lookup(struct SMBgl *gl, const u8 *rgb);
 
 void SMBgl_update_palette(struct SMBgl *gl, const u8 *palette_indices);
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom);
-void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile tile);
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom, usize num_patterns);
+void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile);
 
 SMB_BOOLFUNC bool SMBgl_render_frame(struct SMBgl *gl);
 

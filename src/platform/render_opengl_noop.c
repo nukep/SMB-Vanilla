@@ -33,11 +33,11 @@ void SMBgl_update_palette(struct SMBgl *gl, const u8 *palette_indices) {
  (void)gl; (void)palette_indices; 
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom) {
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom, usize num_patterns) {
  (void)gl; (void)chrrom; 
 }
 
-void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile tile) {
+void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile) {
  (void)gl; (void)tile; 
 }
 

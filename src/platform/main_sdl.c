@@ -84,17 +84,6 @@ struct frontend_userdata {
   int pixels_stride;
 };
 
-void update_pattern_tables(void *userdata, const u8 *chrrom) {
-  struct frontend_userdata *fe = userdata;
-
-  if (fe->smb_gl) {
-    SMBgl_update_pattern_tables(fe->smb_gl, chrrom);
-    return;
-  } else if (fe->smb_raster) {
-    SMBraster_update_pattern_tables(fe->smb_raster, chrrom);
-  }
-}
-
 void update_palette(void *userdata, const u8 *palette_indices) {
   struct frontend_userdata *fe = userdata;
 
@@ -104,7 +93,7 @@ void update_palette(void *userdata, const u8 *palette_indices) {
     SMBraster_update_palette(fe->smb_raster, palette_indices);
   }
 }
-void draw_tile(void *userdata, const struct SMB_tile tile) {
+void draw_tile(void *userdata, const struct SMB_tile *tile) {
   struct frontend_userdata *fe = userdata;
 
   if (!fe->rendering_enabled) {
@@ -655,7 +644,6 @@ int main(int argc, char *argv[]) {
   opts->apu_write_register = apu_write_register;
   opts->apu_end_frame = apu_end_frame;
 
-  opts->update_pattern_tables = update_pattern_tables;
   opts->update_palette = update_palette;
   opts->draw_tile = draw_tile;
 
@@ -663,9 +651,13 @@ int main(int argc, char *argv[]) {
 
   patterns = malloc(SMB_romdata_patterns_size(fe.romdata));
 
-  usize num_tiles = SMB_romdata_patterns_load(fe.romdata, patterns);
+  usize num_patterns = SMB_romdata_patterns_load(fe.romdata, patterns);
 
-  update_pattern_tables(&fe, patterns);
+  if (fe.smb_gl) {
+    SMBgl_update_pattern_tables(fe.smb_gl, patterns, num_patterns);
+  } else if (fe.smb_raster) {
+    SMBraster_update_pattern_tables(fe.smb_raster, patterns, num_patterns);
+  }
 
 
   SMB_start_on_level(smb_state, cfg.world, cfg.level);

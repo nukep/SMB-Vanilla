@@ -142,12 +142,6 @@ static inline bool smb2j_save_games_beaten(u8 games_beaten) {
   }
 }
 
-static inline void update_pattern_tables(struct SMB_state *state) {
-  if (state->opts.update_pattern_tables) {
-    state->opts.update_pattern_tables(state->opts.userdata, state->chrrom);
-  }
-}
-
 static inline void update_palette(void) {
   if (SMB_STATE->opts.update_palette) {
     SMB_STATE->opts.update_palette(SMB_STATE->opts.userdata, &PPURAM(0x3F00));
@@ -158,7 +152,7 @@ static inline bool can_draw_tile() {
   return SMB_STATE->opts.draw_tile != 0;
 }
 
-static inline void draw_tile(const struct SMB_tile tile) {
+static inline void draw_tile(const struct SMB_tile *tile) {
   if (SMB_STATE->opts.draw_tile) {
     SMB_STATE->opts.draw_tile(SMB_STATE->opts.userdata, tile);
   }
