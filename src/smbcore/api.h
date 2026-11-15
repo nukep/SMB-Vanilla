@@ -35,6 +35,16 @@ struct SMB_tile {
   i32 y;
 };
 
+struct SMB_pattern {
+  // Each pixel is the value 0, 1, 2, or 3.
+  u8 pixel[8][8];
+};
+
+struct SMB_patternlist {
+  usize num_patterns;
+  const struct SMB_pattern *patterns;
+};
+
 struct SMB_istream_class {
   // Reads `size` bytes into `buf`, by reading the stream at address `offset`.
   // Returns true if successful, false on error
@@ -62,8 +72,7 @@ SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, stru
 SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata);
 int SMB_romdata_which_game(struct SMB_romdata *romdata);
 struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata);
-usize SMB_romdata_patterns_size(struct SMB_romdata *romdata);
-usize SMB_romdata_patterns_load(struct SMB_romdata *romdata, u8 *dest);
+const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata);
 SMB_BOOLFUNC bool SMB_romdata_fini(struct SMB_romdata *romdata);
 
 struct SMB_state_options {

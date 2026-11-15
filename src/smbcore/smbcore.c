@@ -597,22 +597,86 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
   return &romdata->consts;
 }
 
-usize SMB_romdata_patterns_size(struct SMB_romdata *romdata) {
-  // temporary
-  return 0x2000;
+// Decode from the NES 2bpp format to a sparser-but-easier-to-understand 8bpp format
+static void decode_chrrom_patterns(struct SMB_pattern *patterns, const u8 *chrrom, usize num_patterns) {
+  for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
+    struct SMB_pattern *t = patterns + tileidx;
+    const u8 *buf = chrrom + tileidx * 0x10;
+    for (int i = 0; i < 8; i++) {
+      for (int j = 0; j < 8; j++) {
+        const u8 hibit = (buf[i + 8] >> (7 - j)) & 1;
+        const u8 lobit = (buf[i + 0] >> (7 - j)) & 1;
+        t->pixel[i][j] = (hibit << 1) | lobit;
+      }
+    }
+  }
 }
 
-usize SMB_romdata_patterns_load(struct SMB_romdata *romdata, u8 *dest) {
-  usize size = SMB_romdata_patterns_size(romdata);
-  if (romdata->which_game == GAME_SMB1) {
-    assets_read(romdata, romdata->smb1_chr_offset, dest, size);
-  } else {
-    assets_read(romdata, romdata->smb2j_char1_offset, dest, size);
+const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata) {
+  static const struct SMB_patternlist empty = {
+    .num_patterns = 0,
+    .patterns = NULL
+  };
+
+  // Lazy-load the patterns, cache it and return the result
+
+  if (romdata->loaded_patterns) {
+    return romdata->loaded_patterns;
   }
-  return size / 0x10;
+
+  struct SMB_patternlist *p = malloc(sizeof(struct SMB_patternlist));
+
+  u8 *buf = malloc(0x100 * 16);
+
+  if (romdata->which_game == GAME_SMB1) {
+    const usize num_patterns = 0x200;
+    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!assets_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
+
+    if (!assets_read(romdata, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
+
+    p->num_patterns = num_patterns;
+    p->patterns = patterns;
+  } else {
+    // Plus 4, for the princess at the end
+    const usize num_patterns = 0x204;
+    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!assets_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
+
+    if (!assets_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
+
+    if (!assets_read(romdata, romdata->smb2j_char2_offset + 0x2000, buf, 0x4 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x200, buf, 0x4);
+
+    p->num_patterns = num_patterns;
+    p->patterns = patterns;
+  }
+
+  free(buf);
+
+  romdata->loaded_patterns = p;
+  return p;
+
+error:
+  free(buf);
+
+  return &empty;
 }
 
 bool SMB_romdata_fini(struct SMB_romdata *romdata) {
+  if (romdata->loaded_patterns) {
+    // Explicitly casting to non-const, just to free it
+    free((struct SMB_pattern*)romdata->loaded_patterns->patterns);
+
+    free(romdata->loaded_patterns);
+  }
+
   if (romdata->loaded_rom_buffer) {
     free(romdata->loaded_rom_buffer);
     romdata->loaded_rom_buffer = 0;

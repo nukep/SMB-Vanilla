@@ -133,7 +133,7 @@ void SMBgl_fini(struct SMBgl *gl) {
   glDeleteProgram(gl->gl_shader_program);
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom, usize num_patterns) {
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const struct SMB_patternlist *pl) {
   // This might run before OpenGL is initialized, so queue up the buffer to be uploaded later
   if (gl->texture_update_queue) {
     free(gl->texture_update_queue->data);
@@ -142,6 +142,8 @@ void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom, usize num_p
 
   u32 width = PATTERN_COLUMNS * 8;
   width = round_up_to_power_of_2(width);
+
+  const usize num_patterns = pl->num_patterns;
 
   // Round up to the nearest multiple of 8, then power of 2
   u32 height = (((num_patterns - 1) / PATTERN_COLUMNS) + 1) * 8;
@@ -160,19 +162,17 @@ void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom, usize num_p
   gl->texture_update_queue = p;
 
   for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
-    const u8 *buf = chrrom + tileidx * 0x10;
+    const struct SMB_pattern *pattern = &pl->patterns[tileidx];
+
     for (int i = 0; i < 8; i++) {
       for (int j = 0; j < 8; j++) {
-        const u8 hibit = (buf[i + 8] >> (7 - j)) & 1;
-        const u8 lobit = (buf[i + 0] >> (7 - j)) & 1;
+        const u8 pixel = pattern->pixel[i][j];
 
-        usize x = (tileidx % PATTERN_COLUMNS)*8 + j;
-        usize y = (tileidx / PATTERN_COLUMNS)*8 + i;
+        const usize x = (tileidx % PATTERN_COLUMNS)*8 + j;
+        const usize y = (tileidx / PATTERN_COLUMNS)*8 + i;
+        const usize offset = y*width + x;
 
-        usize offset = y*width + x;
-
-        data[offset] = (hibit << 1) | lobit;
-        data[offset] <<= 6;
+        data[offset] = pixel << 6;
       }
     }
   }

@@ -20,6 +20,9 @@ struct SMB_romdata {
   // Lazy-loaded
   u8 *loaded_rom_buffer;
 
+  // Lazy-loaded
+  struct SMB_patternlist *loaded_patterns;
+
   struct SMB_consts consts;
 
   usize smb1_prg_offset;
@@ -120,10 +123,10 @@ static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
   return SMB_state_rom_ptr(SMB_STATE, addr, filenum);
 }
 
-static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
+SMB_BOOLFUNC static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
   return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
 }
-static inline bool assets_get_size(struct SMB_romdata *romdata, usize *out) {
+SMB_BOOLFUNC static inline bool assets_get_size(struct SMB_romdata *romdata, usize *out) {
   return romdata->stream->size(romdata->stream_userdata, out);
 }
 

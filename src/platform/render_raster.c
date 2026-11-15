@@ -47,22 +47,24 @@ void SMBraster_update_palette(struct SMBraster *r, const u8 *palette_indices) {
   memcpy(r->palette_indices, palette_indices, 32);
 }
 
-void SMBraster_update_pattern_tables(struct SMBraster *r, const u8 *chrrom, usize num_patterns) {
+void SMBraster_update_pattern_tables(struct SMBraster *r, const struct SMB_patternlist *pl) {
   if (r->patterns) {
     free(r->patterns);
   }
+
+  const usize num_patterns = pl->num_patterns;
 
   r->num_patterns = num_patterns;
   r->patterns = malloc(sizeof(r->patterns[0]) * num_patterns);
 
   for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
+    const struct SMB_pattern *pattern = &pl->patterns[tileidx];
+
     struct pattern *t = r->patterns + tileidx;
-    const u8 *buf = chrrom + tileidx * 0x10;
+
     for (int i = 0; i < 8; i++) {
       for (int j = 0; j < 8; j++) {
-        const u8 hibit = (buf[i + 8] >> (7 - j)) & 1;
-        const u8 lobit = (buf[i + 0] >> (7 - j)) & 1;
-        t->val[i][j] = (hibit << 1) | lobit;
+        t->val[i][j] = pattern->pixel[i][j];
       }
     }
   }

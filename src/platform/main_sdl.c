@@ -647,16 +647,12 @@ int main(int argc, char *argv[]) {
   opts->update_palette = update_palette;
   opts->draw_tile = draw_tile;
 
-  u8 *patterns;
-
-  patterns = malloc(SMB_romdata_patterns_size(fe.romdata));
-
-  usize num_patterns = SMB_romdata_patterns_load(fe.romdata, patterns);
+  const struct SMB_patternlist *patternlist = SMB_romdata_get_patternlist(fe.romdata);
 
   if (fe.smb_gl) {
-    SMBgl_update_pattern_tables(fe.smb_gl, patterns, num_patterns);
+    SMBgl_update_pattern_tables(fe.smb_gl, patternlist);
   } else if (fe.smb_raster) {
-    SMBraster_update_pattern_tables(fe.smb_raster, patterns, num_patterns);
+    SMBraster_update_pattern_tables(fe.smb_raster, patternlist);
   }
 
 

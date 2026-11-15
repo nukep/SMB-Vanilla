@@ -1,7 +1,7 @@
 #ifndef RENDER_RASTER
 #define RENDER_RASTER
 
-#include "smbcore/base_public.h"
+#include "smbcore/api.h"
 
 struct SMBraster;
 
@@ -14,7 +14,7 @@ void SMBraster_fini(struct SMBraster *r);
 void SMBraster_provide_palette_lookup(struct SMBraster *r, const u8 *rgb);
 
 void SMBraster_update_palette(struct SMBraster *r, const u8 *palette_indices);
-void SMBraster_update_pattern_tables(struct SMBraster *r, const u8 *chrrom, usize num_patterns);
+void SMBraster_update_pattern_tables(struct SMBraster *r, const struct SMB_patternlist *patternlist);
 void SMBraster_draw_tile(struct SMBraster *r, const struct SMB_tile *tile);
 
 void SMBraster_set_buffer(struct SMBraster *r, u8 *rgb_pixels, int stride);
