@@ -109,6 +109,11 @@ static void load_smb1_assetdata(struct SMB_romdata *romdata) {
   LOAD1(EndOfCastleMusicEnvData,          0xFF96, EndOfCastleMusicEnvData_IntendedLength+1);
   LOAD1(AreaMusicEnvData,                 0xFF9A, AreaMusicEnvData_IntendedLength+1);
   LOAD1(WaterEventMusEnvData,             0xFFA2, WaterEventMusicEnvData_IntendedLength+1);
+
+  // The SMB1 title screen data is from CHRROM. Load from that.
+
+  romdata->consts.array_Smb1TitleScreenGfxData.size = 0x13a;
+  romdata->consts.array_Smb1TitleScreenGfxData.data = &romdata->loaded_rom_buffer[romdata->smb1_chr_offset + 0x1ec0];
 }
 
 static void load_smb2j_assetdata(struct SMB_romdata *romdata) {

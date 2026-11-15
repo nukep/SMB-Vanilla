@@ -71,6 +71,9 @@ struct SMB_consts {
   struct SMB_consts_boundedarray array_AreaMusicEnvData;
   struct SMB_consts_boundedarray array_WaterEventMusEnvData;
 
+  // comes from CHR ROM
+  struct SMB_consts_boundedarray array_Smb1TitleScreenGfxData;
+
 
   // SMB2J only
 

@@ -45,6 +45,7 @@
 #define get_EnemyDataAddrLow(i)               ASSETDATA(EnemyDataAddrLow, i)
 #define get_EnemyDataAddrHigh(i)              ASSETDATA(EnemyDataAddrHigh, i)
 #define get_Hidden1UpCoinAmts(i)              ASSETDATA(Hidden1UpCoinAmts, i)
+#define get_Smb1TitleScreenGfxData            ASSETDATA(Smb1TitleScreenGfxData, i)
 #endif
 
 
