@@ -4226,7 +4226,7 @@ void JumpspringHandler(struct SMB_actor *actor) {
 // Signature: [X, Y] -> []
 void Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block) {
   // NES note: Y=0x60 is passed by CheckpointEnemyID. This is a bug.
-  const bool bug = block == NULL;
+  const bool bug = !block;
 
   actor_activate(actor, A_VINE);
 
@@ -5133,7 +5133,7 @@ void BlockObjMT_Updater(void) {
     return;
   }
 
-  struct SMB_block *block = NULL;
+  struct SMB_block *block = nullptr;
 
   for (int i = 1; i >= 0; i--) {
     if (Blocks[i].is_metatile_replacement_queued) {
@@ -5728,7 +5728,7 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
     // This port indicates the bug with a null pointer.
-    Setup_Vine(actor, NULL);
+    Setup_Vine(actor, nullptr);
     return;
   }
   if (actor->id == A_FLAGPOLE) {
@@ -6289,7 +6289,7 @@ void InitFireworks(struct SMB_actor *actor) {
   FrenzyEnemyTimer = 0x20;
   FireworksCounter -= 1;
 
-  struct SMB_actor *starflag = NULL;
+  struct SMB_actor *starflag = nullptr;
 
   // Find the star flag object
   for (int i = 5; i >= 0; i--) {

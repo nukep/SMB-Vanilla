@@ -18,7 +18,7 @@ struct SMB_movie *SMB_movie_create(const char *buttons_filename, const char *ram
   struct SMB_movie *m = malloc(SMB_movie_sizeof());
   if (!SMB_movie_init(m, buttons_filename, ramseq_filename)) {
     free(m);
-    return NULL;
+    return nullptr;
   }
   return m;
 }
@@ -44,7 +44,7 @@ bool SMB_movie_init(struct SMB_movie *m, const char *buttons_filename, const cha
       return false;
     }
   } else {
-    m->ramseq_file = 0;
+    m->ramseq_file = nullptr;
   }
   m->counter = 0;
   return true;

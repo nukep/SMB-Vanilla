@@ -75,7 +75,7 @@ static inline u8 _poison_u8_random(void) {
   static bool RAND_INIT = false;
   if (!RAND_INIT) {
     // The typical lousy way of initializing a seed
-    srand((u32)time(NULL));
+    srand((u32)time(nullptr));
     RAND_INIT = true;
   }
 

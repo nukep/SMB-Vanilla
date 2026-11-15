@@ -290,7 +290,7 @@ static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
     }
   }
 
-  return NULL;
+  return nullptr;
 }
 
 static inline struct SMB_actor *actors_get_first_empty_slot(void) {
@@ -300,7 +300,7 @@ static inline struct SMB_actor *actors_get_first_empty_slot(void) {
     }
   }
 
-  return NULL;
+  return nullptr;
 }
 
 static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {

@@ -265,7 +265,7 @@ bool SMBgl_render_frame(struct SMBgl *gl) {
 
     free(gl->texture_update_queue->data);
     free(gl->texture_update_queue);
-    gl->texture_update_queue = 0;
+    gl->texture_update_queue = nullptr;
   }
 
   // Read from the tile queue and update the VBO with each one

@@ -167,7 +167,7 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
       // Stop the movie and let the player take control
       if (fe->movie) {
         SMB_movie_destroy(fe->movie);
-        fe->movie = 0;
+        fe->movie = nullptr;
 
         fe->buttons.u = false;
         fe->buttons.d = false;
@@ -351,7 +351,7 @@ static char* prompt_for_rom_filename(SDL_Window *window) {
 
   const int num_filters = sizeof(filters)/sizeof(filters[0]);
 
-  const char *default_location = 0;
+  const char *default_location = nullptr;
 
   // SDL's file dialog is asynchronous
   // We'll use SDL's event queue as a communication channel,
@@ -400,10 +400,10 @@ static char* prompt_for_rom_filename(SDL_Window *window) {
 int main(int argc, char *argv[]) {
   /******** Declare/allocate some memory ********/
 
-  struct SMB_state *smb_state = 0;
+  struct SMB_state *smb_state = nullptr;
   struct frontend_userdata fe = {0};
   struct config cfg = {0};
-  SDL_GLContext glcontext = 0;
+  SDL_GLContext glcontext = nullptr;
 
   if (!config_init(&cfg)) {
     goto exit;
@@ -456,7 +456,7 @@ int main(int argc, char *argv[]) {
   if (fe.audio && !SMB_audio_init(fe.audio, cfg.audio.samplerate, cfg.audio.maxlatency_ms)) {
     log_error("Could not initialize audio!");
     free(fe.audio);
-    fe.audio = 0;
+    fe.audio = nullptr;
   }
 
 
@@ -532,13 +532,13 @@ int main(int argc, char *argv[]) {
       if (!SMBgl_init(fe.smb_gl, SDL_GL_GetProcAddress)) {
         log_error("Could not initialize OpenGL");
         free(fe.smb_gl);
-        fe.smb_gl = 0;
+        fe.smb_gl = nullptr;
 #ifdef USE_SDL2
         SDL_GL_DeleteContext(glcontext);
 #else
         SDL_GL_DestroyContext(glcontext);
 #endif
-        glcontext = 0;
+        glcontext = nullptr;
       }
     }
   }
@@ -550,7 +550,7 @@ int main(int argc, char *argv[]) {
     if (!SMBraster_init(fe.smb_raster)) {
       log_error("Could not initialize software renderer");
       free(fe.smb_raster);
-      fe.smb_raster = 0;
+      fe.smb_raster = nullptr;
     }
   }
 
@@ -582,7 +582,7 @@ int main(int argc, char *argv[]) {
 
   /******** Find and open ROM ********/
 
-  fe.romdata = 0;
+  fe.romdata = nullptr;
 
   if (cfg.general.rom_filename) {
     fe.romdata = SMB_romdata_create_from_file(cfg.general.rom_filename);
@@ -657,12 +657,12 @@ int main(int argc, char *argv[]) {
 
   if (cfg.movie_prefix) {
     static const usize filename_size = 1024;
-    char *buttons_filename = 0;
+    char *buttons_filename = nullptr;
 
     buttons_filename = malloc(filename_size);
     snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg.movie_prefix);
 
-    fe.movie = SMB_movie_create(buttons_filename, NULL);
+    fe.movie = SMB_movie_create(buttons_filename, nullptr);
 
     if (!fe.movie) {
       log_error("Could not load movie");

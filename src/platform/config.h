@@ -65,7 +65,7 @@ SMB_BOOLFUNC static bool config_init(struct config *cfg) {
 #define PEEK_IS_NONFLAG() (i < argc && (argv[i][0] != '-'))
 #define POP_IF_EXISTS() \
   if (i >= argc) {      \
-    ptr = 0;            \
+    ptr = nullptr;      \
   }                     \
   ptr = argv[i++]
 #define POP()      \
@@ -75,7 +75,7 @@ SMB_BOOLFUNC static bool config_init(struct config *cfg) {
   ptr = argv[i++]
 
 static bool parse_cli_args(int argc, char *argv[], struct config *cfg) {
-  char *ptr = 0;
+  char *ptr = nullptr;
   int i = 1;
   int last_i;
 

@@ -309,9 +309,9 @@ int main(int argc, char *argv[]) {
 
   struct testrunner_userdata userdata = {0};
 
-  struct SMB_romdata *romdata = 0;
-  struct SMB_state *smb_state = 0;
-  struct SMB_movie *movie = 0;
+  struct SMB_romdata *romdata = nullptr;
+  struct SMB_state *smb_state = nullptr;
+  struct SMB_movie *movie = nullptr;
 
   romdata = SMB_romdata_create_from_file(rom_filename);
 

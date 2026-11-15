@@ -229,14 +229,14 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
   struct SMB_consts *consts = state->opts.consts;
 
   if (!consts) {
-    return NULL;
+    return nullptr;
   }
 
   expect(consts->rom);
 
   if (state->opts.which_game == GAME_SMB1) {
     if (addr < consts->org1) {
-      return NULL;
+      return nullptr;
     }
 
     return &consts->rom[addr - consts->org1 + consts->offset1];
@@ -305,7 +305,7 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
 
   }
 
-  return NULL;
+  return nullptr;
 }
 
 bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u16 world, u8 area, u8 area_pointer) {
@@ -489,7 +489,7 @@ struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
   struct SMB_romdata *romdata = malloc(SMB_romdata_size());
   if (!SMB_romdata_init_from_file(romdata, path)) {
     free(romdata);
-    return NULL;
+    return nullptr;
   }
 
   return romdata;
@@ -600,13 +600,13 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
 
     usize size = 0;
     if (!romdata_get_size(romdata, &size)) {
-      return NULL;
+      return nullptr;
     }
 
     u8 *buf = malloc(size);
     if (!romdata_read(romdata, 0, buf, size)) {
       free(buf);
-      return NULL;
+      return nullptr;
     }
 
     romdata->loaded_rom_buffer = buf;
@@ -644,7 +644,7 @@ static void decode_chrrom_patterns(struct SMB_pattern *patterns, const u8 *chrro
 const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata) {
   static const struct SMB_patternlist empty = {
     .num_patterns = 0,
-    .patterns = NULL
+    .patterns = nullptr
   };
 
   // Lazy-load the patterns, cache it and return the result
@@ -708,7 +708,7 @@ bool SMB_romdata_fini(struct SMB_romdata *romdata) {
 
   if (romdata->loaded_rom_buffer) {
     free(romdata->loaded_rom_buffer);
-    romdata->loaded_rom_buffer = 0;
+    romdata->loaded_rom_buffer = nullptr;
   }
 
   if (romdata->stream->destroy) {
@@ -725,7 +725,7 @@ struct SMB_state * SMB_state_create(void) {
   struct SMB_state *state = malloc(SMB_state_size());
   if (!SMB_state_init(state)) {
     free(state);
-    return NULL;
+    return nullptr;
   }
 
   return state;

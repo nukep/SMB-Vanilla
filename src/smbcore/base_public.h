@@ -21,6 +21,25 @@ typedef int64_t i64;
 
 typedef size_t usize;
 
+// Provide nullptr to compilers before C23
+// Source: https://stackoverflow.com/a/76900130
+
+/* C++11 or later? */
+#if (defined(__cplusplus) && __cplusplus >= 201103L)
+  #include <cstddef>
+
+/* C2x/C23 or later? */
+#elif ( defined(__STDC__) &&          \
+        defined(__STDC_VERSION__) &&  \
+        (__STDC_VERSION__ >= 202000L) )
+  #include <stddef.h> /* nullptr_t */
+
+/* pre C23, pre C++11 or non-standard */
+#else
+  #define nullptr (void*)0
+  typedef void* nullptr_t;
+#endif
+
 #ifdef __has_c_attribute
 #  define has_c_attribute(x) __has_c_attribute(x)
 #else
