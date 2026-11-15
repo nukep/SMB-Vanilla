@@ -450,7 +450,7 @@ int main(int argc, char *argv[]) {
   /******** Initialize audio ********/
 
   if (cfg.audio.enabled) {
-    fe.audio = malloc(SMB_audio_size());
+    fe.audio = malloc(SMB_audio_sizeof());
   }
 
   if (fe.audio && !SMB_audio_init(fe.audio, cfg.audio.samplerate, cfg.audio.maxlatency_ms)) {
@@ -527,7 +527,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (glcontext) {
-      fe.smb_gl = malloc(SMBgl_size());
+      fe.smb_gl = malloc(SMBgl_sizeof());
 
       if (!SMBgl_init(fe.smb_gl, SDL_GL_GetProcAddress)) {
         log_error("Could not initialize OpenGL");
@@ -546,7 +546,7 @@ int main(int argc, char *argv[]) {
 
   if (cfg.graphics.software && !fe.smb_gl) {
     // Fallback to raster
-    fe.smb_raster = malloc(SMBraster_size());
+    fe.smb_raster = malloc(SMBraster_sizeof());
     if (!SMBraster_init(fe.smb_raster)) {
       log_error("Could not initialize software renderer");
       free(fe.smb_raster);
@@ -722,11 +722,11 @@ exit:
   }
 
   if (fe.smb_gl) {
-    SMBgl_fini(fe.smb_gl);
+    SMBgl_deinit(fe.smb_gl);
     free(fe.smb_gl);
   }
   if (fe.smb_raster) {
-    SMBraster_fini(fe.smb_raster);
+    SMBraster_deinit(fe.smb_raster);
     free(fe.smb_raster);
   }
   if (fe.romdata) {
@@ -741,7 +741,7 @@ exit:
     SDL_DestroyWindow(fe.window);
   }
   if (fe.audio) {
-    SMB_audio_fini(fe.audio);
+    SMB_audio_deinit(fe.audio);
   }
 
   if (glcontext) {

@@ -12054,7 +12054,7 @@ static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos,
 }
 
 
-static inline u8 handle_change_size(void) {
+static inline u8 handle_change_sizeof(void) {
   if ((FrameCounter & 3) == 0) {
     Player.anim_ctrl += 1;
     if (Player.anim_ctrl >= 10) {
@@ -12214,7 +12214,7 @@ void PlayerGfxHandler(void) {
   if (GameEngineSubroutine == GR_UNK_11) {
     frame = PLAYERFRAME_DEAD;
   } else if (Player.is_changing_size) {
-    frame = handle_change_size();
+    frame = handle_change_sizeof();
   } else {
     frame = process_player_action();
   }

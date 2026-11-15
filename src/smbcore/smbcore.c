@@ -446,7 +446,7 @@ bool load_smb2j(struct SMB_state *state) {
   return true;
 }
 
-usize SMB_romdata_size(void) { return sizeof(struct SMB_romdata); }
+usize SMB_romdata_sizeof(void) { return sizeof(struct SMB_romdata); }
 
 
 static bool file_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
@@ -486,7 +486,7 @@ const struct SMB_istream_class FILE_ISTREAM = {
 };
 
 struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
-  struct SMB_romdata *romdata = malloc(SMB_romdata_size());
+  struct SMB_romdata *romdata = malloc(SMB_romdata_sizeof());
   if (!SMB_romdata_init_from_file(romdata, path)) {
     free(romdata);
     return nullptr;
@@ -496,7 +496,7 @@ struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
 }
 
 bool SMB_romdata_destroy(struct SMB_romdata *romdata) {
-  bool ok = SMB_romdata_fini(romdata);
+  bool ok = SMB_romdata_deinit(romdata);
   free(romdata);
   return ok;
 }
@@ -599,7 +599,7 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
     // Read the entire ROM into memory
 
     usize size = 0;
-    if (!romdata_get_size(romdata, &size)) {
+    if (!romdata_get_sizeof(romdata, &size)) {
       return nullptr;
     }
 
@@ -698,7 +698,7 @@ error:
   return &empty;
 }
 
-bool SMB_romdata_fini(struct SMB_romdata *romdata) {
+bool SMB_romdata_deinit(struct SMB_romdata *romdata) {
   if (romdata->loaded_patterns) {
     // Explicitly casting to non-const, just to free it
     free((struct SMB_pattern*)romdata->loaded_patterns->patterns);
@@ -722,7 +722,7 @@ bool SMB_romdata_fini(struct SMB_romdata *romdata) {
 }
 
 struct SMB_state * SMB_state_create(void) {
-  struct SMB_state *state = malloc(SMB_state_size());
+  struct SMB_state *state = malloc(SMB_state_sizeof());
   if (!SMB_state_init(state)) {
     free(state);
     return nullptr;
@@ -735,7 +735,7 @@ void SMB_state_destroy(struct SMB_state *state) {
   free(state);
 }
 
-usize SMB_state_size(void) { return sizeof(struct SMB_state); }
+usize SMB_state_sizeof(void) { return sizeof(struct SMB_state); }
 
 bool SMB_state_init(struct SMB_state *state) {
   SMB_STATE = state;

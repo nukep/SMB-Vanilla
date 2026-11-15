@@ -126,7 +126,7 @@ static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
 SMB_BOOLFUNC static inline bool romdata_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
   return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
 }
-SMB_BOOLFUNC static inline bool romdata_get_size(struct SMB_romdata *romdata, usize *out) {
+SMB_BOOLFUNC static inline bool romdata_get_sizeof(struct SMB_romdata *romdata, usize *out) {
   return romdata->stream->size(romdata->stream_userdata, out);
 }
 

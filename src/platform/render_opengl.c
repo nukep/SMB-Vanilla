@@ -80,7 +80,7 @@ struct SMBgl {
   struct SMB_tile tile_queue[TILE_LIMIT];
 };
 
-usize SMBgl_size(void) {
+usize SMBgl_sizeof(void) {
   return sizeof(struct SMBgl);
 }
 
@@ -119,11 +119,11 @@ bool SMBgl_init(struct SMBgl *gl, SMBgl_GetProcAddress_f get_proc_address) {
   return true;
 
 error:
-  SMBgl_fini(gl);
+  SMBgl_deinit(gl);
   return false;
 }
 
-void SMBgl_fini(struct SMBgl *gl) {
+void SMBgl_deinit(struct SMBgl *gl) {
   // If any of these are uninitialized (= 0), it's still safe to free them
 
   glDeleteBuffers(1, &gl->glvbo);

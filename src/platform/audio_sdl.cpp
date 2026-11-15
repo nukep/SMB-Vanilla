@@ -177,7 +177,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
 #endif
 }
 
-void SMB_audio_fini(struct SMB_audio *audio) {
+void SMB_audio_deinit(struct SMB_audio *audio) {
   free(audio->readsamples_tmpbuf);
 
 #ifdef USE_SDL2
@@ -189,7 +189,7 @@ void SMB_audio_fini(struct SMB_audio *audio) {
   delete audio->nesaudio;
 }
 
-usize SMB_audio_size() {
+usize SMB_audio_sizeof() {
   return sizeof(struct SMB_audio);
 }
 

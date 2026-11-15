@@ -5,10 +5,10 @@
 
 struct SMBraster;
 
-usize SMBraster_size(void);
+usize SMBraster_sizeof(void);
 
 SMB_BOOLFUNC bool SMBraster_init(struct SMBraster *r);
-void SMBraster_fini(struct SMBraster *r);
+void SMBraster_deinit(struct SMBraster *r);
 
 // Upload a list of 64 RGB values. The data is copied.
 void SMBraster_provide_palette_lookup(struct SMBraster *r, const u8 *rgb);

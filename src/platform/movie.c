@@ -50,7 +50,7 @@ bool SMB_movie_init(struct SMB_movie *m, const char *buttons_filename, const cha
   return true;
 }
 
-void SMB_movie_fini(struct SMB_movie *m) {
+void SMB_movie_deinit(struct SMB_movie *m) {
   if (m->buttons_file) {
     fclose(m->buttons_file);
   }

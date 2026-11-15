@@ -24,7 +24,7 @@ struct SMBraster {
   struct pattern *patterns;
 };
 
-usize SMBraster_size(void) {
+usize SMBraster_sizeof(void) {
   return sizeof(struct SMBraster);
 }
 
@@ -32,7 +32,7 @@ bool SMBraster_init(struct SMBraster *r) {
   memset(r, 0, sizeof(struct SMBraster));
   return true;
 }
-void SMBraster_fini(struct SMBraster *r) {
+void SMBraster_deinit(struct SMBraster *r) {
   if (r->patterns) {
     free(r->patterns);
   }

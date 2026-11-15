@@ -19,7 +19,7 @@ void SMB_movie_destroy(struct SMB_movie *m);
 usize SMB_movie_sizeof(void);
 
 SMB_BOOLFUNC bool SMB_movie_init(struct SMB_movie *m, const char *buttons_filename, const char *ramseq_filename);
-void SMB_movie_fini(struct SMB_movie *m);
+void SMB_movie_deinit(struct SMB_movie *m);
 SMB_BOOLFUNC bool SMB_movie_next(struct SMB_movie *m, struct SMB_movie_buttons *buttons, void *ram);
 SMB_BOOLFUNC bool SMB_movie_readram(struct SMB_movie *m, void *ram);
 
