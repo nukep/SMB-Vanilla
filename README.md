@@ -1,30 +1,38 @@
 # SMB Vanilla
 
-For issues and pull requests, please visit [Codeberg](https://codeberg.org/dannysp/SMB-Vanilla).
+![Badge: Latest build - 0.1.0](https://img.shields.io/badge/Latest_build-0.1.0-orange)
 
-A C decompilation and port of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
+An accurate C decompilation and port of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
+
+For contributions, please visit **[Codeberg](https://codeberg.org/dannysp/SMB-Vanilla)**. **[GitHub](https://github.com/nukep/SMB-Vanilla)** is a mirror. Bug reports and discussions are welcome on both!
 
 <img width="512" src="./docs/screenshot1.png" alt="Screenshot" />
 
-This project intends to support most non-gamebreaking glitches from the original games (e.g. the minus world, collision and clipping bugs).
+## What makes SMB Vanilla so cool?
 
-A legally obtained ROM dump is required to play the game. Otherwise, it will not run. This project only reimplements the gameplay, and does not come with level data or graphical assets.
+- **Structured C**, with named functions and parameters, enums, 16-bit integers, and data structures. This does not implement a 6502 CPU state machine of any kind.
+- **Plays nearly-identical to the original games**. This has been thoroughly tested against TAS runs. It reimplements non-gamebreaking glitches, including collision, short-fire Mario, and even the Minus world. The few practical differences are documented in [docs/differences.md](./docs/differences.md).
+- **A cross-reference for ethusiasts**. Romhackers who mostly work in assembly can get value from this project, because they can study and compare with a higher-level version of the code.
+- **Sensible refactors (work in progress)**. For example, screen coordinates are absolute instead of relative, and high/low byte variables are fused into 16-bit values. More decisions like it are documented in [docs/decisions.md](./docs/decisions.md). Neat!
+- **Usable as a library (work in progress)**. It's a goal to use this in headless environments.
 
-Progress made:
+
+## Progress made
 
 - [x] Super Mario Bros runs, is beatable
 - [x] Super Mario Bros 2J (Lost Levels) runs, is beatable
-- [x] Audio for SMB1 and (excluding the ending) SMB2J
 - [x] Get the core games compiling in C only (to make sure it's portable to older and embedded systems)
+- [x] Audio for SMB1 and SMB2J
+- [x] Audio for SMB2J ending (uses FDS 2C33 audio chip)
 - [ ] Refactor of Ghidra-produced code (in progress)
-- [ ] Audio for SMB2J ending (uses 2C33 audio chip)
 - [ ] Unit and regression tests
 - [ ] A decent UI/UX, customizable controls
-
-*No AI-generated code or assets are included in this project.*
+- [ ] SMB1 FDS and PAL
 
 
 ## Running the game
+
+A legally obtained ROM dump is required to play the game. Otherwise, it will not run.
 
 Run the `smbvanilla` executable (or smbvanilla.exe on Windows). On Windows you can also drag the ROM onto the executable.
 
@@ -57,13 +65,6 @@ See [BUILDING.md](./BUILDING.md) for details.
 ## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
-
-
-## Goals for this project
-
-The main goal of this project is to behave as identically to the original game as possible (including bugs).
-
-The secondary goal is to provide an accessible, high-level reference for the logic of Super Mario Bros. It's reasonable for retro enthusiasts to cross-reference this with disassembly listings.
 
 
 ## Special Thanks

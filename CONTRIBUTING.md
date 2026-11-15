@@ -41,9 +41,8 @@ We should probably document all non-implementable glitches though, so feel free 
 
 ## Enhancements
 
-Gameplay enhancements are out of scope for this project.
-This includes things like widescreen support or altered gameplay mechanics.
-Such enhancements should be in a fork, not in this project.
+Enhancements to gameplay are discretionary. I'm currently unsure of the scope of adding enhancements.
+If an enhancement is proposed, it must always be possible to run the game near-identically to the original SMB1 and SMB2J.
 
 Host platform enhancements are allowed.
 This includes things like supported operating systems, command-line options, the UI, audio playback, movie playback, regression testing, and so on.
@@ -51,9 +50,9 @@ This includes things like supported operating systems, command-line options, the
 
 ## AI policy
 
-We have a strict AI policy, due to both educational and verification requirements for this project. We recognize that the original SMB is already available to play through various channels - meaning the value of this project is not _just_ implementing the game. We want to offer a high-quality, curated codebase that enthusiasts can study and use. This requires humans to understand and take ownership of the result.
-
 **The use of generative AI to produce commited code, documentation, and correspondance - is prohibited**. This includes the use of LLMs such as ChatGPT, Claude, Gemini, and so on.
+
+This project has a strict AI policy, due to both educational and verification requirements for this project. The original SMB is already available to play through various channels - meaning the value of this project is not _just_ implementing the game. We want to offer a high-quality, curated codebase that enthusiasts can study and use. This requires humans to understand and take ownership of the result.
 
 Concretely, the following must be entirely written by humans and/or determinstic tooling:
 - Code and documentation merged into the main branch

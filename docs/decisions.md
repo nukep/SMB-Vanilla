@@ -16,6 +16,7 @@ Temporary variables include:
 - Address `$08` (ObjectOffset)
   - This is loaded/restored by many subroutines, but explicit inclusion as a global varaible created too much noise in the code.
 - Addresses `$EB` to `$EF` inclusive. These are used the Gfx drawing code.
+- And several others
 
 These are all converted to parameters and local variables.
 
@@ -23,6 +24,40 @@ This results in much more readable code, but it also means that some classes of 
 
 Glitches that buffer-overflow into the stack, or into temporary variables, are usually not implemented.
 Some implementions for glitches that occur in casual gameplay do however exist, such as reading `$EF` in `Setup_Vine`.
+
+
+## The memory layout for data is abstracted away
+
+Global variables live in `struct SMB_vars`, and dynamic constants/lookups live in `struct SMB_consts`. Like any regular C struct, its exact layout is target-dependent.
+
+SMB1 and SMB2J on the NES and FDS have a static memory layout. It maps each variable and lookup to a specific memory address.
+
+This is fine for the era-appropriate hardware, but it has a lot of restrictions for a modern port:
+- It's hard to extend or reason with
+- It's even harder to create non-byte types (see below)
+
+**Case 1: 16-bit values**
+
+The original layout would split the low and high bytes for 16-bit values across different addresses.
+These would be stored as big-endian, or even completely separated!
+
+- Example of big-endian: FrictionAdder (`$0701` and `$0702` for hi and lo).
+- Example of separated: Player_PageLoc (hi at `$6E`), Player_X_Position (lo at `$87`).
+
+In order to access these 16-bit values without altering the memory layout, it would require verbose macros to
+pack/unpack the individual bytes.
+
+**Case 2: Struct-of-arrays to Array-of-structs (SoA -> AoS)**
+
+Arrays such as Enemy_ID, Enemy_X_Position, etc. - all combine to be fields for a logical entity.
+The value for `Enemy_ID[1]` corresponds with `Enemy_X_Position[1]`, and act as fields in a structure.
+The closest construct to this in modern languages is Struct-of-arrays (SoA).
+
+With some exceptions such as Zig or Odin, conventional languages favor array-of-structs (AoS).
+To keep thing easy to work with in C, it's ideal to port over to AoS.
+That is, have something like `Actors[1].id` or `Actors[1].x` (note: "Enemy" is renamed to "Actor").
+
+For regression-testing the original playback, prerecorded NES RAM data is deseralized into the new layout, then compared.
 
 
 ## Some data is hard-coded, some data is not
@@ -50,12 +85,12 @@ An upshot to bringing in data this way, is we can eliminate edge-cases that we k
 For the most part, function signatures correspond to the 6502 code.
 One parameter might be register "A", another is register "X", and so on.
 
-Example: `MoveObjectHorizontally` shows that `param_1` is register X, and that the return value is register A.
+Example: `InitBowser` shows that `actor` is register X, and that there are no return values.
 Unlisted registers (such as `Y`) are either modified or unmodified by the function.
 
 ```c
-// Signature: [X] -> [A]
-byte MoveObjectHorizontally(const byte param_1) { ...
+// Signature: [X] -> []
+void InitBowser(struct SMB_actor *actor) { ...
 ```
 
 Sometimes we have to change these signatures for code clarity. Such cases:
@@ -106,19 +141,6 @@ This port exposes metatile kinds in the API as `enum SMB_metatile`, which includ
 It would not be robust to export different values in the headers based on which game is running (which is runtime info).
 
 
-## Compile-time modes for SMB1 and SMB2J
-
-Early on, I had hoped that differences in behavior between SMB1 and SMB2J could be configured at runtime.
-Later on, as the complexity became evident, I settled on compile-time with `#ifdef SMB1_MODE` and `#ifdef SMB2J_MODE`.
-
-There are jumptables and enumerations that have different values for SMB1 and SMB2J (e.g. area parsing).
-As these are tied into the functions that use them, it makes less sense to have a mix of both
-run-time and compile-time switches for SMB1 and SMB2J.
-
-Right now I want to keep the literal enumation values equivalent to the original respective games,
-and to not abstract them or create indirection to the "real" values.
-
-
 ## Defined wraparound for signed integers
 
 The C standard does not define signed integer wraparound.
@@ -130,4 +152,13 @@ This port relies on treating signed overflow as defined behavior.
 
 Without a compiler flag, the in-C workaround would be to have macros or helpers do signed modulo arithmetic for us.
 I believe that's unnecessarily complicated given that any modern C compiler supports defining the behavior. Older compilers likely don't exploit the undefined behavior.
+
+
+## Sprite indices are divided by four
+
+The original game referred to locations in the sprite table by multiple-of-4 offsets.
+This is because the NES encodes each sprite with 4 bytes: X, Y, the pattern number, and the attributes (e.g. flip, draw-behind).
+This is also an implementation detail of the NES.
+
+To make the code easier to understand - and to remove a potential footgun - sprite indices are multiples-of-1.
 

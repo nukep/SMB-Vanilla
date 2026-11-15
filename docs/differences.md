@@ -39,3 +39,18 @@ Some other consequences of not counting clock cycles:
 - APU emulation is not 100% accurate. This port elapses the emulated APU uniformly, instead of by the exact amount of cycles. It doesn't sound noticably different in practice, however.
 - The status bar doesn't flicker like it does on the NES. Most would consider this a feature.
 
+
+## ACE exploits don't work
+
+There's no 6502 emulator, so such exploits literally cannot work.
+
+Some very clever TAS runs take advantage of ACE exploits.
+An example is this one for SMB2J, created by alexyweb, threecreepio, Simplistic6502, OnehundredthCoin, SBDWolf, and LuigiSidekick.
+It finds a way to jump to RAM by setting `Enemy_ID` (i.e. `Actor.id`) to 0x84 and jumping via `JumpEngine`:
+
+https://tasvideos.org/9613S
+
+For the above movie, an assert in `InitLongFirebar`/`DuplicateEnemyObj` prevents this from executing, because the exploit relies on out-of-bounds writes.
+
+This port bounds-checks actor indices. Even if it didn't, it still wouldn't execute 6502 code!
+

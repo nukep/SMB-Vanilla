@@ -3,36 +3,6 @@
 Here are some topics relating to the technical debt of this project.
 
 
-## "Sprite Object" should be renamed to "Entity", "Enemy" should be renamed to "Actor"
-
-The original names come from the doppelganger disassembly.
-
-"Sprite Object" is confusing, because it doesn't represent a graphical sprite in the way it's widely understood, but rather an entity in the game.
-
-The concept of "enemy" includes a variety of non-enemy things, like powerups, the jumpspring, cannons and whirlpools, and toad/princess.
-
-I believe "Sprite Object" and "Enemy" are the wrong primitives.
-
-It's really modeled more as a class-like hierarchy. Something like:
-
-- Entity (formerly Sprite Object)
-  - Player
-  - Actor (formerly Enemy)
-    - Enemy
-      - Koopa
-      - Goomba
-      - etc
-    - Platform
-    - Power-Up
-    - Jumpspring
-    - Toad/Princess
-    - etc
-  - Fireball
-  - Block
-  - Misc (should probably be renamed too?)
-  - Bubble
-
-
 ## Renaming things in general
 
 I want to make code cross-referencable to disassemblies.
@@ -64,3 +34,11 @@ The rest of it seems to have high coupling. When I separated out area.c, I had d
 Players and enemies (actors) could also potentially be separated, but it's a majority (80% or so) of the code. Separating it as one module would create a Jane-Jetson-Takes-Wallet situation.
 
 I believe that looking at the callgraph is probably inadequate here. The enemy (actor) code is mostly polymorphic (via jumptables, detecting classes of actors), so I think we need to attack it that way.
+
+
+## Remove compile-time modes for SMB1 and SMB2J
+
+Early on, I had hoped that differences in behavior between SMB1 and SMB2J could be configured at runtime.
+Later on, as the complexity became evident, I settled on compile-time with `#ifdef SMB1_MODE` and `#ifdef SMB2J_MODE`.
+
+Several jumptables and enum variants are rearranged in SMB2J. For example, the metatile `MT_COIN` is 0xC2 in SMB1, but 0xC3 in SMB2J. This has been canonicalized in this port, but there are other remaining examples of code like this.
