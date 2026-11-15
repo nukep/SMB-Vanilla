@@ -651,7 +651,7 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
     if (!assets_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
 
-    if (!assets_read(romdata, romdata->smb2j_char2_offset + 0x2000, buf, 0x4 * 16)) { goto error; }
+    if (!assets_read(romdata, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x200, buf, 0x4);
 
     p->num_patterns = num_patterns;
@@ -796,6 +796,20 @@ bool SMB_tick(struct SMB_state *state) {
     // $2003 = 0
     // $4014 = 2
     transfer_sprite_data(&sprites[0], &Sprite_Data[0]);
+
+    // Workaround: replace door sprites with princess tile patterns when the ending is loaded
+    // This should be moved in the sprite drawing logic in the game once the Sprite_Data variable is dropped
+
+    if (state->vars.Sm2Data3Loaded) {
+      for (int i = 0; i < 64; i++) {
+        const u8 idx = sprites[i].tile.tileidx;
+
+        if (idx >= 0x76 && idx <= 0x79) {
+          sprites[i].tile.tileidx = idx - 0x76 + 0x200;
+        }
+      }
+    }
+
     smb2j_NMI();
 
     if (!state->reset_occurred) {
