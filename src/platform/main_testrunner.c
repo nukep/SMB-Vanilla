@@ -278,7 +278,12 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
 #endif
 
 int main(int argc, char *argv[]) {
-  bool success = true;
+  bool success = false;
+
+  struct SMB_romdata *romdata = nullptr;
+  struct SMB_state *smb_state = nullptr;
+  struct SMB_movie *movie = nullptr;
+  struct testrunner_userdata userdata = {0};
 
 #ifdef WIN32
   SetConsoleOutputCP(CP_UTF8);
@@ -307,24 +312,18 @@ int main(int argc, char *argv[]) {
     printf("Up to frame: %d\n", upto_frame);
   }
 
-  struct testrunner_userdata userdata = {0};
-
-  struct SMB_romdata *romdata = nullptr;
-  struct SMB_state *smb_state = nullptr;
-  struct SMB_movie *movie = nullptr;
-
   romdata = SMB_romdata_create_from_file(rom_filename);
 
   if (!romdata) {
     log_error("Could not open ROM %s", rom_filename);
-    goto error;
+    goto exit;
   }
 
   smb_state = SMB_state_create();
 
   if (!smb_state) {
     log_error("Could not initialize game");
-    goto error;
+    goto exit;
   }
 
   userdata.smb_state = smb_state;
@@ -347,7 +346,7 @@ int main(int argc, char *argv[]) {
 
   if (!movie) {
     log_error("Could not init movie");
-    goto error;
+    goto exit;
   }
 
   success = run_movie(movie, &userdata, upto_frame);
@@ -364,11 +363,6 @@ int main(int argc, char *argv[]) {
       printf("❌ Movie failed RAM tests\n");
     }
   }
-
-  goto exit;
-
-error:
-  success = false;
 
 exit:
   if (movie) {

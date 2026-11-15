@@ -22,4 +22,6 @@ void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile);
 
 SMB_BOOLFUNC bool SMBgl_render_frame(struct SMBgl *gl);
 
+SMB_API_CREATEDESTROY(SMBgl, (SMBgl_GetProcAddress_f get_proc_address), (obj, get_proc_address))
+
 #endif

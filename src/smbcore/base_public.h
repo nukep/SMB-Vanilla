@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 #ifndef __cplusplus
 #include <stdbool.h>
@@ -84,5 +85,22 @@ typedef size_t usize;
 #endif
 
 #define SMB_BOOLFUNC NODISCARD("Boolean indicates error state (true if success, false if failure)")
+
+// Creates inline helper functions that use the underlying _init() and _deinit() functions with malloc()/free()
+// These aren't intended to be exported. Language wrappers can use their own allocator with _init() and _deinit().
+#define SMB_API_CREATEDESTROY(struct_name, args, params) \
+  static inline struct struct_name * struct_name##_create args { \
+    struct struct_name *obj = (struct struct_name*)malloc(struct_name##_sizeof()); \
+    if (!struct_name##_init params) { \
+      free(obj); \
+      return nullptr; \
+    } \
+    return obj; \
+  } \
+  \
+  static inline void struct_name##_destroy(struct struct_name *obj) { \
+    struct_name##_deinit(obj); \
+    free(obj); \
+  }
 
 #endif

@@ -401,28 +401,31 @@ int main(int argc, char *argv[]) {
   /******** Declare/allocate some memory ********/
 
   struct SMB_state *smb_state = nullptr;
-  struct frontend_userdata fe = {0};
-  struct config cfg = {0};
+  struct config *cfg = nullptr;
   SDL_GLContext glcontext = nullptr;
+  struct frontend_userdata fe = {0};
 
-  if (!config_init(&cfg)) {
+  cfg = config_create();
+
+  if (!cfg) {
+    log_error("Could not initialize config");
     goto exit;
   }
 
-  fe.cfg = &cfg;
+  fe.cfg = cfg;
 
 
   /******** Config defaults ********/
 
-  cfg.audio.enabled = true;
-  cfg.audio.samplerate = 44100;
-  cfg.audio.maxlatency_ms = 100;
-  cfg.smb2j.override_games_beaten = -1;
+  cfg->audio.enabled = true;
+  cfg->audio.samplerate = 44100;
+  cfg->audio.maxlatency_ms = 100;
+  cfg->smb2j.override_games_beaten = -1;
 
 
   /******** Parse config, arguments ********/
 
-  if (!parse_options("smbvanilla.ini", argc, argv, &cfg)) {
+  if (!parse_options("smbvanilla.ini", argc, argv, cfg)) {
     log_error("Could not parse options");
     goto exit;
   }
@@ -431,7 +434,7 @@ int main(int argc, char *argv[]) {
   /******** Validate arguments ********/
 
   if (1) {
-    SDL_Scancode *key_scancodes = &cfg.bindings.keys[0];
+    SDL_Scancode *key_scancodes = &cfg->bindings.keys[0];
     fe.sdl_key_scancodes.u      = key_scancodes[0];
     fe.sdl_key_scancodes.d      = key_scancodes[1];
     fe.sdl_key_scancodes.l      = key_scancodes[2];
@@ -442,21 +445,18 @@ int main(int argc, char *argv[]) {
     fe.sdl_key_scancodes.a      = key_scancodes[7];
   }
 
-  if (cfg.smb2j.override_games_beaten >= 0) {
-    fe.smb2j_games_beaten = (u8)cfg.smb2j.override_games_beaten;
+  if (cfg->smb2j.override_games_beaten >= 0) {
+    fe.smb2j_games_beaten = (u8)cfg->smb2j.override_games_beaten;
   }
 
 
   /******** Initialize audio ********/
 
-  if (cfg.audio.enabled) {
-    fe.audio = malloc(SMB_audio_sizeof());
-  }
-
-  if (fe.audio && !SMB_audio_init(fe.audio, cfg.audio.samplerate, cfg.audio.maxlatency_ms)) {
-    log_error("Could not initialize audio!");
-    free(fe.audio);
-    fe.audio = nullptr;
+  if (cfg->audio.enabled) {
+    fe.audio = SMB_audio_create(cfg->audio.samplerate, cfg->audio.maxlatency_ms);
+    if (!fe.audio) {
+      log_error("Could not initialize audio!");
+    }
   }
 
 
@@ -466,16 +466,16 @@ int main(int argc, char *argv[]) {
 
   memcpy(&palette_rgb[0][0], &PALETTE_BUILTIN[0][0], sizeof(palette_rgb));
 
-  if (cfg.general.palette_filename) {
-    if (!load_palette(&palette_rgb[0][0], cfg.general.palette_filename)) {
-      log_info("Could not load palette from file %s. Using built-in palette.", cfg.general.palette_filename);
+  if (cfg->general.palette_filename) {
+    if (!load_palette(&palette_rgb[0][0], cfg->general.palette_filename)) {
+      log_info("Could not load palette from file %s. Using built-in palette.", cfg->general.palette_filename);
     }
   }
 
   fe.video_scale = 3;
 
-  if (cfg.graphics.video_scale != 0) {
-    fe.video_scale = cfg.graphics.video_scale;
+  if (cfg->graphics.video_scale != 0) {
+    fe.video_scale = cfg->graphics.video_scale;
   }
 
 #ifdef USE_SDL2
@@ -498,7 +498,7 @@ int main(int argc, char *argv[]) {
 #endif
 
 #ifdef OPENGL_ENABLED
-  if (cfg.graphics.opengl) {
+  if (cfg->graphics.opengl) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -518,21 +518,19 @@ int main(int argc, char *argv[]) {
   }
 
 #ifdef OPENGL_ENABLED
-  if (cfg.graphics.opengl) {
+  if (cfg->graphics.opengl) {
     glcontext = SDL_GL_CreateContext(fe.window);
 
-    if (cfg.general.maxspeed) {
+    if (cfg->general.maxspeed) {
       // We want to play as fast as possible, so disable any vsync
       SDL_GL_SetSwapInterval(0);
     }
 
     if (glcontext) {
-      fe.smb_gl = malloc(SMBgl_sizeof());
+      fe.smb_gl = SMBgl_create(SDL_GL_GetProcAddress);
 
-      if (!SMBgl_init(fe.smb_gl, SDL_GL_GetProcAddress)) {
+      if (!fe.smb_gl) {
         log_error("Could not initialize OpenGL");
-        free(fe.smb_gl);
-        fe.smb_gl = nullptr;
 #ifdef USE_SDL2
         SDL_GL_DeleteContext(glcontext);
 #else
@@ -544,13 +542,11 @@ int main(int argc, char *argv[]) {
   }
 #endif
 
-  if (cfg.graphics.software && !fe.smb_gl) {
+  if (cfg->graphics.software && !fe.smb_gl) {
     // Fallback to raster
-    fe.smb_raster = malloc(SMBraster_sizeof());
-    if (!SMBraster_init(fe.smb_raster)) {
+    fe.smb_raster = SMBraster_create();
+    if (!fe.smb_raster) {
       log_error("Could not initialize software renderer");
-      free(fe.smb_raster);
-      fe.smb_raster = nullptr;
     }
   }
 
@@ -584,10 +580,10 @@ int main(int argc, char *argv[]) {
 
   fe.romdata = nullptr;
 
-  if (cfg.general.rom_filename) {
-    fe.romdata = SMB_romdata_create_from_file(cfg.general.rom_filename);
+  if (cfg->general.rom_filename) {
+    fe.romdata = SMB_romdata_create_from_file(cfg->general.rom_filename);
     if (!fe.romdata) {
-      log_error("Could not open ROM %s", cfg.general.rom_filename);
+      log_error("Could not open ROM %s", cfg->general.rom_filename);
     }
   }
 
@@ -600,7 +596,7 @@ int main(int argc, char *argv[]) {
 
       fe.romdata = SMB_romdata_create_from_file(rom_filename);
       if (!fe.romdata) {
-        log_error("Could not open ROM %s", cfg.general.rom_filename);
+        log_error("Could not open ROM %s", cfg->general.rom_filename);
       }
 
       free(rom_filename);
@@ -647,7 +643,7 @@ int main(int argc, char *argv[]) {
   }
 
 
-  SMB_start_on_level(smb_state, cfg.world, cfg.level);
+  SMB_start_on_level(smb_state, cfg->world, cfg->level);
   fe.smb_state = smb_state;
 
   log_info("Started!");
@@ -655,12 +651,12 @@ int main(int argc, char *argv[]) {
 
   /******** Step through the movie, if one is provided ********/
 
-  if (cfg.movie_prefix) {
+  if (cfg->movie_prefix) {
     static const usize filename_size = 1024;
     char *buttons_filename = nullptr;
 
     buttons_filename = malloc(filename_size);
-    snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg.movie_prefix);
+    snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg->movie_prefix);
 
     fe.movie = SMB_movie_create(buttons_filename, nullptr);
 
@@ -672,7 +668,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  int skipto = cfg.movie_skip_to_before_frame;
+  int skipto = cfg->movie_skip_to_before_frame;
 
   if (skipto > 0) {
     if (fe.movie) {
@@ -701,7 +697,7 @@ int main(int argc, char *argv[]) {
   // (approx 60.0988 fps)
   const double fps = 1789773.0 / 29780.5;
 
-  if (cfg.general.maxspeed) {
+  if (cfg->general.maxspeed) {
     while (1) {
       if (sdl_tick(&fe) != 0) {
         break;
@@ -722,12 +718,10 @@ exit:
   }
 
   if (fe.smb_gl) {
-    SMBgl_deinit(fe.smb_gl);
-    free(fe.smb_gl);
+    SMBgl_destroy(fe.smb_gl);
   }
   if (fe.smb_raster) {
-    SMBraster_deinit(fe.smb_raster);
-    free(fe.smb_raster);
+    SMBraster_destroy(fe.smb_raster);
   }
   if (fe.romdata) {
     if (!SMB_romdata_destroy(fe.romdata)) {
@@ -741,7 +735,7 @@ exit:
     SDL_DestroyWindow(fe.window);
   }
   if (fe.audio) {
-    SMB_audio_deinit(fe.audio);
+    SMB_audio_destroy(fe.audio);
   }
 
   if (glcontext) {
@@ -751,6 +745,11 @@ exit:
     SDL_GL_DestroyContext(glcontext);
 #endif
   }
+
+  if (cfg) {
+    config_destroy(cfg);
+  }
+
   SDL_Quit();
 
   return 0;

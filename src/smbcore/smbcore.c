@@ -721,20 +721,6 @@ bool SMB_romdata_deinit(struct SMB_romdata *romdata) {
   return true;
 }
 
-struct SMB_state * SMB_state_create(void) {
-  struct SMB_state *state = malloc(SMB_state_sizeof());
-  if (!SMB_state_init(state)) {
-    free(state);
-    return nullptr;
-  }
-
-  return state;
-}
-
-void SMB_state_destroy(struct SMB_state *state) {
-  free(state);
-}
-
 usize SMB_state_sizeof(void) { return sizeof(struct SMB_state); }
 
 bool SMB_state_init(struct SMB_state *state) {
@@ -756,6 +742,10 @@ bool SMB_state_init(struct SMB_state *state) {
   }
 
   return true;
+}
+
+void SMB_state_deinit(struct SMB_state *state) {
+  // do nothing
 }
 
 struct SMB_state_options * SMB_state_get_opts(struct SMB_state *state) {

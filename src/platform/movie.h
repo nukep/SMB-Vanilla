@@ -13,15 +13,14 @@ struct SMB_movie_buttons {
 
 struct SMB_movie;
 
-struct SMB_movie * SMB_movie_create(const char *buttons_filename, const char *ramseq_filename);
-void SMB_movie_destroy(struct SMB_movie *m);
-
 usize SMB_movie_sizeof(void);
 
 SMB_BOOLFUNC bool SMB_movie_init(struct SMB_movie *m, const char *buttons_filename, const char *ramseq_filename);
 void SMB_movie_deinit(struct SMB_movie *m);
 SMB_BOOLFUNC bool SMB_movie_next(struct SMB_movie *m, struct SMB_movie_buttons *buttons, void *ram);
 SMB_BOOLFUNC bool SMB_movie_readram(struct SMB_movie *m, void *ram);
+
+SMB_API_CREATEDESTROY(SMB_movie, (const char *buttons_filename, const char *ramseq_filename), (obj, buttons_filename, ramseq_filename))
 
 #ifdef __cplusplus
 }

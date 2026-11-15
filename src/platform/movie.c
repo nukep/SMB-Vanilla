@@ -14,19 +14,6 @@ struct SMB_movie {
 
 static void report_stderror(const char *message) { perror(message); }
 
-struct SMB_movie *SMB_movie_create(const char *buttons_filename, const char *ramseq_filename) {
-  struct SMB_movie *m = malloc(SMB_movie_sizeof());
-  if (!SMB_movie_init(m, buttons_filename, ramseq_filename)) {
-    free(m);
-    return nullptr;
-  }
-  return m;
-}
-
-void SMB_movie_destroy(struct SMB_movie *m) {
-  free(m);
-}
-
 usize SMB_movie_sizeof(void) {
   return sizeof(struct SMB_movie);
 }

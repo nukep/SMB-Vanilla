@@ -93,13 +93,10 @@ struct SMB_state_options {
 
 struct SMB_state;
 
-struct SMB_state * SMB_state_create(void);
-void SMB_state_destroy(struct SMB_state *state);
-
-
 usize SMB_state_sizeof(void);
 
 SMB_BOOLFUNC bool SMB_state_init(struct SMB_state *state);
+void SMB_state_deinit(struct SMB_state *state);
 struct SMB_state_options * SMB_state_get_opts(struct SMB_state *state);
 int SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
@@ -120,6 +117,8 @@ SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct S
 struct SMB_vars;
 
 SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
+
+SMB_API_CREATEDESTROY(SMB_state, (), (obj))
 
 #ifdef __cplusplus
 }
