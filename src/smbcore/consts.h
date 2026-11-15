@@ -1,6 +1,125 @@
 #ifndef SMBCORE_CONSTS_H
 #define SMBCORE_CONSTS_H
 
+#include "base.h"
+
+struct SMB_consts_boundedarray {
+  const u8 *data;
+  usize size;
+};
+
+struct SMB_consts_boundedarray_mutable {
+  u8 *data;
+  usize size;
+};
+
+struct SMB_consts {
+  // Temporary, used for rom_ptr() lookups
+  const u8 *rom;
+
+  // Temporary, used for rom_ptr() lookups
+  usize offset1, offset2, offset3, offset4;
+  usize org1, org2, org3, org4;
+
+  struct SMB_consts_boundedarray VRAM_AddrTable_Low;
+  struct SMB_consts_boundedarray VRAM_AddrTable_High;
+  struct SMB_consts_boundedarray DemoActionData;
+  struct SMB_consts_boundedarray DemoTimingData;
+  struct SMB_consts_boundedarray WarpZoneNumbers;
+  struct SMB_consts_boundedarray MetatileGraphics_Low;
+  struct SMB_consts_boundedarray MetatileGraphics_High;
+
+  struct SMB_consts_boundedarray HalfwayPageNybbles;
+  struct SMB_consts_boundedarray StaircaseHeightData;
+  struct SMB_consts_boundedarray StaircaseRowData;
+  struct SMB_consts_boundedarray AreaDataOfsLoopback;
+
+  struct SMB_consts_boundedarray WorldAddrOffsets;
+  struct SMB_consts_boundedarray AreaAddrOffsets;
+  struct SMB_consts_boundedarray EnemyAddrHOffsets;
+  struct SMB_consts_boundedarray EnemyDataAddrLow;
+  struct SMB_consts_boundedarray EnemyDataAddrHigh;
+  struct SMB_consts_boundedarray EnemyDataAddrs;    // smb2j
+  struct SMB_consts_boundedarray AreaDataHOffsets;
+  struct SMB_consts_boundedarray AreaDataAddrLow;
+  struct SMB_consts_boundedarray AreaDataAddrHigh;
+  struct SMB_consts_boundedarray AreaDataAddrs;     // smb2j
+
+  // smb2j worlds a-d
+  struct SMB_consts_boundedarray WorldAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray AreaAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray EnemyAddrHOffsets_wAtoD;
+  struct SMB_consts_boundedarray EnemyDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray AreaDataHOffsets_wAtoD;
+  struct SMB_consts_boundedarray AreaDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray AtoDHalfwayPages;
+
+  struct SMB_consts_boundedarray Hidden1UpCoinAmts;
+
+  struct SMB_consts_boundedarray LoopCmdWorldNumber;
+  struct SMB_consts_boundedarray LoopCmdPageNumber;
+  struct SMB_consts_boundedarray LoopCmdYPosition;
+
+  struct SMB_consts_boundedarray BowserIdentities;
+
+  struct SMB_consts_boundedarray EnemyGraphicsTable;
+
+  struct SMB_consts_boundedarray MusicHeaderData;
+  struct SMB_consts_boundedarray MusicLengthLookupTbl;
+
+  struct SMB_consts_boundedarray EndOfCastleMusicEnvData;
+  struct SMB_consts_boundedarray AreaMusicEnvData;
+  struct SMB_consts_boundedarray WaterEventMusEnvData;
+
+  // comes from CHR ROM
+  struct SMB_consts_boundedarray Smb1TitleScreenGfxData;
+
+
+  // SMB2J only
+
+  // VRAM addr ctrl memory
+  struct SMB_consts_boundedarray_mutable ThankYouMessage;
+  struct SMB_consts_boundedarray_mutable MenuCursorTemplate;
+  struct SMB_consts_boundedarray_mutable TitleScreenGfxData;
+  struct SMB_consts_boundedarray_mutable ThankYouMessageFinal;
+  struct SMB_consts_boundedarray_mutable HurrahMsg;
+
+  struct SMB_consts_boundedarray VRAM_AddrTable;
+
+  struct SMB_consts_boundedarray MultiLoopCount;
+
+  struct SMB_consts_boundedarray MenuCursorTiles;
+  struct SMB_consts_boundedarray PlayerNameMario;
+  struct SMB_consts_boundedarray PlayerNameLuigi;
+
+  struct SMB_consts_boundedarray EndPlayerName_Mario;
+  struct SMB_consts_boundedarray EndPlayerName_Luigi;
+  struct SMB_consts_boundedarray ModTableData;
+  struct SMB_consts_boundedarray MusicHeaderData_smb2jalt;
+  struct SMB_consts_boundedarray VictoryMusEnvData;
+  struct SMB_consts_boundedarray WaveformEntries;
+  struct SMB_consts_boundedarray AltSound_MusicLengthLookupTbl;
+};
+
+struct SMB_music_pattern {
+  const u8 *note_length_lookups;
+  const u8 *note_length_lookups_faster;
+  const u8 *triangle;
+  const u8 *square1;
+  const u8 *square2;
+  const u8 *noise;
+};
+
+struct SMB_area {
+  u8 area_type;
+  u8 area_pointer;
+  u8 area_loffset;
+  bool intermission;
+  const u8 *area_data;
+  const u8 *enemy_data;
+};
+
+
 enum SMB_actor_id {
   A_GREEN_KOOPA=0,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges

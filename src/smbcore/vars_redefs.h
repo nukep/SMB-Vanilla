@@ -188,7 +188,7 @@
 #define JoypadBitMask2                   VAR(JoypadBitMask2)
 #define AreaType                         VAR(AreaType)
 #define AreaAddrsLOffset                 VAR(AreaAddrsLOffset)
-#define AreaPointer                      VAR(AreaPointer)
+#define LoadedArea                       VAR(LoadedArea)
 #define EntrancePage                     VAR(EntrancePage)
 #define AltEntranceControl               VAR(AltEntranceControl)
 #define CurrentPlayer                    VAR(CurrentPlayer)

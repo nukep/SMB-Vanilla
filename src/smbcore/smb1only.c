@@ -40,10 +40,8 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
     return &VRAM_Buffer1[0];
 
   case ADDRCTRL_TITLESCREENGFXDATA:
-    // This addr_ctrl is only ever used for the title screen, and it's exactly this length
-    // It's not different unless the ROM is modded
-    *length = 0x13A;
-    return &CHRROM(0x1EC0);
+    *length = SMB_STATE->opts.consts->Smb1TitleScreenGfxData.size;
+    return SMB_STATE->opts.consts->Smb1TitleScreenGfxData.data;
 
   case ADDRCTRL_VRAM_BUFFER2:
   case ADDRCTRL_VRAM_BUFFER2_unused:
@@ -54,14 +52,14 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
     {
       // Get the other ones from ROM
 
-      const u8 hi = VRAM_AddrTable_High[addr_ctrl];
-      const u8 lo = VRAM_AddrTable_Low[addr_ctrl];
+      const u8 hi = get_VRAM_AddrTable_High(addr_ctrl);
+      const u8 lo = get_VRAM_AddrTable_Low(addr_ctrl);
       const u16 addr = (hi << 8) | lo;
 
       // TODO - get actual length of the arrays
       *length = 0x10000 - addr;
 
-      return rom_ptr(addr);
+      return rom_ptr(addr, 0);
     }
   }
 }

@@ -14,11 +14,28 @@
 #define log_error(msg, ...) fprintf(stderr, "ERROR [opengl]: " msg "\n", ##__VA_ARGS__)
 #define log_info(msg, ...)  fprintf(stdout, "INFO [opengl]: " msg "\n", ##__VA_ARGS__)
 
+// Source: https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
+// We could also use stdc_bit_ceil, but it's C23 only
+static u32 round_up_to_power_of_2(u32 v) {
+  v -= 1;
+  v |= v >> 1;
+  v |= v >> 2;
+  v |= v >> 4;
+  v |= v >> 8;
+  v |= v >> 16;
+  v += 1;
+  return v;
+}
+
+
 static bool gl_initshaders(struct SMBgl *gl);
 
-// The OpenGL texture for the pattern table is 128x256 pixels (16x32 tiles, each tile is 8x8)
+// The OpenGL texture for the pattern table.
 struct pattern_buffer {
-  u8 data[256][128];
+  // In pixels. Should be powers of 2.
+  u32 width, height;
+
+  u8 *data;
 };
 
 struct RGB {
@@ -38,22 +55,32 @@ struct gl_vbo_item {
 // On the NES, there's a limit of 1024 tiles on the screen at a time (32x30 bg tiles, plus 64 sprites = 960+64 = 1024).
 // We render a tile with 4 vertices each.
 // 1024 is an okay limit, but we wanna add more tiles for contingency.
-#define MAX_VBO_ITEMS (8192*4)
+#define TILE_LIMIT 8192
+#define MAX_VBO_ITEMS (TILE_LIMIT*4)
+
+#define PATTERN_COLUMNS 16
 
 struct SMBgl {
   struct RGB palette[0x40];
   u8 palette_indices[0x20];
+
+  u32 texture_width;
+  u32 texture_height;
+
   GLuint gltexture;
   GLuint glvao;
   GLuint glvbo;
   GLuint gl_shader_program;
   GLint gl_pos_attrib;
-  struct pattern_buffer *gl_update_texture;
+  struct pattern_buffer *texture_update_queue;
   struct gl_vbo_item *vbo_buffer;
   usize vbo_cur;
+
+  usize tile_queue_size;
+  struct SMB_tile tile_queue[TILE_LIMIT];
 };
 
-usize SMBgl_size(void) {
+usize SMBgl_sizeof(void) {
   return sizeof(struct SMBgl);
 }
 
@@ -92,11 +119,11 @@ bool SMBgl_init(struct SMBgl *gl, SMBgl_GetProcAddress_f get_proc_address) {
   return true;
 
 error:
-  SMBgl_fini(gl);
+  SMBgl_deinit(gl);
   return false;
 }
 
-void SMBgl_fini(struct SMBgl *gl) {
+void SMBgl_deinit(struct SMBgl *gl) {
   // If any of these are uninitialized (= 0), it's still safe to free them
 
   glDeleteBuffers(1, &gl->glvbo);
@@ -106,30 +133,46 @@ void SMBgl_fini(struct SMBgl *gl) {
   glDeleteProgram(gl->gl_shader_program);
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom) {
-  // every time we update the pattern table, we queue an upload of a GL texture
-  // (this practically only happens when the game loads, and during the SMB2J ending)
-
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const struct SMB_patternlist *pl) {
   // This might run before OpenGL is initialized, so queue up the buffer to be uploaded later
-  if (gl->gl_update_texture) {
-    free(gl->gl_update_texture);
+  if (gl->texture_update_queue) {
+    free(gl->texture_update_queue->data);
+    free(gl->texture_update_queue);
   }
 
-  struct pattern_buffer *p = malloc(sizeof(struct pattern_buffer));
-  gl->gl_update_texture = p;
+  u32 width = PATTERN_COLUMNS * 8;
+  width = round_up_to_power_of_2(width);
 
-  for (int tileidx = 0; tileidx < 512; tileidx++) {
-    const u8 *buf = chrrom + tileidx * 0x10;
+  const usize num_patterns = pl->num_patterns;
+
+  // Round up to the nearest multiple of 8, then power of 2
+  u32 height = (((num_patterns - 1) / PATTERN_COLUMNS) + 1) * 8;
+  height = round_up_to_power_of_2(height);
+
+  u8 *data = malloc(height * width);
+
+  // Preemptively zero out unused data
+  memset(data, 0, height * width);
+
+  struct pattern_buffer *p = malloc(sizeof(struct pattern_buffer));
+  p->width = width;
+  p->height = height;
+  p->data = data;
+
+  gl->texture_update_queue = p;
+
+  for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
+    const struct SMB_pattern *pattern = &pl->patterns[tileidx];
+
     for (int i = 0; i < 8; i++) {
       for (int j = 0; j < 8; j++) {
-        const u8 hibit = (buf[i + 8] >> (7 - j)) & 1;
-        const u8 lobit = (buf[i + 0] >> (7 - j)) & 1;
+        const u8 pixel = pattern->pixel[i][j];
 
-        int x = (tileidx%16)*8 + j;
-        int y = (tileidx/16)*8 + i;
+        const usize x = (tileidx % PATTERN_COLUMNS)*8 + j;
+        const usize y = (tileidx / PATTERN_COLUMNS)*8 + i;
+        const usize offset = y*width + x;
 
-        p->data[y][x] = (hibit << 1) | lobit;
-        p->data[y][x] <<= 6;
+        data[offset] = pixel << 6;
       }
     }
   }
@@ -144,49 +187,45 @@ void SMBgl_update_palette(struct SMBgl *gl, const u8 *palette_indices) {
 }
 
 
-void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile tile) {
+static void append_vbo_with_tile(struct SMBgl *gl, const struct SMB_tile *tile) {
   float z = 0.0f;
-  if (tile.extra_type == TILE_TYPE_BG) {
-    if (tile.tileidx == 0x124) {
-      // blank bg tile
-      return;
-    }
-    if (tile.tileidx >= 0x1b0 && tile.tileidx < 0x1b8) {
-      z = 8.0f;
-    }
-  } else {
-    if (tile.tileidx == 0xFC) {
-      // blank sprite tile
-      return;
-    }
-    if (tile.y > 240) {
-      return;
-    }
-    z = 0.0f;
+  if (tile->tileidx == 0x124) {
+    // blank bg tile
+    return;
+  }
+  if (tile->tileidx == 0xFC) {
+    // blank sprite tile
+    return;
+  }
+  if (tile->y > 240) {
+    return;
   }
 
-  // texture coordinate values
-  float s1 = (float)(tile.tileidx%16)*8.0f/128.0f;
-  float s2 = (float)(tile.tileidx%16 + 1)*8.0f/128.0f;
-  float t1 = (float)(tile.tileidx/16)*8.0f/256.0f;
-  float t2 = (float)(tile.tileidx/16 + 1)*8.0f/256.0f;
+  const float texture_width = (float)gl->texture_width;
+  const float texture_height = (float)gl->texture_height;
 
-  if (tile.flip_horz) {
+  // texture coordinate values
+  float s1 = (float)(tile->tileidx % PATTERN_COLUMNS)*8.0f / texture_width;
+  float s2 = (float)(tile->tileidx % PATTERN_COLUMNS + 1)*8.0f / texture_width;
+  float t1 = (float)(tile->tileidx / PATTERN_COLUMNS)*8.0f / texture_height;
+  float t2 = (float)(tile->tileidx / PATTERN_COLUMNS + 1)*8.0f / texture_height;
+
+  if (tile->flip_horz) {
     float tmp = s2;
     s2 = s1;
     s1 = tmp;
   }
-  if (tile.flip_vert) {
+  if (tile->flip_vert) {
     float tmp = t2;
     t2 = t1;
     t1 = tmp;
   }
 
   const struct gl_vbo_item items[4] = {
-    {{tile.x,      tile.y,      z}, {s1, t1}, tile.paletteidx},
-    {{tile.x+8.0f, tile.y,      z}, {s2, t1}, tile.paletteidx},
-    {{tile.x,      tile.y+8.0f, z}, {s1, t2}, tile.paletteidx},
-    {{tile.x+8.0f, tile.y+8.0f, z}, {s2, t2}, tile.paletteidx}
+    {{tile->x,      tile->y,      z}, {s1, t1}, tile->paletteidx},
+    {{tile->x+8.0f, tile->y,      z}, {s2, t1}, tile->paletteidx},
+    {{tile->x,      tile->y+8.0f, z}, {s1, t2}, tile->paletteidx},
+    {{tile->x+8.0f, tile->y+8.0f, z}, {s2, t2}, tile->paletteidx}
   };
 
   if (gl->vbo_cur+4 <= MAX_VBO_ITEMS) {
@@ -198,23 +237,44 @@ void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile tile) {
   }
 }
 
-bool SMBgl_render_frame(struct SMBgl *gl) {
+void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile) {
+  if (gl->tile_queue_size >= TILE_LIMIT) {
+    log_error("Too many tiles queued");
+    return;
+  }
 
-  // opengl
+  gl->tile_queue[gl->tile_queue_size++] = *tile;
+}
+
+bool SMBgl_render_frame(struct SMBgl *gl) {
   const struct RGB bgcolor = gl->palette[gl->palette_indices[0x10]];
 
-  if (gl->gl_update_texture) {
+  if (gl->texture_update_queue) {
+    struct pattern_buffer *p = gl->texture_update_queue;
+
     // Upload a texture if there's data queued to upload
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, gl->gltexture);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     // "GL_RED" just means a single channel
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, 128, 256, 0, GL_RED, GL_UNSIGNED_BYTE, gl->gl_update_texture->data);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RED, p->width, p->height, 0, GL_RED, GL_UNSIGNED_BYTE, p->data);
 
-    free(gl->gl_update_texture);
-    gl->gl_update_texture = 0;
+    gl->texture_width = p->width;
+    gl->texture_height = p->height;
+
+    free(gl->texture_update_queue->data);
+    free(gl->texture_update_queue);
+    gl->texture_update_queue = nullptr;
   }
+
+  // Read from the tile queue and update the VBO with each one
+  for (usize i = 0; i < gl->tile_queue_size; i++) {
+    append_vbo_with_tile(gl, &gl->tile_queue[i]);
+  }
+
+  // Clear the tile queue
+  gl->tile_queue_size = 0;
 
   // update the palette in the fragment shader
   float palbuf[32][4];

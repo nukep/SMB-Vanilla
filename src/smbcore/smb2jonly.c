@@ -163,14 +163,14 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
   default:
     {
       // Get the other ones from ROM
-      const u8 hi = VRAM_AddrTable[addr_ctrl * 2 + 1];
-      const u8 lo = VRAM_AddrTable[addr_ctrl * 2];
+      const u8 hi = get_VRAM_AddrTable(addr_ctrl * 2 + 1);
+      const u8 lo = get_VRAM_AddrTable(addr_ctrl * 2);
       const u16 addr = (hi << 8) | lo;
 
       // TODO - get actual length of the arrays
       *length = 0x10000 - addr;
 
-      return rom_ptr(addr);
+      return rom_ptr(addr, FileListNumber);
     }
   }
 }
@@ -498,15 +498,10 @@ void GameModeDiskRoutines(void) {
 
   OperMode_Task = OMT_1_UNK_0;
 
-  if (WorldNumber < 4) {
-    return;
+  if (FileListNumber == 0 && WorldNumber >= 4) {
+    FileListNumber = 1;
+    LoadFiles(1);
   }
-  if (FileListNumber != 0) {
-    return;
-  }
-
-  FileListNumber = 1;
-  LoadFiles(1);
 }
 
 
@@ -639,12 +634,12 @@ void PatchPlayerNamePal(void) {
   PatchCurrentPlayer = CurrentPlayer;
 
   if (CurrentPlayer == 0) {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessage[i + 13] = PlayerNameMario[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessage(i + 13, get_PlayerNameMario(i));
     }
   } else {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessage[i + 13] = PlayerNameLuigi[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessage(i + 13, get_PlayerNameLuigi(i));
     }
   }
 }
@@ -1002,6 +997,20 @@ void EndingDiskRoutines(void) {
 // SM2DATA3:c7bd
 // Signature: [] -> []
 void MushroomRetainersForW8(void) {
+  static const u8 sprite_indices[8] = {
+    0x20, 0x14, 0x1a, 0x20, 0x26, 0x2c, 0x32, 0x38
+  };
+  static const u8 flash_sprite_indices[7] = {
+    0x14, 0x2c, 0x38, 0x1a, 0x26, 0x32, 0x20
+  };
+
+  static const u8 x_lookup[8] = {
+    0xb8, 0x38, 0x48, 0x60, 0x80, 0xa0, 0xb8, 0xc8
+  };
+  static const u8 y_lookup[8] = {
+    0xe0, 0xb8, 0x90, 0x70, 0x68, 0x70, 0x90, 0xb8
+  };
+
   if (MushroomRetDelay != 0) {
     MushroomRetDelay -= 1;
     return;
@@ -1021,31 +1030,29 @@ void MushroomRetainersForW8(void) {
     Square2SoundQueue = SOUND_SQ2_COIN;
   }
 
-  const u8 bVar1 = MRetainerOffset;
-
-  // DrawMRetainers
-
   EndControlCntr += 1;
   const u8 bStack0000 = WorldNumber;
 
-  do {
-    // DrawMRetLoop
+  expect(MRetainerOffset < 8);
+  expect(CurrentFlashMRet < 11);
 
-    if (CurrentFlashMRet < 4 || FlashMRSpriteDataOfs[CurrentFlashMRet - 4] != MRSpriteDataOfs[MRetainerOffset]) {
-      Actors[0].sprite_index = SPROFF_TO_SPRIDX(MRSpriteDataOfs[MRetainerOffset]);
-      Actors[0].id = A_RETAINER;
-
-      set_16_lo(&Actors[0].y, MRetainerYPos[MRetainerOffset]);
-
-      Enemy_Rel_XPos = MRetainerXPos[MRetainerOffset];
-
-      WorldNumber = 0;
-
-      EnemyGfxHandler(&Actors[0]);
+  for (usize i = MRetainerOffset; i > 0; i--) {
+    if (CurrentFlashMRet >= 4 && flash_sprite_indices[CurrentFlashMRet - 4] == sprite_indices[i]) {
+      continue;
     }
-  } while (MRetainerOffset -= 1, MRetainerOffset != 0);
 
-  MRetainerOffset = bVar1;
+    Actors[0].sprite_index = sprite_indices[i];
+    Actors[0].id = A_RETAINER;
+
+    set_16_lo(&Actors[0].y, y_lookup[i]);
+
+    Enemy_Rel_XPos = x_lookup[i];
+
+    WorldNumber = 0;
+
+    EnemyGfxHandler(&Actors[0]);
+  }
+
   WorldNumber = bStack0000;
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;
@@ -1058,14 +1065,14 @@ void MushroomRetainersForW8(void) {
 void WriteNameToVictoryMsg(void) {
   ScreenRoutineTask = SRT_UNK_0;
   if (CurrentPlayer == 0) {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessageFinal[i + 0xd] = EndPlayerName_Mario[i];
-      HurrahMsg[i + 0xe] = EndPlayerName_Mario[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Mario(i));
     }
   } else {
-    for (int i = 0; i < 5; i++) {
-      ThankYouMessageFinal[i + 0xd] = EndPlayerName_Luigi[i];
-      HurrahMsg[i + 0xe] = EndPlayerName_Luigi[i];
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Luigi(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Luigi(i));
     }
   }
 }

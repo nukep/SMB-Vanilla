@@ -3,6 +3,7 @@
 
 #include "api.h"
 #include "base.h"
+#include "consts.h"
 #include "vars.h"
 
 struct ppu_state {
@@ -11,10 +12,18 @@ struct ppu_state {
   bool screen_on;
 };
 
-struct SMB_assets {
+struct SMB_romdata {
   const struct SMB_istream_class *stream;
   void *stream_userdata;
   int which_game;
+
+  // Lazy-loaded
+  u8 *loaded_rom_buffer;
+
+  // Lazy-loaded
+  struct SMB_patternlist *loaded_patterns;
+
+  struct SMB_consts consts;
 
   usize smb1_prg_offset;
   usize smb1_chr_offset;
@@ -28,11 +37,11 @@ struct SMB_assets {
 };
 
 struct SMB_state {
-  u8 rammem[0x10000];
   u8 chrrom[0x2000];
   u8 ppuram[0x4000];
   struct SMB_vars vars;
-  int which_game;
+  struct SMB_buttons buttons;
+  bool started;
   bool reset_occurred;
   u8 start_on_world;
   u8 start_on_level;
@@ -48,12 +57,41 @@ extern thread_local struct SMB_state *SMB_STATE;
 extern struct SMB_state *SMB_STATE;
 #endif
 
-#define RAM(offset) (SMB_STATE->rammem[offset])
-#define RAM_bool(offset) (((bool*)SMB_STATE->rammem)[offset])
-#define RAM_i8(offset) (((i8*)SMB_STATE->rammem)[offset])
+static inline u8 consts_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
+  if (index >= size) {
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+  }
+
+  return arr[index];
+}
+
+static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize size, usize index, u8 value) {
+  if (index >= size) {
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+    return;
+  }
+
+  arr[index] = value;
+}
 
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
+
+#define CONSTDATA(name, i) consts_bounded_lookup( \
+  #name, \
+  SMB_STATE->opts.consts->name.data, \
+  SMB_STATE->opts.consts->name.size, \
+  i \
+)
+
+#define CONSTDATA_SET(name, i, v) consts_bounded_lookup_set( \
+  #name, \
+  SMB_STATE->opts.consts->name.data, \
+  SMB_STATE->opts.consts->name.size, \
+  i, \
+  v \
+)
+
 
 #define PPURAM(offset) (SMB_STATE->ppuram[offset])
 #define CHRROM(offset) (SMB_STATE->chrrom[offset])
@@ -75,131 +113,21 @@ extern struct SMB_state *SMB_STATE;
 
 #define PPU_STATE (SMB_STATE->ppu)
 
-static inline const u8 * rom_ptr(const u16 addr) {
+static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
   if (unlikely(addr == 0)) {
     // Null pointer
     // We might get this on startup if RAM is uninitialized
     return 0;
   }
 
-  if (unlikely(addr < 0x6000)) {
-    warning("Attempt to resolve a pointer to non-ROM. Address: $%04X\n", addr);
-  }
-
-  return &RAM(addr);
+  return SMB_state_rom_ptr(SMB_STATE, addr, filenum);
 }
 
-// Array bounds checking is only available in C++
-#ifndef __cplusplus
-#  undef CHECK_ARRAY_BOUNDS
-#endif
-
-#ifndef CHECK_ARRAY_BOUNDS
-
-// Access the RAM buffer directly, as pointers
-
-#  define RAMARRAY(addr, length) (&RAM(addr))
-#  define RAMARRAY_bool(addr, length) (&RAM_bool(addr))
-#  define RAMARRAY_i8(addr, length) (&RAM_i8(addr))
-#  define RAMARRAY_CONST(addr, length) ((const u8*)(&RAM(addr)))
-
-#else
-
-extern "C++" {
-
-// Represents a byte (or byte-sized) array at a specific address.
-template <typename T=u8>
-class RamByteArray {
-  static_assert(sizeof(T) == 1, "T must be byte-sized");
-
-private:
-  u16 addr;
-  u16 length;
-  int offset;
-
-public:
-  RamByteArray(u16 addr) : addr(addr), length(0), offset(0) {}
-  RamByteArray(u16 addr, u16 length) : addr(addr), length(length), offset(0) {}
-  RamByteArray(u16 addr, u16 length, int offset) : addr(addr), length(length), offset(offset) {}
-  T &operator*() const {
-    return *(T*)(&RAM(addr + offset));
-  }
-  T *operator&() const {
-    return (T*)(&RAM(addr + offset));
-  }
-  RamByteArray<T> operator+(int i) const {
-    // Adding an array by a constant gives another array.
-    return RamByteArray<T>(addr, length, offset + i);
-  }
-  T &operator[](int i) const {
-    const int idx = offset + i;
-    // equivalent to LDA addr,X
-    u16 eff = addr + idx;
-
-    // TODO: account for zero-page wraparound for some variables.
-    // some arrays in zero-page use addressing modes that wraparound, while others do not.
-    //
-    // e.g.
-    //    b930: b9 d7 00  lda $00d7, y
-    // and
-    //    b9c5: b5 0f     lda $0f, x
-    //
-    // i haven't observed a wraparound ever happening in practice, but this should be verified
-
-    if (length != 0) {
-      if (unlikely(idx < 0 || idx >= length)) {
-        warning("Out of bounds for array $%04X length %d. accessed $%04X[%d] (= $%04X)\n", addr, length, addr+offset, i, eff);
-      }
-    }
-
-    return *(T*)(&RAM(eff));
-  }
-};
-
-// Represents a byte array at a specific address.
-// Read-only, can't write to these
-class ConstRamByteArray {
-private:
-  u16 addr;
-  u16 length;
-
-public:
-  ConstRamByteArray(u16 addr) : addr(addr), length(0) {}
-  ConstRamByteArray(u16 addr, u16 length) : addr(addr), length(length) {}
-  const u8 &operator*() const {
-    return RAM(addr);
-  }
-  const u8 *operator&() const {
-    return &RAM(addr);
-  }
-  const u8 &operator[](int i) const {
-    // equivalent to LDA addr,X
-    u16 eff = addr + i;
-
-    if (length != 0) {
-      if (unlikely(i < 0 || i >= length)) {
-        warning("Out of bounds for array $%04X length %d. accessed $%04X[%d] (= $%04X)\n", addr, length, addr, i, eff);
-      }
-    }
-
-    return RAM(eff);
-  }
-};
-
+SMB_BOOLFUNC static inline bool romdata_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
+  return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
 }
-
-#define RAMARRAY(addr, length) RamByteArray<u8>(addr, length)
-#define RAMARRAY_bool(addr, length) RamByteArray<bool>(addr, length)
-#define RAMARRAY_i8(addr, length) RamByteArray<i8>(addr, length)
-#define RAMARRAY_CONST(addr, length) ConstRamByteArray(addr, length)
-
-#endif
-
-static inline bool assets_read(struct SMB_assets *assets, usize offset, u8 *buf, usize size) {
-  return assets->stream->read(assets->stream_userdata, offset, buf, size);
-}
-static inline bool assets_get_size(struct SMB_assets *assets, usize *out) {
-  return assets->stream->size(assets->stream_userdata, out);
+SMB_BOOLFUNC static inline bool romdata_get_sizeof(struct SMB_romdata *romdata, usize *out) {
+  return romdata->stream->size(romdata->stream_userdata, out);
 }
 
 static inline u8 smb2j_load_games_beaten() {
@@ -217,12 +145,6 @@ static inline bool smb2j_save_games_beaten(u8 games_beaten) {
   }
 }
 
-static inline void update_pattern_tables(struct SMB_state *state) {
-  if (state->opts.update_pattern_tables) {
-    state->opts.update_pattern_tables(state->opts.userdata, state->chrrom);
-  }
-}
-
 static inline void update_palette(void) {
   if (SMB_STATE->opts.update_palette) {
     SMB_STATE->opts.update_palette(SMB_STATE->opts.userdata, &PPURAM(0x3F00));
@@ -233,7 +155,7 @@ static inline bool can_draw_tile() {
   return SMB_STATE->opts.draw_tile != 0;
 }
 
-static inline void draw_tile(const struct SMB_tile tile) {
+static inline void draw_tile(const struct SMB_tile *tile) {
   if (SMB_STATE->opts.draw_tile) {
     SMB_STATE->opts.draw_tile(SMB_STATE->opts.userdata, tile);
   }
@@ -249,19 +171,8 @@ static inline void apu_end_frame() {
     SMB_STATE->opts.apu_end_frame(SMB_STATE->opts.userdata);
   }
 }
-static inline void joy1(struct SMB_buttons *buttons) {
-  if (SMB_STATE->opts.joy1) {
-    return SMB_STATE->opts.joy1(SMB_STATE->opts.userdata, buttons);
-  } else {
-    *buttons = (struct SMB_buttons){0};
-  }
-}
-static inline void joy2(struct SMB_buttons *buttons) {
-  if (SMB_STATE->opts.joy2) {
-    return SMB_STATE->opts.joy2(SMB_STATE->opts.userdata, buttons);
-  } else {
-    *buttons = (struct SMB_buttons){0};
-  }
+static inline void joy1or2(struct SMB_buttons *buttons) {
+  *buttons = SMB_STATE->buttons;
 }
 
 #define APU_REG(name, addr) \

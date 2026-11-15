@@ -11,7 +11,7 @@ struct SMBgl {
   char unused;
 };
 
-usize SMBgl_size(void) {
+usize SMBgl_sizeof(void) {
  return sizeof(struct SMBgl); 
 }
 
@@ -21,7 +21,7 @@ bool SMBgl_init(struct SMBgl *gl, SMBgl_GetProcAddress_f get_proc_address) {
   return false;
 }
 
-void SMBgl_fini(struct SMBgl *gl) {
+void SMBgl_deinit(struct SMBgl *gl) {
  (void)gl; 
 }
 
@@ -33,11 +33,11 @@ void SMBgl_update_palette(struct SMBgl *gl, const u8 *palette_indices) {
  (void)gl; (void)palette_indices; 
 }
 
-void SMBgl_update_pattern_tables(struct SMBgl *gl, const u8 *chrrom) {
- (void)gl; (void)chrrom; 
+void SMBgl_update_pattern_tables(struct SMBgl *gl, const struct SMB_patternlist *patternlist) {
+ (void)gl; (void)patternlist;
 }
 
-void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile tile) {
+void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile) {
  (void)gl; (void)tile; 
 }
 

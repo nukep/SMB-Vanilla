@@ -13,7 +13,7 @@ void smb1_NMI(void);
 bool smb1_TransposePlayers(void);
 #define TransposePlayers smb1_TransposePlayers
 
-void smb1_set_world_and_level(u8 world, u8 level);
+void smb1_set_world_and_level(u16 world, u8 level);
 #define set_world_and_level smb1_set_world_and_level
 
 void smb1_InitializeMemory_boot(bool warm);
@@ -27,9 +27,6 @@ void smb1_update_screen(const u8 *buf, const u16 buf_length);
 
 void smb1_ReadJoypads(void);
 #define ReadJoypads smb1_ReadJoypads
-
-void smb1_ReadPortBits(u8 joynum);
-#define ReadPortBits smb1_ReadPortBits
 
 void smb1_update_prng(u8 *prng);
 #define update_prng smb1_update_prng

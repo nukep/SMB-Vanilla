@@ -192,24 +192,31 @@ static void imposegravity_misc(struct SMB_misc *misc, const bool do_subtract, co
 }
 
 // Custom feature for this port :)
-void set_world_and_level(u8 world, u8 level) {
-  // This hack only works in SMB1 right now
-  // TODO: implement for SMB2J
+void set_world_and_level(u16 world, u8 level) {
+  // This is a hack!
+  struct SMB_area area;
 
-#ifdef SMB1_MODE
+#ifdef SMB2J_MODE
+  // TODO. More work is needed to make this work for SMB2J.
+  return;
+#endif
+
   WorldNumber = world;
   LevelNumber = level;
 
   u8 off = 0;
   for (int i = 0; i < level; i++) {
     // skip "intermission" areas
-    if (AreaAddrOffsets[WorldAddrOffsets[world] + off] == 0x29) {
+
+    expect(load_area(&area, world, off));
+
+    if (area.intermission) {
       off += 1;
     }
+
     off += 1;
   }
   AreaNumber = off;
-#endif
 }
 
 // Sets all variables that would be in page $0000 and $0100 to 0.
@@ -669,7 +676,7 @@ static void clear_extra1(void) {
 static void clear_extra2(void) {
   AreaType = AREA_WATER;
   AreaAddrsLOffset = 0;
-  AreaPointer = 0;
+  LoadedArea = (struct SMB_area){0};
   EntrancePage = 0;
   AltEntranceControl = 0;
   CurrentPlayer = 0;
@@ -975,50 +982,51 @@ void update_screen(const u8 *buf, const u16 buf_length) {
 #undef READ
 }
 
+
 // SMB:8e5c, SM2MAIN:6cd5
 // Signature: [] -> []
 void ReadJoypads(void) {
-  // joystick_strobe(1);
-  // joystick_strobe(0);
-  ReadPortBits(0);
-  ReadPortBits(1);
-}
+  // Inlined: ReadPortBits
 
-// SMB:8e6a, SM2MAIN:6ce3
-// Signature: [X] -> []
-void ReadPortBits(u8 joynum) {
+  // This port uses the same joypad inputs for both player 1 and player 2,
+  // as opposed to the original SMB1 that used different joypads.
+
   struct SMB_buttons buttons = {0};
 
-  u8 *bits;
-  u8 *bitmask;
+  joy1or2(&buttons);
 
-  if (joynum == 0) {
-    joy1(&buttons);
-    bits    = &SavedJoypadBits1;
-    bitmask = &JoypadBitMask1;
-  } else {
-    joy2(&buttons);
-    bits    = &SavedJoypadBits2;
-    bitmask = &JoypadBitMask2;
-  }
+  u8 bits = BUTTON_NONE;
 
-  *bits = BUTTON_NONE;
-  *bits |= buttons.a      ? BUTTON_A : 0;
-  *bits |= buttons.b      ? BUTTON_B : 0;
-  *bits |= buttons.select ? BUTTON_SELECT : 0;
-  *bits |= buttons.start  ? BUTTON_START : 0;
-  *bits |= buttons.u      ? BUTTON_U : 0;
-  *bits |= buttons.d      ? BUTTON_D : 0;
-  *bits |= buttons.l      ? BUTTON_L : 0;
-  *bits |= buttons.r      ? BUTTON_R : 0;
+  if (buttons.a)      { bits |= BUTTON_A; }
+  if (buttons.b)      { bits |= BUTTON_B; }
+  if (buttons.select) { bits |= BUTTON_SELECT; }
+  if (buttons.start)  { bits |= BUTTON_START; }
+  if (buttons.u)      { bits |= BUTTON_U; }
+  if (buttons.d)      { bits |= BUTTON_D; }
+  if (buttons.l)      { bits |= BUTTON_L; }
+  if (buttons.r)      { bits |= BUTTON_R; }
+
+
+  SavedJoypadBits1 = bits;
+  SavedJoypadBits2 = bits;
 
   // If Select or Start were pressed last time this was called, then "unpress" them.
-  if ((*bits & (BUTTON_SELECT | BUTTON_START) & *bitmask) != 0) {
-    *bits &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
+
+  // Player 1
+  if ((SavedJoypadBits1 & (BUTTON_SELECT | BUTTON_START) & JoypadBitMask1) != 0) {
+    SavedJoypadBits1 &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
   } else {
-    *bitmask = *bits;
+    JoypadBitMask1 = bits;
+  }
+
+  // Player 2
+  if ((SavedJoypadBits2 & (BUTTON_SELECT | BUTTON_START) & JoypadBitMask2) != 0) {
+    SavedJoypadBits2 &= INVBITS_u8(BUTTON_SELECT | BUTTON_START);
+  } else {
+    JoypadBitMask2 = bits;
   }
 }
+
 
 // SMB1 and SMB2J's Pseudo-Random Number Generator
 //
@@ -1084,8 +1092,8 @@ void DrawMushroomIcon(void) {
 #ifdef SMB2J_MODE
   VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_MENUCURSORTEMPLATE;
   // Inlined: SetupMenuCursor
-  MenuCursorTemplate[3] = MenuCursorTiles[CurrentPlayer];
-  MenuCursorTemplate[5] = MenuCursorTiles[CurrentPlayer + 1];
+  set_MenuCursorTemplate(3, get_MenuCursorTiles(CurrentPlayer));
+  set_MenuCursorTemplate(5, get_MenuCursorTiles(CurrentPlayer + 1));
 #endif
 }
 
@@ -1449,14 +1457,14 @@ void TitleScreenMode(void) {
 // Signature: [] -> [C]
 bool DemoEngine(void) {
   if (DemoActionTimer == 0) {
-    DemoActionTimer = DemoTimingData[DemoAction];
+    DemoActionTimer = get_DemoTimingData(DemoAction);
     DemoAction += 1;
     if (DemoActionTimer == 0) {
       return true;
     }
   }
   DemoActionTimer -= 1;
-  SavedJoypadBits1 = DemoActionData[DemoAction - 1];
+  SavedJoypadBits1 = get_DemoActionData(DemoAction - 1);
   return false;
 }
 
@@ -2231,16 +2239,16 @@ void InitializeGame(void) {
   PatchPlayerNamePal();
 
   // Inlined: SetupMenuCursor
-  MenuCursorTemplate[3] = MenuCursorTiles[0];
-  MenuCursorTemplate[5] = MenuCursorTiles[1];
+  set_MenuCursorTemplate(3, get_MenuCursorTiles(0));
+  set_MenuCursorTemplate(5, get_MenuCursorTiles(1));
 
   // Draw a star for each beaten game on the title screen
 
-  for (int i = 0; i < 12; i++) {
-    TitleScreenGfxData[0x33 + i] = i < GamesBeatenCount ? 0xf1 : 0x26;
+  for (usize i = 0; i < 12; i++) {
+    set_TitleScreenGfxData(0x33 + i, i < GamesBeatenCount ? 0xf1 : 0x26);
   }
-  for (int i = 12; i < 24; i++) {
-    TitleScreenGfxData[0x4d + i-12] = i < GamesBeatenCount ? 0xf1 : 0x26;
+  for (usize i = 12; i < 24; i++) {
+    set_TitleScreenGfxData(0x4d + i - 12, i < GamesBeatenCount ? 0xf1 : 0x26);
   }
 #endif
 
@@ -2302,11 +2310,7 @@ void InitializeArea(void) {
   }
 #endif
 #ifdef SMB2J_MODE
-  if (FileListNumber != 3) {
-    GetAreaDataAddrs();
-  } else {
-    AltHard_GetAreaDataAddrs();
-  }
+  GetAreaDataAddrs();
 
   // If playing hard worlds, or on World 4-4 and after
   if (HardWorldFlag || WorldNumber >= 4 || (WorldNumber == 3 && LevelNumber >= 3)) {
@@ -2569,14 +2573,14 @@ void PlayerLoseLife(void) {
   // This port instead checks if we're in hard worlds and uses the other lookup directly.
 
 #ifdef SMB1_MODE
-  bVar1 = HalfwayPageNybbles[bVar1];
+  bVar1 = get_HalfwayPageNybbles(bVar1);
 #endif
 
 #ifdef SMB2J_MODE
   if (!HardWorldFlag) {
-    bVar1 = HalfwayPageNybbles[bVar1];
+    bVar1 = get_HalfwayPageNybbles(bVar1);
   } else {
-    bVar1 = AtoDHalfwayPages[bVar1];
+    bVar1 = get_AtoDHalfwayPages(bVar1);
   }
 #endif
 
@@ -3380,7 +3384,7 @@ void PlayerEndLevel(void) {
   }
   LevelNumber += 1;
 #ifdef SMB1_MODE
-  if (LevelNumber == 3 && CoinTallyFor1Ups >= Hidden1UpCoinAmts[WorldNumber]) {
+  if (LevelNumber == 3 && CoinTallyFor1Ups >= get_Hidden1UpCoinAmts(WorldNumber)) {
     Hidden1UpFlag = true;
   }
 #endif
@@ -4222,7 +4226,7 @@ void JumpspringHandler(struct SMB_actor *actor) {
 // Signature: [X, Y] -> []
 void Setup_Vine(struct SMB_actor *actor, const struct SMB_block *block) {
   // NES note: Y=0x60 is passed by CheckpointEnemyID. This is a bug.
-  const bool bug = block == NULL;
+  const bool bug = !block;
 
   actor_activate(actor, A_VINE);
 
@@ -5129,7 +5133,7 @@ void BlockObjMT_Updater(void) {
     return;
   }
 
-  struct SMB_block *block = NULL;
+  struct SMB_block *block = nullptr;
 
   for (int i = 1; i >= 0; i--) {
     if (Blocks[i].is_metatile_replacement_queued) {
@@ -5339,7 +5343,7 @@ void ExecGameLoopback(const u8 param_1) {
   AreaObjectPageSel = false;
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
-  AreaDataOffset = AreaDataOfsLoopback[param_1];
+  AreaDataOffset = get_AreaDataOfsLoopback(param_1);
 }
 
 
@@ -5349,18 +5353,19 @@ void ExecGameLoopback(const u8 param_1) {
 void ProcLoopCommand(struct SMB_actor *actor) {
   do {
     if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
-      for (int idx = ssw(0xb,0xc)-1; idx >= 0; idx--) {
-        if (WorldNumber != LoopCmdWorldNumber[idx] || (AreaDrawCursorRight_X >> 8) != LoopCmdPageNumber[idx]) {
+      for (int i = ssw(0xb,0xc)-1; i >= 0; i--) {
+        const usize idx = (usize)i;
+        if (WorldNumber != get_LoopCmdWorldNumber(idx) || (AreaDrawCursorRight_X >> 8) != get_LoopCmdPageNumber(idx)) {
           continue;
         }
 
-        if ((Player.y & 0xff) == LoopCmdYPosition[idx] && Player.state == PLAYERSTATE_UNK_0) {
+        if ((Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0) {
           MultiLoopCorrectCntr += 1;
         }
 
 #ifdef SMB1_MODE
         if (WorldNumber != 6) {
-          if ((Player.y & 0xff) != LoopCmdYPosition[idx] || Player.state != PLAYERSTATE_UNK_0) {
+          if ((Player.y & 0xff) != get_LoopCmdYPosition(idx) || Player.state != PLAYERSTATE_UNK_0) {
             ExecGameLoopback(idx);
             KillAllEnemies();
           }
@@ -5376,7 +5381,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
         const u8 cmp_val = 3;
     #endif
     #ifdef SMB2J_MODE
-        const u8 cmp_val = MultiLoopCount[idx];
+        const u8 cmp_val = get_MultiLoopCount(idx);
     #endif
         if (MultiLoopPassCntr == cmp_val) {
           if (MultiLoopCorrectCntr != cmp_val) {
@@ -5496,7 +5501,8 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 #endif
 
       if (cond) {
-        AreaPointer = EnemyData[(u8)(EnemyDataOffset + 1)];
+        expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, EnemyData[(u8)(EnemyDataOffset + 1)]));
+
         EntrancePage = EnemyData[(u8)(EnemyDataOffset + 2)] & 0x1f;
       }
 
@@ -5722,7 +5728,7 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
     // This port indicates the bug with a null pointer.
-    Setup_Vine(actor, NULL);
+    Setup_Vine(actor, nullptr);
     return;
   }
   if (actor->id == A_FLAGPOLE) {
@@ -6198,6 +6204,12 @@ void InitBowser(struct SMB_actor *actor) {
   BowserMovementSpeed = 2;
 }
 
+static inline u8 flame_y_pos(u8 index) {
+  static const u8 flame_y_pos_data[4] = {
+    0x90, 0x80, 0x70, 0x90
+  };
+  return flame_y_pos_data[index & 3];
+}
 
 // SMB:c5a3
 // SM2MAIN:91b4
@@ -6221,7 +6233,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
 
     const u8 rng = PseudoRandomBitReg[actor->self_idx] & 3;
     actor->bowser_flame_rng = rng;
-    PutAtRightExtent(FlameYPosData[rng], actor);
+    PutAtRightExtent(flame_y_pos(rng), actor);
     expect(actor_is(actor, A_BOWSER_FLAME));
     actor_activate(actor, A_BOWSER_FLAME);
     return;
@@ -6232,7 +6244,7 @@ void InitBowserFlame(struct SMB_actor *actor) {
   sub_low_wraparound(&actor->x, 0xe);
 
   actor->y = 0x0100 + ((bowser_front->y + 8) & 0xff);
-  actor->y_speed_frac = (actor->y & 0xff) <= FlameYPosData[rng] ? 1 : -1;
+  actor->y_speed_frac = (actor->y & 0xff) <= flame_y_pos(rng) ? 1 : -1;
 
   actor->bowser_flame_rng = rng;
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
@@ -6277,7 +6289,7 @@ void InitFireworks(struct SMB_actor *actor) {
   FrenzyEnemyTimer = 0x20;
   FireworksCounter -= 1;
 
-  struct SMB_actor *starflag = NULL;
+  struct SMB_actor *starflag = nullptr;
 
   // Find the star flag object
   for (int i = 5; i >= 0; i--) {
@@ -8046,7 +8058,7 @@ void ProcBowserFlame(struct SMB_actor *actor) {
     actor->x = x >> 8;
     actor->x_frac = x & 0xff;
 
-    if ((actor->y & 0xff) != FlameYPosData[actor->bowser_flame_rng]) {
+    if ((actor->y & 0xff) != flame_y_pos(actor->bowser_flame_rng)) {
       add_low_wraparound(&actor->y,
                          actor->y_speed_frac);
     }
@@ -8840,7 +8852,7 @@ static void bowser_hit_fireball(struct SMB_actor *actor, struct SMB_actor *float
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor->x_speed = 0;
   actor->y_speed = -2;
-  actor->id = actor_id_deserialize(BowserIdentities[WorldNumber]);
+  actor->id = actor_id_deserialize(get_BowserIdentities(WorldNumber));
 
   actor_state_set_raw(actor, (WorldNumber < 3) ? 3 : 0);
   actor_state_set_defeated(actor);
@@ -9660,25 +9672,26 @@ static void handle_vertical_pipe(void) {
     u8 bVar1;
 #ifdef SMB1_MODE
     if ((Player.x & 0xff) < 0x60) {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4);
     } else if ((Player.x & 0xff) < 0xa0) {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 1];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4 + 1);
     } else {
-      bVar1 = WarpZoneNumbers[(WarpZoneControl & 3) * 4 + 2];
+      bVar1 = get_WarpZoneNumbers((WarpZoneControl & 3) * 4 + 2);
     }
     WorldNumber = bVar1 - 1;
 #endif
 
 #ifdef SMB2J_MODE
     if (HardWorldFlag) {
-      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf] - 9;
+      bVar1 = get_WarpZoneNumbers(WarpZoneControl & 0xf) - 9;
     } else {
-      bVar1 = WarpZoneNumbers[WarpZoneControl & 0xf];
+      bVar1 = get_WarpZoneNumbers(WarpZoneControl & 0xf);
     }
     WorldNumber = bVar1 - 1;
 #endif
 
-    AreaPointer = AreaAddrOffsets[WorldAddrOffsets[WorldNumber]];
+    expect(load_area(&LoadedArea, get_canonical_worldnumber(), 0));
+
     EventMusicQueue = MUSIC_EVENT_STOP;
     EntrancePage = 0;
     AreaNumber = 0;
@@ -10879,14 +10892,14 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 spridx,
 {
   u8 tableoff_tmp = tableoff;
 
-  const u8 left_tileidx_1  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_1 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_1  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_1 = get_EnemyGraphicsTable(tableoff_tmp + 1);
   tableoff_tmp += 2;
-  const u8 left_tileidx_2  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_2 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_2  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_2 = get_EnemyGraphicsTable(tableoff_tmp + 1);
   tableoff_tmp += 2;
-  const u8 left_tileidx_3  = EnemyGraphicsTable[tableoff_tmp];
-  const u8 right_tileidx_3 = EnemyGraphicsTable[tableoff_tmp + 1];
+  const u8 left_tileidx_3  = get_EnemyGraphicsTable(tableoff_tmp);
+  const u8 right_tileidx_3 = get_EnemyGraphicsTable(tableoff_tmp + 1);
 
   u8 t0 = left_tileidx_1;
   u8 t1 = right_tileidx_1;
@@ -11077,12 +11090,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       tableoff = TOFF_LAKITU_2;
     }
 
-    u8 t0 = EnemyGraphicsTable[tableoff + 0];
-    u8 t1 = EnemyGraphicsTable[tableoff + 1];
-    u8 t2 = EnemyGraphicsTable[tableoff + 2];
-    u8 t3 = EnemyGraphicsTable[tableoff + 3];
-    u8 t4 = EnemyGraphicsTable[tableoff + 4];
-    u8 t5 = EnemyGraphicsTable[tableoff + 5];
+    u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
+    u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
+    u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
+    u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
+    u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
+    u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
 
     if (flip_horz) {
       SWAP(t0, t1);
@@ -11146,12 +11159,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       // Spiny eggs shouldn't be "defeated". They'd appear as regular spinys once defeated.
       expect_weak(!is_defeated);
 
-      u8 t0 = EnemyGraphicsTable[tableoff + 1];
-      u8 t1 = EnemyGraphicsTable[tableoff + 0];
-      u8 t2 = EnemyGraphicsTable[tableoff + 3];
-      u8 t3 = EnemyGraphicsTable[tableoff + 2];
-      u8 t4 = EnemyGraphicsTable[tableoff + 5];
-      u8 t5 = EnemyGraphicsTable[tableoff + 4];
+      u8 t0 = get_EnemyGraphicsTable(tableoff + 1);
+      u8 t1 = get_EnemyGraphicsTable(tableoff + 0);
+      u8 t2 = get_EnemyGraphicsTable(tableoff + 3);
+      u8 t3 = get_EnemyGraphicsTable(tableoff + 2);
+      u8 t4 = get_EnemyGraphicsTable(tableoff + 5);
+      u8 t5 = get_EnemyGraphicsTable(tableoff + 4);
 
       draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
       draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_FLIP180);
@@ -11476,12 +11489,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 #endif
 
 #ifdef SMB1_MODE
-      u8 t0 = EnemyGraphicsTable[tableoff + 0];
-      u8 t1 = EnemyGraphicsTable[tableoff + 1];
-      u8 t2 = EnemyGraphicsTable[tableoff + 2];
-      u8 t3 = EnemyGraphicsTable[tableoff + 3];
-      u8 t4 = EnemyGraphicsTable[tableoff + 4];
-      u8 t5 = EnemyGraphicsTable[tableoff + 5];
+      u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
+      u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
+      u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
+      u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
+      u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
+      u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
 
       // Only for world 8. For worlds 9 and greater (in glitched levels), the last sprite is not flipped
       const u8 last_sprite_flags = WorldNumber == 7 ? SPRITE_FLAGS_FLIPHORZ : SPRITE_FLAGS_NONE;
@@ -12041,7 +12054,7 @@ static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos,
 }
 
 
-static inline u8 handle_change_size(void) {
+static inline u8 handle_change_sizeof(void) {
   if ((FrameCounter & 3) == 0) {
     Player.anim_ctrl += 1;
     if (Player.anim_ctrl >= 10) {
@@ -12201,7 +12214,7 @@ void PlayerGfxHandler(void) {
   if (GameEngineSubroutine == GR_UNK_11) {
     frame = PLAYERFRAME_DEAD;
   } else if (Player.is_changing_size) {
-    frame = handle_change_size();
+    frame = handle_change_sizeof();
   } else {
     frame = process_player_action();
   }

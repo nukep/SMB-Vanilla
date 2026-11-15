@@ -12,6 +12,12 @@
 // This does not affect gameplay mechanics.
 #define BUG_FIX_SOUND_OUT_OF_BOUNDS_ENVELOPE
 
+
+#define EndOfCastleMusicEnvData_IntendedLength    4
+#define AreaMusicEnvData_IntendedLength           8
+#define WaterEventMusicEnvData_IntendedLength     40
+
+
 static void HandleSquare2Music(void);
 static void HandleSquare1Music(void);
 static void HandleTriangleMusic(void);
@@ -411,7 +417,7 @@ static inline void sound_noise_bowserflame(const bool started) {
     // NES note: The index is regularly 0, which underflows BowserFlameEnvData-1.
     // This is the last item of WaterEventMusEnvData.
     // This value is 0x93 in unmodified ROMs.
-    vol = WaterEventMusEnvData[WaterEventMusicEnvData_IntendedLength-1];
+    vol = get_WaterEventMusEnvData(WaterEventMusicEnvData_IntendedLength - 1);
   } else {
     vol = NOISEVOL(volumes[idx-1]);
   }
@@ -735,17 +741,17 @@ void FindEventMusicHeader(const u8 param_1, const u8 param_2) {
 void LoadHeader(const u8 param_1) {
   // Get the offset of the header within the data
 
-  const u8 off = MusicHeaderData[param_1 - 1];
+  const u8 off = get_MusicHeaderData(param_1 - 1);
 
-  NoteLenLookupTblOfs  = MusicHeaderData[off];
-  const u8 lo        = MusicHeaderData[off + 1];
-  const u8 hi        = MusicHeaderData[off + 2];
-  MusicOffset_Triangle = MusicHeaderData[off + 3];
-  MusicOffset_Square1  = MusicHeaderData[off + 4];
-  MusicOffset_Noise    = MusicHeaderData[off + 5];
+  NoteLenLookupTblOfs  = get_MusicHeaderData(off);
+  const u8 lo        = get_MusicHeaderData(off + 1);
+  const u8 hi        = get_MusicHeaderData(off + 2);
+  MusicOffset_Triangle = get_MusicHeaderData(off + 3);
+  MusicOffset_Square1  = get_MusicHeaderData(off + 4);
+  MusicOffset_Noise    = get_MusicHeaderData(off + 5);
 
   const u16 addr = (hi << 8) | lo;
-  MusicData = rom_ptr(addr);
+  MusicData = rom_ptr(addr, 0);
 
   Squ2_NoteLenCounter = 1;
   Squ1_NoteLenCounter = 1;
@@ -1042,7 +1048,7 @@ struct_ay ProcessLengthData(const u8 param_1) {
   offset = (param_1 & 7) + NoteLenLookupTblOfs + NoteLengthTblAdder;
   offset += ((u16)(param_1 & 7) + (u16)NoteLenLookupTblOfs) >= 256;
 
-  sVar2.a = MusicLengthLookupTbl[offset];
+  sVar2.a = get_MusicLengthLookupTbl(offset);
   sVar2.y = offset;
   return sVar2;
 }
@@ -1101,7 +1107,7 @@ u8 LoadEnvelopeData(u8 idx) {
 
   if (EventMusicBuffer == MUSIC_EVENT_BOWSERVICTORY) {
     CAP_IDX_TO(EndOfCastleMusicEnvData_IntendedLength);
-    return EndOfCastleMusicEnvData[idx];
+    return get_EndOfCastleMusicEnvData(idx);
   }
 
   switch (AreaMusicBuffer) {
@@ -1109,11 +1115,11 @@ u8 LoadEnvelopeData(u8 idx) {
   case MUSIC_AREA_SILENCE:
   case MUSIC_AREA_WATER:
     CAP_IDX_TO(WaterEventMusicEnvData_IntendedLength);
-    return WaterEventMusEnvData[idx];
+    return get_WaterEventMusEnvData(idx);
 
   default:
     CAP_IDX_TO(AreaMusicEnvData_IntendedLength);
-    return AreaMusicEnvData[idx];
+    return get_AreaMusicEnvData(idx);
   }
 
 #undef CAP_IDX_TO

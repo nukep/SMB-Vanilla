@@ -12,14 +12,13 @@ extern "C" {
 
 #ifdef SMB1_MODE
 #include "smb1.h"
-#include "smb1_romarrays.h"
 #endif
 
 #ifdef SMB2J_MODE
 #include "smb2j.h"
-#include "smb2j_romarrays.h"
 #endif
 
+#include "consts_redefs.h"
 #include "vars_redefs.h"
 #include "consts.h"
 #include "types.h"

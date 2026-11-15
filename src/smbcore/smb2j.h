@@ -18,7 +18,7 @@ void smb2j_Reset(void);
 void smb2j_NMI(void);
 #define NMI smb2j_NMI
 
-void smb2j_set_world_and_level(u8 world, u8 level);
+void smb2j_set_world_and_level(u16 world, u8 level);
 #define set_world_and_level smb2j_set_world_and_level
 
 void smb2j_InitializeMemory_boot(bool warm);
@@ -32,9 +32,6 @@ void smb2j_update_screen(const u8 *buf, const u16 buf_length);
 
 void smb2j_ReadJoypads(void);
 #define ReadJoypads smb2j_ReadJoypads
-
-void smb2j_ReadPortBits(u8 joynum);
-#define ReadPortBits smb2j_ReadPortBits
 
 void smb2j_update_prng(u8 *prng);
 #define update_prng smb2j_update_prng
@@ -995,9 +992,6 @@ void smb2j_LoadAreaPointer(void);
 
 void smb2j_GetAreaDataAddrs(void);
 #define GetAreaDataAddrs smb2j_GetAreaDataAddrs
-
-void smb2j_AltHard_GetAreaDataAddrs(void);
-#define AltHard_GetAreaDataAddrs smb2j_AltHard_GetAreaDataAddrs
 
 
 // sound

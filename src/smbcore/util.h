@@ -4,6 +4,7 @@
 #ifndef SMBCORE_UTIL_H
 #define SMBCORE_UTIL_H
 
+#include "api.h"
 #include "ctx.h"
 #include "types.h"
 
@@ -25,11 +26,28 @@ static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
 #endif
 }
 
-static inline int SPROFF_TO_SPRIDX(u8 offset) {
-  expect(offset % 4 == 0);
-
-  return offset/4;
+static inline u16 get_canonical_worldnumber(void) {
+  u16 world = WorldNumber;
+#ifdef SMB2J_MODE
+  if (HardWorldFlag) {
+    world += 0x100;
+  }
+#endif
+  return world;
 }
+
+SMB_BOOLFUNC static inline bool load_area(struct SMB_area *dest, u16 world, u8 area) {
+  return SMB_state_load_area(SMB_STATE, dest, world, area);
+}
+
+SMB_BOOLFUNC static inline bool load_area_from_areapointer(struct SMB_area *dest, u16 world, u8 area, u8 area_pointer) {
+  return SMB_state_load_area_from_areapointer(SMB_STATE, dest, world, area, area_pointer);
+}
+
+SMB_BOOLFUNC static inline bool load_music_pattern(struct SMB_music_pattern *dest, u8 pattern_number) {
+  return SMB_state_load_music_pattern(SMB_STATE, dest, pattern_number);
+}
+
 
 enum SMB_sprite_flags {
   SPRITE_FLAGS_NONE = 0,
@@ -272,7 +290,7 @@ static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
     }
   }
 
-  return NULL;
+  return nullptr;
 }
 
 static inline struct SMB_actor *actors_get_first_empty_slot(void) {
@@ -282,7 +300,7 @@ static inline struct SMB_actor *actors_get_first_empty_slot(void) {
     }
   }
 
-  return NULL;
+  return nullptr;
 }
 
 static inline void add_to_digits(u8 *digits, u8 len, i32 amount) {

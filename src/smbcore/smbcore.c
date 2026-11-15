@@ -16,9 +16,13 @@ bool smb2j_load_file(struct SMB_state *state, int file_id);
 void smb2j_Reset(void);
 void smb2j_NMI(void);
 
-void smb1_set_world_and_level(u8 world, u8 level);
-void smb2j_set_world_and_level(u8 world, u8 level);
+void smb1_set_world_and_level(u16 world, u8 level);
+void smb2j_set_world_and_level(u16 world, u8 level);
 
+struct istream_buffer_obj {
+  const u8 *data;
+  usize size;
+};
 
 struct sprite {
   struct SMB_tile tile;
@@ -36,9 +40,6 @@ static inline void transfer_sprite_data(struct sprite sprites[64], const u8 *dat
     sprites[i].tile.flip_horz = (attr & 0x40) != 0;
     sprites[i].tile.flip_vert = (attr & 0x80) != 0;
 
-    sprites[i].tile.extra_type = TILE_TYPE_SPRITE;
-    sprites[i].tile.extra_spriteidx = i;
-
     sprites[i].draw_behind = (attr & 0x20) != 0;
   }
 }
@@ -51,23 +52,377 @@ thread_local struct SMB_state *SMB_STATE;
 struct SMB_state *SMB_STATE;
 #endif
 
+#define LOADx(x, name, addr, sz) \
+  romdata->consts.name.data = (romdata->loaded_rom_buffer + offset##x + ((addr) - org##x)); \
+  romdata->consts.name.size = sz;
+
+#define LOAD1(name, addr, sz) LOADx(1, name, addr, sz)
+#define LOAD2(name, addr, sz) LOADx(2, name, addr, sz)
+#define LOAD3(name, addr, sz) LOADx(3, name, addr, sz)
+#define LOAD4(name, addr, sz) LOADx(4, name, addr, sz)
+
+
+static void load_smb1_consts(struct SMB_romdata *romdata) {
+  memset(&romdata->consts, 0, sizeof(romdata->consts));
+
+  const usize EndOfCastleMusicEnvData_IntendedLength = 4;
+  const usize AreaMusicEnvData_IntendedLength = 8;
+  const usize WaterEventMusicEnvData_IntendedLength = 40;
+
+  const usize offset1 = romdata->smb1_prg_offset;
+  const usize org1 = 0x8000;
+
+  romdata->consts.rom = romdata->loaded_rom_buffer;
+
+  romdata->consts.offset1 = offset1;
+  romdata->consts.org1 = org1;
+
+  LOAD1(VRAM_AddrTable_Low,               0x805A, 19);
+  LOAD1(VRAM_AddrTable_High,              0x806D, 19);
+  LOAD1(DemoActionData,                   0x8340, 21);
+  LOAD1(DemoTimingData,                   0x8355, 22);
+  LOAD1(WarpZoneNumbers,                  0x87F2, 12);
+  LOAD1(MetatileGraphics_Low,             0x8B08, 4);
+  LOAD1(MetatileGraphics_High,            0x8B0C, 4);
+
+  LOAD1(HalfwayPageNybbles,               0x91BD, 16);
+  LOAD1(StaircaseHeightData,              0x9AA5, 9);
+  LOAD1(StaircaseRowData,                 0x9AAE, 9);
+  LOAD1(AreaDataOfsLoopback,              0x9BF8, 11);
+  LOAD1(WorldAddrOffsets,                 0x9CB4, 8);
+  LOAD1(AreaAddrOffsets,                  0x9CBC, 0x24);
+  LOAD1(EnemyAddrHOffsets,                0x9CE0, 4);
+  LOAD1(EnemyDataAddrLow,                 0x9CE4, 34);
+  LOAD1(EnemyDataAddrHigh,                0x9D06, 34);
+  LOAD1(AreaDataHOffsets,                 0x9D28, 4);
+  LOAD1(AreaDataAddrLow,                  0x9D2C, 34);
+  LOAD1(AreaDataAddrHigh,                 0x9D4E, 34);
+  LOAD1(Hidden1UpCoinAmts,                0xB2C2, 8);
+
+  LOAD1(LoopCmdWorldNumber,               0xC06B, 11);
+  LOAD1(LoopCmdPageNumber,                0xC076, 11);
+  LOAD1(LoopCmdYPosition,                 0xC081, 11);
+
+  LOAD1(BowserIdentities,                 0xD736, 8);
+
+  LOAD1(EnemyGraphicsTable,               0xE73E, 258);
+
+  LOAD1(MusicHeaderData,                  0xF90D, 0xF9B8 - 0xF90D);
+  LOAD1(MusicLengthLookupTbl,             0xFF66, 48);
+
+  LOAD1(EndOfCastleMusicEnvData,          0xFF96, EndOfCastleMusicEnvData_IntendedLength+1);
+  LOAD1(AreaMusicEnvData,                 0xFF9A, AreaMusicEnvData_IntendedLength+1);
+  LOAD1(WaterEventMusEnvData,             0xFFA2, WaterEventMusicEnvData_IntendedLength+1);
+
+  // The SMB1 title screen data is from CHRROM. Load from that.
+
+  romdata->consts.Smb1TitleScreenGfxData.size = 0x13a;
+  romdata->consts.Smb1TitleScreenGfxData.data = &romdata->loaded_rom_buffer[romdata->smb1_chr_offset + 0x1ec0];
+}
+
+static void load_smb2j_consts(struct SMB_romdata *romdata) {
+  memset(&romdata->consts, 0, sizeof(romdata->consts));
+
+  const usize EndOfCastleMusicEnvData_IntendedLength = 4;
+  const usize AreaMusicEnvData_IntendedLength = 8;
+  const usize WaterEventMusicEnvData_IntendedLength = 40;
+
+  const usize offset1 = romdata->smb2j_main_offset;
+  const usize offset2 = romdata->smb2j_data2_offset;
+  const usize offset3 = romdata->smb2j_data3_offset;
+  const usize offset4 = romdata->smb2j_data4_offset;
+
+  const usize org1 = 0x6000;
+  const usize org2 = 0xc470;
+  const usize org3 = 0xc5d0;
+  const usize org4 = 0xc2b4;
+
+  romdata->consts.rom = romdata->loaded_rom_buffer;
+
+  romdata->consts.offset1 = offset1;
+  romdata->consts.offset2 = offset2;
+  romdata->consts.offset3 = offset3;
+  romdata->consts.offset4 = offset4;
+  romdata->consts.org1 = org1;
+  romdata->consts.org2 = org2;
+  romdata->consts.org3 = org3;
+  romdata->consts.org4 = org4;
+
+  LOAD1(ThankYouMessage,                  0x6C3D, 20);
+  LOAD1(MenuCursorTemplate,               0xC511, 7);
+  LOAD1(TitleScreenGfxData,               0xC62B, 357);
+  LOAD3(ThankYouMessageFinal,             0xC893, 24);
+  LOAD3(HurrahMsg,                        0xC8D7, 20);
+
+  LOAD1(VRAM_AddrTable,                   0x6060, 62);
+
+  LOAD1(WarpZoneNumbers,                  0x670C, 11);
+
+  LOAD1(MetatileGraphics_Low,             0x69E5, 4);
+  LOAD1(MetatileGraphics_High,            0x69E9, 4);
+
+  LOAD1(HalfwayPageNybbles,               0x6FFD, 18);
+  LOAD1(StaircaseHeightData,              0x78EC, 9);
+  LOAD1(StaircaseRowData,                 0x78F5, 9);
+
+  LOAD1(LoopCmdWorldNumber,               0x8C47, 12);
+  LOAD1(LoopCmdPageNumber,                0x8C53, 12);
+  LOAD1(LoopCmdYPosition,                 0x8C5F, 12);
+  LOAD1(MultiLoopCount,                   0x8C6B, 12);
+
+  LOAD1(BowserIdentities,                 0xA376, 9);
+
+  LOAD1(EnemyGraphicsTable,               0xB3ED, 258);
+
+  // These differ between SM2MAIN and SM2DATA4
+  // TODO - these lengths are likely the maximums of both w1-4 and w5-8. check them.
+  LOAD1(WorldAddrOffsets,                 0xC357, 9);
+  LOAD1(AreaAddrOffsets,                  0xC360, 0x28);
+  LOAD1(EnemyAddrHOffsets,                0xC394, 4);
+  LOAD1(EnemyDataAddrs,                   0xC398, 104);
+  LOAD1(AreaDataHOffsets,                 0xC400, 4);
+  LOAD1(AreaDataAddrs,                    0xC404, 106);
+
+  LOAD4(WorldAddrOffsets_wAtoD,           0xC357, 9);
+  LOAD4(AreaAddrOffsets_wAtoD,            0xC360, 0x28);
+  LOAD4(EnemyAddrHOffsets_wAtoD,          0xC372, 4);
+  LOAD4(EnemyDataAddrs_wAtoD,             0xC376, 42);
+  LOAD4(AreaDataHOffsets_wAtoD,           0xC3A0, 4);
+  LOAD4(AreaDataAddrs_wAtoD,              0xC3A4, 42);
+
+  LOAD4(AtoDHalfwayPages,                 0xC3CE, 8);
+
+  LOAD1(AreaDataOfsLoopback,              0xC388, 12);
+  LOAD1(MenuCursorTiles,                  0xC518, 3);
+  LOAD1(DemoActionData,                   0xC530, 17);
+  LOAD1(DemoTimingData,                   0xC541, 18);
+  LOAD1(PlayerNameMario,                  0xC5EB, 5);
+  LOAD1(PlayerNameLuigi,                  0xC5F0, 5);
+
+  LOAD1(MusicHeaderData,                  0xD949, 0xD9EF - 0xD949);
+
+  LOAD1(MusicLengthLookupTbl,             0xDF66, 48);
+
+  LOAD1(EndOfCastleMusicEnvData,          0xDF96, EndOfCastleMusicEnvData_IntendedLength+1);
+  LOAD1(AreaMusicEnvData,                 0xDF9A, AreaMusicEnvData_IntendedLength+1);
+  LOAD1(WaterEventMusEnvData,             0xDFA2, WaterEventMusicEnvData_IntendedLength+1);
+
+  LOAD3(EndPlayerName_Mario,              0xC84E, 5);
+  LOAD3(EndPlayerName_Luigi,              0xC853, 5);
+  LOAD3(ModTableData,                     0xCF86, 32);
+  LOAD3(MusicHeaderData_smb2jalt,         0xCFFA, 59);
+  LOAD3(VictoryMusEnvData,                0xD23C, 17);
+  LOAD3(WaveformEntries,                  0xD24C, 18);
+  LOAD3(AltSound_MusicLengthLookupTbl,    0xD28F, 16);
+}
+
+#undef LOADx
+#undef LOAD1
+#undef LOAD2
+#undef LOAD3
+#undef LOAD4
+
+const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
+  // TODO - holy crap, this is terrible.
+  // Thankfully, this is temporary.
+
+  struct SMB_consts *consts = state->opts.consts;
+
+  if (!consts) {
+    return nullptr;
+  }
+
+  expect(consts->rom);
+
+  if (state->opts.which_game == GAME_SMB1) {
+    if (addr < consts->org1) {
+      return nullptr;
+    }
+
+    return &consts->rom[addr - consts->org1 + consts->offset1];
+  }
+
+  if (state->opts.which_game == GAME_SMB2J) {
+    /* File address ranges, and diagram:
+     *
+     * SM2MAIN  [6000,e000)
+     * SM2DATA2 [c470,d29f)
+     * SM2DATA3 [c5d0,d29f)
+     * SM2DATA4 [c2b4,d200)
+     * SM2SAVE  [d29f,d2a0)   (1 byte)
+     *
+     * [ SM2MAIN                        )
+     *             [ SM2DATA2     )
+     *                 [ SM2DATA3 )
+     *          [ SM2DATA4   )
+     *                            [S)
+     *
+     * Note: S is SM2SAVE
+     */
+
+    if (filenum == 0) {
+      // SM2MAIN only
+
+      return &consts->rom[addr - consts->org1 + consts->offset1];
+    }
+
+    if (filenum == 1) {
+      // SM2MAIN + SM2DATA2
+
+      if (addr >= 0xc470 && addr < 0xd29f) {
+        // SM2DATA2
+        return &consts->rom[addr - consts->org2 + consts->offset2];
+      }
+
+      // SM2MAIN
+      return &consts->rom[addr - consts->org1 + consts->offset1];
+    }
+
+    if (filenum == 2) {
+      // SM2MAIN + SM2DATA3
+      // We don't know if SM2DATA2 or SM2DATA4 was loaded before SM2DATA3,
+      // so there's an ambiguity in [c2b4, c5d0)
+      expect(!(addr >= 0xc2b4 && addr < 0xc5d0));
+
+      if (addr >= 0xc5d0 && addr < 0xd29f) {
+        // SM2DATA3
+        return &consts->rom[addr - consts->org3 + consts->offset3];
+      }
+
+      // SM2MAIN
+      return &consts->rom[addr - consts->org1 + consts->offset1];
+    }
+
+    if (filenum == 3) {
+      if (addr >= 0xc2b4 && addr < 0xd200) {
+        // SM2DATA4
+        return &consts->rom[addr - consts->org4 + consts->offset4];
+      }
+
+      // SM2MAIN
+      return &consts->rom[addr - consts->org1 + consts->offset1];
+    }
+
+  }
+
+  return nullptr;
+}
+
+bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_area *dest, u16 world, u8 area, u8 area_pointer) {
+  SMB_STATE = state;
+
+  bool smb1 = state->opts.which_game == GAME_SMB1;
+  bool smb2j = state->opts.which_game == GAME_SMB2J;
+  bool smb2j_hardworlds = smb2j && world >= 0x100;
+
+  if (!smb1 && !smb2j) {
+    return false;
+  }
+
+  const u8 area_type = (area_pointer & 0x60) >> 5;
+  const u8 loffset = area_pointer & 0x1f;
+
+  u8 lo, hi;
+
+  if (smb1) {
+    const u8 off = CONSTDATA(EnemyAddrHOffsets, area_type) + loffset;
+    lo = CONSTDATA(EnemyDataAddrLow, off);
+    hi = CONSTDATA(EnemyDataAddrHigh, off);
+  } else {
+    if (!smb2j_hardworlds) {
+      const u8 off = (CONSTDATA(EnemyAddrHOffsets, area_type) + loffset) * 2;
+      lo = CONSTDATA(EnemyDataAddrs, off);
+      hi = CONSTDATA(EnemyDataAddrs, off + 1);
+    } else {
+      const u8 off = (CONSTDATA(EnemyAddrHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = CONSTDATA(EnemyDataAddrs_wAtoD, off);
+      hi = CONSTDATA(EnemyDataAddrs_wAtoD, off + 1);
+    }
+  }
+
+  const u16 enemy_data_addr = (hi << 8) | lo;
+
+  if (smb1) {
+    const u8 off = CONSTDATA(AreaDataHOffsets, area_type) + loffset;
+    lo = CONSTDATA(AreaDataAddrLow, off);
+    hi = CONSTDATA(AreaDataAddrHigh, off);
+  } else {
+    if (!smb2j_hardworlds) {
+      const u8 off = (CONSTDATA(AreaDataHOffsets, area_type) + loffset) * 2;
+      lo = CONSTDATA(AreaDataAddrs, off);
+      hi = CONSTDATA(AreaDataAddrs, off + 1);
+    } else {
+      const u8 off = (CONSTDATA(AreaDataHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = CONSTDATA(AreaDataAddrs_wAtoD, off);
+      hi = CONSTDATA(AreaDataAddrs_wAtoD, off + 1);
+    }
+  }
+
+  u8 filenum = 0;
+  if (smb2j) {
+    if (smb2j_hardworlds) {
+      // Hard worlds
+      filenum = 3;
+    } else if (world == 8) {
+      // Fantasy Word 9
+      filenum = 2;
+    } else if (world >= 4) {
+      // Worlds 4-8
+      filenum = 1;
+    }
+  }
+
+  const u16 area_data_addr = (hi << 8) | lo;
+
+  // TODO - user areatype_deserialize
+  dest->area_type = area_type;
+  dest->area_pointer = area_pointer;
+  dest->area_loffset = loffset;
+  dest->intermission = area_pointer == 0x29;
+  dest->area_data = rom_ptr(area_data_addr, filenum);
+  dest->enemy_data = rom_ptr(enemy_data_addr, filenum);
+  return true;
+}
+
+SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *dest, u16 world_number, u8 area_number) {
+  // SMB2J hard worlds start at 0x100 (for this port)
+
+  SMB_STATE = state;
+
+  bool smb1 = state->opts.which_game == GAME_SMB1;
+  bool smb2j = state->opts.which_game == GAME_SMB2J;
+  bool smb2j_hardworlds = smb2j && world_number >= 0x100;
+
+  if (!smb1 && !smb2j) {
+    return false;
+  }
+
+  u8 area_pointer;
+
+  if (!smb2j_hardworlds) {
+    area_pointer = CONSTDATA(AreaAddrOffsets, (u8)(CONSTDATA(WorldAddrOffsets, world_number) + area_number));
+  } else {
+    area_pointer = CONSTDATA(AreaAddrOffsets_wAtoD, (u8)(CONSTDATA(WorldAddrOffsets_wAtoD, world_number - 0x100) + area_number));
+  }
+
+  return SMB_state_load_area_from_areapointer(state, dest, world_number, area_number, area_pointer);
+}
+
+SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct SMB_music_pattern *dest, u8 pattern_number) {
+  return true;
+}
+
+
+
 static bool load_smb1(struct SMB_state *state) {
-  struct SMB_assets *assets = state->opts.assets;
-
-  if (!assets_read(assets, assets->smb1_prg_offset, state->rammem + 0x8000, 0x8000)) { return false; }
-
-  if (!assets_read(assets, assets->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
-
-  state->which_game = GAME_SMB1;
-  update_pattern_tables(state);
+  // if (!romdata_read(romdata, romdata->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
+  //
+  // update_pattern_tables(state);
   return true;
 }
 
 
 bool smb2j_load_file(struct SMB_state *state, const int file_id) {
-  // offset, size, org, type
-  // {SMB2J_FILE_CHAR1, 0x013C, 0x2000, 0x0000, TYPE_CHRRAM},
-  // {SMB2J_FILE_CHAR2, 0x214D, 0x0040, 0x0760, TYPE_CHRRAM},
   if (file_id == SMB2J_FILE_SAVE) {
     // treat the save byte specially
 
@@ -76,68 +431,10 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
     return true;
   }
 
-  struct SMB_assets *assets = state->opts.assets;
-
-  if (file_id == SMB2J_FILE_CHAR1) {
-    const usize size = 0x2000;
-    if (!assets_read(assets, assets->smb2j_char1_offset, state->chrrom, size)) {
-      return false;
-    }
-    update_pattern_tables(state);
-    return true;
-  }
-
-  if (file_id == SMB2J_FILE_CHAR2) {
-    // Patch over the existing CHR
-    const usize size = 0x40;
-    const usize patch_offset = 0x0760;
-    if (!assets_read(assets, assets->smb2j_char2_offset, state->chrrom + patch_offset, size)) {
-      return false;
-    }
-    update_pattern_tables(state);
-    return true;
-  }
-
-#define FILE_ENTRY(id, name, patch_offset, size) \
-  if (file_id == id) { \
-    if (!assets_read(assets, assets->name, state->rammem + patch_offset, size)) { \
-      return false; \
-    } \
-    return true; \
-  }
-
-  /* File address ranges, and diagram:
-   *
-   * SM2MAIN  [6000,e000)
-   * SM2DATA2 [c470,d29f)
-   * SM2DATA3 [c5d0,d29f)
-   * SM2DATA4 [c2b4,d200)
-   * SM2SAVE  [d29f,d2a0)   (1 byte)
-   *
-   * [ SM2MAIN                        )
-   *             [ SM2DATA2     )
-   *                 [ SM2DATA3 )
-   *          [ SM2DATA4   )
-   *                            [S)
-   *
-   * Note: S is SM2SAVE
-   */
-
-  FILE_ENTRY(SMB2J_FILE_MAIN,  smb2j_main_offset , 0x6000, 0x8000);
-  FILE_ENTRY(SMB2J_FILE_DATA2, smb2j_data2_offset, 0xC470, 0x0E2F);
-  FILE_ENTRY(SMB2J_FILE_DATA3, smb2j_data3_offset, 0xC5D0, 0x0CCF);
-  FILE_ENTRY(SMB2J_FILE_DATA4, smb2j_data4_offset, 0xC2B4, 0x0F4C);
-
-#undef FILE_ENTRY
-
-  // No files matched. Fail.
-
-  return false;
+  return true;
 }
 
 bool load_smb2j(struct SMB_state *state) {
-  state->which_game = GAME_SMB2J;
-
   state->vars.PhysicsInstructionOpcode = 0x0e;
   state->vars.PiranhaPlantCompareOperand = 0x21;
 
@@ -145,10 +442,11 @@ bool load_smb2j(struct SMB_state *state) {
   smb2j_load_file(state, SMB2J_FILE_CHAR1);
   smb2j_load_file(state, SMB2J_FILE_MAIN);
   smb2j_load_file(state, SMB2J_FILE_SAVE);
+
   return true;
 }
 
-usize SMB_assets_size(void) { return sizeof(struct SMB_assets); }
+usize SMB_romdata_sizeof(void) { return sizeof(struct SMB_romdata); }
 
 
 static bool file_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
@@ -187,18 +485,34 @@ const struct SMB_istream_class FILE_ISTREAM = {
   .destroy = file_istream_destroy,
 };
 
-bool SMB_assets_init_from_rom_file(struct SMB_assets *assets, const char *path) {
+struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
+  struct SMB_romdata *romdata = malloc(SMB_romdata_sizeof());
+  if (!SMB_romdata_init_from_file(romdata, path)) {
+    free(romdata);
+    return nullptr;
+  }
+
+  return romdata;
+}
+
+bool SMB_romdata_destroy(struct SMB_romdata *romdata) {
+  bool ok = SMB_romdata_deinit(romdata);
+  free(romdata);
+  return ok;
+}
+
+bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
   FILE *f = fopen(path, "rb");
   if (!f) {
     // could not open file
     return false;
   }
 
-  return SMB_assets_init_from_rom_stream(assets, &FILE_ISTREAM, f);
+  return SMB_romdata_init_from_stream(romdata, &FILE_ISTREAM, f);
 }
 
 static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
-  struct SMB_istream_buffer_obj *obj = userdata;
+  struct istream_buffer_obj *obj = userdata;
 
   usize remaining = obj->size - offset;
 
@@ -213,7 +527,7 @@ static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize siz
 }
 
 static bool buffer_istream_size(void *userdata, usize *size) {
-  struct SMB_istream_buffer_obj *obj = userdata;
+  struct istream_buffer_obj *obj = userdata;
 
   *size = obj->size;
 
@@ -221,7 +535,8 @@ static bool buffer_istream_size(void *userdata, usize *size) {
 }
 
 static bool buffer_istream_destroy(void *userdata) {
-  (void)userdata;
+  struct istream_buffer_obj *obj = userdata;
+  free(obj);
   return true;
 }
 
@@ -231,14 +546,19 @@ const struct SMB_istream_class BUFFER_ISTREAM = {
   .destroy = buffer_istream_destroy,
 };
 
-bool SMB_assets_init_from_rom_buffer(struct SMB_assets *assets, struct SMB_istream_buffer_obj *obj) {
-  return SMB_assets_init_from_rom_stream(assets, &BUFFER_ISTREAM, obj);
+bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, u8 *buf, usize size) {
+  struct istream_buffer_obj *obj = malloc(sizeof(struct istream_buffer_obj));
+  obj->data = buf;
+  obj->size = size;
+  return SMB_romdata_init_from_stream(romdata, &BUFFER_ISTREAM, obj);
 }
 
 
-bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB_istream_class *stream, void *userdata) {
-  assets->stream = stream;
-  assets->stream_userdata = userdata;
+bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata) {
+  memset(romdata, 0, sizeof(struct SMB_romdata));
+
+  romdata->stream = stream;
+  romdata->stream_userdata = userdata;
 
   struct detectrom_result result;
 
@@ -246,35 +566,153 @@ bool SMB_assets_init_from_rom_stream(struct SMB_assets *assets, const struct SMB
     return false;
   }
 
-  assets->which_game = GAME_UNKNOWN;
+  romdata->which_game = GAME_UNKNOWN;
 
   // The sizes are ignored from the result for now.
 
   if (result.which_game == GAME_SMB1) {
-    assets->which_game = GAME_SMB1;
-    assets->smb1_prg_offset = result.smb1_prg.offset;
-    assets->smb1_chr_offset = result.smb1_chr.offset;
+    romdata->which_game = GAME_SMB1;
+    romdata->smb1_prg_offset = result.smb1_prg.offset;
+    romdata->smb1_chr_offset = result.smb1_chr.offset;
   }
   if (result.which_game == GAME_SMB2J) {
-    assets->which_game = GAME_SMB2J;
-    assets->smb2j_char1_offset = result.smb2j_char1.offset;
-    assets->smb2j_char2_offset = result.smb2j_char2.offset;
-    assets->smb2j_main_offset  = result.smb2j_main.offset;
-    assets->smb2j_data2_offset = result.smb2j_data2.offset;
-    assets->smb2j_data3_offset = result.smb2j_data3.offset;
-    assets->smb2j_data4_offset = result.smb2j_data4.offset;
+    romdata->which_game = GAME_SMB2J;
+    romdata->smb2j_char1_offset = result.smb2j_char1.offset;
+    romdata->smb2j_char2_offset = result.smb2j_char2.offset;
+    romdata->smb2j_main_offset  = result.smb2j_main.offset;
+    romdata->smb2j_data2_offset = result.smb2j_data2.offset;
+    romdata->smb2j_data3_offset = result.smb2j_data3.offset;
+    romdata->smb2j_data4_offset = result.smb2j_data4.offset;
   }
 
   return true;
 }
 
-int SMB_assets_which_game(struct SMB_assets *assets) {
-  return assets->which_game;
+int SMB_romdata_which_game(struct SMB_romdata *romdata) {
+  return romdata->which_game;
 }
 
-bool SMB_assets_fini(struct SMB_assets *assets) {
-  if (assets->stream->destroy) {
-    if (!assets->stream->destroy(assets->stream_userdata)) {
+struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
+  // Lazy-load the ROM contents
+
+  if (!romdata->loaded_rom_buffer) {
+    // Read the entire ROM into memory
+
+    usize size = 0;
+    if (!romdata_get_sizeof(romdata, &size)) {
+      return nullptr;
+    }
+
+    u8 *buf = malloc(size);
+    if (!romdata_read(romdata, 0, buf, size)) {
+      free(buf);
+      return nullptr;
+    }
+
+    romdata->loaded_rom_buffer = buf;
+
+    switch (romdata->which_game) {
+    case GAME_SMB1:
+      load_smb1_consts(romdata);
+      break;
+
+    case GAME_SMB2J:
+      load_smb2j_consts(romdata);
+      break;
+    }
+
+  }
+
+  return &romdata->consts;
+}
+
+// Decode from the NES 2bpp format to a sparser-but-easier-to-understand 8bpp format
+static void decode_chrrom_patterns(struct SMB_pattern *patterns, const u8 *chrrom, usize num_patterns) {
+  for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
+    struct SMB_pattern *t = patterns + tileidx;
+    const u8 *buf = chrrom + tileidx * 0x10;
+    for (int i = 0; i < 8; i++) {
+      for (int j = 0; j < 8; j++) {
+        const u8 hibit = (buf[i + 8] >> (7 - j)) & 1;
+        const u8 lobit = (buf[i + 0] >> (7 - j)) & 1;
+        t->pixel[i][j] = (hibit << 1) | lobit;
+      }
+    }
+  }
+}
+
+const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata) {
+  static const struct SMB_patternlist empty = {
+    .num_patterns = 0,
+    .patterns = nullptr
+  };
+
+  // Lazy-load the patterns, cache it and return the result
+
+  if (romdata->loaded_patterns) {
+    return romdata->loaded_patterns;
+  }
+
+  struct SMB_patternlist *p = malloc(sizeof(struct SMB_patternlist));
+
+  u8 *buf = malloc(0x100 * 16);
+
+  if (romdata->which_game == GAME_SMB1) {
+    const usize num_patterns = 0x200;
+    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
+
+    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
+
+    p->num_patterns = num_patterns;
+    p->patterns = patterns;
+  } else {
+    // Plus 4, for the princess at the end
+    const usize num_patterns = 0x204;
+    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
+
+    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
+
+    if (!romdata_read(romdata, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
+    decode_chrrom_patterns(patterns + 0x200, buf, 0x4);
+
+    p->num_patterns = num_patterns;
+    p->patterns = patterns;
+  }
+
+  free(buf);
+
+  romdata->loaded_patterns = p;
+  return p;
+
+error:
+  free(buf);
+
+  return &empty;
+}
+
+bool SMB_romdata_deinit(struct SMB_romdata *romdata) {
+  if (romdata->loaded_patterns) {
+    // Explicitly casting to non-const, just to free it
+    free((struct SMB_pattern*)romdata->loaded_patterns->patterns);
+
+    free(romdata->loaded_patterns);
+  }
+
+  if (romdata->loaded_rom_buffer) {
+    free(romdata->loaded_rom_buffer);
+    romdata->loaded_rom_buffer = nullptr;
+  }
+
+  if (romdata->stream->destroy) {
+    if (!romdata->stream->destroy(romdata->stream_userdata)) {
       // could not destroy the stream
       return false;
     }
@@ -283,13 +721,14 @@ bool SMB_assets_fini(struct SMB_assets *assets) {
   return true;
 }
 
-usize SMB_state_size(void) { return sizeof(struct SMB_state); }
+usize SMB_state_sizeof(void) { return sizeof(struct SMB_state); }
 
-bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opts) {
+bool SMB_state_init(struct SMB_state *state) {
   SMB_STATE = state;
 
   memset(state, 0, sizeof(struct SMB_state));
-  state->opts = *opts;
+
+  state->started = false;
   state->start_on_world = 1;
   state->start_on_level = 1;
 
@@ -302,21 +741,15 @@ bool SMB_state_init(struct SMB_state *state, const struct SMB_state_options *opt
     Miscs[i].self_idx = i;
   }
 
-  struct SMB_assets *assets = state->opts.assets;
-
-  if (assets->which_game == GAME_SMB1) {
-    if (!load_smb1(state)) {
-      return false;
-    }
-  } else if (assets->which_game == GAME_SMB2J) {
-    if (!load_smb2j(state)) {
-      return false;
-    }
-  } else {
-    return false;
-  }
-
   return true;
+}
+
+void SMB_state_deinit(struct SMB_state *state) {
+  // do nothing
+}
+
+struct SMB_state_options * SMB_state_get_opts(struct SMB_state *state) {
+  return &state->opts;
 }
 
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level) {
@@ -324,19 +757,39 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level) {
   state->start_on_level = level;
 }
 
-int SMB_which_game(const struct SMB_state *state) { return state->which_game; }
+int SMB_which_game(const struct SMB_state *state) { return state->opts.which_game; }
 
 u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 
 struct SMB_vars *SMB_get_vars(struct SMB_state *state) { return &state->vars; }
 
-void SMB_tick(struct SMB_state *state) {
+void SMB_state_set_buttons(struct SMB_state *state, const struct SMB_buttons *buttons) {
+  state->buttons = *buttons;
+}
+
+bool SMB_tick(struct SMB_state *state) {
   // Set a global variable while it's being ticked
   SMB_STATE = state;
 
   struct sprite sprites[64];
 
-  if (state->which_game == GAME_SMB1) {
+  if (!state->started) {
+    if (state->opts.which_game == GAME_SMB1) {
+      if (!load_smb1(state)) {
+        return false;
+      }
+    } else if (state->opts.which_game == GAME_SMB2J) {
+      if (!load_smb2j(state)) {
+        return false;
+      }
+    } else {
+      return false;
+    }
+
+    state->started = true;
+  }
+
+  if (state->opts.which_game == GAME_SMB1) {
     if (!state->reset_occurred) {
       smb1_Reset();
     }
@@ -353,7 +806,7 @@ void SMB_tick(struct SMB_state *state) {
     }
   }
 
-  if (state->which_game == GAME_SMB2J) {
+  if (state->opts.which_game == GAME_SMB2J) {
     if (!state->reset_occurred) {
       smb2j_Reset();
     }
@@ -362,6 +815,20 @@ void SMB_tick(struct SMB_state *state) {
     // $2003 = 0
     // $4014 = 2
     transfer_sprite_data(&sprites[0], &Sprite_Data[0]);
+
+    // Workaround: replace door sprites with princess tile patterns when the ending is loaded
+    // This should be moved in the sprite drawing logic in the game once the Sprite_Data variable is dropped
+
+    if (state->vars.Sm2Data3Loaded) {
+      for (int i = 0; i < 64; i++) {
+        const u8 idx = sprites[i].tile.tileidx;
+
+        if (idx >= 0x76 && idx <= 0x79) {
+          sprites[i].tile.tileidx = idx - 0x76 + 0x200;
+        }
+      }
+    }
+
     smb2j_NMI();
 
     if (!state->reset_occurred) {
@@ -371,6 +838,8 @@ void SMB_tick(struct SMB_state *state) {
   }
 
   draw_graphics(&sprites[0]);
+
+  return true;
 }
 
 static inline void draw_nametable_tile(int x, int y, u16 ppu_offset, int tilex,
@@ -395,11 +864,8 @@ static inline void draw_nametable_tile(int x, int y, u16 ppu_offset, int tilex,
   tile.paletteidx = paletteidx;
   tile.flip_horz = false;
   tile.flip_vert = false;
-  tile.extra_type = TILE_TYPE_BG;
-  tile.extra_bg.x = tilex;
-  tile.extra_bg.y = tilex;
 
-  draw_tile(tile);
+  draw_tile(&tile);
 }
 
 static inline void draw_nametable_rect(int x, int y, u16 ppu_offset, int fromx,
@@ -424,7 +890,7 @@ void draw_graphics(const struct sprite sprites[64]) {
 
   for (int spriteidx = 64-1; spriteidx >= 0; spriteidx--) {
     if (sprites[spriteidx].draw_behind) {
-      draw_tile(sprites[spriteidx].tile);
+      draw_tile(&sprites[spriteidx].tile);
     }
   }
 
@@ -446,7 +912,7 @@ void draw_graphics(const struct sprite sprites[64]) {
 
   for (int spriteidx = 64-1; spriteidx >= 0; spriteidx--) {
     if (!sprites[spriteidx].draw_behind) {
-      draw_tile(sprites[spriteidx].tile);
+      draw_tile(&sprites[spriteidx].tile);
     }
   }
 }

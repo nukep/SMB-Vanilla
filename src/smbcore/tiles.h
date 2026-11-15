@@ -844,6 +844,13 @@ enum SMB_tilesprite {
 #endif
 
 #ifdef SMB2J_MODE
+  STILE_PRINCESS_OR_DOOR_0,
+  STILE_PRINCESS_OR_DOOR_1,
+  STILE_PRINCESS_OR_DOOR_2,
+  STILE_PRINCESS_OR_DOOR_3,
+#endif
+
+#ifdef SMB2J_MODE
   STILE_LEAF_0 = 0x7a,
   STILE_LEAF_1,
 #endif

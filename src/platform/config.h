@@ -51,7 +51,7 @@ struct config {
 #include "config.inc"
 };
 
-SMB_BOOLFUNC static bool config_init(struct config *cfg) {
+SMB_BOOLFUNC static inline bool config_init(struct config *cfg) {
   memset(cfg, 0, sizeof(struct config));
   usize strbufs_limit = 4096;
   cfg->_strbufs.buf = malloc(strbufs_limit);
@@ -60,12 +60,22 @@ SMB_BOOLFUNC static bool config_init(struct config *cfg) {
   return true;
 }
 
+static inline void config_deinit(struct config *cfg) {
+  // do nothing
+}
+
+static inline usize config_sizeof(void) {
+  return sizeof(struct config);
+}
+
+SMB_API_CREATEDESTROY(config, (), (obj))
+
 
 #define PEEK_EQ(s) (i < argc && (strcmp(argv[i], s) == 0))
 #define PEEK_IS_NONFLAG() (i < argc && (argv[i][0] != '-'))
 #define POP_IF_EXISTS() \
   if (i >= argc) {      \
-    ptr = 0;            \
+    ptr = nullptr;      \
   }                     \
   ptr = argv[i++]
 #define POP()      \
@@ -75,7 +85,7 @@ SMB_BOOLFUNC static bool config_init(struct config *cfg) {
   ptr = argv[i++]
 
 static bool parse_cli_args(int argc, char *argv[], struct config *cfg) {
-  char *ptr = 0;
+  char *ptr = nullptr;
   int i = 1;
   int last_i;
 

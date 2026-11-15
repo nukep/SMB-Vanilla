@@ -5,9 +5,20 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+struct SMB_movie {
+  FILE *buttons_file;
+  FILE *ramseq_file;
+  usize counter;
+};
+
 static void report_stderror(const char *message) { perror(message); }
 
-bool movie_init(struct Movie *m, const char *buttons_filename, const char *ramseq_filename) {
+usize SMB_movie_sizeof(void) {
+  return sizeof(struct SMB_movie);
+}
+
+bool SMB_movie_init(struct SMB_movie *m, const char *buttons_filename, const char *ramseq_filename) {
   m->buttons_file = fopen(buttons_filename, "rb");
   if (!m->buttons_file) {
     report_stderror("Could not open buttons moviefile");
@@ -20,13 +31,13 @@ bool movie_init(struct Movie *m, const char *buttons_filename, const char *ramse
       return false;
     }
   } else {
-    m->ramseq_file = 0;
+    m->ramseq_file = nullptr;
   }
   m->counter = 0;
   return true;
 }
 
-void movie_fini(struct Movie *m) {
+void SMB_movie_deinit(struct SMB_movie *m) {
   if (m->buttons_file) {
     fclose(m->buttons_file);
   }
@@ -35,7 +46,7 @@ void movie_fini(struct Movie *m) {
   }
 }
 
-bool movie_readram(struct Movie *m, void *ram) {
+bool SMB_movie_readram(struct SMB_movie *m, void *ram) {
   if (m->ramseq_file) {
     // Only write to the ram buffer if it's set and the file's there
     fseek(m->ramseq_file, m->counter * 0x800, SEEK_SET);
@@ -50,7 +61,7 @@ bool movie_readram(struct Movie *m, void *ram) {
   }
 }
 
-bool movie_next(struct Movie *m, struct MovieButtons *buttons, void *ram) {
+bool SMB_movie_next(struct SMB_movie *m, struct SMB_movie_buttons *buttons, void *ram) {
   char buf[16];
 
   // read the line. Note we always read this, even if buttons is null
@@ -60,7 +71,7 @@ bool movie_next(struct Movie *m, struct MovieButtons *buttons, void *ram) {
 
   if (buttons) {
     // Initialize buttons to 0 (false),
-    memset(buttons, 0, sizeof(struct MovieButtons));
+    memset(buttons, 0, sizeof(struct SMB_movie_buttons));
     // ...and read the buttons on the line
     for (int i = 0; i < sizeof(buf); i++) {
       char c = buf[i];
@@ -79,7 +90,7 @@ bool movie_next(struct Movie *m, struct MovieButtons *buttons, void *ram) {
     }
   }
 
-  if (ram && !movie_readram(m, ram)) {
+  if (ram && !SMB_movie_readram(m, ram)) {
     return false;
   }
 

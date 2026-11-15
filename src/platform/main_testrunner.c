@@ -10,18 +10,12 @@
 #define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
 
 struct testrunner_userdata {
-  struct SMB_assets *assets;
+  struct SMB_romdata *romdata;
   struct SMB_state *smb_state;
-  struct SMB_buttons joy1_buttons;
 
   bool mode_failframe;
   int failframe_result;
 };
-
-void joy1(void *userdata, struct SMB_buttons *buttons) {
-  struct testrunner_userdata *ud = userdata;
-  *buttons = ud->joy1_buttons;
-}
 
 u8 smb2j_load_games_beaten(void *userdata) {
   // A decent test value - lets us test Worlds A-D
@@ -89,15 +83,15 @@ static void report_var(const char *name, int expected, int actual) {
   }
 }
 
-bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 upto_frame) {
+bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u32 upto_frame) {
   u8 ram[0x800];
-  struct MovieButtons movie_buttons;
+  struct SMB_movie_buttons movie_buttons;
 
   struct SMB_vars movie_vars;
 
   const int which_game = SMB_which_game(userdata->smb_state);
 
-  while (movie_next(movie, &movie_buttons, ram)) {
+  while (SMB_movie_next(movie, &movie_buttons, ram)) {
 
     if (framecounter != 0) {
       // Don't compare the first frame, because the movie's ramseq's first frame occurs after Reset and before the first
@@ -255,16 +249,22 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 up
       break;
     }
 
-    userdata->joy1_buttons.u = movie_buttons.u;
-    userdata->joy1_buttons.d = movie_buttons.d;
-    userdata->joy1_buttons.l = movie_buttons.l;
-    userdata->joy1_buttons.r = movie_buttons.r;
-    userdata->joy1_buttons.a = movie_buttons.a;
-    userdata->joy1_buttons.b = movie_buttons.b;
-    userdata->joy1_buttons.select = movie_buttons.select;
-    userdata->joy1_buttons.start = movie_buttons.start;
+    struct SMB_buttons buttons;
 
-    SMB_tick(userdata->smb_state);
+    buttons.u = movie_buttons.u;
+    buttons.d = movie_buttons.d;
+    buttons.l = movie_buttons.l;
+    buttons.r = movie_buttons.r;
+    buttons.a = movie_buttons.a;
+    buttons.b = movie_buttons.b;
+    buttons.select = movie_buttons.select;
+    buttons.start = movie_buttons.start;
+
+    SMB_state_set_buttons(userdata->smb_state, &buttons);
+
+    if (!SMB_tick(userdata->smb_state)) {
+      error("SMB_tick() failed");
+    }
     framecounter += 1;
   }
 
@@ -278,6 +278,13 @@ bool run_movie(struct Movie *movie, struct testrunner_userdata *userdata, u32 up
 #endif
 
 int main(int argc, char *argv[]) {
+  bool success = false;
+
+  struct SMB_romdata *romdata = nullptr;
+  struct SMB_state *smb_state = nullptr;
+  struct SMB_movie *movie = nullptr;
+  struct testrunner_userdata userdata = {0};
+
 #ifdef WIN32
   SetConsoleOutputCP(CP_UTF8);
 #endif
@@ -305,44 +312,44 @@ int main(int argc, char *argv[]) {
     printf("Up to frame: %d\n", upto_frame);
   }
 
-  struct SMB_state *smb_state = malloc(SMB_state_size());
-  struct testrunner_userdata userdata = {0};
+  romdata = SMB_romdata_create_from_file(rom_filename);
 
-  if (!smb_state) {
-    return 1;
+  if (!romdata) {
+    log_error("Could not open ROM %s", rom_filename);
+    goto exit;
   }
 
-  struct SMB_assets *assets = malloc(SMB_assets_size());
+  smb_state = SMB_state_create();
 
-  if (!SMB_assets_init_from_rom_file(assets, rom_filename)) {
-    log_error("Could not open ROM");
-    return 1;
+  if (!smb_state) {
+    log_error("Could not initialize game");
+    goto exit;
   }
 
   userdata.smb_state = smb_state;
   userdata.mode_failframe = mode_failframe;
 
-  struct SMB_state_options opts = {0};
-  opts.assets = assets;
-  opts.userdata = &userdata;
-  opts.joy1 = joy1;
-  opts.smb2j_load_games_beaten = smb2j_load_games_beaten;
-  opts.smb2j_save_games_beaten = smb2j_save_games_beaten;
+  struct SMB_state_options *opts = SMB_state_get_opts(smb_state);
 
-  if (!SMB_state_init(smb_state, &opts)) {
-    log_error("Could not initialize game");
-    return 1;
-  }
+  opts->consts = SMB_romdata_get_consts(romdata);
+  opts->which_game = SMB_romdata_which_game(romdata);
+  opts->userdata = &userdata;
+  opts->smb2j_load_games_beaten = smb2j_load_games_beaten;
+  opts->smb2j_save_games_beaten = smb2j_save_games_beaten;
 
-  struct Movie movie;
   char buttons_filename[1024];
   char ram_filename[1024];
   snprintf(buttons_filename, sizeof(buttons_filename), "%smovie-buttons.txt", movie_prefix);
   snprintf(ram_filename, sizeof(ram_filename), "%smovie-ram.bin", movie_prefix);
-  if (!movie_init(&movie, buttons_filename, ram_filename)) {
-    return 1;
+
+  movie = SMB_movie_create(buttons_filename, ram_filename);
+
+  if (!movie) {
+    log_error("Could not init movie");
+    goto exit;
   }
-  bool success = run_movie(&movie, &userdata, upto_frame);
+
+  success = run_movie(movie, &userdata, upto_frame);
 
   if (mode_failframe) {
     printf("failframe result: %d\n", userdata.failframe_result);
@@ -357,7 +364,20 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  movie_fini(&movie);
+exit:
+  if (movie) {
+    SMB_movie_destroy(movie);
+  }
+
+  if (smb_state) {
+    SMB_state_destroy(smb_state);
+  }
+
+  if (romdata) {
+    if (!SMB_romdata_destroy(romdata)) {
+      log_error("Could not destroy romdata");
+    }
+  }
 
   return success ? 0 : 1;
 }

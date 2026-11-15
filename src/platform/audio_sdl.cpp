@@ -142,7 +142,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
   spec.silence = 0;
   spec.samples = 2048; // doesn't seem to matter with SDL_QueueAudio
   spec.size = 0;
-  spec.callback = 0; // queueing audio with SDL_QueueAudio
+  spec.callback = nullptr; // queueing audio with SDL_QueueAudio
 
   SDL_AudioDeviceID audio_device_id = SDL_OpenAudioDevice(0, 0, &spec, 0, 0);
   bool success = audio_device_id > 0;
@@ -166,7 +166,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
   spec.format = SDL_AUDIO_S16;
   spec.channels = 1;
 
-  audio->audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+  audio->audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
   if (!audio->audio_stream) {
     printf("ERROR: %s\n", SDL_GetError());
     delete audio->nesaudio;
@@ -177,7 +177,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
 #endif
 }
 
-void SMB_audio_fini(struct SMB_audio *audio) {
+void SMB_audio_deinit(struct SMB_audio *audio) {
   free(audio->readsamples_tmpbuf);
 
 #ifdef USE_SDL2
@@ -189,7 +189,7 @@ void SMB_audio_fini(struct SMB_audio *audio) {
   delete audio->nesaudio;
 }
 
-usize SMB_audio_size() {
+usize SMB_audio_sizeof() {
   return sizeof(struct SMB_audio);
 }
 

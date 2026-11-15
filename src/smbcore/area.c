@@ -167,10 +167,10 @@ void RenderAreaGraphics(const u16 cursor_x) {
 
   for (int i = 0; i < 13; i++) {
     const enum SMB_metatile mt = MetatileBuffer[i];
-    const u8 lo = MetatileGraphics_Low[mt >> 6];
-    const u8 hi = MetatileGraphics_High[mt >> 6];
+    const u8 lo = get_MetatileGraphics_Low(mt >> 6);
+    const u8 hi = get_MetatileGraphics_High(mt >> 6);
 
-    const u8 *data = rom_ptr((hi << 8) | lo);
+    const u8 *data = rom_ptr((hi << 8) | lo, 0);
 
     const u8 bVar2 = (mt << 2) | (left_side ? 0 : 2);
     buf[i*2 + 0] = data[bVar2];
@@ -1598,7 +1598,7 @@ void StaircaseObject(const u8 param_1) {
     StaircaseControl = 9;
   }
   StaircaseControl -= 1;
-  RenderUnderPart(MT_STAIR_BLOCK, StaircaseRowData[StaircaseControl], StaircaseHeightData[StaircaseControl]);
+  RenderUnderPart(MT_STAIR_BLOCK, get_StaircaseRowData(StaircaseControl), get_StaircaseHeightData(StaircaseControl));
 }
 
 
@@ -1784,12 +1784,9 @@ struct_yr07 GetLrgObjAttrib(const u8 param_1) {
 // SM2MAIN:c2a4
 // Signature: [] -> []
 void LoadAreaPointer(void) {
-  // Inlined: FindAreaPointer
-  const u8 area_pointer = AreaAddrOffsets[(u8)(WorldAddrOffsets[WorldNumber] + AreaNumber)];
-  const u8 area_type = (area_pointer & 0x60) >> 5;
+  expect(load_area(&LoadedArea, get_canonical_worldnumber(), AreaNumber));
 
-  AreaPointer = area_pointer;
-  AreaType = areatype_deserialize(area_type);
+  AreaType = areatype_deserialize(LoadedArea.area_type);
 }
 
 
@@ -1798,40 +1795,11 @@ void LoadAreaPointer(void) {
 // Signature: [] -> []
 void GetAreaDataAddrs(void) {
   // Inlined: GetAreaType
-  const u8 area_type = (AreaPointer & 0x60) >> 5;
-  const u8 loffset = AreaPointer & 0x1f;
-  AreaType = areatype_deserialize(area_type);
-  AreaAddrsLOffset = loffset;
+  AreaType = areatype_deserialize(LoadedArea.area_type);
+  AreaAddrsLOffset = LoadedArea.area_loffset;
 
-  {
-#ifdef SMB1_MODE
-    const u8 off = EnemyAddrHOffsets[area_type] + loffset;
-    const u8 lo = EnemyDataAddrLow[off];
-    const u8 hi = EnemyDataAddrHigh[off];
-#endif
-#ifdef SMB2J_MODE
-    const u8 off = (EnemyAddrHOffsets[area_type] + loffset) * 2;
-    const u8 lo = EnemyDataAddrs[off];
-    const u8 hi = EnemyDataAddrs[off + 1];
-#endif
-    const u16 addr = (hi << 8) | lo;
-    EnemyData = rom_ptr(addr);
-  }
-
-  {
-#ifdef SMB1_MODE
-    const u8 off = AreaDataHOffsets[area_type] + loffset;
-    const u8 lo = AreaDataAddrLow[off];
-    const u8 hi = AreaDataAddrHigh[off];
-#endif
-#ifdef SMB2J_MODE
-    const u8 off = (AreaDataHOffsets[area_type] + loffset) * 2;
-    const u8 lo = AreaDataAddrs[off];
-    const u8 hi = AreaDataAddrs[off + 1];
-#endif
-    const u16 addr = (hi << 8) | lo;
-    AreaData = rom_ptr(addr);
-  }
+  EnemyData = LoadedArea.enemy_data;
+  AreaData = LoadedArea.area_data;
 
   const u8 area_data_0 = AreaData[0];
   // gg ppp fff
@@ -1870,68 +1838,6 @@ void GetAreaDataAddrs(void) {
 
 
 #ifdef SMB2J_MODE
-
-
-// SM2DATA4:c2c3
-// Signature: [] -> []
-void AltHard_GetAreaDataAddrs(void) {
-  // Inlined: GetAreaType
-  const u8 area_type = (AreaPointer & 0x60) >> 5;
-  const u8 loffset = AreaPointer & 0x1f;
-  AreaType = areatype_deserialize(area_type);
-  AreaAddrsLOffset = loffset;
-
-  {
-    const u8 off = AltHard_EnemyAddrHOffsets[area_type] + loffset;
-    const u8 lo = AltHard_EnemyDataAddrs[(u8)(off * 2)];
-    const u8 hi = AltHard_EnemyDataAddrs[(u8)(off * 2) + 1];
-    const u16 addr = (hi << 8) | lo;
-    EnemyData = rom_ptr(addr);
-  }
-
-  {
-    const u8 off = (AltHard_AreaDataHOffsets[area_type] + loffset) * 2;
-    const u8 lo = AltHard_AreaDataAddrs[off];
-    const u8 hi = AltHard_AreaDataAddrs[off + 1];
-    const u16 addr = (hi << 8) | lo;
-    AreaData = rom_ptr(addr);
-  }
-
-  const u8 area_data_0 = AreaData[0];
-  // gg ppp fff
-
-  const u8 area_data_1 = AreaData[1];
-  // aa bb tttt
-
-  const u8 gg = area_data_0 >> 6;
-  const u8 ppp = (area_data_0 & 0x38) >> 3;
-  const u8 fff = area_data_0 & 7;
-
-  if (fff >= 4) {
-    ForegroundScenery = 0;
-    BackgroundColorCtrl = fff;
-  } else {
-    ForegroundScenery = fff;
-  }
-  PlayerEntranceCtrl = ppp;
-  GameTimerSetting = gg;
-
-  const u8 aa = area_data_1 >> 6;
-  const u8 bb = (area_data_1 & 0x30) >> 4;
-  const u8 tttt = area_data_1 & 0xf;
-
-  TerrainControl = tttt;
-  BackgroundScenery = bb;
-  AreaStyle = aa;
-  if (aa == 3) {
-    AreaStyle = 0;
-    CloudTypeOverride = true;
-  } else {
-    AreaStyle = aa;
-  }
-
-  AreaData += 2;
-}
 
 static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
   if (HardWorldFlag) {
@@ -1993,9 +1899,9 @@ MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
 
   // Draw the warp zone numbers
 
-  drawlist_set_bgtile(32 + 5 + 0,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 0]));
-  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[offset * 4 + 1]));
-  drawlist_set_bgtile(32 + 5 + 16, 17, number_to_tile(WarpZoneNumbers[offset * 4 + 2]));
+  drawlist_set_bgtile(32 + 5 + 0,  17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 0)));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 1)));
+  drawlist_set_bgtile(32 + 5 + 16, 17, number_to_tile(get_WarpZoneNumbers(offset * 4 + 2)));
 
   // Draw the attribute data
 
@@ -2011,7 +1917,7 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 
   // Draw the warp zone number
 
-  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(WarpZoneNumbers[idx]));
+  drawlist_set_bgtile(32 + 5 + 8,  17, number_to_tile(get_WarpZoneNumbers(idx)));
 
   // Draw the attribute data
 
