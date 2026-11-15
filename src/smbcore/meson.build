@@ -54,6 +54,7 @@ smb1core = library('smb1core',
   'area.c',
   'smb1only.c',
   c_args: smbcore_args + force_cpp_args + ['-DSMB1_MODE'],
+  include_directories: ['../../include/smbcore'],
 )
 
 smb2jcore = library('smb2jcore',
@@ -63,11 +64,12 @@ smb2jcore = library('smb2jcore',
   'area.c',
   'smb2jonly.c',
   c_args: smbcore_args + force_cpp_args + ['-DSMB2J_MODE'],
+  include_directories: ['../../include/smbcore'],
 )
 
 smbcore = library('smbcore',
   ['smbcore.c', 'detectrom.c', 'ram_6502_serialization.c'],
-  include_directories: ['..'],
+  include_directories: ['../../include/smbcore'],
   c_args: smbcore_args,
   link_with: [smb1core, smb2jcore],
 )

@@ -39,7 +39,7 @@ executable('smbvanilla',
             'thirdparty/ini.c'] + opengl_sources,
 
            install: true,
-           include_directories: ['../../Nes_Snd_Emu', '..'] + opengl_include_dirs,
+           include_directories: ['../../Nes_Snd_Emu', '../../include'] + opengl_include_dirs,
            link_with: [smbcore, nessndemu],
            dependencies: [sdl],
            c_args:   use_sdl_args + opengl_args + fds_args,
@@ -48,5 +48,5 @@ executable('smbvanilla',
 
 executable('smbvanilla_testrunner',
            ['main_testrunner.c', 'movie.c'],
-           include_directories: ['..'],
+           include_directories: ['../../include'],
            link_with: smbcore)

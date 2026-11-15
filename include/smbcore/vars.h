@@ -239,6 +239,24 @@ struct SMB_cannon {
   u8 timer;
 };
 
+struct SMB_music_pattern {
+  const u8 *note_length_lookups;
+  const u8 *note_length_lookups_faster;
+  const u8 *triangle;
+  const u8 *square1;
+  const u8 *square2;
+  const u8 *noise;
+};
+
+struct SMB_area {
+  u8 area_type;
+  u8 area_pointer;
+  u8 area_loffset;
+  bool intermission;
+  const u8 *area_data;
+  const u8 *enemy_data;
+};
+
 struct SMB_vars {
   // Pointers. Points to ROM data
   const u8 *AreaData;

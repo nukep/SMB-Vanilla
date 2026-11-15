@@ -91,6 +91,8 @@ struct SMB_state_options {
   void (*apu_end_frame)(void *userdata);
 };
 
+struct SMB_area;
+struct SMB_music_pattern;
 struct SMB_state;
 
 usize SMB_state_sizeof(void);

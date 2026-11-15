@@ -3,7 +3,7 @@
 #include "movie.h"
 #include <inttypes.h>
 #include <stdint.h>
-#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 #define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
@@ -263,7 +263,7 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
     SMB_state_set_buttons(userdata->smb_state, &buttons);
 
     if (!SMB_tick(userdata->smb_state)) {
-      error("SMB_tick() failed");
+      log_error("SMB_tick() failed");
     }
     framecounter += 1;
   }

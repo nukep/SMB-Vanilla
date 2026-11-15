@@ -21,8 +21,11 @@ extern "C" {
 #include "consts_redefs.h"
 #include "vars_redefs.h"
 #include "consts.h"
+#include "consts2.h"
+#include "tiles.h"
 #include "types.h"
 #include "drawlist.h"
+#include "util.h"
 
 #ifdef __cplusplus
 }

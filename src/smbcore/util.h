@@ -36,6 +36,29 @@ static inline u16 get_canonical_worldnumber(void) {
   return world;
 }
 
+static inline bool sound_noise_is_valid_smb1(const enum SMB_sound_noise noise) {
+  const u8 v = (u8)noise;
+  return (v & ~(SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0;
+}
+
+static inline bool sound_noise_is_valid_smb2j(const enum SMB_sound_noise noise) {
+  const u8 v = (u8)noise;
+  return (v & ~(SOUND_NOISE_SKID | SOUND_NOISE_WIND | SOUND_NOISE_BRICKSHATTER | SOUND_NOISE_BOWSERFLAME)) == 0;
+}
+
+static inline bool musicevent_is_valid(const enum SMB_musicevent music) {
+  // Ensure they're mutually exclusive.
+  // This is never used as actual bitflags
+  return count_bits(music) <= 1 && music != 0x10;
+}
+
+static inline bool musicarea_is_valid(const enum SMB_musicarea music) {
+  // Ensure they're mutually exclusive.
+  // This is never used as actual bitflags
+  return count_bits(music) <= 1;
+}
+
+
 SMB_BOOLFUNC static inline bool load_area(struct SMB_area *dest, u16 world, u8 area) {
   return SMB_state_load_area(SMB_STATE, dest, world, area);
 }

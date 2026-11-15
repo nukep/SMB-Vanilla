@@ -4744,6 +4744,11 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
 
       case POWERUP_FIREFLOWER:
         break;
+
+#ifdef SMB1_MODE
+      case POWERUP_POISONSHROOM:
+        break;
+#endif
       }
     }
   } else {
