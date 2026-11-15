@@ -59,16 +59,14 @@ struct SMB_istream_class {
   bool (*destroy)(void *userdata);
 };
 
-struct SMB_istream_buffer_obj {
-  const u8 *data;
-  usize size;
-};
-
 struct SMB_romdata;
+
+struct SMB_romdata *SMB_romdata_create_from_file(const char *path);
+SMB_BOOLFUNC bool SMB_romdata_destroy(struct SMB_romdata *romdata);
 
 usize SMB_romdata_size(void);
 SMB_BOOLFUNC bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path);
-SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, struct SMB_istream_buffer_obj *obj);
+SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, u8 *buf, usize size);
 SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata);
 int SMB_romdata_which_game(struct SMB_romdata *romdata);
 struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata);

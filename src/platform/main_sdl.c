@@ -64,7 +64,7 @@ struct frontend_userdata {
   struct SMB_romdata *romdata;
   struct SMB_state *smb_state;
   struct SMB_audio *audio;
-  struct Movie *movie;
+  struct SMB_movie *movie;
   struct SMB_buttons buttons;
   bool rendering_enabled;
   struct config *cfg;
@@ -132,9 +132,9 @@ bool advance_movie(struct frontend_userdata *fe) {
     return false;
   }
 
-  struct MovieButtons movie_buttons;
+  struct SMB_movie_buttons movie_buttons;
 
-  bool use_movie_buttons = movie_next(fe->movie, &movie_buttons, 0);
+  bool use_movie_buttons = SMB_movie_next(fe->movie, &movie_buttons, 0);
   if (use_movie_buttons) {
     fe->buttons.u = movie_buttons.u;
     fe->buttons.d = movie_buttons.d;
@@ -166,8 +166,7 @@ static int on_keypress_change(struct frontend_userdata *fe, SDL_Scancode sc, boo
     case SDL_SCANCODE_ESCAPE:
       // Stop the movie and let the player take control
       if (fe->movie) {
-        movie_fini(fe->movie);
-        free(fe->movie);
+        SMB_movie_destroy(fe->movie);
         fe->movie = 0;
 
         fe->buttons.u = false;
@@ -586,13 +585,9 @@ int main(int argc, char *argv[]) {
   fe.romdata = 0;
 
   if (cfg.general.rom_filename) {
-    fe.romdata = malloc(SMB_romdata_size());
-    if (!SMB_romdata_init_from_file(fe.romdata, cfg.general.rom_filename)) {
-      // TODO
-      const char *reason = "";
-      log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
-      free(fe.romdata);
-      fe.romdata = 0;
+    fe.romdata = SMB_romdata_create_from_file(cfg.general.rom_filename);
+    if (!fe.romdata) {
+      log_error("Could not open ROM %s", cfg.general.rom_filename);
     }
   }
 
@@ -603,13 +598,9 @@ int main(int argc, char *argv[]) {
     if (rom_filename) {
       log_info("User chose ROM file: %s", rom_filename);
 
-      fe.romdata = malloc(SMB_romdata_size());
-      if (!SMB_romdata_init_from_file(fe.romdata, rom_filename)) {
-        // TODO
-        const char *reason = "";
-        log_error("Could not open ROM %s: %s", cfg.general.rom_filename, reason);
-        free(fe.romdata);
-        fe.romdata = 0;
+      fe.romdata = SMB_romdata_create_from_file(rom_filename);
+      if (!fe.romdata) {
+        log_error("Could not open ROM %s", cfg.general.rom_filename);
       }
 
       free(rom_filename);
@@ -671,12 +662,10 @@ int main(int argc, char *argv[]) {
     buttons_filename = malloc(filename_size);
     snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg.movie_prefix);
 
-    fe.movie = malloc(sizeof(struct Movie));
+    fe.movie = SMB_movie_create(buttons_filename, NULL);
 
-    if (!movie_init(fe.movie, buttons_filename, 0)) {
+    if (!fe.movie) {
       log_error("Could not load movie");
-      free(fe.movie);
-      fe.movie = 0;
     }
     if (buttons_filename) {
       free(buttons_filename);
@@ -741,14 +730,12 @@ exit:
     free(fe.smb_raster);
   }
   if (fe.romdata) {
-    if (!SMB_romdata_fini(fe.romdata)) {
-      log_error("Could not finalize romdata");
+    if (!SMB_romdata_destroy(fe.romdata)) {
+      log_error("Could not destroy romdata");
     }
-    free(fe.romdata);
   }
   if (fe.movie) {
-    movie_fini(fe.movie);
-    free(fe.movie);
+    SMB_movie_destroy(fe.movie);
   }
   if (fe.window) {
     SDL_DestroyWindow(fe.window);

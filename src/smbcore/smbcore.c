@@ -19,6 +19,10 @@ void smb2j_NMI(void);
 void smb1_set_world_and_level(u16 world, u8 level);
 void smb2j_set_world_and_level(u16 world, u8 level);
 
+struct istream_buffer_obj {
+  const u8 *data;
+  usize size;
+};
 
 struct sprite {
   struct SMB_tile tile;
@@ -481,6 +485,22 @@ const struct SMB_istream_class FILE_ISTREAM = {
   .destroy = file_istream_destroy,
 };
 
+struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
+  struct SMB_romdata *romdata = malloc(SMB_romdata_size());
+  if (!SMB_romdata_init_from_file(romdata, path)) {
+    free(romdata);
+    return NULL;
+  }
+
+  return romdata;
+}
+
+bool SMB_romdata_destroy(struct SMB_romdata *romdata) {
+  bool ok = SMB_romdata_fini(romdata);
+  free(romdata);
+  return ok;
+}
+
 bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
   FILE *f = fopen(path, "rb");
   if (!f) {
@@ -492,7 +512,7 @@ bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
 }
 
 static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
-  struct SMB_istream_buffer_obj *obj = userdata;
+  struct istream_buffer_obj *obj = userdata;
 
   usize remaining = obj->size - offset;
 
@@ -507,7 +527,7 @@ static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize siz
 }
 
 static bool buffer_istream_size(void *userdata, usize *size) {
-  struct SMB_istream_buffer_obj *obj = userdata;
+  struct istream_buffer_obj *obj = userdata;
 
   *size = obj->size;
 
@@ -515,7 +535,8 @@ static bool buffer_istream_size(void *userdata, usize *size) {
 }
 
 static bool buffer_istream_destroy(void *userdata) {
-  (void)userdata;
+  struct istream_buffer_obj *obj = userdata;
+  free(obj);
   return true;
 }
 
@@ -525,7 +546,10 @@ const struct SMB_istream_class BUFFER_ISTREAM = {
   .destroy = buffer_istream_destroy,
 };
 
-bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, struct SMB_istream_buffer_obj *obj) {
+bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, u8 *buf, usize size) {
+  struct istream_buffer_obj *obj = malloc(sizeof(struct istream_buffer_obj));
+  obj->data = buf;
+  obj->size = size;
   return SMB_romdata_init_from_stream(romdata, &BUFFER_ISTREAM, obj);
 }
 
