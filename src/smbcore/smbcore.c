@@ -49,8 +49,8 @@ struct SMB_state *SMB_STATE;
 #endif
 
 #define LOADx(x, name, addr, sz) \
-  romdata->consts.array_##name.data = (romdata->loaded_rom_buffer + offset##x + ((addr) - org##x)); \
-  romdata->consts.array_##name.size = sz;
+  romdata->consts.name.data = (romdata->loaded_rom_buffer + offset##x + ((addr) - org##x)); \
+  romdata->consts.name.size = sz;
 
 #define LOAD1(name, addr, sz) LOADx(1, name, addr, sz)
 #define LOAD2(name, addr, sz) LOADx(2, name, addr, sz)
@@ -58,7 +58,7 @@ struct SMB_state *SMB_STATE;
 #define LOAD4(name, addr, sz) LOADx(4, name, addr, sz)
 
 
-static void load_smb1_assetdata(struct SMB_romdata *romdata) {
+static void load_smb1_consts(struct SMB_romdata *romdata) {
   memset(&romdata->consts, 0, sizeof(romdata->consts));
 
   const usize EndOfCastleMusicEnvData_IntendedLength = 4;
@@ -112,11 +112,11 @@ static void load_smb1_assetdata(struct SMB_romdata *romdata) {
 
   // The SMB1 title screen data is from CHRROM. Load from that.
 
-  romdata->consts.array_Smb1TitleScreenGfxData.size = 0x13a;
-  romdata->consts.array_Smb1TitleScreenGfxData.data = &romdata->loaded_rom_buffer[romdata->smb1_chr_offset + 0x1ec0];
+  romdata->consts.Smb1TitleScreenGfxData.size = 0x13a;
+  romdata->consts.Smb1TitleScreenGfxData.data = &romdata->loaded_rom_buffer[romdata->smb1_chr_offset + 0x1ec0];
 }
 
-static void load_smb2j_assetdata(struct SMB_romdata *romdata) {
+static void load_smb2j_consts(struct SMB_romdata *romdata) {
   memset(&romdata->consts, 0, sizeof(romdata->consts));
 
   const usize EndOfCastleMusicEnvData_IntendedLength = 4;
@@ -321,36 +321,36 @@ bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_ar
   u8 lo, hi;
 
   if (smb1) {
-    const u8 off = ASSETDATA(EnemyAddrHOffsets, area_type) + loffset;
-    lo = ASSETDATA(EnemyDataAddrLow, off);
-    hi = ASSETDATA(EnemyDataAddrHigh, off);
+    const u8 off = CONSTDATA(EnemyAddrHOffsets, area_type) + loffset;
+    lo = CONSTDATA(EnemyDataAddrLow, off);
+    hi = CONSTDATA(EnemyDataAddrHigh, off);
   } else {
     if (!smb2j_hardworlds) {
-      const u8 off = (ASSETDATA(EnemyAddrHOffsets, area_type) + loffset) * 2;
-      lo = ASSETDATA(EnemyDataAddrs, off);
-      hi = ASSETDATA(EnemyDataAddrs, off + 1);
+      const u8 off = (CONSTDATA(EnemyAddrHOffsets, area_type) + loffset) * 2;
+      lo = CONSTDATA(EnemyDataAddrs, off);
+      hi = CONSTDATA(EnemyDataAddrs, off + 1);
     } else {
-      const u8 off = (ASSETDATA(EnemyAddrHOffsets_wAtoD, area_type) + loffset) * 2;
-      lo = ASSETDATA(EnemyDataAddrs_wAtoD, off);
-      hi = ASSETDATA(EnemyDataAddrs_wAtoD, off + 1);
+      const u8 off = (CONSTDATA(EnemyAddrHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = CONSTDATA(EnemyDataAddrs_wAtoD, off);
+      hi = CONSTDATA(EnemyDataAddrs_wAtoD, off + 1);
     }
   }
 
   const u16 enemy_data_addr = (hi << 8) | lo;
 
   if (smb1) {
-    const u8 off = ASSETDATA(AreaDataHOffsets, area_type) + loffset;
-    lo = ASSETDATA(AreaDataAddrLow, off);
-    hi = ASSETDATA(AreaDataAddrHigh, off);
+    const u8 off = CONSTDATA(AreaDataHOffsets, area_type) + loffset;
+    lo = CONSTDATA(AreaDataAddrLow, off);
+    hi = CONSTDATA(AreaDataAddrHigh, off);
   } else {
     if (!smb2j_hardworlds) {
-      const u8 off = (ASSETDATA(AreaDataHOffsets, area_type) + loffset) * 2;
-      lo = ASSETDATA(AreaDataAddrs, off);
-      hi = ASSETDATA(AreaDataAddrs, off + 1);
+      const u8 off = (CONSTDATA(AreaDataHOffsets, area_type) + loffset) * 2;
+      lo = CONSTDATA(AreaDataAddrs, off);
+      hi = CONSTDATA(AreaDataAddrs, off + 1);
     } else {
-      const u8 off = (ASSETDATA(AreaDataHOffsets_wAtoD, area_type) + loffset) * 2;
-      lo = ASSETDATA(AreaDataAddrs_wAtoD, off);
-      hi = ASSETDATA(AreaDataAddrs_wAtoD, off + 1);
+      const u8 off = (CONSTDATA(AreaDataHOffsets_wAtoD, area_type) + loffset) * 2;
+      lo = CONSTDATA(AreaDataAddrs_wAtoD, off);
+      hi = CONSTDATA(AreaDataAddrs_wAtoD, off + 1);
     }
   }
 
@@ -396,9 +396,9 @@ SMB_BOOLFUNC bool SMB_state_load_area(struct SMB_state *state, struct SMB_area *
   u8 area_pointer;
 
   if (!smb2j_hardworlds) {
-    area_pointer = ASSETDATA(AreaAddrOffsets, (u8)(ASSETDATA(WorldAddrOffsets, world_number) + area_number));
+    area_pointer = CONSTDATA(AreaAddrOffsets, (u8)(CONSTDATA(WorldAddrOffsets, world_number) + area_number));
   } else {
-    area_pointer = ASSETDATA(AreaAddrOffsets_wAtoD, (u8)(ASSETDATA(WorldAddrOffsets_wAtoD, world_number - 0x100) + area_number));
+    area_pointer = CONSTDATA(AreaAddrOffsets_wAtoD, (u8)(CONSTDATA(WorldAddrOffsets_wAtoD, world_number - 0x100) + area_number));
   }
 
   return SMB_state_load_area_from_areapointer(state, dest, world_number, area_number, area_pointer);
@@ -411,7 +411,7 @@ SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct S
 
 
 static bool load_smb1(struct SMB_state *state) {
-  // if (!assets_read(romdata, romdata->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
+  // if (!romdata_read(romdata, romdata->smb1_chr_offset, state->chrrom, 0x2000)) { return false; }
   //
   // update_pattern_tables(state);
   return true;
@@ -575,12 +575,12 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
     // Read the entire ROM into memory
 
     usize size = 0;
-    if (!assets_get_size(romdata, &size)) {
+    if (!romdata_get_size(romdata, &size)) {
       return NULL;
     }
 
     u8 *buf = malloc(size);
-    if (!assets_read(romdata, 0, buf, size)) {
+    if (!romdata_read(romdata, 0, buf, size)) {
       free(buf);
       return NULL;
     }
@@ -589,11 +589,11 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
 
     switch (romdata->which_game) {
     case GAME_SMB1:
-      load_smb1_assetdata(romdata);
+      load_smb1_consts(romdata);
       break;
 
     case GAME_SMB2J:
-      load_smb2j_assetdata(romdata);
+      load_smb2j_consts(romdata);
       break;
     }
 
@@ -637,10 +637,10 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
     const usize num_patterns = 0x200;
     struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
 
-    if (!assets_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
+    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
 
-    if (!assets_read(romdata, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
+    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
 
     p->num_patterns = num_patterns;
@@ -650,13 +650,13 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
     const usize num_patterns = 0x204;
     struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
 
-    if (!assets_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
+    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
 
-    if (!assets_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
+    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
 
-    if (!assets_read(romdata, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
+    if (!romdata_read(romdata, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x200, buf, 0x4);
 
     p->num_patterns = num_patterns;

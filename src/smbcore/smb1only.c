@@ -40,8 +40,8 @@ static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
     return &VRAM_Buffer1[0];
 
   case ADDRCTRL_TITLESCREENGFXDATA:
-    *length = SMB_STATE->opts.consts->array_Smb1TitleScreenGfxData.size;
-    return SMB_STATE->opts.consts->array_Smb1TitleScreenGfxData.data;
+    *length = SMB_STATE->opts.consts->Smb1TitleScreenGfxData.size;
+    return SMB_STATE->opts.consts->Smb1TitleScreenGfxData.data;
 
   case ADDRCTRL_VRAM_BUFFER2:
   case ADDRCTRL_VRAM_BUFFER2_unused:

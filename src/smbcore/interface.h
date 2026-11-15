@@ -77,17 +77,17 @@ static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize si
 #define VAR(name) (SMB_STATE->vars.name)
 #define VAR_array(name) VAR(name)
 
-#define ASSETDATA(name, i) consts_bounded_lookup( \
+#define CONSTDATA(name, i) consts_bounded_lookup( \
   #name, \
-  SMB_STATE->opts.consts->array_##name.data, \
-  SMB_STATE->opts.consts->array_##name.size, \
+  SMB_STATE->opts.consts->name.data, \
+  SMB_STATE->opts.consts->name.size, \
   i \
 )
 
-#define ASSETDATA_SET(name, i, v) consts_bounded_lookup_set( \
+#define CONSTDATA_SET(name, i, v) consts_bounded_lookup_set( \
   #name, \
-  SMB_STATE->opts.consts->array_##name.data, \
-  SMB_STATE->opts.consts->array_##name.size, \
+  SMB_STATE->opts.consts->name.data, \
+  SMB_STATE->opts.consts->name.size, \
   i, \
   v \
 )
@@ -123,10 +123,10 @@ static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
   return SMB_state_rom_ptr(SMB_STATE, addr, filenum);
 }
 
-SMB_BOOLFUNC static inline bool assets_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
+SMB_BOOLFUNC static inline bool romdata_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
   return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
 }
-SMB_BOOLFUNC static inline bool assets_get_size(struct SMB_romdata *romdata, usize *out) {
+SMB_BOOLFUNC static inline bool romdata_get_size(struct SMB_romdata *romdata, usize *out) {
   return romdata->stream->size(romdata->stream_userdata, out);
 }
 

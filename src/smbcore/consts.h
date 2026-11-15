@@ -21,84 +21,84 @@ struct SMB_consts {
   usize offset1, offset2, offset3, offset4;
   usize org1, org2, org3, org4;
 
-  struct SMB_consts_boundedarray array_VRAM_AddrTable_Low;
-  struct SMB_consts_boundedarray array_VRAM_AddrTable_High;
-  struct SMB_consts_boundedarray array_DemoActionData;
-  struct SMB_consts_boundedarray array_DemoTimingData;
-  struct SMB_consts_boundedarray array_WarpZoneNumbers;
-  struct SMB_consts_boundedarray array_MetatileGraphics_Low;
-  struct SMB_consts_boundedarray array_MetatileGraphics_High;
+  struct SMB_consts_boundedarray VRAM_AddrTable_Low;
+  struct SMB_consts_boundedarray VRAM_AddrTable_High;
+  struct SMB_consts_boundedarray DemoActionData;
+  struct SMB_consts_boundedarray DemoTimingData;
+  struct SMB_consts_boundedarray WarpZoneNumbers;
+  struct SMB_consts_boundedarray MetatileGraphics_Low;
+  struct SMB_consts_boundedarray MetatileGraphics_High;
 
-  struct SMB_consts_boundedarray array_HalfwayPageNybbles;
-  struct SMB_consts_boundedarray array_StaircaseHeightData;
-  struct SMB_consts_boundedarray array_StaircaseRowData;
-  struct SMB_consts_boundedarray array_AreaDataOfsLoopback;
+  struct SMB_consts_boundedarray HalfwayPageNybbles;
+  struct SMB_consts_boundedarray StaircaseHeightData;
+  struct SMB_consts_boundedarray StaircaseRowData;
+  struct SMB_consts_boundedarray AreaDataOfsLoopback;
 
-  struct SMB_consts_boundedarray array_WorldAddrOffsets;
-  struct SMB_consts_boundedarray array_AreaAddrOffsets;
-  struct SMB_consts_boundedarray array_EnemyAddrHOffsets;
-  struct SMB_consts_boundedarray array_EnemyDataAddrLow;
-  struct SMB_consts_boundedarray array_EnemyDataAddrHigh;
-  struct SMB_consts_boundedarray array_EnemyDataAddrs;    // smb2j
-  struct SMB_consts_boundedarray array_AreaDataHOffsets;
-  struct SMB_consts_boundedarray array_AreaDataAddrLow;
-  struct SMB_consts_boundedarray array_AreaDataAddrHigh;
-  struct SMB_consts_boundedarray array_AreaDataAddrs;     // smb2j
+  struct SMB_consts_boundedarray WorldAddrOffsets;
+  struct SMB_consts_boundedarray AreaAddrOffsets;
+  struct SMB_consts_boundedarray EnemyAddrHOffsets;
+  struct SMB_consts_boundedarray EnemyDataAddrLow;
+  struct SMB_consts_boundedarray EnemyDataAddrHigh;
+  struct SMB_consts_boundedarray EnemyDataAddrs;    // smb2j
+  struct SMB_consts_boundedarray AreaDataHOffsets;
+  struct SMB_consts_boundedarray AreaDataAddrLow;
+  struct SMB_consts_boundedarray AreaDataAddrHigh;
+  struct SMB_consts_boundedarray AreaDataAddrs;     // smb2j
 
   // smb2j worlds a-d
-  struct SMB_consts_boundedarray array_WorldAddrOffsets_wAtoD;
-  struct SMB_consts_boundedarray array_AreaAddrOffsets_wAtoD;
-  struct SMB_consts_boundedarray array_EnemyAddrHOffsets_wAtoD;
-  struct SMB_consts_boundedarray array_EnemyDataAddrs_wAtoD;
-  struct SMB_consts_boundedarray array_AreaDataHOffsets_wAtoD;
-  struct SMB_consts_boundedarray array_AreaDataAddrs_wAtoD;
-  struct SMB_consts_boundedarray array_AtoDHalfwayPages;
+  struct SMB_consts_boundedarray WorldAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray AreaAddrOffsets_wAtoD;
+  struct SMB_consts_boundedarray EnemyAddrHOffsets_wAtoD;
+  struct SMB_consts_boundedarray EnemyDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray AreaDataHOffsets_wAtoD;
+  struct SMB_consts_boundedarray AreaDataAddrs_wAtoD;
+  struct SMB_consts_boundedarray AtoDHalfwayPages;
 
-  struct SMB_consts_boundedarray array_Hidden1UpCoinAmts;
+  struct SMB_consts_boundedarray Hidden1UpCoinAmts;
 
-  struct SMB_consts_boundedarray array_LoopCmdWorldNumber;
-  struct SMB_consts_boundedarray array_LoopCmdPageNumber;
-  struct SMB_consts_boundedarray array_LoopCmdYPosition;
+  struct SMB_consts_boundedarray LoopCmdWorldNumber;
+  struct SMB_consts_boundedarray LoopCmdPageNumber;
+  struct SMB_consts_boundedarray LoopCmdYPosition;
 
-  struct SMB_consts_boundedarray array_BowserIdentities;
+  struct SMB_consts_boundedarray BowserIdentities;
 
-  struct SMB_consts_boundedarray array_EnemyGraphicsTable;
+  struct SMB_consts_boundedarray EnemyGraphicsTable;
 
-  struct SMB_consts_boundedarray array_MusicHeaderData;
-  struct SMB_consts_boundedarray array_MusicLengthLookupTbl;
+  struct SMB_consts_boundedarray MusicHeaderData;
+  struct SMB_consts_boundedarray MusicLengthLookupTbl;
 
-  struct SMB_consts_boundedarray array_EndOfCastleMusicEnvData;
-  struct SMB_consts_boundedarray array_AreaMusicEnvData;
-  struct SMB_consts_boundedarray array_WaterEventMusEnvData;
+  struct SMB_consts_boundedarray EndOfCastleMusicEnvData;
+  struct SMB_consts_boundedarray AreaMusicEnvData;
+  struct SMB_consts_boundedarray WaterEventMusEnvData;
 
   // comes from CHR ROM
-  struct SMB_consts_boundedarray array_Smb1TitleScreenGfxData;
+  struct SMB_consts_boundedarray Smb1TitleScreenGfxData;
 
 
   // SMB2J only
 
   // VRAM addr ctrl memory
-  struct SMB_consts_boundedarray_mutable array_ThankYouMessage;
-  struct SMB_consts_boundedarray_mutable array_MenuCursorTemplate;
-  struct SMB_consts_boundedarray_mutable array_TitleScreenGfxData;
-  struct SMB_consts_boundedarray_mutable array_ThankYouMessageFinal;
-  struct SMB_consts_boundedarray_mutable array_HurrahMsg;
+  struct SMB_consts_boundedarray_mutable ThankYouMessage;
+  struct SMB_consts_boundedarray_mutable MenuCursorTemplate;
+  struct SMB_consts_boundedarray_mutable TitleScreenGfxData;
+  struct SMB_consts_boundedarray_mutable ThankYouMessageFinal;
+  struct SMB_consts_boundedarray_mutable HurrahMsg;
 
-  struct SMB_consts_boundedarray array_VRAM_AddrTable;
+  struct SMB_consts_boundedarray VRAM_AddrTable;
 
-  struct SMB_consts_boundedarray array_MultiLoopCount;
+  struct SMB_consts_boundedarray MultiLoopCount;
 
-  struct SMB_consts_boundedarray array_MenuCursorTiles;
-  struct SMB_consts_boundedarray array_PlayerNameMario;
-  struct SMB_consts_boundedarray array_PlayerNameLuigi;
+  struct SMB_consts_boundedarray MenuCursorTiles;
+  struct SMB_consts_boundedarray PlayerNameMario;
+  struct SMB_consts_boundedarray PlayerNameLuigi;
 
-  struct SMB_consts_boundedarray array_EndPlayerName_Mario;
-  struct SMB_consts_boundedarray array_EndPlayerName_Luigi;
-  struct SMB_consts_boundedarray array_ModTableData;
-  struct SMB_consts_boundedarray array_MusicHeaderData_smb2jalt;
-  struct SMB_consts_boundedarray array_VictoryMusEnvData;
-  struct SMB_consts_boundedarray array_WaveformEntries;
-  struct SMB_consts_boundedarray array_AltSound_MusicLengthLookupTbl;
+  struct SMB_consts_boundedarray EndPlayerName_Mario;
+  struct SMB_consts_boundedarray EndPlayerName_Luigi;
+  struct SMB_consts_boundedarray ModTableData;
+  struct SMB_consts_boundedarray MusicHeaderData_smb2jalt;
+  struct SMB_consts_boundedarray VictoryMusEnvData;
+  struct SMB_consts_boundedarray WaveformEntries;
+  struct SMB_consts_boundedarray AltSound_MusicLengthLookupTbl;
 };
 
 struct SMB_music_pattern {
