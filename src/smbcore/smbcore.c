@@ -443,34 +443,29 @@ bool load_smb2j(struct SMB_state *state) {
 
 usize SMB_romdata_sizeof(void) { return sizeof(struct SMB_romdata); }
 
+struct istream_file_obj {
+  FILE *file;
+  usize size;
+};
+
 
 static bool file_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
-  FILE *f = userdata;
+  struct istream_file_obj *obj = userdata;
+  FILE *f = obj->file;
   fseek(f, (long)offset, SEEK_SET);
   return fread(buf, size, 1, f) == 1;
 }
 
-static bool file_istream_size(void *userdata, usize *size) {
-  FILE *f = userdata;
-
-  // Get current cursor
-  long prev = ftell(f);
-
-  // Get length by seeking to end
-  fseek(f, 0L, SEEK_END);
-  long len = ftell(f);
-
-  // Resume to previous cursor
-  fseek(f, prev, SEEK_SET);
-
-  *size = (usize)len;
-
-  return true;
+static usize file_istream_size(void *userdata) {
+  struct istream_file_obj *obj = userdata;
+  return obj->size;
 }
 
 static void file_istream_destroy(void *userdata) {
-  FILE *f = userdata;
+  struct istream_file_obj *obj = userdata;
+  FILE *f = obj->file;
   fclose(f);
+  free(obj);
 }
 
 const struct SMB_istream_class FILE_ISTREAM = {
@@ -480,13 +475,47 @@ const struct SMB_istream_class FILE_ISTREAM = {
 };
 
 bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
-  FILE *f = fopen(path, "rb");
+  FILE *f = nullptr;
+  struct istream_file_obj *obj = nullptr;
+
+  f = fopen(path, "rb");
+
   if (!f) {
-    // could not open file
-    return false;
+    goto error;
   }
 
-  return SMB_romdata_init_from_stream(romdata, &FILE_ISTREAM, f);
+  // Get current cursor
+  long prev = ftell(f);
+
+  if (prev < 0) { goto error; }
+
+  // Get length by seeking to end
+  if (fseek(f, 0L, SEEK_END) < 0) { goto error; }
+
+  long len = ftell(f);
+
+  if (len < 0) { goto error; }
+
+  // Resume to previous cursor
+  if (fseek(f, prev, SEEK_SET) < 0) { goto error; }
+
+  obj = malloc(sizeof(struct istream_file_obj));
+
+  obj->file = f;
+  obj->size = (usize)len;
+
+  return SMB_romdata_init_from_stream(romdata, &FILE_ISTREAM, obj);
+
+error:
+  if (obj) {
+    free(obj);
+  }
+
+  if (f) {
+    fclose(f);
+  }
+
+  return false;
 }
 
 struct istream_buffer_obj {
@@ -509,12 +538,10 @@ static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize siz
   return true;
 }
 
-static bool buffer_istream_size(void *userdata, usize *size) {
+static usize buffer_istream_size(void *userdata) {
   struct istream_buffer_obj *obj = userdata;
 
-  *size = obj->size;
-
-  return true;
+  return obj->size;
 }
 
 static void buffer_istream_destroy(void *userdata) {
@@ -545,6 +572,7 @@ bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_
   struct detectrom_result result;
 
   if (!detectrom(stream, userdata, &result)) {
+    SMB_romdata_deinit(romdata);
     return false;
   }
 
@@ -580,10 +608,7 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
   if (!romdata->loaded_rom_buffer) {
     // Read the entire ROM into memory
 
-    usize size = 0;
-    if (!romdata_get_sizeof(romdata, &size)) {
-      return nullptr;
-    }
+    usize size = romdata_get_sizeof(romdata);
 
     u8 *buf = malloc(size);
     if (!romdata_read(romdata, 0, buf, size)) {

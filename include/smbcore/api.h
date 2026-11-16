@@ -50,9 +50,8 @@ struct SMB_istream_class {
   // Returns true if successful, false on error
   bool (*read)(void *userdata, usize offset, u8 *buf, usize size);
 
-  // Gets the size of the stream, by setting it to `size`.
-  // Returns true if successful, false on error
-  bool (*size)(void *userdata, usize *size);
+  // Returns the size of the stream.
+  usize (*size)(void *userdata);
 
   // Destroys the userdata of the stream
   void (*destroy)(void *userdata);
