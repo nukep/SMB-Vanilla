@@ -652,19 +652,20 @@ int main(int argc, char *argv[]) {
   /******** Step through the movie, if one is provided ********/
 
   if (cfg->movie_prefix) {
-    static const usize filename_size = 1024;
     char *buttons_filename = nullptr;
 
-    buttons_filename = malloc(filename_size);
-    snprintf(buttons_filename, filename_size, "%smovie-buttons.txt", cfg->movie_prefix);
+    if (asprintf(&buttons_filename, "%smovie-buttons.txt", cfg->movie_prefix) < 0) {
+      buttons_filename = nullptr;
+    }
 
-    fe.movie = SMB_movie_create(buttons_filename, nullptr);
+    if (buttons_filename) {
+      fe.movie = SMB_movie_create(buttons_filename, nullptr);
+    }
+
+    free(buttons_filename);
 
     if (!fe.movie) {
       log_error("Could not load movie");
-    }
-    if (buttons_filename) {
-      free(buttons_filename);
     }
   }
 

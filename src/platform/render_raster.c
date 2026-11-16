@@ -57,10 +57,16 @@ void SMBraster_update_pattern_tables(struct SMBraster *r, const struct SMB_patte
   r->num_patterns = num_patterns;
   r->patterns = malloc(sizeof(r->patterns[0]) * num_patterns);
 
+  if (!r->patterns) {
+    // Silently fail, have no patterns
+    r->num_patterns = 0;
+    return;
+  }
+
   for (usize tileidx = 0; tileidx < num_patterns; tileidx++) {
     const struct SMB_pattern *pattern = &pl->patterns[tileidx];
 
-    struct pattern *t = r->patterns + tileidx;
+    struct pattern *t = &r->patterns[tileidx];
 
     for (int i = 0; i < 8; i++) {
       for (int j = 0; j < 8; j++) {

@@ -88,6 +88,7 @@ typedef size_t usize;
 
 #define SMB_API_CREATE_IMPL_NAMED(struct_name, init_func, params) \
   struct struct_name *obj = (struct struct_name*)malloc(struct_name##_sizeof()); \
+  if (!obj) { return nullptr; } \
   if (!init_func params) { \
     free(obj); \
     return nullptr; \

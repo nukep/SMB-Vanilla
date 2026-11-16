@@ -115,11 +115,13 @@ struct SMB_audio {
 
 
 bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) {
+  memset(audio, 0, sizeof(struct SMB_audio));
+
   audio->nesaudio = new NesAudioImpl(samplerate);
 
   if (!audio->nesaudio->valid()) {
     // There was an error initializing
-    delete audio->nesaudio;
+    SMB_audio_deinit(audio);
     return false;
   }
 
@@ -132,6 +134,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
 #ifdef USE_SDL2
   if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
     printf("ERROR: %s\n", SDL_GetError());
+    SMB_audio_deinit(audio);
     return false;
   }
 
@@ -151,12 +154,13 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
     SDL_PauseAudioDevice(audio_device_id, false);
   } else {
     printf("ERROR: %s\n", SDL_GetError());
-    delete audio->nesaudio;
+    SMB_audio_deinit(audio);
   }
   return success;
 #else
   if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
     printf("ERROR: %s\n", SDL_GetError());
+    SMB_audio_deinit(audio);
     return false;
   }
 
@@ -169,7 +173,7 @@ bool SMB_audio_init(struct SMB_audio *audio, i32 samplerate, i32 maxlatency_ms) 
   audio->audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
   if (!audio->audio_stream) {
     printf("ERROR: %s\n", SDL_GetError());
-    delete audio->nesaudio;
+    SMB_audio_deinit(audio);
     return false;
   }
   SDL_ResumeAudioDevice(SDL_GetAudioStreamDevice(audio->audio_stream));
@@ -181,12 +185,18 @@ void SMB_audio_deinit(struct SMB_audio *audio) {
   free(audio->readsamples_tmpbuf);
 
 #ifdef USE_SDL2
-  SDL_CloseAudioDevice(audio->audio_device_id);
+  if (audio->audio_device_id > 0) {
+    SDL_CloseAudioDevice(audio->audio_device_id);
+  }
 #else
-  SDL_DestroyAudioStream(audio->audio_stream);
+  if (audio->audio_stream) {
+    SDL_DestroyAudioStream(audio->audio_stream);
+  }
 #endif
 
-  delete audio->nesaudio;
+  if (audio->nesaudio) {
+    delete audio->nesaudio;
+  }
 }
 
 usize SMB_audio_sizeof() {

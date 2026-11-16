@@ -53,15 +53,23 @@ struct config {
 
 SMB_BOOLFUNC static inline bool config_init(struct config *cfg) {
   memset(cfg, 0, sizeof(struct config));
+
   usize strbufs_limit = 4096;
+
   cfg->_strbufs.buf = malloc(strbufs_limit);
+
+  if (!cfg->_strbufs.buf) {
+    return false;
+  }
+
   cfg->_strbufs.cur = 0;
-  cfg->_strbufs.limit = cfg->_strbufs.buf ? strbufs_limit : 0;
+  cfg->_strbufs.limit = strbufs_limit;
+
   return true;
 }
 
 static inline void config_deinit(struct config *cfg) {
-  // do nothing
+  free(cfg->_strbufs.buf);
 }
 
 static inline usize config_sizeof(void) {

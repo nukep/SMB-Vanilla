@@ -501,6 +501,8 @@ bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
 
   obj = malloc(sizeof(struct istream_file_obj));
 
+  if (!obj) { goto error; }
+
   obj->file = f;
   obj->size = (usize)len;
 
@@ -557,6 +559,11 @@ const struct SMB_istream_class BUFFER_ISTREAM = {
 
 bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, usize size) {
   struct istream_buffer_obj *obj = malloc(sizeof(struct istream_buffer_obj));
+
+  if (!obj) {
+    return false;
+  }
+
   obj->data = buf;
   obj->size = size;
   return SMB_romdata_init_from_stream(romdata, &BUFFER_ISTREAM, obj);
@@ -611,6 +618,11 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
     usize size = romdata_get_sizeof(romdata);
 
     u8 *buf = malloc(size);
+
+    if (!buf) {
+      return nullptr;
+    }
+
     if (!romdata_read(romdata, 0, buf, size)) {
       free(buf);
       return nullptr;
@@ -663,10 +675,15 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
   struct SMB_patternlist *p = malloc(sizeof(struct SMB_patternlist));
 
   u8 *buf = malloc(0x100 * 16);
+  struct SMB_pattern *patterns = nullptr;
+
+  if (!buf) { goto error; }
 
   if (romdata->which_game == GAME_SMB1) {
     const usize num_patterns = 0x200;
-    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+    patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!patterns) { goto error; }
 
     if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
@@ -679,7 +696,9 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
   } else {
     // Plus 4, for the princess at the end
     const usize num_patterns = 0x204;
-    struct SMB_pattern *patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+    patterns = malloc(sizeof(struct SMB_pattern) * num_patterns);
+
+    if (!patterns) { goto error; }
 
     if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
@@ -700,7 +719,13 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
   return p;
 
 error:
-  free(buf);
+  if (patterns) {
+    free(patterns);
+  }
+
+  if (buf) {
+    free(buf);
+  }
 
   return &empty;
 }

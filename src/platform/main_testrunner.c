@@ -337,15 +337,25 @@ int main(int argc, char *argv[]) {
   opts->smb2j_load_games_beaten = smb2j_load_games_beaten;
   opts->smb2j_save_games_beaten = smb2j_save_games_beaten;
 
-  char buttons_filename[1024];
-  char ram_filename[1024];
-  snprintf(buttons_filename, sizeof(buttons_filename), "%smovie-buttons.txt", movie_prefix);
-  snprintf(ram_filename, sizeof(ram_filename), "%smovie-ram.bin", movie_prefix);
+  char *buttons_filename = nullptr;
+  char *ram_filename = nullptr;
 
-  movie = SMB_movie_create(buttons_filename, ram_filename);
+  if (asprintf(&buttons_filename, "%smovie-buttons.txt", movie_prefix) < 0) {
+    buttons_filename = nullptr;
+  }
+  if (asprintf(&ram_filename, "%smovie-ram.bin", movie_prefix) < 0) {
+    ram_filename = nullptr;
+  }
+
+  if (buttons_filename && ram_filename) {
+    movie = SMB_movie_create(buttons_filename, ram_filename);
+  }
+
+  free(ram_filename);
+  free(buttons_filename);
 
   if (!movie) {
-    log_error("Could not init movie");
+    log_error("Could not load movie");
     goto exit;
   }
 

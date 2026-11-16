@@ -102,6 +102,10 @@ bool SMBgl_init(struct SMBgl *gl, SMBgl_GetProcAddress_f get_proc_address) {
   gl->vbo_buffer = malloc(sizeof(struct gl_vbo_item) * MAX_VBO_ITEMS);
   gl->vbo_cur = 0;
 
+  if (!gl->vbo_buffer) {
+    goto error;
+  }
+
   glGenTextures(1, &gl->gltexture);
   glGenVertexArrays(1, &gl->glvao);
   glGenBuffers(1, &gl->glvbo);
@@ -150,11 +154,18 @@ void SMBgl_update_pattern_tables(struct SMBgl *gl, const struct SMB_patternlist 
   height = round_up_to_power_of_2(height);
 
   u8 *data = malloc(height * width);
+  struct pattern_buffer *p = malloc(sizeof(struct pattern_buffer));
+
+  if (!data || !p) {
+    // Silently fail
+    free(p);
+    free(data);
+    return;
+  }
 
   // Preemptively zero out unused data
   memset(data, 0, height * width);
 
-  struct pattern_buffer *p = malloc(sizeof(struct pattern_buffer));
   p->width = width;
   p->height = height;
   p->data = data;
