@@ -68,7 +68,17 @@ static inline usize config_sizeof(void) {
   return sizeof(struct config);
 }
 
-SMB_API_CREATEDESTROY(config, (), (obj))
+// Allocates and initializes a config object.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct config *config_create(){
+  SMB_API_CREATE_IMPL(config, (obj))
+}
+
+// Deinitializes and frees a config object.
+// If the object is nullptr, it does nothing.
+static inline void config_destroy(struct config *obj) {
+  SMB_API_DESTROY_IMPL(config)
+}
 
 
 #define PEEK_EQ(s) (i < argc && (strcmp(argv[i], s) == 0))

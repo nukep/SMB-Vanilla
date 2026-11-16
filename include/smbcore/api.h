@@ -55,23 +55,59 @@ struct SMB_istream_class {
   bool (*size)(void *userdata, usize *size);
 
   // Destroys the userdata of the stream
-  // Returns true if successful, false on error
-  bool (*destroy)(void *userdata);
+  void (*destroy)(void *userdata);
 };
 
 struct SMB_romdata;
 
-struct SMB_romdata *SMB_romdata_create_from_file(const char *path);
-SMB_BOOLFUNC bool SMB_romdata_destroy(struct SMB_romdata *romdata);
-
 usize SMB_romdata_sizeof(void);
+
+// Initializes a SMB_romdata object, by loading the ROM file at the path.
+// Returns true if successful, false if failure.
 SMB_BOOLFUNC bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path);
-SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, u8 *buf, usize size);
+
+// Initializes a SMB_romdata object, by using the provided byte buffer.
+// The byte buffer is not copied, and must exist for the entire lifetime of SMB_romdata.
+// Returns true if successful, false if failure.
+SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, usize size);
+
+// Initializes a SMB_romdata object, by using the provided stream.
+// SMB_romdata takes ownership of the stream by calling stream->destroy(userdata) on deinit.
+// Returns true if successful, false if failure.
 SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata);
+
+void SMB_romdata_deinit(struct SMB_romdata *romdata);
+
 int SMB_romdata_which_game(struct SMB_romdata *romdata);
 struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata);
 const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata);
-SMB_BOOLFUNC bool SMB_romdata_deinit(struct SMB_romdata *romdata);
+
+// Allocates and initializes a SMB_romdata object, by loading the ROM file at the path.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
+  SMB_API_CREATE_IMPL_NAMED(SMB_romdata, SMB_romdata_init_from_file, (obj, path))
+}
+
+// Allocates and initializes a SMB_romdata object, by using the provided byte buffer.
+// The byte buffer is not copied, and must exist for the entire lifetime of SMB_romdata.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct SMB_romdata *SMB_romdata_create_from_buffer(const u8 *buf, usize size) {
+  SMB_API_CREATE_IMPL_NAMED(SMB_romdata, SMB_romdata_init_from_buffer, (obj, buf, size))
+}
+
+// Allocates and initializes a SMB_romdata object, by using the provided stream.
+// SMB_romdata takes ownership of the stream by calling stream->destroy(userdata) on deinit.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct SMB_romdata *SMB_romdata_create_from_stream(const struct SMB_istream_class *stream, void *userdata) {
+  SMB_API_CREATE_IMPL_NAMED(SMB_romdata, SMB_romdata_init_from_stream, (obj, stream, userdata))
+}
+
+// Deinitializes and frees a SMB_romdata object.
+// If the object is nullptr, it does nothing.
+static inline void SMB_romdata_destroy(struct SMB_romdata *obj) {
+  SMB_API_DESTROY_IMPL(SMB_romdata);
+}
+
 
 struct SMB_state_options {
   // This is a reference. The caller manages this object.
@@ -120,7 +156,17 @@ struct SMB_vars;
 
 SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
 
-SMB_API_CREATEDESTROY(SMB_state, (), (obj))
+// Allocates and initializes a SMB_state object.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct SMB_state *SMB_state_create(){
+  SMB_API_CREATE_IMPL(SMB_state, (obj))
+}
+
+// Deinitializes and frees a SMB_state object.
+// If the object is nullptr, it does nothing.
+static inline void SMB_state_destroy(struct SMB_state *obj) {
+  SMB_API_DESTROY_IMPL(SMB_state)
+}
 
 #ifdef __cplusplus
 }

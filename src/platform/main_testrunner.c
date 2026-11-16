@@ -365,19 +365,11 @@ int main(int argc, char *argv[]) {
   }
 
 exit:
-  if (movie) {
-    SMB_movie_destroy(movie);
-  }
+  SMB_movie_destroy(movie);
 
-  if (smb_state) {
-    SMB_state_destroy(smb_state);
-  }
+  SMB_state_destroy(smb_state);
 
-  if (romdata) {
-    if (!SMB_romdata_destroy(romdata)) {
-      log_error("Could not destroy romdata");
-    }
-  }
+  SMB_romdata_destroy(romdata);
 
   return success ? 0 : 1;
 }

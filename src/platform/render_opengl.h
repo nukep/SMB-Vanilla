@@ -22,6 +22,16 @@ void SMBgl_draw_tile(struct SMBgl *gl, const struct SMB_tile *tile);
 
 SMB_BOOLFUNC bool SMBgl_render_frame(struct SMBgl *gl);
 
-SMB_API_CREATEDESTROY(SMBgl, (SMBgl_GetProcAddress_f get_proc_address), (obj, get_proc_address))
+// Allocates and initializes a SMBgl object.
+// Returns a valid pointer, or nullptr if it failed.
+static inline struct SMBgl *SMBgl_create(SMBgl_GetProcAddress_f get_proc_address){
+  SMB_API_CREATE_IMPL(SMBgl, (obj, get_proc_address))
+}
+
+// Deinitializes and frees a SMBgl object.
+// If the object is nullptr, it does nothing.
+static inline void SMBgl_destroy(struct SMBgl *obj) {
+  SMB_API_DESTROY_IMPL(SMBgl)
+}
 
 #endif

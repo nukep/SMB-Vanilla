@@ -19,11 +19,6 @@ void smb2j_NMI(void);
 void smb1_set_world_and_level(u16 world, u8 level);
 void smb2j_set_world_and_level(u16 world, u8 level);
 
-struct istream_buffer_obj {
-  const u8 *data;
-  usize size;
-};
-
 struct sprite {
   struct SMB_tile tile;
   bool draw_behind;
@@ -473,10 +468,9 @@ static bool file_istream_size(void *userdata, usize *size) {
   return true;
 }
 
-static bool file_istream_destroy(void *userdata) {
+static void file_istream_destroy(void *userdata) {
   FILE *f = userdata;
   fclose(f);
-  return true;
 }
 
 const struct SMB_istream_class FILE_ISTREAM = {
@@ -484,22 +478,6 @@ const struct SMB_istream_class FILE_ISTREAM = {
   .size = file_istream_size,
   .destroy = file_istream_destroy,
 };
-
-struct SMB_romdata *SMB_romdata_create_from_file(const char *path) {
-  struct SMB_romdata *romdata = malloc(SMB_romdata_sizeof());
-  if (!SMB_romdata_init_from_file(romdata, path)) {
-    free(romdata);
-    return nullptr;
-  }
-
-  return romdata;
-}
-
-bool SMB_romdata_destroy(struct SMB_romdata *romdata) {
-  bool ok = SMB_romdata_deinit(romdata);
-  free(romdata);
-  return ok;
-}
 
 bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
   FILE *f = fopen(path, "rb");
@@ -510,6 +488,11 @@ bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
 
   return SMB_romdata_init_from_stream(romdata, &FILE_ISTREAM, f);
 }
+
+struct istream_buffer_obj {
+  const u8 *data;
+  usize size;
+};
 
 static bool buffer_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
   struct istream_buffer_obj *obj = userdata;
@@ -534,10 +517,9 @@ static bool buffer_istream_size(void *userdata, usize *size) {
   return true;
 }
 
-static bool buffer_istream_destroy(void *userdata) {
+static void buffer_istream_destroy(void *userdata) {
   struct istream_buffer_obj *obj = userdata;
   free(obj);
-  return true;
 }
 
 const struct SMB_istream_class BUFFER_ISTREAM = {
@@ -546,7 +528,7 @@ const struct SMB_istream_class BUFFER_ISTREAM = {
   .destroy = buffer_istream_destroy,
 };
 
-bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, u8 *buf, usize size) {
+bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, usize size) {
   struct istream_buffer_obj *obj = malloc(sizeof(struct istream_buffer_obj));
   obj->data = buf;
   obj->size = size;
@@ -698,7 +680,7 @@ error:
   return &empty;
 }
 
-bool SMB_romdata_deinit(struct SMB_romdata *romdata) {
+void SMB_romdata_deinit(struct SMB_romdata *romdata) {
   if (romdata->loaded_patterns) {
     // Explicitly casting to non-const, just to free it
     free((struct SMB_pattern*)romdata->loaded_patterns->patterns);
@@ -712,13 +694,8 @@ bool SMB_romdata_deinit(struct SMB_romdata *romdata) {
   }
 
   if (romdata->stream->destroy) {
-    if (!romdata->stream->destroy(romdata->stream_userdata)) {
-      // could not destroy the stream
-      return false;
-    }
+    romdata->stream->destroy(romdata->stream_userdata);
   }
-
-  return true;
 }
 
 usize SMB_state_sizeof(void) { return sizeof(struct SMB_state); }

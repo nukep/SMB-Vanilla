@@ -713,30 +713,21 @@ int main(int argc, char *argv[]) {
   // a successful exit, as well as error conditions, jump here and finalize/free anything that needs to be
 exit:
 
-  if (smb_state) {
-    SMB_state_destroy(smb_state);
-  }
+  SMB_state_destroy(smb_state);
 
-  if (fe.smb_gl) {
-    SMBgl_destroy(fe.smb_gl);
-  }
-  if (fe.smb_raster) {
-    SMBraster_destroy(fe.smb_raster);
-  }
-  if (fe.romdata) {
-    if (!SMB_romdata_destroy(fe.romdata)) {
-      log_error("Could not destroy romdata");
-    }
-  }
-  if (fe.movie) {
-    SMB_movie_destroy(fe.movie);
-  }
+  SMBgl_destroy(fe.smb_gl);
+
+  SMBraster_destroy(fe.smb_raster);
+
+  SMB_romdata_destroy(fe.romdata);
+
+  SMB_movie_destroy(fe.movie);
+
   if (fe.window) {
     SDL_DestroyWindow(fe.window);
   }
-  if (fe.audio) {
-    SMB_audio_destroy(fe.audio);
-  }
+
+  SMB_audio_destroy(fe.audio);
 
   if (glcontext) {
 #ifdef USE_SDL2
@@ -746,9 +737,7 @@ exit:
 #endif
   }
 
-  if (cfg) {
-    config_destroy(cfg);
-  }
+  config_destroy(cfg);
 
   SDL_Quit();
 

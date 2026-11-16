@@ -86,21 +86,20 @@ typedef size_t usize;
 
 #define SMB_BOOLFUNC NODISCARD("Boolean indicates error state (true if success, false if failure)")
 
-// Creates inline helper functions that use the underlying _init() and _deinit() functions with malloc()/free()
-// These aren't intended to be exported. Language wrappers can use their own allocator with _init() and _deinit().
-#define SMB_API_CREATEDESTROY(struct_name, args, params) \
-  static inline struct struct_name * struct_name##_create args { \
-    struct struct_name *obj = (struct struct_name*)malloc(struct_name##_sizeof()); \
-    if (!struct_name##_init params) { \
-      free(obj); \
-      return nullptr; \
-    } \
-    return obj; \
-  } \
-  \
-  static inline void struct_name##_destroy(struct struct_name *obj) { \
-    struct_name##_deinit(obj); \
+#define SMB_API_CREATE_IMPL_NAMED(struct_name, init_func, params) \
+  struct struct_name *obj = (struct struct_name*)malloc(struct_name##_sizeof()); \
+  if (!init_func params) { \
     free(obj); \
-  }
+    return nullptr; \
+  } \
+  return obj;
+
+#define SMB_API_CREATE_IMPL(struct_name, params) \
+  SMB_API_CREATE_IMPL_NAMED(struct_name, struct_name##_init, params)
+
+#define SMB_API_DESTROY_IMPL(struct_name) \
+  if (!obj) { return; } \
+  struct_name##_deinit(obj); \
+  free(obj);
 
 #endif
