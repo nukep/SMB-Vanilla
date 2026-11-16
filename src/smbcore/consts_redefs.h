@@ -6,8 +6,6 @@
 #define get_DemoActionData(i)                 CONSTDATA(DemoActionData, i)
 #define get_DemoTimingData(i)                 CONSTDATA(DemoTimingData, i)
 #define get_WarpZoneNumbers(i)                CONSTDATA(WarpZoneNumbers, i)
-#define get_MetatileGraphics_Low(i)           CONSTDATA(MetatileGraphics_Low, i)
-#define get_MetatileGraphics_High(i)          CONSTDATA(MetatileGraphics_High, i)
 
 #define get_HalfwayPageNybbles(i)             CONSTDATA(HalfwayPageNybbles, i)
 #define get_StaircaseHeightData(i)            CONSTDATA(StaircaseHeightData, i)

@@ -77,8 +77,6 @@ static void load_smb1_consts(struct SMB_romdata *romdata) {
   LOAD1(DemoActionData,                   0x8340, 21);
   LOAD1(DemoTimingData,                   0x8355, 22);
   LOAD1(WarpZoneNumbers,                  0x87F2, 12);
-  LOAD1(MetatileGraphics_Low,             0x8B08, 4);
-  LOAD1(MetatileGraphics_High,            0x8B0C, 4);
 
   LOAD1(HalfwayPageNybbles,               0x91BD, 16);
   LOAD1(StaircaseHeightData,              0x9AA5, 9);
@@ -152,9 +150,6 @@ static void load_smb2j_consts(struct SMB_romdata *romdata) {
   LOAD1(VRAM_AddrTable,                   0x6060, 62);
 
   LOAD1(WarpZoneNumbers,                  0x670C, 11);
-
-  LOAD1(MetatileGraphics_Low,             0x69E5, 4);
-  LOAD1(MetatileGraphics_High,            0x69E9, 4);
 
   LOAD1(HalfwayPageNybbles,               0x6FFD, 18);
   LOAD1(StaircaseHeightData,              0x78EC, 9);

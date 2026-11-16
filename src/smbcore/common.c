@@ -10869,7 +10869,7 @@ void DrawPowerUp(struct SMB_actor *actor) {
     break;
   }
 
-#ifdef SMB2J_MODE
+  // SMB2J only
   case POWERUP_POISONSHROOM: {
     const u8 palette = 3;
     draw_sprite(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
@@ -10878,7 +10878,6 @@ void DrawPowerUp(struct SMB_actor *actor) {
     draw_sprite(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
-#endif
   }
 
   SprObjectOffscrChk(actor);

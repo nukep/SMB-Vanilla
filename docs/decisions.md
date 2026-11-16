@@ -98,6 +98,14 @@ e.g. Instead of `OperMode_Task += 1`, we might have `OperMode_Task = OMT_GAMEOVE
 To do this, the assignment usually has to happen at the caller or the caller's caller.
 
 
+## Metatile enum values are different
+
+SMB1 and SMB2J use different values for metatiles. e.g. `MT_COIN` is 0xC2 and SMB1, but 0xC3 in SMB2J.
+
+This port exposes metatile kinds in the API as `enum SMB_metatile`, which includes all metatiles from both games.
+It would not be robust to export different values in the headers based on which game is running (which is runtime info).
+
+
 ## Compile-time modes for SMB1 and SMB2J
 
 Early on, I had hoped that differences in behavior between SMB1 and SMB2J could be configured at runtime.

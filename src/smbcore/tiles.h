@@ -5,16 +5,11 @@
 #include "consts.h"
 
 static inline bool metatile_is_valid(const enum SMB_metatile mt) {
-  if (mt >= 0x00 && mt <= METATILE_LAST_BEFORE_0x40) { return true; }
-  if (mt >= 0x40 && mt <= METATILE_LAST_BEFORE_0x80) { return true; }
-  if (mt >= 0x80 && mt <= METATILE_LAST_BEFORE_0xC0) { return true; }
-  if (mt >= 0xC0 && mt <= METATILE_LAST) { return true; }
-
-  return false;
+  return mt != MT_INVALID && mt != MT_INVALID_AFTER_0xC0;
 }
 
 static inline bool metatile_is_invalid_after_0xc0(const enum SMB_metatile mt) {
-  return mt > METATILE_LAST;
+  return mt == MT_INVALID_AFTER_0xC0;
 }
 
 static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {

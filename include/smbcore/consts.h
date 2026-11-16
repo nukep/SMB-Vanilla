@@ -26,8 +26,6 @@ struct SMB_consts {
   struct SMB_consts_boundedarray DemoActionData;
   struct SMB_consts_boundedarray DemoTimingData;
   struct SMB_consts_boundedarray WarpZoneNumbers;
-  struct SMB_consts_boundedarray MetatileGraphics_Low;
-  struct SMB_consts_boundedarray MetatileGraphics_High;
 
   struct SMB_consts_boundedarray HalfwayPageNybbles;
   struct SMB_consts_boundedarray StaircaseHeightData;
@@ -190,10 +188,13 @@ enum SMB_block_state {
 };
 
 
-// XXX: currently unsuitable for public consumption because of SMB1_MODE and SMB2J_MODE changing the enum variants.
-// TODO - make a canonical representation of these.
+// Metatile kinds for SMB1 and SMB2J.
+// Note: Enum values do not match original games.
 enum SMB_metatile {
-  MT_0 = 0,
+  MT_INVALID,               // If the serialized metatile is less than value 0xC0. This is used by glitches.
+  MT_INVALID_AFTER_0xC0,    // If the serialized metatile is value 0xC0 or greater. This is used by glitches.
+
+  MT_0,
   MT_BLACK,
 
   MT_BUSH_L,
@@ -214,7 +215,6 @@ enum SMB_metatile {
   MT_TREE_SHORT,
   MT_TREE_TALL_2,
 
-  // 10
   MT_PIPE_VERT_WARP_TL,
   MT_PIPE_VERT_WARP_TR,
   MT_PIPE_VERT_DECO_TL,
@@ -222,29 +222,18 @@ enum SMB_metatile {
   MT_PIPE_VERT_UNDER_L,
   MT_PIPE_VERT_UNDER_R,
 
-  // 16
   MT_TREELEDGE_L,
   MT_TREELEDGE_M,
   MT_TREELEDGE_R,
 
-#ifdef SMB1_MODE
-  MT_MUSHROOMLEDGE_L,
-  MT_MUSHROOMLEDGE_M,
-  MT_MUSHROOMLEDGE_R,
-#endif
-
-  // 1c/19
   MT_PIPE_SIDEWAYS_TL,
   MT_PIPE_SIDEWAYS_MIDDLE_T,
 
-  // top of connnected pipe (as found at the beginning of 1-2 before Mario goes to underground)
-  // 1e/1b
-  MT_PIPE_CONNECTED_T,
+  MT_PIPE_CONNECTED_T,   // top of connnected pipe (as found at the beginning of 1-2 before Mario goes to underground)
   MT_PIPE_SIDEWAYS_BL,
   MT_PIPE_SIDEWAYS_MIDDLE_B,
   MT_PIPE_CONNECTED_B,
 
-  // 22/1f
   MT_CORAL,
 
   MT_SPECIAL_BLOCKHIT,
@@ -254,11 +243,7 @@ enum SMB_metatile {
 
   MT_SPECIAL_VINE,
 
-#define METATILE_LAST_BEFORE_0x40 MT_SPECIAL_VINE
-
-  // no metatiles from here until 0x40
-
-  MT_ROPE_VERT = 0x40,        // |
+  MT_ROPE_VERT,               // |
   MT_PULLEY_ROPE_HORZ,        // --
   MT_PULLEY_ROPE_TL,          // |-
   MT_PULLEY_ROPE_TR,          // -|
@@ -277,53 +262,34 @@ enum SMB_metatile {
   MT_FENCE,
   MT_TREE_TRUNK,
 
-#ifdef SMB1_MODE
-  MT_MUSHROOMLEDGE_STEM_T,
-  MT_MUSHROOMLEDGE_STEM_UNDER,
-#endif
-
   // MT_BRICK_2 has a white outline on the top
-  // 51/4f
   MT_BRICK_2,
   MT_BRICK,
   MT_BRICK_UNUSED,
 
-#ifdef SMB1_MODE
   MT_STONE,
-#endif
 
-  // 55/52
   MT_BRICK_2_POWERUP,
-#ifdef SMB2J_MODE
-  MT_BRICK_2_POISONSHROOM,
-#endif
   MT_BRICK_2_VINE,
   MT_BRICK_2_STAR,
   MT_BRICK_2_COINS,
   MT_BRICK_2_1UP,
+  MT_BRICK_2_POISONSHROOM,    // SMB2J only
 
-  // 5a/58
   MT_BRICK_POWERUP,
-#ifdef SMB2J_MODE
-  MT_BRICK_POISONSHROOM,
-#endif
   MT_BRICK_VINE,
   MT_BRICK_STAR,
   MT_BRICK_COINS,
   MT_BRICK_1UP,
+  MT_BRICK_POISONSHROOM,      // SMB2J only
 
-  // 5f/5e
   MT_HIDDEN_1COIN,
   MT_HIDDEN_1UP,
-#ifdef SMB2J_MODE
-  MT_HIDDEN_POISONSHROOM,
-  MT_HIDDEN_POWERUP,
-#endif
+  MT_HIDDEN_POISONSHROOM,     // SMB2J only
+  MT_HIDDEN_POWERUP,          // SMB2J only
 
-  // 61/62
   MT_STAIR_BLOCK,
 
-  // 62/63
   MT_CASTLE_INSIDE_WALL,
   MT_BRIDGE_BLOCK,
 
@@ -334,26 +300,15 @@ enum SMB_metatile {
   MT_JUMPSPRING_T,
   MT_JUMPSPRING_B,
 
-  // 69/6a
   MT_UNDERWATER_GROUND,
-#ifdef SMB2J_MODE
-  MT_STONE,
-#endif
 
   MT_unk18,
 
-  // 6b/6d
   MT_WATERPIPE_T,
   MT_WATERPIPE_B,
+  MT_FLAGBALL,    // Not used. Might be a residual metatile
 
-  // 6d/6f. Might be residual code
-  MT_FLAGBALL,
-
-#define METATILE_LAST_BEFORE_0x80 MT_FLAGBALL
-
-  // no metatiles from here until 0x80
-
-  MT_CLOUD_TL=0x80,
+  MT_CLOUD_TL,
   MT_CLOUD_TM,
   MT_CLOUD_TR,
   MT_CLOUD_BL,
@@ -366,33 +321,25 @@ enum SMB_metatile {
   MT_CLOUD_BLOCK,
   MT_BOWSERBRIDGE_BLOCK,
 
-#define METATILE_LAST_BEFORE_0xC0 MT_BOWSERBRIDGE_BLOCK
-
-#ifdef SMB2J_MODE
-  MT_CLOUDLEDGE_L,
-  MT_CLOUDLEDGE_M,
-  MT_CLOUDLEDGE_R,
-
-#  undef METATILE_LAST_BEFORE_0xC0
-#  define METATILE_LAST_BEFORE_0xC0 MT_CLOUDLEDGE_R
-#endif
-
-  // no metatiles from here until 0xc0
-
-  MT_QUESTIONBLOCK_COIN = 0xc0,
+  MT_QUESTIONBLOCK_COIN,
 
   MT_QUESTIONBLOCK_POWERUP,
-#ifdef SMB2J_MODE
-  MT_QUESTIONBLOCK_POISONSHROOM,
-#endif
+  MT_QUESTIONBLOCK_POISONSHROOM,  // SMB2J only
 
-  // c2/c3
   MT_COIN,
   MT_COIN_UNDERWATER,
   MT_BLOCK_EMPTY,   // appears as a used coin block
   MT_AXE,
 
-#define METATILE_LAST MT_AXE
+  MT_MUSHROOMLEDGE_L,             // SMB1 only
+  MT_MUSHROOMLEDGE_M,             // SMB1 only
+  MT_MUSHROOMLEDGE_R,             // SMB1 only
+  MT_MUSHROOMLEDGE_STEM_T,        // SMB1 only
+  MT_MUSHROOMLEDGE_STEM_UNDER,    // SMB1 only
+
+  MT_CLOUDLEDGE_L,                // SMB2J only
+  MT_CLOUDLEDGE_M,                // SMB2J only
+  MT_CLOUDLEDGE_R,                // SMB2J only
 };
 
 enum SMB_gameroutine {
