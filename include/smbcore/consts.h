@@ -227,11 +227,9 @@ enum SMB_metatile {
   MT_TREELEDGE_M,
   MT_TREELEDGE_R,
 
-#ifdef SMB1_MODE
   MT_MUSHROOMLEDGE_L,
   MT_MUSHROOMLEDGE_M,
   MT_MUSHROOMLEDGE_R,
-#endif
 
   // 1c/19
   MT_PIPE_SIDEWAYS_TL,
@@ -254,8 +252,6 @@ enum SMB_metatile {
 
   MT_SPECIAL_VINE,
 
-#define METATILE_LAST_BEFORE_0x40 MT_SPECIAL_VINE
-
   // no metatiles from here until 0x40
 
   MT_ROPE_VERT = 0x40,        // |
@@ -277,10 +273,8 @@ enum SMB_metatile {
   MT_FENCE,
   MT_TREE_TRUNK,
 
-#ifdef SMB1_MODE
   MT_MUSHROOMLEDGE_STEM_T,
   MT_MUSHROOMLEDGE_STEM_UNDER,
-#endif
 
   // MT_BRICK_2 has a white outline on the top
   // 51/4f
@@ -288,15 +282,11 @@ enum SMB_metatile {
   MT_BRICK,
   MT_BRICK_UNUSED,
 
-#ifdef SMB1_MODE
   MT_STONE,
-#endif
 
   // 55/52
   MT_BRICK_2_POWERUP,
-#ifdef SMB2J_MODE
   MT_BRICK_2_POISONSHROOM,
-#endif
   MT_BRICK_2_VINE,
   MT_BRICK_2_STAR,
   MT_BRICK_2_COINS,
@@ -304,9 +294,7 @@ enum SMB_metatile {
 
   // 5a/58
   MT_BRICK_POWERUP,
-#ifdef SMB2J_MODE
   MT_BRICK_POISONSHROOM,
-#endif
   MT_BRICK_VINE,
   MT_BRICK_STAR,
   MT_BRICK_COINS,
@@ -315,10 +303,8 @@ enum SMB_metatile {
   // 5f/5e
   MT_HIDDEN_1COIN,
   MT_HIDDEN_1UP,
-#ifdef SMB2J_MODE
   MT_HIDDEN_POISONSHROOM,
   MT_HIDDEN_POWERUP,
-#endif
 
   // 61/62
   MT_STAIR_BLOCK,
@@ -336,9 +322,6 @@ enum SMB_metatile {
 
   // 69/6a
   MT_UNDERWATER_GROUND,
-#ifdef SMB2J_MODE
-  MT_STONE,
-#endif
 
   MT_unk18,
 
@@ -348,8 +331,6 @@ enum SMB_metatile {
 
   // 6d/6f. Might be residual code
   MT_FLAGBALL,
-
-#define METATILE_LAST_BEFORE_0x80 MT_FLAGBALL
 
   // no metatiles from here until 0x80
 
@@ -366,33 +347,22 @@ enum SMB_metatile {
   MT_CLOUD_BLOCK,
   MT_BOWSERBRIDGE_BLOCK,
 
-#define METATILE_LAST_BEFORE_0xC0 MT_BOWSERBRIDGE_BLOCK
-
-#ifdef SMB2J_MODE
   MT_CLOUDLEDGE_L,
   MT_CLOUDLEDGE_M,
   MT_CLOUDLEDGE_R,
-
-#  undef METATILE_LAST_BEFORE_0xC0
-#  define METATILE_LAST_BEFORE_0xC0 MT_CLOUDLEDGE_R
-#endif
 
   // no metatiles from here until 0xc0
 
   MT_QUESTIONBLOCK_COIN = 0xc0,
 
   MT_QUESTIONBLOCK_POWERUP,
-#ifdef SMB2J_MODE
   MT_QUESTIONBLOCK_POISONSHROOM,
-#endif
 
   // c2/c3
   MT_COIN,
   MT_COIN_UNDERWATER,
   MT_BLOCK_EMPTY,   // appears as a used coin block
   MT_AXE,
-
-#define METATILE_LAST MT_AXE
 };
 
 enum SMB_gameroutine {
