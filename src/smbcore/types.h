@@ -100,7 +100,10 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
     X(0x06B8, 0);                                   // 24,14
     X(0x06B7, JumpCoinMiscOffset);                  // 23,14
     XSOA(0x06AE, Miscs, hammerenemy_offset);        // 30-31,13 and 16-22,14
-    XARRAY(0x06A1, MetatileBuffer);                 // 17-29,13
+    if (blockoff >= (0x06A1 - 0x500)) {             // 17-29,13
+      // These metatiles are already deserialized
+      return MetatileBuffer[blockoff - (0x06A1 - 0x500)];
+    }
     X(0x06A0, ((AreaDrawCursorRight_X / 16) % 32)); // 16,13    - BlockBufferColumnPos in the original
 
 #undef XSOA
