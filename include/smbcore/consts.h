@@ -193,6 +193,8 @@ enum SMB_block_state {
 // XXX: currently unsuitable for public consumption because of SMB1_MODE and SMB2J_MODE changing the enum variants.
 // TODO - make a canonical representation of these.
 enum SMB_metatile {
+  MT_INVALID_AFTER_0xC0 = 0xfe,
+  MT_INVALID = 0xff,
   MT_0 = 0,
   MT_BLACK,
 
