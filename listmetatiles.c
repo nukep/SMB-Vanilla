@@ -210,7 +210,7 @@ enum SMB_metatile {
 
 #include <stdio.h>
 
-#define CHECK(x)  printf("case 0x%02x: return %s;\n", x, #x);
+#define CHECK(x)  printf("%d   case %s: return %d;\n", x >> 6, #x, x >> 6);
 
 int main() {
 CHECK(MT_0)

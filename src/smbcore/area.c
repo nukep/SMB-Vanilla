@@ -151,6 +151,136 @@ enum {
 };
 
 
+static u8 metatile_to_palette(enum SMB_metatile mt) {
+  switch (mt) {
+  case MT_0: return 0;
+  case MT_BLACK: return 0;
+  case MT_BOWSERBRIDGE_CHAIN: return 0;
+  case MT_BRIDGE_RAILING: return 0;
+  case MT_BUSH_L: return 0;
+  case MT_BUSH_M: return 0;
+  case MT_BUSH_R: return 0;
+  case MT_CORAL: return 0;
+  case MT_FLAGPOLE_M: return 0;
+  case MT_FLAGPOLE_T: return 0;
+  case MT_MOUNTAIN_DOTS_1: return 0;
+  case MT_MOUNTAIN_DOTS_2: return 0;
+  case MT_MOUNTAIN_GREEN: return 0;
+  case MT_MOUNTAIN_L: return 0;
+  case MT_MOUNTAIN_R: return 0;
+  case MT_MOUNTAIN_TOP: return 0;
+#ifdef SMB1_MODE
+  case MT_MUSHROOMLEDGE_L: return 0;
+  case MT_MUSHROOMLEDGE_M: return 0;
+  case MT_MUSHROOMLEDGE_R: return 0;
+#endif
+  case MT_PIPE_CONNECTED_B: return 0;
+  case MT_PIPE_CONNECTED_T: return 0;
+  case MT_PIPE_SIDEWAYS_BL: return 0;
+  case MT_PIPE_SIDEWAYS_MIDDLE_B: return 0;
+  case MT_PIPE_SIDEWAYS_MIDDLE_T: return 0;
+  case MT_PIPE_SIDEWAYS_TL: return 0;
+  case MT_PIPE_VERT_DECO_TL: return 0;
+  case MT_PIPE_VERT_DECO_TR: return 0;
+  case MT_PIPE_VERT_UNDER_L: return 0;
+  case MT_PIPE_VERT_UNDER_R: return 0;
+  case MT_PIPE_VERT_WARP_TL: return 0;
+  case MT_PIPE_VERT_WARP_TR: return 0;
+  case MT_SPECIAL_BLOCKHIT: return 0;
+  case MT_SPECIAL_VINE: return 0;
+  case MT_TREELEDGE_L: return 0;
+  case MT_TREELEDGE_M: return 0;
+  case MT_TREELEDGE_R: return 0;
+  case MT_TREE_SHORT: return 0;
+  case MT_TREE_TALL_1: return 0;
+  case MT_TREE_TALL_2: return 0;
+  case MT_BRICK_1UP: return 1;
+  case MT_BRICK_2_1UP: return 1;
+  case MT_BRICK_2_COINS: return 1;
+#ifdef SMB2J_MODE
+  case MT_BRICK_2_POISONSHROOM: return 1;
+#endif
+  case MT_BRICK_2_POWERUP: return 1;
+  case MT_BRICK_2: return 1;
+  case MT_BRICK_2_STAR: return 1;
+  case MT_BRICK_2_VINE: return 1;
+  case MT_BRICK_COINS: return 1;
+#ifdef SMB2J_MODE
+  case MT_BRICK_POISONSHROOM: return 1;
+#endif
+  case MT_BRICK_POWERUP: return 1;
+  case MT_BRICK: return 1;
+  case MT_BRICK_STAR: return 1;
+  case MT_BRICK_UNUSED: return 1;
+  case MT_BRICK_VINE: return 1;
+  case MT_BRIDGE_BLOCK: return 1;
+  case MT_BULLETBILL_CANNON_BODY: return 1;
+  case MT_BULLETBILL_CANNON_B: return 1;
+  case MT_BULLETBILL_CANNON_T: return 1;
+  case MT_CASTLE_BRICK: return 1;
+  case MT_CASTLE_DOOR_B: return 1;
+  case MT_CASTLE_DOOR_T: return 1;
+  case MT_CASTLE_INSIDE_WALL: return 1;
+  case MT_CASTLE_NOTCH: return 1;
+  case MT_CASTLE_TOP: return 1;
+  case MT_CASTLE_WINDOW_L: return 1;
+  case MT_CASTLE_WINDOW_R: return 1;
+  case MT_FENCE: return 1;
+  case MT_FLAGBALL: return 1;
+  case MT_HIDDEN_1COIN: return 1;
+  case MT_HIDDEN_1UP: return 1;
+#ifdef SMB2J_MODE
+  case MT_HIDDEN_POISONSHROOM: return 1;
+  case MT_HIDDEN_POWERUP: return 1;
+#endif
+  case MT_JUMPSPRING_B: return 1;
+  case MT_JUMPSPRING_T: return 1;
+#ifdef SMB1_MODE
+  case MT_MUSHROOMLEDGE_STEM_T: return 1;
+  case MT_MUSHROOMLEDGE_STEM_UNDER: return 1;
+#endif
+  case MT_PULLEY_ROPE_HORZ: return 1;
+  case MT_PULLEY_ROPE_TL: return 1;
+  case MT_PULLEY_ROPE_TR: return 1;
+  case MT_ROPE_NONE: return 1;
+  case MT_ROPE_VERT: return 1;
+  case MT_STAIR_BLOCK: return 1;
+  case MT_STONE: return 1;
+  case MT_TREELEDGE_TRUNK: return 1;
+  case MT_TREE_TRUNK: return 1;
+  case MT_UNDERWATER_GROUND: return 1;
+  case MT_unk18: return 1;
+  case MT_WATERPIPE_B: return 1;
+  case MT_WATERPIPE_T: return 1;
+  case MT_BOWSERBRIDGE_BLOCK: return 2;
+  case MT_CLOUD_BLOCK: return 2;
+  case MT_CLOUD_BL: return 2;
+  case MT_CLOUD_BM: return 2;
+  case MT_CLOUD_BR: return 2;
+#ifdef SMB2J_MODE
+  case MT_CLOUDLEDGE_L: return 2;
+  case MT_CLOUDLEDGE_M: return 2;
+  case MT_CLOUDLEDGE_R: return 2;
+#endif
+  case MT_CLOUD_TL: return 2;
+  case MT_CLOUD_TM: return 2;
+  case MT_CLOUD_TR: return 2;
+  case MT_WATER_BLANK: return 2;
+  case MT_WATER_TOP: return 2;
+  case MT_AXE: return 3;
+  case MT_BLOCK_EMPTY: return 3;
+  case MT_COIN: return 3;
+  case MT_COIN_UNDERWATER: return 3;
+  case MT_QUESTIONBLOCK_COIN: return 3;
+#ifdef SMB2J_MODE
+  case MT_QUESTIONBLOCK_POISONSHROOM: return 3;
+#endif
+  case MT_QUESTIONBLOCK_POWERUP: return 3;
+
+  default: unreachable();
+  }
+}
+
 // SMB:88ae
 // SM2MAIN:678b
 void RenderAreaGraphics(const u16 cursor_x) {
@@ -176,7 +306,7 @@ void RenderAreaGraphics(const u16 cursor_x) {
     buf[i*2 + 0] = data[bVar2];
     buf[i*2 + 1] = data[bVar2 + 1];
 
-    u8 bVar8 = mt & 0xc0;
+    u8 bVar8 = metatile_to_palette(mt) << 6;
     const u8 tmp1 = i/2;
 
     if ((i & 1) == 0) {
