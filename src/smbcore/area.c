@@ -2112,7 +2112,8 @@ void MushroomLedge(const u8 param_1) {
     // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
     // There are no hammer bros in that level, but setting this ensures RAM tests pass.
     if (mt_y + 2 == 13) {
-      Miscs[0].hammerenemy_offset = MT_MUSHROOMLEDGE_STEM_UNDER;
+      // 0x50 is the original value for MT_MUSHROOMLEDGE_STEM_UNDER
+      Miscs[0].hammerenemy_offset = 0x50;
       return;
     }
 
