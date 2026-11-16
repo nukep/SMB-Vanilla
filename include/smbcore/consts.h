@@ -26,8 +26,6 @@ struct SMB_consts {
   struct SMB_consts_boundedarray DemoActionData;
   struct SMB_consts_boundedarray DemoTimingData;
   struct SMB_consts_boundedarray WarpZoneNumbers;
-  struct SMB_consts_boundedarray MetatileGraphics_Low;
-  struct SMB_consts_boundedarray MetatileGraphics_High;
 
   struct SMB_consts_boundedarray HalfwayPageNybbles;
   struct SMB_consts_boundedarray StaircaseHeightData;
