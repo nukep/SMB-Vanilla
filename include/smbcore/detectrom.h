@@ -10,11 +10,19 @@ struct SMB_detectrom_result_slice {
   usize size;
 };
 
+enum SMB_detectrom_gamevariant {
+  GAMEVARIANT_UNKNOWN,
+  GAMEVARIANT_SMB1_NTSC,
+  GAMEVARIANT_SMB1_PAL,
+  GAMEVARIANT_SMB1_FDS,
+  GAMEVARIANT_SMB2J,
+};
+
 struct SMB_detectrom_result {
   // One of: GAME_UNKNOWN, GAME_SMB1, GAME_SMB2J, ...
   enum SMB_gamekind which_game;
 
-  bool fds;
+  enum SMB_detectrom_gamevariant game_variant;
 
   struct SMB_detectrom_result_slice smb1_prg0;
   struct SMB_detectrom_result_slice smb1_prg1;
@@ -28,6 +36,9 @@ struct SMB_detectrom_result {
   struct SMB_detectrom_result_slice smb2j_data4;
 };
 
-bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result *result);
+// Detects the rom from the stream, and sets the results in `result`.
+// Returns true if it detected a ROM successfully (including if the ROM is unknown).
+// Returns false if there were IO issues detecting the ROM.
+SMB_BOOLFUNC bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result *result);
 
 #endif

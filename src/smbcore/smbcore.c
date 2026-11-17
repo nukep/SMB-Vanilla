@@ -645,9 +645,29 @@ bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_
     return false;
   }
 
+  if (result.game_variant == GAMEVARIANT_UNKNOWN) {
+    SMB_romdata_deinit(romdata);
+    return false;
+  }
+
+  if (result.game_variant == GAMEVARIANT_SMB1_PAL) {
+    // PAL is unsupported right now
+    SMB_romdata_deinit(romdata);
+    return false;
+  }
+
   romdata->which_game = GAME_UNKNOWN;
 
-  romdata->fds = result.fds;
+  switch (result.game_variant) {
+  case GAMEVARIANT_SMB1_FDS:
+  case GAMEVARIANT_SMB2J:
+    romdata->fds = true;
+    break;
+
+  default:
+    romdata->fds = false;
+    break;
+  }
 
   // The sizes are ignored from the result for now.
 

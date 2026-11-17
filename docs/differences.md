@@ -6,7 +6,7 @@ They will not be fixed or worked-around in this port.
 
 ## Limited ability to play out-of-bounds worlds
 
-Luckily, the minus world (36-1) for SMB1 NES is playable. But many out-of-bounds worlds aren't playable.
+Luckily, the minus world (36-1) for SMB1 NES and FDS is playable. But many out-of-bounds worlds aren't playable.
 
 This is because the level data might resolve to an address in RAM, I/O registers, or another unmapped memory address.
 Arbitrary reads from these are undefined.

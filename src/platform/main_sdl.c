@@ -596,7 +596,7 @@ int main(int argc, char *argv[]) {
 
       fe.romdata = SMB_romdata_create_from_file(rom_filename);
       if (!fe.romdata) {
-        log_error("Could not open ROM %s", cfg->general.rom_filename);
+        log_error("Could not open ROM %s", rom_filename);
       }
 
       free(rom_filename);
@@ -604,7 +604,7 @@ int main(int argc, char *argv[]) {
   }
 
   if (!fe.romdata) {
-    log_error("Please provide a SMB1 or SMB2J (Lost Levels) rom!");
+    log_error("Please provide a SMB1 NTSC/FDS or SMB2J (Lost Levels) FDS rom!");
     goto exit;
   }
 
