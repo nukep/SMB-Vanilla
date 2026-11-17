@@ -89,7 +89,7 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
 
   struct SMB_vars movie_vars;
 
-  const int which_game = SMB_which_game(userdata->smb_state);
+  const enum SMB_gamekind which_game = SMB_which_game(userdata->smb_state);
 
   while (SMB_movie_next(movie, &movie_buttons, ram)) {
 

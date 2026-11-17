@@ -15,7 +15,7 @@ struct ppu_state {
 struct SMB_romdata {
   const struct SMB_istream_class *stream;
   void *stream_userdata;
-  int which_game;
+  enum SMB_gamekind which_game;
 
   // Lazy-loaded
   u8 *loaded_rom_buffer;

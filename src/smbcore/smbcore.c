@@ -571,9 +571,9 @@ bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_
   romdata->stream = stream;
   romdata->stream_userdata = userdata;
 
-  struct detectrom_result result;
+  struct SMB_detectrom_result result;
 
-  if (!detectrom(stream, userdata, &result)) {
+  if (!SMB_detectrom(stream, userdata, &result)) {
     SMB_romdata_deinit(romdata);
     return false;
   }
@@ -600,7 +600,7 @@ bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_
   return true;
 }
 
-int SMB_romdata_which_game(struct SMB_romdata *romdata) {
+enum SMB_gamekind SMB_romdata_which_game(struct SMB_romdata *romdata) {
   return romdata->which_game;
 }
 
@@ -608,6 +608,10 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
   // Lazy-load the ROM contents
 
   if (!romdata->loaded_rom_buffer) {
+    if (romdata->which_game == GAME_UNKNOWN) {
+      return nullptr;
+    }
+
     // Read the entire ROM into memory
 
     usize size = romdata_get_sizeof(romdata);
@@ -633,6 +637,10 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
     case GAME_SMB2J:
       load_smb2j_consts(romdata);
       break;
+
+    case GAME_UNKNOWN:
+      // Handled earlier
+      unreachable();
     }
 
   }
@@ -779,7 +787,7 @@ void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level) {
   state->start_on_level = level;
 }
 
-int SMB_which_game(const struct SMB_state *state) { return state->opts.which_game; }
+enum SMB_gamekind SMB_which_game(const struct SMB_state *state) { return state->opts.which_game; }
 
 u8 *SMB_ppuram(struct SMB_state *state) { return state->ppuram; }
 

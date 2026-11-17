@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game) {
+bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, enum SMB_gamekind which_game) {
   if (len < 0x800) {
     return false;
   }

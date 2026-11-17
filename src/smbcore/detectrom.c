@@ -14,7 +14,7 @@ static bool is_fds_verification_at(const struct SMB_istream_class *s, void *stre
   return match;
 }
 
-bool detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct detectrom_result *result) {
+bool SMB_detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct SMB_detectrom_result *result) {
   u8 headerbuf[16];
 
   result->which_game = GAME_UNKNOWN;
@@ -41,9 +41,9 @@ bool detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct 
   bool set_smb1 = true;
   bool set_smb2j = true;
 
-#define SET_SLICE(name, off, len) \
+#define SET_SLICE(name, off, sz) \
   result->name.offset = off; \
-  result->name.length = len; \
+  result->name.size = sz; \
   if (has_header) { result->name.offset += 0x10; }
 
   if (set_smb1) {

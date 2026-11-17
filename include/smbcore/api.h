@@ -8,9 +8,11 @@
 extern "C" {
 #endif
 
-#define GAME_UNKNOWN 0
-#define GAME_SMB1 1
-#define GAME_SMB2J 2
+enum SMB_gamekind {
+  GAME_UNKNOWN,
+  GAME_SMB1,
+  GAME_SMB2J
+};
 
 struct SMB_buttons {
   bool u : 1;
@@ -77,7 +79,7 @@ SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, cons
 
 void SMB_romdata_deinit(struct SMB_romdata *romdata);
 
-int SMB_romdata_which_game(struct SMB_romdata *romdata);
+enum SMB_gamekind SMB_romdata_which_game(struct SMB_romdata *romdata);
 struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata);
 const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *romdata);
 
@@ -112,7 +114,7 @@ struct SMB_state_options {
   // This is a reference. The caller manages this object.
   struct SMB_consts *consts;
 
-  int which_game;
+  enum SMB_gamekind which_game;
 
   void *userdata;
 
@@ -135,7 +137,7 @@ usize SMB_state_sizeof(void);
 SMB_BOOLFUNC bool SMB_state_init(struct SMB_state *state);
 void SMB_state_deinit(struct SMB_state *state);
 struct SMB_state_options * SMB_state_get_opts(struct SMB_state *state);
-int SMB_which_game(const struct SMB_state *state);
+enum SMB_gamekind SMB_which_game(const struct SMB_state *state);
 void SMB_start_on_level(struct SMB_state *state, u8 world, u8 level);
 SMB_BOOLFUNC bool SMB_tick(struct SMB_state *state);
 u8 *SMB_ppuram(struct SMB_state *state);
@@ -153,7 +155,7 @@ SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct S
 
 struct SMB_vars;
 
-SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, int which_game);
+SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, enum SMB_gamekind which_game);
 
 // Allocates and initializes a SMB_state object.
 // Returns a valid pointer, or nullptr if it failed.
