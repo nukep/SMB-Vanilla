@@ -5,6 +5,7 @@
 #include "base.h"
 #include "consts.h"
 #include "vars.h"
+#include "io.h"
 
 struct ppu_state {
   u16 scroll_x;
@@ -13,8 +14,8 @@ struct ppu_state {
 };
 
 struct SMB_romdata {
-  const struct SMB_istream_class *stream;
-  void *stream_userdata;
+  struct SMB_istream stream;
+
   enum SMB_gamekind which_game;
 
   // Lazy-loaded
@@ -121,13 +122,6 @@ static inline const u8 * rom_ptr(const u16 addr, u8 filenum) {
   }
 
   return SMB_state_rom_ptr(SMB_STATE, addr, filenum);
-}
-
-SMB_BOOLFUNC static inline bool romdata_read(struct SMB_romdata *romdata, usize offset, u8 *buf, usize size) {
-  return romdata->stream->read(romdata->stream_userdata, offset, buf, size);
-}
-SMB_BOOLFUNC static inline usize romdata_get_sizeof(struct SMB_romdata *romdata) {
-  return romdata->stream->size(romdata->stream_userdata);
 }
 
 static inline u8 smb2j_load_games_beaten() {

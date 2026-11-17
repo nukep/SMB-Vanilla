@@ -1,25 +1,26 @@
 #include "detectrom.h"
 #include "interface.h"
+#include "io.h"
 
 #include <string.h>
 
 
-static bool is_fds_verification_at(const struct SMB_istream_class *s, void *stream_userdata, usize offset) {
+static bool is_fds_verification_at(const struct SMB_istream *stream, usize offset) {
   static char fds_disk_verification[16] = {0x01, '*', 'N', 'I', 'N', 'T', 'E', 'N', 'D', 'O', '-', 'H', 'V', 'C', '*', 0x01};
 
   u8 headerbuf[16];
-  if (!s->read(stream_userdata, offset, headerbuf, 16)) { return false; }
+  if (!SMB_istream_read(stream, offset, headerbuf, 16)) { return false; }
 
   bool match = memcmp(headerbuf, fds_disk_verification, 16) == 0;
   return match;
 }
 
-bool SMB_detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct SMB_detectrom_result *result) {
+bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result *result) {
   u8 headerbuf[16];
 
   result->which_game = GAME_UNKNOWN;
 
-  if (!s->read(stream_userdata, 0, headerbuf, 16)) {
+  if (!SMB_istream_read(stream, 0, headerbuf, 16)) {
     // Couldn't read. The file's probably smaller than this.
     // It was successful in identifying "unknown"
     return true;
@@ -67,12 +68,12 @@ bool SMB_detectrom(const struct SMB_istream_class *s, void *stream_userdata, str
     result->which_game = GAME_SMB1;
   } else if (has_fds_header) {
     // Probably SMB2J. Could also be SMB1 on FDS.
-    if (!is_fds_verification_at(s, stream_userdata, 0x0010)) {
+    if (!is_fds_verification_at(stream, 0x0010)) {
       return false;
     }
     result->which_game = GAME_SMB2J;
   } else {
-    if (!is_fds_verification_at(s, stream_userdata, 0x0000)) {
+    if (!is_fds_verification_at(stream, 0x0000)) {
       return false;
     }
     // Probably SMB2J. Could also be SMB1 on FDS.

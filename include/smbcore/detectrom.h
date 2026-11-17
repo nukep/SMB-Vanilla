@@ -3,6 +3,8 @@
 
 #include "api.h"
 
+struct SMB_istream;
+
 struct SMB_detectrom_result_slice {
   usize offset;
   usize size;
@@ -23,6 +25,6 @@ struct SMB_detectrom_result {
   struct SMB_detectrom_result_slice smb2j_data4;
 };
 
-bool SMB_detectrom(const struct SMB_istream_class *s, void *stream_userdata, struct SMB_detectrom_result *result);
+bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result *result);
 
 #endif

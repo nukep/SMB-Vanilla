@@ -5,6 +5,7 @@
 #include "vars_redefs.h"
 #include "consts.h"
 #include "detectrom.h"
+#include "io.h"
 
 
 #include <string.h>
@@ -443,7 +444,6 @@ struct istream_file_obj {
   usize size;
 };
 
-
 static bool file_istream_read(void *userdata, usize offset, u8 *buf, usize size) {
   struct istream_file_obj *obj = userdata;
   FILE *f = obj->file;
@@ -469,7 +469,7 @@ const struct SMB_istream_class FILE_ISTREAM = {
   .destroy = file_istream_destroy,
 };
 
-bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
+bool SMB_istream_file(struct SMB_istream *stream, const char *path) {
   FILE *f = nullptr;
   struct istream_file_obj *obj = nullptr;
 
@@ -501,7 +501,10 @@ bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
   obj->file = f;
   obj->size = (usize)len;
 
-  return SMB_romdata_init_from_stream(romdata, &FILE_ISTREAM, obj);
+  stream->stream_class = &FILE_ISTREAM;
+  stream->stream_userdata = obj;
+
+  return true;
 
 error:
   if (obj) {
@@ -513,6 +516,16 @@ error:
   }
 
   return false;
+}
+
+bool SMB_romdata_init_from_file(struct SMB_romdata *romdata, const char *path) {
+  struct SMB_istream stream;
+
+  if (!SMB_istream_file(&stream, path)) {
+    return false;
+  }
+
+  return SMB_romdata_init_from_stream(romdata, &stream);
 }
 
 struct istream_buffer_obj {
@@ -552,7 +565,7 @@ const struct SMB_istream_class BUFFER_ISTREAM = {
   .destroy = buffer_istream_destroy,
 };
 
-bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, usize size) {
+bool SMB_istream_buffer(struct SMB_istream *stream, const u8 *buf, usize size) {
   struct istream_buffer_obj *obj = malloc(sizeof(struct istream_buffer_obj));
 
   if (!obj) {
@@ -561,19 +574,32 @@ bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, us
 
   obj->data = buf;
   obj->size = size;
-  return SMB_romdata_init_from_stream(romdata, &BUFFER_ISTREAM, obj);
+
+  stream->stream_class = &BUFFER_ISTREAM;
+  stream->stream_userdata = obj;
+
+  return true;
+}
+
+bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, const u8 *buf, usize size) {
+  struct SMB_istream stream;
+
+  if (!SMB_istream_buffer(&stream, buf, size)) {
+    return false;
+  }
+
+  return SMB_romdata_init_from_stream(romdata, &stream);
 }
 
 
-bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata) {
+bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream *stream) {
   memset(romdata, 0, sizeof(struct SMB_romdata));
 
-  romdata->stream = stream;
-  romdata->stream_userdata = userdata;
+  romdata->stream = *stream;
 
   struct SMB_detectrom_result result;
 
-  if (!SMB_detectrom(stream, userdata, &result)) {
+  if (!SMB_detectrom(stream, &result)) {
     SMB_romdata_deinit(romdata);
     return false;
   }
@@ -614,7 +640,7 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
 
     // Read the entire ROM into memory
 
-    usize size = romdata_get_sizeof(romdata);
+    usize size = SMB_istream_size(&romdata->stream);
 
     u8 *buf = malloc(size);
 
@@ -622,7 +648,7 @@ struct SMB_consts *SMB_romdata_get_consts(struct SMB_romdata *romdata) {
       return nullptr;
     }
 
-    if (!romdata_read(romdata, 0, buf, size)) {
+    if (!SMB_istream_read(&romdata->stream, 0, buf, size)) {
       free(buf);
       return nullptr;
     }
@@ -688,10 +714,10 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
 
     if (!patterns) { goto error; }
 
-    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
+    if (!SMB_istream_read(&romdata->stream, romdata->smb1_chr_offset + 0x000 * 16, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
 
-    if (!romdata_read(romdata, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
+    if (!SMB_istream_read(&romdata->stream, romdata->smb1_chr_offset + 0x100 * 16, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
 
     p->num_patterns = num_patterns;
@@ -703,13 +729,13 @@ const struct SMB_patternlist * SMB_romdata_get_patternlist(struct SMB_romdata *r
 
     if (!patterns) { goto error; }
 
-    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
+    if (!SMB_istream_read(&romdata->stream, romdata->smb2j_char1_offset + 0x0000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x000, buf, 0x100);
 
-    if (!romdata_read(romdata, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
+    if (!SMB_istream_read(&romdata->stream, romdata->smb2j_char1_offset + 0x1000, buf, 0x100 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x100, buf, 0x100);
 
-    if (!romdata_read(romdata, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
+    if (!SMB_istream_read(&romdata->stream, romdata->smb2j_char2_offset, buf, 0x4 * 16)) { goto error; }
     decode_chrrom_patterns(patterns + 0x200, buf, 0x4);
 
     p->num_patterns = num_patterns;
@@ -746,8 +772,8 @@ void SMB_romdata_deinit(struct SMB_romdata *romdata) {
     romdata->loaded_rom_buffer = nullptr;
   }
 
-  if (romdata->stream->destroy) {
-    romdata->stream->destroy(romdata->stream_userdata);
+  if (romdata->stream.stream_class) {
+    SMB_istream_destroy(&romdata->stream);
   }
 }
 

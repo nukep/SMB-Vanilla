@@ -47,19 +47,8 @@ struct SMB_patternlist {
   const struct SMB_pattern *patterns;
 };
 
-struct SMB_istream_class {
-  // Reads `size` bytes into `buf`, by reading the stream at address `offset`.
-  // Returns true if successful, false on error
-  bool (*read)(void *userdata, usize offset, u8 *buf, usize size);
-
-  // Returns the size of the stream.
-  usize (*size)(void *userdata);
-
-  // Destroys the userdata of the stream
-  void (*destroy)(void *userdata);
-};
-
 struct SMB_romdata;
+struct SMB_istream;
 
 usize SMB_romdata_sizeof(void);
 
@@ -75,7 +64,7 @@ SMB_BOOLFUNC bool SMB_romdata_init_from_buffer(struct SMB_romdata *romdata, cons
 // Initializes a SMB_romdata object, by using the provided stream.
 // SMB_romdata takes ownership of the stream by calling stream->destroy(userdata) on deinit.
 // Returns true if successful, false if failure.
-SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream_class *stream, void *userdata);
+SMB_BOOLFUNC bool SMB_romdata_init_from_stream(struct SMB_romdata *romdata, const struct SMB_istream *stream);
 
 void SMB_romdata_deinit(struct SMB_romdata *romdata);
 
@@ -99,8 +88,8 @@ static inline struct SMB_romdata *SMB_romdata_create_from_buffer(const u8 *buf, 
 // Allocates and initializes a SMB_romdata object, by using the provided stream.
 // SMB_romdata takes ownership of the stream by calling stream->destroy(userdata) on deinit.
 // Returns a valid pointer, or nullptr if it failed.
-static inline struct SMB_romdata *SMB_romdata_create_from_stream(const struct SMB_istream_class *stream, void *userdata) {
-  SMB_API_CREATE_IMPL_NAMED(SMB_romdata, SMB_romdata_init_from_stream, (obj, stream, userdata))
+static inline struct SMB_romdata *SMB_romdata_create_from_stream(const struct SMB_istream *stream) {
+  SMB_API_CREATE_IMPL_NAMED(SMB_romdata, SMB_romdata_init_from_stream, (obj, stream))
 }
 
 // Deinitializes and frees a SMB_romdata object.
