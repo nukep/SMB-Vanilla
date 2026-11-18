@@ -49,10 +49,10 @@ enum opermodetask_2 {
   OMT_2_UNK_2,
   OMT_2_UNK_3,
 #ifdef SMB2J_MODE
-  OMT_2_UNK_5,
+  OMT_2_UNK_5,    // SMB2J only. would come after OMT_2_UNK_3
 #endif
   OMT_2_UNK_4,
-  _OMT_2_NUM,
+
 };
 
 enum opermodetask_2_world8_smb2j {
@@ -89,9 +89,6 @@ enum screenroutinetask {
   SRT_UNK_4,
   SRT_UNK_5,
   SRT_UNK_6,
-#ifdef SMB2J_MODE
-  SRT_UNK_15,
-#endif
   SRT_UNK_7,
   SRT_UNK_8,
   SRT_UNK_9,
@@ -100,6 +97,8 @@ enum screenroutinetask {
   SRT_UNK_12,
   SRT_UNK_13,
   SRT_UNK_14,
+
+  SRT_UNK_15,   // SMB2J only. would come directly after SRT_UNK_6
 };
 
 enum screenroutinetask_world8_smb2j {
