@@ -11,7 +11,7 @@
 #define expect_is_enemyoff(x) expect((x) < 6)
 #define expect_is_powerupoff(x) expect((x) == 5)
 
-static inline void set_opermodetask(enum SMB_opermode opermode, u8 opermodetask) {
+static inline void set_opermodetask(enum SMB_opermode opermode, enum SMB_opermodetask opermodetask) {
   OperMode = opermode;
   OperMode_Task = opermodetask;
 }

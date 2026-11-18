@@ -814,7 +814,7 @@ void InitializeMemory_boot(const bool warm) {
 
   TESTRUNNER_UNTAINTSMB2JMEMORY();
 
-  set_opermodetask(OM_UNK_0, OMT_0_UNK_0);
+  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
   use_vram1();
   DisableScreenFlag = false;
   ScrollAmount = 0;
@@ -1105,7 +1105,7 @@ void DrawMushroomIcon(void) {
 
 
 static inline void GameMenuRoutine_ResetTitle() {
-  set_opermodetask(OM_UNK_0, OMT_0_START);
+  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
 
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
@@ -1368,7 +1368,7 @@ void SpriteShuffler(void) {
 // SM2MAIN:6279
 // Signature: [] -> []
 void OperModeExecutionTree(void) {
-  const u8 param_1 = OperMode;
+  const enum SMB_opermode param_1 = OperMode;
 
   if (param_1 == OM_UNK_0) {
     TitleScreenMode();
@@ -1417,7 +1417,7 @@ void TitleScreenMode(void) {
   // Note: In the SMB2J disassembly, this is called "AttractModeSubs".
   // We consolidated it into SMB1's "TitleScreenMode" for clarity.
 
-  const u8 param_1 = OperMode_Task;
+  const enum SMB_opermodetask param_1 = OperMode_Task;
 
   expect(OperMode == OM_UNK_0);
 
@@ -1509,7 +1509,7 @@ void VictoryModeSubroutines(void) {
   }
 #endif
 
-  const u8 param_1 = OperMode_Task;
+  const enum SMB_opermodetask param_1 = OperMode_Task;
 
   if (param_1 == OMT_2_UNK_0) {
     BridgeCollapse();
@@ -1563,15 +1563,14 @@ void SetupVictoryMode(void) {
 // SM2MAIN:6334
 // Signature: [] -> []
 void PlayerVictoryWalk(void) {
-  // TODO - simplify
-  if (((Player.x >> 8) == VictoryDestPageLoc) && ((Player.x & 0xff) >= 0x60)) {
+  if (Player.x >= (VictoryDestPageLoc * 0x100) + 0x60 && Player.x < (VictoryDestPageLoc * 0x100) + 0x100) {
     // Stop walking
     VictoryWalkControl = 0;
-    AutoControlPlayer(0);
+    AutoControlPlayer(BUTTON_NONE);
   } else {
     // Keep going right
     VictoryWalkControl = 1;
-    AutoControlPlayer(1);
+    AutoControlPlayer(BUTTON_R);
   }
 
   if ((ScreenLeft >> 8) != VictoryDestPageLoc) {
@@ -1580,8 +1579,7 @@ void PlayerVictoryWalk(void) {
     ScrollScreen(bVar1 ? 2 : 1);
     UpdScrollVar();
     VictoryWalkControl += 1;
-  }
-  if (VictoryWalkControl == 0) {
+  } else if (VictoryWalkControl == 0) {
     expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_2);
     set_opermodetask(OM_UNK_2, OMT_2_UNK_3);
   }
@@ -1617,7 +1615,7 @@ void PlayerEndWorld(void) {
 
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    set_opermodetask(OM_UNK_1, OMT_1_START);
+    set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
   }
 }
 
@@ -2607,7 +2605,7 @@ void PlayerLoseLife(void) {
 void GameOverMode(void) {
   expect(OperMode == OM_UNK_3);
 
-  const u8 param_1 = OperMode_Task;
+  const enum SMB_opermodetask param_1 = OperMode_Task;
   if (param_1 == OMT_3_UNK_0) {
     SetupGameOver();
     return;
@@ -2679,7 +2677,7 @@ void TerminateGame(void) {
   ContinueWorld = WorldNumber;
 #endif
   ScreenTimer = 0;
-  set_opermodetask(OM_UNK_0, OMT_0_START);
+  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
 }
 
 
@@ -2693,7 +2691,7 @@ void ContinueGame(void) {
   TimerControl = 0;
   Player.status = PLAYERSTATUS_SMALL;
   GameEngineSubroutine = GR_UNK_0;
-  set_opermodetask(OM_UNK_1, OMT_1_START);
+  set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
 }
 
 
@@ -2715,7 +2713,7 @@ void KillEnemies(const enum SMB_actor_id actor_id) {
 void GameMode(void) {
   expect(OperMode == OM_UNK_1);
 
-  const u8 param_1 = OperMode_Task;
+  const enum SMB_opermodetask param_1 = OperMode_Task;
 
   if (param_1 == OMT_1_UNK_0) {
     InitializeArea();
@@ -3018,8 +3016,6 @@ void GameRoutines(void) {
 // SM2MAIN:7bc1
 // Signature: [] -> []
 void PlayerEntrance(void) {
-  u8 bVar1;
-
   if (AltEntranceControl == 2) {
     if (JoypadOverride == 0) {
       // Inlined: MovePlayerYAxis
@@ -3033,26 +3029,30 @@ void PlayerEntrance(void) {
         return;
       }
       DisableCollisionDet = (Player.y & 0xff) > 0x98;
-      bVar1 = 1;
+
       if (DisableCollisionDet) {
+        // Climb up vine
         Player.state = PLAYERSTATE_UNK_3;
-        bVar1 = 8;
         set_metatile(4, 11, MT_MOUNTAIN_R);
+        AutoControlPlayer(BUTTON_U);
+      } else {
+        // Go on right side of vine
+        AutoControlPlayer(BUTTON_R);
       }
-      AutoControlPlayer(bVar1);
+
       if ((Player.x & 0xff) < 0x48) {
         return;
       }
     }
   } else {
     if ((Player.y & 0xff) < 0x30) {
-      AutoControlPlayer(0);
+      AutoControlPlayer(BUTTON_NONE);
       return;
     }
     if ((PlayerEntranceCtrl == 6) || (PlayerEntranceCtrl == 7)) {
       // Yes, the original game reads sprite attributes to determine behavior!
       if (!Player.sprite_draw_behind && Player.sprite_palette == 0) {
-        AutoControlPlayer(1);
+        AutoControlPlayer(BUTTON_R);
         return;
       }
       EnterSidePipe();
@@ -3187,7 +3187,8 @@ void Vine_AutoClimb(void) {
     expect_weak(Player.state == PLAYERSTATE_UNK_3);
     Player.state = PLAYERSTATE_UNK_3;
 
-    AutoControlPlayer(8);
+    // Climb the vine
+    AutoControlPlayer(BUTTON_U);
   }
 }
 
@@ -3233,7 +3234,7 @@ void SideExitPipeEntry(void) {
 u8 ChgAreaMode(void) {
   DisableScreenFlag = true;
   expect(OperMode == OM_UNK_1);
-  set_opermodetask(OM_UNK_1, OMT_1_START);
+  set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
   }
@@ -3252,8 +3253,10 @@ void EnterSidePipe(void) {
   const bool bVar1 = (Player.x & 0xf) == 0;
   if (bVar1) {
     Player.x_speed = 0;
+    AutoControlPlayer(BUTTON_NONE);
+  } else {
+    AutoControlPlayer(BUTTON_R);
   }
-  AutoControlPlayer(!bVar1);
 }
 
 
@@ -3334,16 +3337,14 @@ void PlayerFireFlower(void) {
 // SM2MAIN:7dfb
 // Signature: [] -> []
 void FlagpoleSlide(void) {
-  u8 bVar1;
-
   if (actor_is(&Actors[5], A_FLAGPOLE)) {
     Square1SoundQueue = FlagpoleSoundQueue;
-    bVar1 = 0;
     FlagpoleSoundQueue = SOUND_SQ1_NONE;
     if ((Player.y & 0xff) < 0x9e) {
-      bVar1 = 4;
+      AutoControlPlayer(BUTTON_D);
+    } else {
+      AutoControlPlayer(BUTTON_NONE);
     }
-    AutoControlPlayer(bVar1);
   } else {
     expect(GameEngineSubroutine == GR_UNK_4);
     GameEngineSubroutine = GR_UNK_5;
@@ -3355,7 +3356,7 @@ void FlagpoleSlide(void) {
 // SM2MAIN:7e19
 // Signature: [] -> []
 void PlayerEndLevel(void) {
-  AutoControlPlayer(1);
+  AutoControlPlayer(BUTTON_R);
   if (SMB1_ONLY) {
     if (((Player.y & 0xff) >= 0xae) && (ScrollLock != 0)) {
       EventMusicQueue = MUSIC_EVENT_LEVELEND;

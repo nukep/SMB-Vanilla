@@ -245,16 +245,19 @@ void NMI(void) {
 // SM2MAIN:n/a
 // Signature: [A] -> []
 void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
-  if (param_1 == OMT_2_W8SMB2J_UNK_0) {
+  if (param_1 == OMT_2_UNK_0) {
     BridgeCollapse();
     return;
   }
-  if (param_1 == OMT_2_W8SMB2J_UNK_1) {
+  if (param_1 == OMT_2_UNK_1) {
     SetupVictoryMode();
     return;
   }
-  if (param_1 == OMT_2_W8SMB2J_UNK_2) {
+  if (param_1 == OMT_2_UNK_2) {
     PlayerVictoryWalk();
+    if (OperMode_Task == OMT_2_UNK_3) {
+      OperMode_Task = OMT_2_W8SMB2J_UNK_3;
+    }
     return;
   }
   if (param_1 == OMT_2_W8SMB2J_UNK_3) {
@@ -442,7 +445,7 @@ void HardWorldsCheckpoint(void) {
   Hidden1UpFlag = true;
   FetchNewGameTimerFlag = true;
   expect(OperMode == OM_UNK_0);
-  set_opermodetask(OM_UNK_1, OMT_1_START);
+  set_opermodetask(OM_UNK_1, OMT_1_UNK_4);
   DemoTimer = 0;
 }
 
@@ -460,7 +463,7 @@ void AttractModeDiskRoutines(void) {
 
   DiskIOTask = 0;
 
-  expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_START);
+  expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_UNK_4);
 
   set_opermodetask(OM_UNK_0, OMT_0_UNK_0);
 
@@ -490,7 +493,7 @@ void GameModeDiskRoutines(void) {
 
   // Inlined: LoadWorlds5Thru8
 
-  expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_START);
+  expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_4);
 
   set_opermodetask(OM_UNK_1, OMT_1_UNK_0);
 
@@ -957,10 +960,10 @@ void BackToNormal(void) {
     }
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    set_opermodetask(OM_UNK_1, OMT_1_START);
+    set_opermodetask(OM_UNK_1, OMT_1_UNK_4);
   } else {
     CompletedWorlds = 0;
-    set_opermodetask(OM_UNK_0, OMT_0_START);
+    set_opermodetask(OM_UNK_0, OMT_0_UNK_4);
     TitleScreenMode();
   }
 }

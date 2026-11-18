@@ -432,10 +432,53 @@ enum SMB_areatype {
 };
 
 enum SMB_opermode {
-  OM_UNK_0=0,
+  OM_UNK_0,
   OM_UNK_1,
   OM_UNK_2,
   OM_UNK_3,
+};
+
+// Note: Enum values do not match original games.
+enum SMB_opermodetask {
+  OMT_0_UNK_0,
+  OMT_0_UNK_1,
+  OMT_0_UNK_2,
+  OMT_0_UNK_3,
+
+  OMT_0_UNK_4,  // SMB2J only. would come directly before OMT_0_UNK_0
+  OMT_0_UNK_5,  // SMB2J only. would come directly after OMT_0_UNK_3
+
+  OMT_1_UNK_0,
+  OMT_1_UNK_1,
+  OMT_1_UNK_2,
+  OMT_1_UNK_3,
+
+  OMT_1_UNK_4,  // SMB2J only. would come directly before OMT_1_UNK_0
+
+  OMT_2_UNK_0,
+  OMT_2_UNK_1,
+  OMT_2_UNK_2,
+  OMT_2_UNK_3,
+  OMT_2_UNK_4,
+
+  OMT_2_UNK_5,  // SMB2J only. would come directly after OMT_2_UNK_3
+
+  // SMB2J World 8 ending
+  OMT_2_W8SMB2J_UNK_3,
+  OMT_2_W8SMB2J_UNK_4,
+  OMT_2_W8SMB2J_UNK_5,
+  OMT_2_W8SMB2J_UNK_6,
+  OMT_2_W8SMB2J_UNK_7,
+  OMT_2_W8SMB2J_UNK_8,
+  OMT_2_W8SMB2J_UNK_9,
+  OMT_2_W8SMB2J_UNK_10,
+  OMT_2_W8SMB2J_UNK_11,
+  OMT_2_W8SMB2J_UNK_12,
+  OMT_2_W8SMB2J_UNK_13,
+
+  OMT_3_UNK_0,
+  OMT_3_UNK_1,
+  OMT_3_UNK_2,
 };
 
 enum SMB_vram_addrctrl {
