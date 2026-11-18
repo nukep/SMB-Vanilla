@@ -14,7 +14,6 @@ For contributions, please visit **[Codeberg](https://codeberg.org/dannysp/SMB-Va
 - **Plays nearly-identical to the original games**. This has been thoroughly tested against TAS runs. It reimplements non-gamebreaking glitches, including collision, short-fire Mario, and even the Minus world. The few practical differences are documented in [docs/differences.md](./docs/differences.md).
 - **A cross-reference for ethusiasts**. Romhackers who mostly work in assembly can get value from this project, because they can study and compare with a higher-level version of the code.
 - **Sensible refactors (work in progress)**. For example, screen coordinates are absolute instead of relative, and high/low byte variables are fused into 16-bit values. More decisions like it are documented in [docs/decisions.md](./docs/decisions.md). Neat!
-- **Usable as a library (work in progress)**. It's a goal to use this in headless environments.
 
 
 ## Progress made
@@ -24,10 +23,11 @@ For contributions, please visit **[Codeberg](https://codeberg.org/dannysp/SMB-Va
 - [x] Get the core games compiling in C only (to make sure it's portable to older and embedded systems)
 - [x] Audio for SMB1 and SMB2J
 - [x] Audio for SMB2J ending (uses FDS 2C33 audio chip)
-- [ ] Refactor of Ghidra-produced code (in progress)
+- [x] SMB1 FDS
+- [ ] SMB1 PAL
 - [ ] Unit and regression tests
 - [ ] A decent UI/UX, customizable controls
-- [ ] SMB1 FDS and PAL
+- [ ] Headless library API
 
 
 ## Running the game
@@ -50,9 +50,13 @@ To play a specific level (SMB1 only right now), you can do so from the command l
 ./smbvanilla --level 8-1
 ```
 
-Known-to-work hashes:
-- SHA-1 hashes for Super Mario Bros (NES, NTSC): ea343f4e445a9050d4b4fbac2c77d0693b1d0922
-- SHA-1 hashes for Super Mario Bros 2 Lost Levels (FDS): 3b8c8998b4887d6dd676965943d69a320738ab9c or 20e50128742162ee47561db9e82b2836399c880c
+### Known-to-work SHA1 hashes
+
+**Super Mario Bros. (NES, NTSC)**: ea343f4e445a9050d4b4fbac2c77d0693b1d0922 (.nes)
+
+**Super Mario Bros. (FDS)**: 407cbbacf998dd2a644b1d93aec435555909affd (.fds header), 383ad8e3890a95de9595f0a6087648f51177da13 (.fds headerless), 6e3c157a3997462cac006d353d5d267895b11e3e (.qd)
+
+**Super Mario Bros. 2 Lost Levels (FDS)**: 3b8c8998b4887d6dd676965943d69a320738ab9c (.fds header), 20e50128742162ee47561db9e82b2836399c880c (.fds headerless), 9e730e40fa3178db96201004a9d85841eb8e2c74 (.qd)
 
 Romhacks that modify code or other types of data are not supported.
 
@@ -69,8 +73,15 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
 
 ## Special Thanks
 
-Shoutout to doppelganger, for creating the go-to Super Mario Bros disassembly. Their work has been immensely helpful, and the diassembly is the basis for the label names used in this project:
-https://www.romhacking.net/documents/344/
+Shoutout to doppelganger, for creating the go-to Super Mario Bros disassembly. Their work has been immensely helpful, and the diassembly is the basis for the label names used in this project.
+
+
+## Other cool links to check out
+
+- SMB1 disassembly by doppelganger: https://www.romhacking.net/documents/344/
+- SMB1 disassembly, with inlined graphics: https://6502disassembly.com/nes-smb/SuperMarioBros.html
+- SMB meta-disassembly by Matthew Gilmore: https://gitlab.com/segaloco/smb
+
 
 ## Legal disclaimer
 
