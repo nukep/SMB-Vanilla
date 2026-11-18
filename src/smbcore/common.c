@@ -1292,7 +1292,7 @@ void GameMenuRoutine(void) {
 // SM2MAIN:61e9
 // Signature: [] -> []
 void PauseRoutine(void) {
-  if ((OperMode == OM_UNK_2) || ((OperMode == OM_UNK_1 && (OperMode_Task == OMT_1_UNK_3)))) {
+  if ((OperMode == OM_UNK_2) || ((OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_3))) {
     if (GamePauseTimer != 0) {
       GamePauseTimer -= 1;
       return;
@@ -1419,6 +1419,8 @@ void TitleScreenMode(void) {
 
   const u8 param_1 = OperMode_Task;
 
+  expect(OperMode == OM_UNK_0);
+
   if (param_1 == OMT_0_UNK_0) {
     InitializeGame();
     expect(OperMode == OM_UNK_0);
@@ -1475,7 +1477,8 @@ bool DemoEngine(void) {
 void VictoryMode(void) {
   expect(OperMode == OM_UNK_2);
   VictoryModeSubroutines();
-  if (OperMode_Task != OMT_2_UNK_0) {
+
+  if (OperMode == OM_UNK_2 && OperMode_Task != OMT_2_UNK_0) {
 #ifdef SMB2J_MODE
     if (WorldNumber == 7) {
       if (OperMode_Task == OMT_2_W8SMB2J_UNK_5) {
@@ -1497,6 +1500,8 @@ void VictoryMode(void) {
 // SM2MAIN:62bc
 // Signature: [] -> []
 void VictoryModeSubroutines(void) {
+  expect(OperMode == OM_UNK_2);
+
 #ifdef SMB2J_MODE
   if (WorldNumber == 7) {
     jumptable_VictoryModeSubroutines_forW8(OperMode_Task);
@@ -2067,12 +2072,12 @@ void DisplayIntermediate(void) {
 
   } else if (OperMode == OM_UNK_0) {
 
-    expect(OperMode_Task == OMT_0_UNK_1);
+    expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_UNK_1);
     ScreenRoutineTask = SRT_UNK_8;
 
   } else if (OperMode == OM_UNK_1) {
 
-    expect(OperMode_Task == OMT_1_UNK_1);
+    expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_1);
 
     if (AltEntranceControl != 0 || (AreaType != AREA_CASTLE && DisableIntermediate)) {
       ScreenRoutineTask = SRT_UNK_8;
@@ -2600,6 +2605,8 @@ void PlayerLoseLife(void) {
 // SM2MAIN:7057
 // Signature: [] -> []
 void GameOverMode(void) {
+  expect(OperMode == OM_UNK_3);
+
   const u8 param_1 = OperMode_Task;
   if (param_1 == OMT_3_UNK_0) {
     SetupGameOver();
@@ -2706,6 +2713,8 @@ void KillEnemies(const enum SMB_actor_id actor_id) {
 // SM2MAIN:7a37
 // Signature: [] -> []
 void GameMode(void) {
+  expect(OperMode == OM_UNK_1);
+
   const u8 param_1 = OperMode_Task;
 
   if (param_1 == OMT_1_UNK_0) {

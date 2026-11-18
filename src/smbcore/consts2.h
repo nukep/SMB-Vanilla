@@ -14,16 +14,17 @@
 //
 // };
 //
+
 enum opermodetask_0 {
-  OMT_0_START=0,
+  OMT_0_START=25,
 #ifdef SMB1_MODE
   OMT_0_UNK_0=OMT_0_START,
 #endif
 #ifdef SMB2J_MODE
   OMT_0_UNK_4=OMT_0_START,
-  OMT_0_UNK_0=24,
+  OMT_0_UNK_0,
 #endif
-  OMT_0_UNK_1=25,
+  OMT_0_UNK_1,
   OMT_0_UNK_2,
   OMT_0_UNK_3,
 #ifdef SMB2J_MODE
@@ -32,22 +33,22 @@ enum opermodetask_0 {
 };
 
 enum opermodetask_1 {
-  OMT_1_START=0,
+  OMT_1_START=50,
 #ifdef SMB1_MODE
   OMT_1_UNK_0=OMT_1_START,
 #endif
 #ifdef SMB2J_MODE
   OMT_1_UNK_4=OMT_1_START,
-  OMT_1_UNK_0=49,
+  OMT_1_UNK_0,
 #endif
-  OMT_1_UNK_1=50,
+  OMT_1_UNK_1,
   OMT_1_UNK_2,
   OMT_1_UNK_3,
 };
 
 enum opermodetask_2 {
-  OMT_2_UNK_0,
-  OMT_2_UNK_1=75,
+  OMT_2_UNK_0=75,
+  OMT_2_UNK_1,
   OMT_2_UNK_2,
   OMT_2_UNK_3,
 #ifdef SMB2J_MODE
@@ -75,8 +76,8 @@ enum opermodetask_2_world8_smb2j {
 };
 
 enum opermodetask_3 {
-  OMT_3_UNK_0,
-  OMT_3_UNK_1=100,
+  OMT_3_UNK_0=100,
+  OMT_3_UNK_1,
   OMT_3_UNK_2,
 };
 
