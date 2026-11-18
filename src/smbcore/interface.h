@@ -102,18 +102,15 @@ static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize si
 #define RAM_CONST(offset) ((const u8)SMB_STATE->rammem[offset])
 
 #ifdef SMB1_MODE
-#  define SMB1_ONLY (true)
-#  define SMB2J_ONLY (false)
 #  define SMB1_2J_SWITCH(smb1, smb2j) (smb1)
 #endif
 
 #ifdef SMB2J_MODE
-#  define SMB1_ONLY (false)
-#  define SMB2J_ONLY (true)
 #  define SMB1_2J_SWITCH(smb1, smb2j) (smb2j)
 #endif
 
-#define ssw SMB1_2J_SWITCH
+#define SMB1_ONLY (SMB_STATE->opts.which_game == GAME_SMB1)
+#define SMB2J_ONLY (SMB_STATE->opts.which_game == GAME_SMB2J)
 
 #define PPU_STATE (SMB_STATE->ppu)
 

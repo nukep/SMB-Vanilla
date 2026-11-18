@@ -2,7 +2,6 @@
 
 #include "interface.h"
 #include "api.h"
-#include "vars_redefs.h"
 #include "consts.h"
 #include "detectrom.h"
 #include "io.h"
@@ -853,12 +852,12 @@ bool SMB_state_init(struct SMB_state *state) {
   state->start_on_level = 1;
 
   for (int i = 0; i < 6; i++) {
-    Actors[i].self_idx = i;
+    state->vars.Actors[i].self_idx = i;
   }
 
   // Supports the quirk in GetMiscBoundBox()
   for (int i = 0; i < 9; i++) {
-    Miscs[i].self_idx = i;
+    state->vars.Miscs[i].self_idx = i;
   }
 
   return true;
@@ -917,7 +916,7 @@ bool SMB_tick(struct SMB_state *state) {
     // The NES wrote to OAM registers to initiate copying sprites
     // $2003 = 0
     // $4014 = 2
-    transfer_sprite_data(&sprites[0], &Sprite_Data[0]);
+    transfer_sprite_data(&sprites[0], &state->vars.Sprite_Data[0]);
     smb1_NMI();
 
     if (!state->reset_occurred) {
@@ -934,7 +933,7 @@ bool SMB_tick(struct SMB_state *state) {
     // The NES wrote to OAM registers to initiate copying sprites
     // $2003 = 0
     // $4014 = 2
-    transfer_sprite_data(&sprites[0], &Sprite_Data[0]);
+    transfer_sprite_data(&sprites[0], &state->vars.Sprite_Data[0]);
 
     // Workaround: replace door sprites with princess tile patterns when the ending is loaded
     // This should be moved in the sprite drawing logic in the game once the Sprite_Data variable is dropped

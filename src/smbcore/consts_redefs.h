@@ -35,7 +35,6 @@
 
 // SMB1 only
 
-#ifdef SMB1_MODE
 #define get_VRAM_AddrTable_Low(i)             CONSTDATA(VRAM_AddrTable_Low, i)
 #define get_VRAM_AddrTable_High(i)            CONSTDATA(VRAM_AddrTable_High, i)
 #define get_AreaDataAddrLow(i)                CONSTDATA(AreaDataAddrLow, i)
@@ -44,12 +43,10 @@
 #define get_EnemyDataAddrHigh(i)              CONSTDATA(EnemyDataAddrHigh, i)
 #define get_Hidden1UpCoinAmts(i)              CONSTDATA(Hidden1UpCoinAmts, i)
 #define get_Smb1TitleScreenGfxData            CONSTDATA(Smb1TitleScreenGfxData, i)
-#endif
 
 
 // SMB2J only
 
-#ifdef SMB2J_MODE
 #define get_ThankYouMessage(i)                CONSTDATA(ThankYouMessage, i)
 #define get_MenuCursorTemplate(i)             CONSTDATA(MenuCursorTemplate, i)
 #define get_TitleScreenGfxData(i)             CONSTDATA(TitleScreenGfxData, i)
@@ -84,7 +81,5 @@
 #define get_AreaDataHOffsets_wAtoD(i)         CONSTDATA(AreaDataHOffsets_wAtoD, i)
 #define get_AreaDataAddrs_wAtoD(i)            CONSTDATA(AreaDataAddrs_wAtoD, i)
 #define get_AtoDHalfwayPages(i)               CONSTDATA(AtoDHalfwayPages, i)
-
-#endif
 
 #endif

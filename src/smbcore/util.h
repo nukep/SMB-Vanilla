@@ -14,25 +14,27 @@
 
 // See Testrunner_Smb2jMemoryTainted for details
 static inline void TESTRUNNER_TAINTSMB2JMEMORY(void) {
-#ifdef SMB2J_MODE
-  Testrunner_Smb2jMemoryTainted = true;
-#endif
+  if (SMB2J_ONLY) {
+    Testrunner_Smb2jMemoryTainted = true;
+  }
 }
 
 // See Testrunner_Smb2jMemoryTainted for details
 static inline void TESTRUNNER_UNTAINTSMB2JMEMORY(void) {
-#ifdef SMB2J_MODE
-  Testrunner_Smb2jMemoryTainted = false;
-#endif
+  if (SMB2J_ONLY) {
+    Testrunner_Smb2jMemoryTainted = false;
+  }
 }
 
 static inline u16 get_canonical_worldnumber(void) {
   u16 world = WorldNumber;
-#ifdef SMB2J_MODE
-  if (HardWorldFlag) {
-    world += 0x100;
+
+  if (SMB2J_ONLY) {
+    if (HardWorldFlag) {
+      world += 0x100;
+    }
   }
-#endif
+
   return world;
 }
 
@@ -140,16 +142,16 @@ static inline void reset_nametables(void) {
 static inline void draw_top_statusbar(void) {
   // Specialized from WriteGameText, TopStatusBarLine
 
-#ifdef SMB1_MODE
-  const bool set_name_to_luigi = NumberOfPlayers != 0 && (CurrentPlayer & 1) != 0;
-#endif
-#ifdef SMB2J_MODE
-  // NES note: On the original SMB2J, PatchPlayerNamePal overwrites the buffer containing the text "MARIO".
-  // This port checks a variable.
+  bool set_name_to_luigi = false;
 
-  const bool set_name_to_luigi = PatchCurrentPlayer != 0;
-#endif
+  if (SMB1_ONLY) {
+    set_name_to_luigi = NumberOfPlayers != 0 && (CurrentPlayer & 1) != 0;
+  } else {
+    // NES note: On the original SMB2J, PatchPlayerNamePal overwrites the buffer containing the text "MARIO".
+    // This port checks a variable.
 
+    set_name_to_luigi = PatchCurrentPlayer != 0;
+  }
 
   if (!set_name_to_luigi) {
     draw_text(3, 2, "MARIO");
@@ -198,13 +200,13 @@ static inline void draw_world_lives(void) {
   enum SMB_tilebg world_tile = number_to_tile(world);
   enum SMB_tilebg level_tile = number_to_tile(level);
 
-#ifdef SMB2J_MODE
-  if (HardWorldFlag) {
-    // Worlds A-D
-    const u8 world_letter = WorldNumber % 4;
-    world_tile = (enum SMB_tilebg)(BGTILE_A + world_letter);
+  if (SMB2J_ONLY) {
+    if (HardWorldFlag) {
+      // Worlds A-D
+      const u8 world_letter = WorldNumber % 4;
+      world_tile = (enum SMB_tilebg)(BGTILE_A + world_letter);
+    }
   }
-#endif
 
   u8 *buf;
 
@@ -240,23 +242,23 @@ static inline void draw_world_lives(void) {
 static inline void draw_timeup(void) {
   // Specialized from WriteGameText, TwoPlayerTimeUp/OnePlayerTimeUp/TimeUp
 
-#ifdef SMB1_MODE
-  if (NumberOfPlayers != 0) {
-    // Print player name
+  if (SMB1_ONLY) {
+    if (NumberOfPlayers != 0) {
+      // Print player name
 
-    bool luigi = (CurrentPlayer & 1) != 0;
+      bool luigi = (CurrentPlayer & 1) != 0;
 
-    if (OperMode != OM_UNK_3) {
-      luigi = !luigi;
-    }
+      if (OperMode != OM_UNK_3) {
+        luigi = !luigi;
+      }
 
-    if (!luigi) {
-      draw_text(13, 14, "MARIO");
-    } else {
-      draw_text(13, 14, "LUIGI");
+      if (!luigi) {
+        draw_text(13, 14, "MARIO");
+      } else {
+        draw_text(13, 14, "LUIGI");
+      }
     }
   }
-#endif
 
   draw_text(12, 16, "TIME UP");
 }
@@ -264,29 +266,27 @@ static inline void draw_timeup(void) {
 static inline void draw_gameover(void) {
   // Specialized from WriteGameText, TwoPlayerGameOver/OnePlayerGameOver/GameOver
 
-#ifdef SMB1_MODE
-  if (NumberOfPlayers != 0) {
-    // Print player name
+  if (SMB1_ONLY) {
+    if (NumberOfPlayers != 0) {
+      // Print player name
 
-    bool luigi = (CurrentPlayer & 1) != 0;
+      bool luigi = (CurrentPlayer & 1) != 0;
 
-    if (!luigi) {
-      draw_text(13, 14, "MARIO");
-    } else {
-      draw_text(13, 14, "LUIGI");
+      if (!luigi) {
+        draw_text(13, 14, "MARIO");
+      } else {
+        draw_text(13, 14, "LUIGI");
+      }
     }
+
+    draw_text(11, 16, "GAME OVER");
+  } else {
+    draw_text(11, 11, "GAME OVER");
+
+    draw_text(11, 15, "CONTINUE");
+    drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
+    draw_text(11, 18, "RETRY");
   }
-
-  draw_text(11, 16, "GAME OVER");
-#endif
-
-#ifdef SMB2J_MODE
-  draw_text(11, 11, "GAME OVER");
-
-  draw_text(11, 15, "CONTINUE");
-  drawlist_set_bgtiles_rle(12, 16, 7, BGTILE_BLANK_0);
-  draw_text(11, 18, "RETRY");
-#endif
 }
 
 static inline bool is_opermodetask_valid(void) {
@@ -294,9 +294,10 @@ static inline bool is_opermodetask_valid(void) {
   case OM_UNK_0: return OperMode_Task < _OMT_0_NUM;
   case OM_UNK_1: return OperMode_Task < _OMT_1_NUM;
   case OM_UNK_2:
-#ifdef SMB2J_MODE
-    if (WorldNumber == 7) { return OperMode_Task < _OMT_2_W8SMB2J_NUM; }
-#endif
+    if (SMB2J_ONLY) {
+      if (WorldNumber == 7) { return OperMode_Task < _OMT_2_W8SMB2J_NUM; }
+    }
+
     return OperMode_Task < _OMT_2_NUM;
   case OM_UNK_3: return OperMode_Task < _OMT_3_NUM;
   default: return false;
@@ -363,7 +364,7 @@ static inline u8 * draw_digits(const u8 xpos, const u8 ypos, const u8 *digits, c
 
 // Specialized from OutputNumbers
 static inline void draw_top_score_digits(void) {
-  const u8 xpos = ssw(16, 15);
+  const u8 xpos = SMB1_2J_SWITCH(16, 15);
   const u8 ypos = 23;
   const u8 length = 6;
 
@@ -408,7 +409,6 @@ static inline void draw_player1_coin_digits(void) {
   draw_player_coin_digits_helper(&CoinDigits_Player1[0]);
 }
 
-#ifdef SMB1_MODE
 // Specialized from OutputNumbers
 static inline void draw_player2_score_digits(void) {
   draw_player_score_digits_helper(&ScoreDigits_Player2[0]);
@@ -418,7 +418,6 @@ static inline void draw_player2_score_digits(void) {
 static inline void draw_player2_coin_digits(void) {
   draw_player_coin_digits_helper(&CoinDigits_Player2[0]);
 }
-#endif
 
 // Specialized from OutputNumbers
 static inline void draw_timer_digits(void) {

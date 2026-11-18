@@ -3,6 +3,7 @@
 
 #include "base.h"
 #include "consts.h"
+#include "interface.h"
 
 static inline bool metatile_is_valid(const enum SMB_metatile mt) {
   return mt != MT_INVALID && mt != MT_INVALID_AFTER_0xC0;
@@ -30,14 +31,13 @@ static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {
   case MT_BRICK_1UP:
     return true;
 
-#ifdef SMB2J_MODE
+  // SMB2J only
   case MT_QUESTIONBLOCK_POISONSHROOM:
   case MT_HIDDEN_POISONSHROOM:
   case MT_HIDDEN_POWERUP:
   case MT_BRICK_2_POISONSHROOM:
   case MT_BRICK_POISONSHROOM:
     return true;
-#endif
 
   default:
     return false;
@@ -88,11 +88,8 @@ static inline bool metatile_is_decorative(const enum SMB_metatile mt) {
   case MT_TREELEDGE_TRUNK:
   case MT_FENCE:
   case MT_TREE_TRUNK:
-#ifdef SMB1_MODE
   case MT_MUSHROOMLEDGE_STEM_T:
   case MT_MUSHROOMLEDGE_STEM_UNDER:
-#endif
-
   case MT_CLOUD_TL:
   case MT_CLOUD_TM:
   case MT_CLOUD_TR:
@@ -120,10 +117,8 @@ static inline bool metatile_is_solid_for_actor(const enum SMB_metatile mt) {
   case MT_HIDDEN_1UP:
   case MT_COIN:
   case MT_COIN_UNDERWATER:
-#ifdef SMB2J_MODE
   case MT_HIDDEN_POISONSHROOM:
   case MT_HIDDEN_POWERUP:
-#endif
     return false;
 
   default:
@@ -153,41 +148,36 @@ static inline bool metatile_is_bumpable_for_player(const enum SMB_metatile mt) {
     return true;
   }
 
+  if (SMB1_ONLY) {
+    if (mt == MT_STONE) {
+      return true;
+    }
+  }
+
   switch (mt) {
   case MT_BRICK_2:
   case MT_BRICK:
   case MT_BRICK_UNUSED:
-#ifdef SMB1_MODE
-  case MT_STONE:
-#endif
   case MT_BRICK_2_POWERUP:
-#ifdef SMB2J_MODE
   case MT_BRICK_2_POISONSHROOM:
-#endif
   case MT_BRICK_2_VINE:
   case MT_BRICK_2_STAR:
   case MT_BRICK_2_COINS:
   case MT_BRICK_2_1UP:
   case MT_BRICK_POWERUP:
-#ifdef SMB2J_MODE
   case MT_BRICK_POISONSHROOM:
-#endif
   case MT_BRICK_VINE:
   case MT_BRICK_STAR:
   case MT_BRICK_COINS:
   case MT_BRICK_1UP:
   case MT_HIDDEN_1COIN:
   case MT_HIDDEN_1UP:
-#ifdef SMB2J_MODE
   case MT_HIDDEN_POISONSHROOM:
   case MT_HIDDEN_POWERUP:
-#endif
-
   case MT_QUESTIONBLOCK_COIN:
   case MT_QUESTIONBLOCK_POWERUP:
-#ifdef SMB2J_MODE
   case MT_QUESTIONBLOCK_POISONSHROOM:
-#endif
+
   // Note: the coins are "bumpable", but this is never reached in practice.
   case MT_COIN:
   case MT_COIN_UNDERWATER:
@@ -237,11 +227,9 @@ static inline bool metatile_is_hidden(const enum SMB_metatile mt) {
     return true;
   }
 
-#ifdef SMB2J_MODE
   if (mt == MT_HIDDEN_POISONSHROOM || mt == MT_HIDDEN_POWERUP) {
     return true;
   }
-#endif
 
   return false;
 }

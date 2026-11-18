@@ -69,9 +69,9 @@ static inline void noise_dec_len(void) {
   if (Noise_SfxLenCounter == 0) {
     apu_noise_vol(0xf0);
 
-#ifdef SMB2J_MODE
-    apu_tri_linear(0);
-#endif
+    if (SMB2J_ONLY) {
+      apu_tri_linear(0);
+    }
 
     NoiseSoundBuffer = SOUND_NOISE_NONE;
   }
@@ -557,58 +557,56 @@ void NoiseSfxHandler(void) {
   const enum SMB_sound_noise nsq = NoiseSoundQueue;
   const enum SMB_sound_noise nsb = NoiseSoundBuffer;
 
-#ifdef SMB1_MODE
-  expect(sound_noise_is_valid_smb1(nsq));
-  expect(sound_noise_is_valid_smb1(nsb));
+  if (SMB1_ONLY) {
+    expect(sound_noise_is_valid_smb1(nsq));
+    expect(sound_noise_is_valid_smb1(nsb));
 
-  if (nsq != SOUND_NOISE_NONE) {
-    NoiseSoundBuffer = nsq;
+    if (nsq != SOUND_NOISE_NONE) {
+      NoiseSoundBuffer = nsq;
+    }
+
+    START_SOUND(nsq, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
+    START_SOUND(nsq, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
+    CONTINUE_SOUND(nsb, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
+    CONTINUE_SOUND(nsb, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
+  } else {
+    // SMB2J's noise sound priority is a bit screwier for some reason
+
+    expect(sound_noise_is_valid_smb2j(nsq));
+    expect(sound_noise_is_valid_smb2j(nsb));
+
+    CONTINUE_SOUND(nsb, SOUND_NOISE_SKID, sound_noise_skid);
+
+    if ((nsq & SOUND_NOISE_SKID) || (nsq & SOUND_NOISE_BRICKSHATTER)) {
+      NoiseSoundBuffer = nsq;
+    }
+
+    START_SOUND(nsq, SOUND_NOISE_SKID, sound_noise_skid);
+
+    START_SOUND(nsq, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
+    CONTINUE_SOUND(nsb, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
+
+    if (nsq & SOUND_NOISE_BOWSERFLAME) {
+      NoiseSoundBuffer = nsq;
+    }
+
+    START_SOUND(nsq, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
+    CONTINUE_SOUND(nsb, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
+
+    // Yes, these are in the opposite order
+
+    if (nsq & SOUND_NOISE_WIND) {
+      CONTINUE_SOUND(nsb, SOUND_NOISE_WIND, sound_noise_wind);
+
+      // Note: There's normally a test on bit 3 (0x08) for the NoiseSoundQueue variable, in PlayWindSfx.
+      // If it were set, it'd continue the wind sound effect.
+      // This is probably a coding oversight from doing an extra `LSR` instruction to check the bit.
+      // This bit should never be set, so it's ignored in this port.
+
+      NoiseSoundBuffer = nsq;
+      START_SOUND(nsq, SOUND_NOISE_WIND, sound_noise_wind);
+    }
   }
-
-  START_SOUND(nsq, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
-  START_SOUND(nsq, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
-  CONTINUE_SOUND(nsb, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
-  CONTINUE_SOUND(nsb, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
-#endif
-
-#ifdef SMB2J_MODE
-  // SMB2J's noise sound priority is a bit screwier for some reason
-
-  expect(sound_noise_is_valid_smb2j(nsq));
-  expect(sound_noise_is_valid_smb2j(nsb));
-
-  CONTINUE_SOUND(nsb, SOUND_NOISE_SKID, sound_noise_skid);
-
-  if ((nsq & SOUND_NOISE_SKID) || (nsq & SOUND_NOISE_BRICKSHATTER)) {
-    NoiseSoundBuffer = nsq;
-  }
-
-  START_SOUND(nsq, SOUND_NOISE_SKID, sound_noise_skid);
-
-  START_SOUND(nsq, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
-  CONTINUE_SOUND(nsb, SOUND_NOISE_BRICKSHATTER, sound_noise_brickshatter);
-
-  if (nsq & SOUND_NOISE_BOWSERFLAME) {
-    NoiseSoundBuffer = nsq;
-  }
-
-  START_SOUND(nsq, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
-  CONTINUE_SOUND(nsb, SOUND_NOISE_BOWSERFLAME, sound_noise_bowserflame);
-
-  // Yes, these are in the opposite order
-
-  if (nsq & SOUND_NOISE_WIND) {
-    CONTINUE_SOUND(nsb, SOUND_NOISE_WIND, sound_noise_wind);
-
-    // Note: There's normally a test on bit 3 (0x08) for the NoiseSoundQueue variable, in PlayWindSfx.
-    // If it were set, it'd continue the wind sound effect.
-    // This is probably a coding oversight from doing an extra `LSR` instruction to check the bit.
-    // This bit should never be set, so it's ignored in this port.
-
-    NoiseSoundBuffer = nsq;
-    START_SOUND(nsq, SOUND_NOISE_WIND, sound_noise_wind);
-  }
-#endif
 }
 
 // SMB:f4a7

@@ -12,12 +12,12 @@ static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
 
 static inline enum SMB_metatile metatile_deserialize(const u8 value) {
   // SMB1 and SMB2J encode different values
-#ifdef SMB1_MODE
-  return SMB_metatile_deserialize_smb1(value);
-#endif
-#ifdef SMB2J_MODE
-  return SMB_metatile_deserialize_smb2j(value);
-#endif
+
+  if (SMB1_ONLY) {
+    return SMB_metatile_deserialize_smb1(value);
+  } else {
+    return SMB_metatile_deserialize_smb2j(value);
+  }
 }
 
 static inline enum SMB_areatype areatype_deserialize(const u8 value) {

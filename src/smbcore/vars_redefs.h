@@ -269,7 +269,6 @@
 
 #define WarmBootValidation               VAR(WarmBootValidation)
 /* smb1 ----------------------- */
-#ifdef SMB1_MODE
 #define Sprite0HitDetectFlag             VAR(Sprite0HitDetectFlag)
 #define OffScr_NumberofLives             VAR(OffScr_NumberofLives)
 #define OffScr_HalfwayPage               VAR(OffScr_HalfwayPage)
@@ -281,9 +280,7 @@
 #define NumberOfPlayers                  VAR(NumberOfPlayers)
 #define WorldSelectEnableFlag            VAR(WorldSelectEnableFlag)
 #define ContinueWorld                    VAR(ContinueWorld)
-#endif
 /* smb2j ----------------------- */
-#ifdef SMB2J_MODE
 #define FDSBIOS_IRQFlag                  VAR(FDSBIOS_IRQFlag)
 #define IRQUpdateFlag                    VAR(IRQUpdateFlag)
 #define EndControlCntr                   VAR(EndControlCntr)
@@ -349,7 +346,6 @@
 // If in World 4+, or the hard worlds
 #define PiranhaPlantHardMode (PiranhaPlantCompareOperand != 0x21)
 
-#endif
 
 #ifdef SMB1_MODE
 #  define MarioPhysics true

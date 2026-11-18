@@ -48,19 +48,13 @@ static struct_ycr07 ChkLrgObjLength(u8 param_1);
 static void ChkLrgObjFixedLength(u8 param_1, u8 param_2);
 static struct_yr07 GetLrgObjAttrib(u8 param_1);
 
-#ifdef SMB1_MODE
-static void MushroomLedge(u8 param_1);
-#endif
-#ifdef SMB2J_MODE
-static void CloudLedge(u8 param_1);
-#endif
+static void MushroomLedge(u8 param_1);    // SMB1 only
+static void CloudLedge(u8 param_1);       // SMB2J only
 
-#ifdef SMB2J_MODE
 static void UpsideDownPipe_High(u8 param_1);
 static void UpsideDownPipe_Low(u8 param_1);
 static void WindOn(void);
 static void WindOff(void);
-#endif
 
 enum {
   AREAPARSERTASKS_UNK_0,
@@ -255,15 +249,14 @@ static void metatile_to_bgtiles(const enum SMB_metatile mt, u8 *palette, u8 *tl,
   TILES(MT_BLOCK_EMPTY,                   3, 0x57, 0x59, 0x58, 0x5A);
   TILES(MT_AXE,                           3, 0x7B, 0x7D, 0x7C, 0x7E);
 
-#ifdef SMB1_MODE
+  // SMB1 only
   TILES(MT_MUSHROOMLEDGE_L,               0, 0x6B, 0x70, 0x2C, 0x2D);
   TILES(MT_MUSHROOMLEDGE_M,               0, 0x6C, 0x71, 0x6D, 0x72);
   TILES(MT_MUSHROOMLEDGE_R,               0, 0x6E, 0x73, 0x6F, 0x74);
   TILES(MT_MUSHROOMLEDGE_STEM_T,          1, 0x75, 0xBA, 0x76, 0xBB);
   TILES(MT_MUSHROOMLEDGE_STEM_UNDER,      1, 0xBA, 0xBA, 0xBB, 0xBB);
-#endif
 
-#ifdef SMB2J_MODE
+  // SMB2J only
   TILES(MT_BRICK_2_POISONSHROOM,          1, 0x45, 0x47, 0x45, 0x47);
   TILES(MT_BRICK_POISONSHROOM,            1, 0x47, 0x47, 0x47, 0x47);
   TILES(MT_HIDDEN_POISONSHROOM,           1, 0x24, 0x24, 0x24, 0x24);
@@ -272,7 +265,6 @@ static void metatile_to_bgtiles(const enum SMB_metatile mt, u8 *palette, u8 *tl,
   TILES(MT_CLOUDLEDGE_M,                  2, 0x6C, 0x71, 0x6D, 0x72);
   TILES(MT_CLOUDLEDGE_R,                  2, 0x6E, 0x73, 0x6F, 0x74);
   TILES(MT_QUESTIONBLOCK_POISONSHROOM,    3, 0x53, 0x55, 0x54, 0x56);
-#endif
 
   default: unreachable();
   }
@@ -881,12 +873,11 @@ static inline void decodeareadata_unk1(const u8 objoff) {
   }
 
   if (param_1 == AREASTYLEOBJECT_UNK_1) {
-#ifdef SMB1_MODE
-    MushroomLedge(objoff);
-#endif
-#ifdef SMB2J_MODE
-    CloudLedge(objoff);
-#endif
+    if (SMB1_ONLY) {
+      MushroomLedge(objoff);
+    } else {
+      CloudLedge(objoff);
+    }
     return;
   }
 
@@ -1037,7 +1028,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     if (Hidden1UpFlag) {
       Hidden1UpFlag = false;
       // NES note: SMB2J indeed selects a star block for non-ground areas. Likely an oversight. Ultimately unused in official ROMs, though.
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : ssw(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
+      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : SMB1_2J_SWITCH(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
       const struct_yr07 sVar3 = GetLrgObjAttrib(objoff);
       RenderUnderPart(mt, sVar3.r07, 0);
     }
@@ -1469,11 +1460,11 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
 
   bool check = AreaObjectLength[param_1] != 0;
 
-#ifdef SMB1_MODE
-  if (AreaNumber == 0 && WorldNumber == 0) {
-    check = false;
+  if (SMB1_ONLY) {
+    if (AreaNumber == 0 && WorldNumber == 0) {
+      check = false;
+    }
   }
-#endif
 
   if (check) {
     struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
@@ -1743,9 +1734,9 @@ void Jumpspring(const u8 param_1) {
   struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
   
   if (!jumpspring) {
-#ifdef SMB2J_MODE
-    return;
-#endif
+    if (SMB2J_ONLY) {
+      return;
+    }
 
     // If there are too many actors, this is the powerup slot
     jumpspring = &Actors[5];
@@ -1819,21 +1810,19 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
         draw_metatile = false;
     }
 
-#ifdef SMB1_MODE
-    if (existing_mt == MT_MUSHROOMLEDGE_M) {
+    if (SMB1_ONLY) {
+      if (existing_mt == MT_MUSHROOMLEDGE_M) {
         draw_metatile = false;
-    }
+      }
 
-    if (mt == MT_MUSHROOMLEDGE_STEM_UNDER && existing_mt == MT_STONE) {
+      if (mt == MT_MUSHROOMLEDGE_STEM_UNDER && existing_mt == MT_STONE) {
         draw_metatile = false;
-    }
-#endif
-
-#ifdef SMB2J_MODE
-    if (existing_mt == MT_CLOUDLEDGE_M) {
+      }
+    } else {
+      if (existing_mt == MT_CLOUDLEDGE_M) {
         draw_metatile = false;
+      }
     }
-#endif
 
     if (existing_mt >= MT_QUESTIONBLOCK_POWERUP) {
         draw_metatile = false;
@@ -1842,9 +1831,7 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
     // Note: implements `existing_mt > 0xc0`
     switch (existing_mt) {
     case MT_QUESTIONBLOCK_POWERUP:
-#ifdef SMB2J_MODE
     case MT_QUESTIONBLOCK_POISONSHROOM:
-#endif
     case MT_COIN:
     case MT_COIN_UNDERWATER:
     case MT_BLOCK_EMPTY:
@@ -1968,8 +1955,6 @@ void GetAreaDataAddrs(void) {
 }
 
 
-#ifdef SMB2J_MODE
-
 static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
   if (HardWorldFlag) {
     // 121 = 0x100 - 0x87
@@ -2018,8 +2003,6 @@ static inline u8 ScrollLockObject_Warp_smb2j_impl(void) {
   return 0x87;
 }
 
-#endif
-
 
 MAYBE_UNUSED static inline void draw_warpzone_smb1(const u8 offset) {
   // Specialized from WriteGameText, WarpZoneWelcome
@@ -2061,27 +2044,26 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 // SM2MAIN:7513
 // Signature: [] -> []
 void ScrollLockObject_Warp(void) {
-#ifdef SMB1_MODE
-  if (WorldNumber == 0) {
-    WarpZoneControl = 4;
-  } else if (AreaType != AREA_GROUND) {
-    WarpZoneControl = 5;
+  if (SMB1_ONLY) {
+    if (WorldNumber == 0) {
+      WarpZoneControl = 4;
+    } else if (AreaType != AREA_GROUND) {
+      WarpZoneControl = 5;
+    } else {
+      WarpZoneControl = 6;
+    }
+    draw_warpzone_smb1(WarpZoneControl - 4);
   } else {
-    WarpZoneControl = 6;
+    WarpZoneControl = ScrollLockObject_Warp_smb2j_impl();
+    // Bit 7 is always set, so toggle it.
+    draw_warpzone_smb2j(WarpZoneControl ^ 0x80);
   }
-  draw_warpzone_smb1(WarpZoneControl - 4);
-#endif
-#ifdef SMB2J_MODE
-  WarpZoneControl = ScrollLockObject_Warp_smb2j_impl();
-  // Bit 7 is always set, so toggle it.
-  draw_warpzone_smb2j(WarpZoneControl ^ 0x80);
-#endif
+
   KillEnemies(A_PIRANHA_PLANT);
   ScrollLock ^= 1;
 }
 
 
-#ifdef SMB1_MODE
 // SMB:9778
 // Signature: [X] -> []
 void MushroomLedge(const u8 param_1) {
@@ -2121,10 +2103,8 @@ void MushroomLedge(const u8 param_1) {
     RenderUnderPart(MT_MUSHROOMLEDGE_STEM_UNDER, mt_y + 2, 0xf);
   }
 }
-#endif
 
 
-#ifdef SMB2J_MODE
 // SM2MAIN:75cf
 // Signature: [X] -> []
 void CloudLedge(const u8 param_1) {
@@ -2147,9 +2127,6 @@ void CloudLedge(const u8 param_1) {
 
   MetatileBuffer[bVar3] = MT_CLOUDLEDGE_M;
 }
-#endif
-
-#ifdef SMB2J_MODE
 
 
 static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
@@ -2219,4 +2196,3 @@ void WindOff(void) {
   WindFlag = false;
 }
 
-#endif
