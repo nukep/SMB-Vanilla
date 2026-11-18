@@ -1,3 +1,4 @@
+#include "consts2.h"
 #include "ctx.h"
 #include "vars.h"
 #include "util.h"
@@ -832,7 +833,8 @@ void PrintVictoryMsgsForWorld8(void) {
 
   if (finish) {
     WorldEndTimer = 0xc;
-    OperMode_Task += 1;
+    expect(OperMode_Task == OMT_2_W8SMB2J_UNK_7);
+    OperMode_Task = OMT_2_W8SMB2J_UNK_8;
     EraseEndingCounters();
   }
 }
@@ -850,9 +852,11 @@ void EraseEndingCounters(void) {
 // SM2DATA3:c686
 // Signature: [] -> []
 void AwardExtraLives(void) {
+  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_9);
+
   if (WorldEndTimer == 0) {
     if (NumberofLives >= 0x80) {
-      OperMode_Task += 1;
+      OperMode_Task = OMT_2_W8SMB2J_UNK_10;
       EraseEndingCounters();
       return;
     }
@@ -871,6 +875,8 @@ void AwardExtraLives(void) {
 // SM2DATA3:c6ca
 // Signature: [] -> []
 void FadeToBlue(void) {
+  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_10);
+
   EndControlCntr += 1;
 
   if (BlueDelayFlag == 0) {
@@ -897,7 +903,7 @@ void FadeToBlue(void) {
   BlueColorOfs += 1;
 
   if (BlueColorOfs == 4) {
-    OperMode_Task += 1;
+    OperMode_Task = OMT_2_W8SMB2J_UNK_11;
   }
 }
 
@@ -905,6 +911,8 @@ void FadeToBlue(void) {
 // SM2DATA3:c710
 // Signature: [] -> []
 void EraseLivesLines(void) {
+  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_11);
+
   // Inlining TwoBlankRows, because it's tightly coupled to the code
 
   const u8 length = 21;
@@ -912,7 +920,8 @@ void EraseLivesLines(void) {
   drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
   drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
-  OperMode_Task += 1;
+  OperMode_Task = OMT_2_W8SMB2J_UNK_12;
+
   EraseEndingCounters();
   MushroomRetDelay = 0x60;
 }

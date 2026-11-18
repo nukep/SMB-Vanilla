@@ -1836,11 +1836,9 @@ void ScreenRoutines(void) {
   if (param_1 == SRT_UNK_13) {
     // Inlined: ClearBuffersDrawIcon
     if (OperMode != OM_UNK_0) {
-      unreachable();
-
       // Note: The original game increments the opermode task on non-titlescreen opermodes.
       // However, it seems to never be encountered
-      // OperMode_Task += 1;
+      unreachable();
     }
 
     clear_vram_page();
@@ -1882,11 +1880,12 @@ void ScreenRoutines(void) {
       // SM2DATA3
       // Inlined: PrintWorld9Msgs
 
-      if (OperMode == 3) {
+      if (OperMode == OM_UNK_3) {
         // Inlined: W9GameOver
         ScreenTimer = 0x20;
         VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
-        OperMode_Task += 1;
+        expect(OperMode_Task == OMT_3_UNK_1);
+        OperMode_Task = OMT_3_UNK_2;
         return;
       }
 
@@ -2765,8 +2764,6 @@ void GameCoreRoutine(void) {
   GameRoutines();
 
   poison_u8(SavedJoypadBits1);
-
-  expect(is_opermodetask_valid());
 
   // NES note: this would compare OperMode_Task < 3, or OperMode_Task < 4 for SMB2J.
   // This is changed to be more explicit.

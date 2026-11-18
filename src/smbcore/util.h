@@ -289,23 +289,6 @@ static inline void draw_gameover(void) {
   }
 }
 
-static inline bool is_opermodetask_valid(void) {
-  switch (OperMode) {
-  case OM_UNK_0: return OperMode_Task < _OMT_0_NUM;
-  case OM_UNK_1: return OperMode_Task < _OMT_1_NUM;
-  case OM_UNK_2:
-    if (SMB1_ONLY) {
-      return OperMode_Task < 5;
-    } else {
-      if (WorldNumber == 7) { return OperMode_Task < _OMT_2_W8SMB2J_NUM; }
-      return OperMode_Task < 6;
-    }
-
-  case OM_UNK_3: return OperMode_Task < _OMT_3_NUM;
-  default: return false;
-  }
-}
-
 static inline struct SMB_actor *actors_get_first_empty_slot_nonpowerup(void) {
   // Inlined: FindEmptyEnemySlot
   // The original sets the carry flag to 0 if it's found, 1 if not found
