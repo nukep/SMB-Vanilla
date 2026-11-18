@@ -1059,7 +1059,7 @@ void MushroomRetainersForW8(void) {
 // SM2DATA3:c858
 // Signature: [] -> []
 void WriteNameToVictoryMsg(void) {
-  ScreenRoutineTask = SRT_UNK_0;
+  ScreenRoutineTask = SRT_W8SMB2J_UNK_0;
   if (CurrentPlayer == 0) {
     for (usize i = 0; i < 5; i++) {
       set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));

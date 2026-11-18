@@ -82,8 +82,8 @@ enum opermodetask_3 {
 };
 
 enum screenroutinetask {
-  SRT_UNK_0,
-  SRT_UNK_1=125,
+  SRT_UNK_0=125,
+  SRT_UNK_1,
   SRT_UNK_2,
   SRT_UNK_3,
   SRT_UNK_4,
@@ -102,8 +102,8 @@ enum screenroutinetask {
 };
 
 enum screenroutinetask_world8_smb2j {
-  SRT_W8SMB2J_UNK_0,
-  SRT_W8SMB2J_UNK_1=150,
+  SRT_W8SMB2J_UNK_0=150,
+  SRT_W8SMB2J_UNK_1,
   SRT_W8SMB2J_UNK_2,
   SRT_W8SMB2J_UNK_3,
   SRT_W8SMB2J_UNK_4,
