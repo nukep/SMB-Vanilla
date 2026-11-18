@@ -126,7 +126,6 @@ void Reset(void) {
   }
 
   InitializeMemory_boot(warmboot);
-  OperMode = OM_UNK_0;
   apu_dmc_raw(0);
   WorldNumber = last_worldnumber;
   WarmBootValidation = 0xa5;
@@ -262,14 +261,14 @@ void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
     // Inlined: StartVMDelay
     WorldEndTimer = 0x10;
     expect(OperMode == OM_UNK_2);
-    OperMode_Task = OMT_2_W8SMB2J_UNK_4;
+    set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_4);
     return;
   }
   if (param_1 == OMT_2_W8SMB2J_UNK_4) {
     // Inlined: ContinueVMDelay
     if (WorldEndTimer == 0) {
       expect(OperMode == OM_UNK_2);
-      OperMode_Task = OMT_2_W8SMB2J_UNK_5;
+      set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_5);
     }
     return;
   }
@@ -342,9 +341,8 @@ void PrintVictoryMessages(void) {
 
   if (finish) {
     WorldEndTimer = 8;
-    expect(OperMode == OM_UNK_2);
-    expect(OperMode_Task == OMT_2_UNK_3);
-    OperMode_Task = OMT_2_UNK_5;
+    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_3);
+    set_opermodetask(OM_UNK_2, OMT_2_UNK_5);
   }
 }
 
@@ -359,11 +357,11 @@ void EndCastleAward(void) {
       WorldEndTimer = 6;
       expect(OperMode == OM_UNK_2);
       if (WorldNumber == 7) {
-        expect(OperMode_Task == OMT_2_W8SMB2J_UNK_8);
-        OperMode_Task = OMT_2_W8SMB2J_UNK_9;
+        expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_8);
+        set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_9);
       } else {
-        expect(OperMode_Task == OMT_2_UNK_5);
-        OperMode_Task = OMT_2_UNK_4;
+        expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_5);
+        set_opermodetask(OM_UNK_2, OMT_2_UNK_4);
       }
     }
   }
@@ -444,8 +442,7 @@ void HardWorldsCheckpoint(void) {
   Hidden1UpFlag = true;
   FetchNewGameTimerFlag = true;
   expect(OperMode == OM_UNK_0);
-  OperMode = OM_UNK_1;
-  OperMode_Task = OMT_1_START;
+  set_opermodetask(OM_UNK_1, OMT_1_START);
   DemoTimer = 0;
 }
 
@@ -463,10 +460,9 @@ void AttractModeDiskRoutines(void) {
 
   DiskIOTask = 0;
 
-  expect(OperMode == OM_UNK_0);
-  expect(OperMode_Task == OMT_0_START);
+  expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_START);
 
-  OperMode_Task = OMT_0_UNK_0;
+  set_opermodetask(OM_UNK_0, OMT_0_UNK_0);
 
   // Inlined: LoadWorlds1Thru4
 
@@ -494,10 +490,9 @@ void GameModeDiskRoutines(void) {
 
   // Inlined: LoadWorlds5Thru8
 
-  expect(OperMode == OM_UNK_1);
-  expect(OperMode_Task == OMT_1_START);
+  expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_START);
 
-  OperMode_Task = OMT_1_UNK_0;
+  set_opermodetask(OM_UNK_1, OMT_1_UNK_0);
 
   if (FileListNumber == 0 && WorldNumber >= 4) {
     FileListNumber = 1;
@@ -527,9 +522,8 @@ void VictoryModeDiskRoutines(void) {
     GamesBeatenCount = 0x18;
   }
   InitializeNameTables();
-  expect(OperMode == OM_UNK_2);
-  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_5);
-  OperMode_Task = OMT_2_W8SMB2J_UNK_6;
+  expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_5);
+  set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_6);
   WriteNameToVictoryMsg();
 }
 
@@ -788,9 +782,8 @@ void ScreenSubsForFinalRoom(void) {
     NameTableSelect = 0;
     IRQUpdateFlag = 0;
     DisableScreenFlag = false;
-    expect(OperMode == OM_UNK_2);
-    expect(OperMode_Task == OMT_2_W8SMB2J_UNK_6);
-    OperMode_Task = OMT_2_W8SMB2J_UNK_7;
+    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_6);
+    set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_7);
     return;
   }
   jmpengine_overflow(ScreenRoutineTask);
@@ -833,8 +826,8 @@ void PrintVictoryMsgsForWorld8(void) {
 
   if (finish) {
     WorldEndTimer = 0xc;
-    expect(OperMode_Task == OMT_2_W8SMB2J_UNK_7);
-    OperMode_Task = OMT_2_W8SMB2J_UNK_8;
+    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_7);
+    set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_8);
     EraseEndingCounters();
   }
 }
@@ -852,11 +845,10 @@ void EraseEndingCounters(void) {
 // SM2DATA3:c686
 // Signature: [] -> []
 void AwardExtraLives(void) {
-  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_9);
-
   if (WorldEndTimer == 0) {
     if (NumberofLives >= 0x80) {
-      OperMode_Task = OMT_2_W8SMB2J_UNK_10;
+      expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_9);
+      set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_10);
       EraseEndingCounters();
       return;
     }
@@ -875,8 +867,6 @@ void AwardExtraLives(void) {
 // SM2DATA3:c6ca
 // Signature: [] -> []
 void FadeToBlue(void) {
-  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_10);
-
   EndControlCntr += 1;
 
   if (BlueDelayFlag == 0) {
@@ -903,7 +893,8 @@ void FadeToBlue(void) {
   BlueColorOfs += 1;
 
   if (BlueColorOfs == 4) {
-    OperMode_Task = OMT_2_W8SMB2J_UNK_11;
+    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_10);
+    set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_11);
   }
 }
 
@@ -911,8 +902,6 @@ void FadeToBlue(void) {
 // SM2DATA3:c710
 // Signature: [] -> []
 void EraseLivesLines(void) {
-  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_11);
-
   // Inlining TwoBlankRows, because it's tightly coupled to the code
 
   const u8 length = 21;
@@ -920,7 +909,8 @@ void EraseLivesLines(void) {
   drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
   drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
-  OperMode_Task = OMT_2_W8SMB2J_UNK_12;
+  expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_11);
+  set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_12);
 
   EraseEndingCounters();
   MushroomRetDelay = 0x60;
@@ -941,9 +931,8 @@ void RunMushroomRetainers(void) {
     return;
   }
 
-  expect(OperMode == OM_UNK_2);
-  expect(OperMode_Task == OMT_2_W8SMB2J_UNK_12);
-  OperMode_Task = OMT_2_W8SMB2J_UNK_13;
+  expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_W8SMB2J_UNK_12);
+  set_opermodetask(OM_UNK_2, OMT_2_W8SMB2J_UNK_13);
 }
 
 
@@ -968,12 +957,10 @@ void BackToNormal(void) {
     }
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    OperMode = OM_UNK_1;
-    OperMode_Task = OMT_1_START;
+    set_opermodetask(OM_UNK_1, OMT_1_START);
   } else {
     CompletedWorlds = 0;
-    OperMode = OM_UNK_0;
-    OperMode_Task = OMT_0_START;
+    set_opermodetask(OM_UNK_0, OMT_0_START);
     TitleScreenMode();
   }
 }

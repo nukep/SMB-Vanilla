@@ -10,6 +10,10 @@
 // The original reuses the green koopa value for EnemyFrenzyBuffer
 #define FRENZYBUFFER_EMPTY A_GREEN_KOOPA
 
+// enum opermodetask {
+//
+// };
+//
 enum opermodetask_0 {
   OMT_0_START=0,
 #ifdef SMB1_MODE

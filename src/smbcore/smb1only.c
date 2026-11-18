@@ -16,7 +16,6 @@ void Reset(void) {
   }
 
   InitializeMemory_boot(warmboot);
-  OperMode = OM_UNK_0;
   apu_dmc_raw(0);
   WarmBootValidation = 0xa5;
   PseudoRandomBitReg[0] = 0xa5;
@@ -212,8 +211,8 @@ void PrintVictoryMessages(void) {
   if (finish) {
     WorldEndTimer = 6;
 
-    expect(OperMode_Task == OMT_2_UNK_3);
-    OperMode_Task = OMT_2_UNK_4;
+    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_3);
+    set_opermodetask(OM_UNK_2, OMT_2_UNK_4);
   }
 }
 
