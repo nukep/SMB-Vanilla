@@ -2596,10 +2596,12 @@ void InitializeArea(void) {
 
   GetScreenPosition();
 
-  AreaObjectLength[0] -= 1;
-  AreaObjectLength[1] -= 1;
-  AreaObjectLength[2] -= 1;
+  AreaObjectLength[0] = 0xff;
+  AreaObjectLength[1] = 0xff;
+  AreaObjectLength[2] = 0xff;
+
   ColumnSets = 11;
+
   if (SMB1_ONLY) {
     GetAreaDataAddrs();
 

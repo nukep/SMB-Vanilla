@@ -10,8 +10,8 @@ static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
 static void AreaParserCore(void);
 static void ProcessAreaData(void);
-static u8 decode_area_data_to_idx(const u8 data0, const u8 data1);
-static void decode_area_data_dispatch(const u8 objoff, const u8 idx);
+static enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1);
+static void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx);
 static void AlterAreaAttributes(u8 param_1);
 static void ScrollLockObject_Warp(void);
 static void TreeLedge(u8 param_1);
@@ -68,81 +68,16 @@ enum {
 };
 
 enum {
-  DECODEAREADATA_UNK_0,
-  DECODEAREADATA_UNK_1,
-  DECODEAREADATA_UNK_2,
-  DECODEAREADATA_UNK_3,
-  DECODEAREADATA_UNK_4,
-  DECODEAREADATA_UNK_5,
-  DECODEAREADATA_UNK_6,
-  DECODEAREADATA_UNK_7,
-  DECODEAREADATA_UNK_8,
-  DECODEAREADATA_UNK_9,
-  DECODEAREADATA_UNK_10,
-  DECODEAREADATA_UNK_11,
-  DECODEAREADATA_UNK_12,
-  DECODEAREADATA_UNK_13,
-  DECODEAREADATA_UNK_14,
-  DECODEAREADATA_UNK_15,
-  DECODEAREADATA_UNK_16,
-  DECODEAREADATA_UNK_17,
-  DECODEAREADATA_UNK_18,
-  DECODEAREADATA_UNK_19,
-  DECODEAREADATA_UNK_20,
-  DECODEAREADATA_UNK_21,
-#ifdef SMB2J_MODE
-  DECODEAREADATA_UNK_47,
-  DECODEAREADATA_UNK_48,
-#endif
-  DECODEAREADATA_UNK_22,
-#ifdef SMB2J_MODE
-  DECODEAREADATA_UNK_49,
-#endif
-  DECODEAREADATA_UNK_23,
-  DECODEAREADATA_UNK_24,
-
-  DECODEAREADATA_UNK_25,
-#ifdef SMB2J_MODE
-  DECODEAREADATA_UNK_50,
-  DECODEAREADATA_UNK_51,
-#endif
-  DECODEAREADATA_UNK_26,
-
-#ifdef SMB2J_MODE
-  DECODEAREADATA_UNK_52,
-#endif
-  DECODEAREADATA_UNK_27,
-  DECODEAREADATA_UNK_28,
-  DECODEAREADATA_UNK_29,
-  DECODEAREADATA_UNK_30,
-
-  DECODEAREADATA_UNK_31,
-  DECODEAREADATA_UNK_32,
-  DECODEAREADATA_UNK_33,
-  DECODEAREADATA_UNK_34,
-  DECODEAREADATA_UNK_35,
-  DECODEAREADATA_UNK_36,
-  DECODEAREADATA_UNK_37,
-  DECODEAREADATA_UNK_38,
-  DECODEAREADATA_UNK_39,
-  DECODEAREADATA_UNK_40,
-  DECODEAREADATA_UNK_41,
-  DECODEAREADATA_UNK_42,
-  DECODEAREADATA_UNK_43,
-  DECODEAREADATA_UNK_44,
-  DECODEAREADATA_UNK_45,
-#ifdef SMB2J_MODE
-  DECODEAREADATA_UNK_53,
-  DECODEAREADATA_UNK_54,
-#endif
-  DECODEAREADATA_UNK_46,
-};
-
-enum {
   AREASTYLEOBJECT_UNK_0,
   AREASTYLEOBJECT_UNK_1,
   AREASTYLEOBJECT_UNK_2,
 };
+
+static u8 read_areadata(int counter, u32 offset) {
+  u8 val = AreaData[offset];
+  // printf("%02d: AreaData[%d] = %02X\n", counter, offset, val);
+  return val;
+}
 
 
 static void metatile_to_bgtiles(const enum SMB_metatile mt, u8 *palette, u8 *tl, u8 *tr, u8 *bl, u8 *br) {
@@ -617,7 +552,6 @@ void AreaParserCore(void) {
   }
 }
 
-
 // SMB:9508
 // SM2MAIN:7319
 // Signature: [] -> []
@@ -631,9 +565,9 @@ void ProcessAreaData(void) {
       bool decode = true;
 
       if (AreaObjectLength[objoff] >= 0x80) {
-        if (AreaData[AreaDataOffset] != 0xfd) {
-          const u8 data1 = AreaData[AreaDataOffset + 1];
-          const u8 first_nibble = AreaData[AreaDataOffset] & 0xf;
+        if (read_areadata(1, AreaDataOffset) != 0xfd) {
+          const u8 data1 = read_areadata(2, AreaDataOffset + 1);
+          const u8 first_nibble = read_areadata(3, AreaDataOffset) & 0xf;
 
           if (!AreaObjectPageSel) {
             if (data1 & 0x80) {
@@ -661,25 +595,25 @@ void ProcessAreaData(void) {
 
         const u8 off = AreaObjectLength[objoff] >= 0x80 ? AreaDataOffset : AreaObjOffsetBuffer[objoff];
 
-        const u8 data0 = AreaData[off];
+        const u8 data0 = read_areadata(4, off);
 
         if (data0 != 0xfd) {
           // Bit 7 is never used
-          const u8 data1 = AreaData[(u8)(off + 1)] & 0x7f;
+          const u8 data1 = read_areadata(5, (u8)(off + 1)) & 0x7f;
 
           if ((data0 & 0xf) == 0xd && (data1 & 0x40) == 0) {
 
           } else {
             // Inlined: DecodeAreaData
 
-            const u8 idx = decode_area_data_to_idx(data0 & 0xf, data1);
+            const enum SMB_areaobject idx = areaobject_deserialize(data0 & 0xf, data1);
 
             if (idx == DECODEAREADATA_UNK_45) {
               LoopCommand += 1;
             }
 
             if (AreaObjectLength[objoff] < 0x80) {
-              decode_area_data_dispatch(objoff, idx);
+              areaobject_dispatch(objoff, idx);
             } else if (AreaObjectPageLoc == (AreaDrawCursorRight_X >> 8)) {
               if (BackloadingFlag) {
                 BackloadingFlag = false;
@@ -692,13 +626,13 @@ void ProcessAreaData(void) {
                 return;
               } else if ((data0 >> 4) == (AreaDrawCursorRight_X / 16) % 16) {
                 AreaObjOffsetBuffer[objoff] = AreaDataOffset;
-                decode_area_data_dispatch(objoff, idx);
+                areaobject_dispatch(objoff, idx);
                 AreaDataOffset += 2;
                 AreaObjectPageSel = false;
               }
             } else if ((data0 & 0xf) == 0xe && BackloadingFlag) {
               AreaObjOffsetBuffer[objoff] = AreaDataOffset;
-              decode_area_data_dispatch(objoff, idx);
+              areaobject_dispatch(objoff, idx);
               AreaDataOffset += 2;
               AreaObjectPageSel = false;
             }
@@ -723,8 +657,8 @@ void ProcessAreaData(void) {
   }
 }
 
-u8 decode_area_data_to_idx(const u8 data0, const u8 data1) {
-  u8 idx;
+enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1) {
+  enum SMB_areaobject idx;
 
   switch (data0) {
   case 0xc:
@@ -889,7 +823,7 @@ static inline void decodeareadata_unk1(const u8 objoff) {
   jmpengine_overflow(param_1);
 }
 
-void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
+void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
   if (idx == DECODEAREADATA_UNK_0) {
     VerticalPipe(objoff, false);
     return;
@@ -979,7 +913,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     FlagBalls_Residual(objoff);
     return;
   }
-#ifdef SMB2J_MODE
   if (idx == DECODEAREADATA_UNK_47) {
     UpsideDownPipe_High(objoff);
     return;
@@ -988,7 +921,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     UpsideDownPipe_Low(objoff);
     return;
   }
-#endif
   if (idx == DECODEAREADATA_UNK_22) {
     // Inlined: QuestionBlock
     {
@@ -997,7 +929,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#ifdef SMB2J_MODE
   if (idx == DECODEAREADATA_UNK_49) {
     // Inlined: QuestionBlock
     {
@@ -1006,7 +937,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#endif
   if (idx == DECODEAREADATA_UNK_23) {
     // Inlined: QuestionBlock
     {
@@ -1034,7 +964,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#ifdef SMB2J_MODE
   if (idx == DECODEAREADATA_UNK_50) {
     // Inlined: QuestionBlock
     {
@@ -1051,7 +980,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#endif
   if (idx == DECODEAREADATA_UNK_26) {
     // Inlined: BrickWithItem
     {
@@ -1061,7 +989,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#ifdef SMB2J_MODE
   if (idx == DECODEAREADATA_UNK_52) {
     // Inlined: BrickWithItem
     {
@@ -1071,7 +998,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     }
     return;
   }
-#endif
   if (idx == DECODEAREADATA_UNK_27) {
     // Inlined: BrickWithItem
     {
@@ -1203,7 +1129,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     // NES note: goes to "LoopCmdE" (a no-op)
     return;
   }
-#ifdef SMB2J_MODE
   if (idx == DECODEAREADATA_UNK_53) {
     WindOn();
     return;
@@ -1212,7 +1137,6 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
     WindOff();
     return;
   }
-#endif
   if (idx == DECODEAREADATA_UNK_46) {
     AlterAreaAttributes(objoff);
     return;
@@ -1225,7 +1149,7 @@ void decode_area_data_dispatch(const u8 objoff, const u8 idx) {
 // SM2MAIN:74e6
 // Signature: [X] -> []
 void AlterAreaAttributes(const u8 param_1) {
-  const u8 bVar1 = AreaData[(u8)(AreaObjOffsetBuffer[param_1] + 1)];
+  const u8 bVar1 = read_areadata(6, (u8)(AreaObjOffsetBuffer[param_1] + 1));
   if ((bVar1 & 0x40) == 0) {
     TerrainControl = bVar1 & 0xf;
     BackgroundScenery = (bVar1 & 0x30) >> 4;
@@ -1892,8 +1816,8 @@ void ChkLrgObjFixedLength(const u8 param_1, const u8 param_2) {
 // Signature: [X] -> [Y, r07]
 struct_yr07 GetLrgObjAttrib(const u8 param_1) {
   struct_yr07 res;
-  res.y = AreaData[(u8)(AreaObjOffsetBuffer[param_1] + 1)] & 0xf;
-  res.r07 = AreaData[AreaObjOffsetBuffer[param_1]] & 0xf;
+  res.y = read_areadata(7, (u8)(AreaObjOffsetBuffer[param_1] + 1)) & 0xf;
+  res.r07 = read_areadata(8, AreaObjOffsetBuffer[param_1]) & 0xf;
   return res;
 }
 
@@ -1919,10 +1843,10 @@ void GetAreaDataAddrs(void) {
   EnemyData = LoadedArea.enemy_data;
   AreaData = LoadedArea.area_data;
 
-  const u8 area_data_0 = AreaData[0];
+  const u8 area_data_0 = read_areadata(9, 0);
   // gg ppp fff
 
-  const u8 area_data_1 = AreaData[1];
+  const u8 area_data_1 = read_areadata(10, 1);
   // aa bb tttt
 
   const u8 gg = area_data_0 >> 6;
