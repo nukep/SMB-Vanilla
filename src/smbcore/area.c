@@ -644,14 +644,14 @@ void ProcessAreaData(void) {
           // Bit 7 is never used
           const u8 data1 = read_areadata(5, (u8)(off + 1)) & 0x7f;
 
-          if ((data0 & 0xf) == 0xd && (data1 & 0x40) == 0) {
+          const enum SMB_areaobject idx = areaobject_deserialize(data0 & 0xf, data1);
 
-          } else {
+          if (idx != AO_DONOTHING) {
             // Inlined: DecodeAreaData
 
-            const enum SMB_areaobject idx = areaobject_deserialize(data0 & 0xf, data1);
+            expect(idx != AO_INVALID);
 
-            if (idx == DECODEAREADATA_UNK_45) {
+            if (idx == AO_LOOP) {
               LoopCommand += 1;
             }
 
@@ -702,71 +702,74 @@ enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1) {
   switch (data0) {
   case 0xc:
     switch ((data1 >> 4) & 7) {
-    case 0: idx = DECODEAREADATA_UNK_8; break;
-    case 1: idx = DECODEAREADATA_UNK_9; break;
-    case 2: idx = DECODEAREADATA_UNK_10; break;
-    case 3: idx = DECODEAREADATA_UNK_11; break;
-    case 4: idx = DECODEAREADATA_UNK_12; break;
-    case 5: idx = DECODEAREADATA_UNK_13; break;
-    case 6: idx = DECODEAREADATA_UNK_14; break;
-    case 7: idx = DECODEAREADATA_UNK_15; break;
+    case 0: idx = AO_HOLE; break;
+    case 1: idx = AO_PULLEYROPE; break;
+    case 2: idx = AO_BRIDGE_HIGH; break;
+    case 3: idx = AO_BRIDGE_MIDDLE; break;
+    case 4: idx = AO_BRIDGE_LOW; break;
+    case 5: idx = AO_HOLE_WATER; break;
+    case 6: idx = AO_QUESTIONBLOCKROW_HIGH; break;
+    case 7: idx = AO_QUESTIONBLOCKROW_LOW; break;
     }
     break;
 
   case 0xd:
+    if ((data1 & 0x40) == 0) {
+      return AO_DONOTHING;
+    }
     switch (data1 & 0x3f) {
-    case 0x00: idx = DECODEAREADATA_UNK_34; break;
-    case 0x01: idx = DECODEAREADATA_UNK_35; break;
-    case 0x02: idx = DECODEAREADATA_UNK_36; break;
-    case 0x03: idx = DECODEAREADATA_UNK_37; break;
-    case 0x04: idx = DECODEAREADATA_UNK_38; break;
-    case 0x05: idx = DECODEAREADATA_UNK_39; break;
-    case 0x06: idx = DECODEAREADATA_UNK_40; break;
-    case 0x07: idx = DECODEAREADATA_UNK_41; break;
-    case 0x08: idx = DECODEAREADATA_UNK_42; break;
-    case 0x09: idx = DECODEAREADATA_UNK_43; break;
-    case 0x0a: idx = DECODEAREADATA_UNK_44; break;
-    case 0x0b: idx = DECODEAREADATA_UNK_45; break;
+    case 0x00: idx = AO_INTROPIPE; break;
+    case 0x01: idx = AO_FLAGPOLEOBJECT; break;
+    case 0x02: idx = AO_BRIDGEAXE; break;
+    case 0x03: idx = AO_BRIDGECHAIN; break;
+    case 0x04: idx = AO_BRIDGEBLOCK; break;
+    case 0x05: idx = AO_SCROLLLOCK_WARP; break;
+    case 0x06: idx = AO_SCROLLLOCK1; break;
+    case 0x07: idx = AO_SCROLLLOCK2; break;
+    case 0x08: idx = AO_FLYING_CHEEPCHEEPS; break;
+    case 0x09: idx = AO_BULLETBILLS_OR_CHEEPCHEEPS; break;
+    case 0x0a: idx = AO_STOPFRENZY; break;
+    case 0x0b: idx = AO_LOOP; break;
 
 #ifdef SMB1_MODE
     // not encountered normally, but here as an edge case
-    case 0x0c: idx = DECODEAREADATA_UNK_46; break;
+    case 0x0c: idx = AO_ALTERAREAATTRIBUTES; break;
 #endif
 
 #ifdef SMB2J_MODE
-    case 0x0c: idx = DECODEAREADATA_UNK_53; break;
-    case 0x0d: idx = DECODEAREADATA_UNK_54; break;
+    case 0x0c: idx = AO_WINDON; break;
+    case 0x0d: idx = AO_WINDOFF; break;
     // not encountered normally, but here as an edge case
-    case 0x0e: idx = DECODEAREADATA_UNK_46; break;
+    case 0x0e: idx = AO_ALTERAREAATTRIBUTES; break;
 #endif
 
-    default: jmpengine_overflow(DECODEAREADATA_UNK_34 + (data1 & 0x3f)); break;
+    default: idx = AO_INVALID; break;
     }
     break;
 
   case 0xe:
-    idx = DECODEAREADATA_UNK_46;
+    idx = AO_ALTERAREAATTRIBUTES;
     break;
 
   case 0xf:
     switch ((data1 >> 4) & 7) {
-    case 0: idx = DECODEAREADATA_UNK_16; break;
-    case 1: idx = DECODEAREADATA_UNK_17; break;
-    case 2: idx = DECODEAREADATA_UNK_18; break;
-    case 3: idx = DECODEAREADATA_UNK_19; break;
-    case 4: idx = DECODEAREADATA_UNK_20; break;
-    case 5: idx = DECODEAREADATA_UNK_21; break;
+    case 0: idx = AO_ENDLESSROPE; break;
+    case 1: idx = AO_BALANCEPLATROPE; break;
+    case 2: idx = AO_CASTLEOBJECT; break;
+    case 3: idx = AO_STAIRCASEOBJECT; break;
+    case 4: idx = AO_EXITPIPE; break;
+    case 5: idx = AO_FLAGBALLS; break;
 
     // items after this point are not encountered normally,
     // but are here as an edge case
 
 #ifdef SMB1_MODE
-    case 6: idx = DECODEAREADATA_UNK_22; break;
-    case 7: idx = DECODEAREADATA_UNK_23; break;
+    case 6: idx = AO_QB_POWERUP; break;
+    case 7: idx = AO_QB_1COIN; break;
 #endif
 #ifdef SMB2J_MODE
-    case 6: idx = DECODEAREADATA_UNK_47; break;
-    case 7: idx = DECODEAREADATA_UNK_48; break;
+    case 6: idx = AO_UPSIDEDOWNPIPE_HIGH; break;
+    case 7: idx = AO_UPSIDEDOWNPIPE_LOW; break;
 #endif
     }
     break;
@@ -775,59 +778,59 @@ enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1) {
     if ((data1 & 0x70) == 0) {
 #ifdef SMB1_MODE
       switch (data1 & 0xf) {
-      case 0x0: idx = DECODEAREADATA_UNK_22; break;
-      case 0x1: idx = DECODEAREADATA_UNK_23; break;
-      case 0x2: idx = DECODEAREADATA_UNK_24; break;
-      case 0x3: idx = DECODEAREADATA_UNK_25; break;
-      case 0x4: idx = DECODEAREADATA_UNK_26; break;
-      case 0x5: idx = DECODEAREADATA_UNK_27; break;
-      case 0x6: idx = DECODEAREADATA_UNK_28; break;
-      case 0x7: idx = DECODEAREADATA_UNK_29; break;
-      case 0x8: idx = DECODEAREADATA_UNK_30; break;
-      case 0x9: idx = DECODEAREADATA_UNK_31; break;
-      case 0xa: idx = DECODEAREADATA_UNK_32; break;
-      case 0xb: idx = DECODEAREADATA_UNK_33; break;
+      case 0x0: idx = AO_QB_POWERUP; break;
+      case 0x1: idx = AO_QB_1COIN; break;
+      case 0x2: idx = AO_QB_HIDDENCOIN; break;
+      case 0x3: idx = AO_QB_HIDDEN1UP; break;
+      case 0x4: idx = AO_BRICK_POWERUP; break;
+      case 0x5: idx = AO_BRICK_VINE; break;
+      case 0x6: idx = AO_BRICK_STAR; break;
+      case 0x7: idx = AO_BRICK_COINS; break;
+      case 0x8: idx = AO_BRICK_1UP; break;
+      case 0x9: idx = AO_WATERPIPE; break;
+      case 0xa: idx = AO_EMPTYBLOCK; break;
+      case 0xb: idx = AO_JUMPSPRING; break;
 
       // items after this point are not encountered normally,
       // but are here as an edge case
 
-      case 0xc: idx = DECODEAREADATA_UNK_34; break;
-      case 0xd: idx = DECODEAREADATA_UNK_35; break;
-      case 0xe: idx = DECODEAREADATA_UNK_36; break;
-      case 0xf: idx = DECODEAREADATA_UNK_37; break;
+      case 0xc: idx = AO_INTROPIPE; break;
+      case 0xd: idx = AO_FLAGPOLEOBJECT; break;
+      case 0xe: idx = AO_BRIDGEAXE; break;
+      case 0xf: idx = AO_BRIDGECHAIN; break;
       }
 #endif
 #ifdef SMB2J_MODE
       switch (data1 & 0xf) {
-      case 0x0: idx = DECODEAREADATA_UNK_22; break;
-      case 0x1: idx = DECODEAREADATA_UNK_49; break;
-      case 0x2: idx = DECODEAREADATA_UNK_23; break;
-      case 0x3: idx = DECODEAREADATA_UNK_24; break;
-      case 0x4: idx = DECODEAREADATA_UNK_25; break;
-      case 0x5: idx = DECODEAREADATA_UNK_50; break;
-      case 0x6: idx = DECODEAREADATA_UNK_51; break;
-      case 0x7: idx = DECODEAREADATA_UNK_26; break;
-      case 0x8: idx = DECODEAREADATA_UNK_52; break;
-      case 0x9: idx = DECODEAREADATA_UNK_27; break;
-      case 0xa: idx = DECODEAREADATA_UNK_28; break;
-      case 0xb: idx = DECODEAREADATA_UNK_29; break;
-      case 0xc: idx = DECODEAREADATA_UNK_30; break;
-      case 0xd: idx = DECODEAREADATA_UNK_31; break;
-      case 0xe: idx = DECODEAREADATA_UNK_32; break;
-      case 0xf: idx = DECODEAREADATA_UNK_33; break;
+      case 0x0: idx = AO_QB_POWERUP; break;
+      case 0x1: idx = AO_QB_POISONSHROOM; break;
+      case 0x2: idx = AO_QB_1COIN; break;
+      case 0x3: idx = AO_QB_HIDDENCOIN; break;
+      case 0x4: idx = AO_QB_HIDDEN1UP; break;
+      case 0x5: idx = AO_QB_HIDDENPOISONSHROOM; break;
+      case 0x6: idx = AO_QB_HIDDENPOWERUP; break;
+      case 0x7: idx = AO_BRICK_POWERUP; break;
+      case 0x8: idx = AO_BRICK_POISONSHROOM; break;
+      case 0x9: idx = AO_BRICK_VINE; break;
+      case 0xa: idx = AO_BRICK_STAR; break;
+      case 0xb: idx = AO_BRICK_COINS; break;
+      case 0xc: idx = AO_BRICK_1UP; break;
+      case 0xd: idx = AO_WATERPIPE; break;
+      case 0xe: idx = AO_EMPTYBLOCK; break;
+      case 0xf: idx = AO_JUMPSPRING; break;
       }
 #endif
     } else {
       switch ((data1 >> 4) & 7) {
       case 0: unreachable(); break;
-      case 1: idx = DECODEAREADATA_UNK_1; break;
-      case 2: idx = DECODEAREADATA_UNK_2; break;
-      case 3: idx = DECODEAREADATA_UNK_3; break;
-      case 4: idx = DECODEAREADATA_UNK_4; break;
-      case 5: idx = DECODEAREADATA_UNK_5; break;
-      case 6: idx = DECODEAREADATA_UNK_6; break;
+      case 1: idx = AO_AREASTYLE; break;
+      case 2: idx = AO_ROWOFBRICKS; break;
+      case 3: idx = AO_ROWOFSOLIDBLOCKS; break;
+      case 4: idx = AO_ROWOFCOINS; break;
+      case 5: idx = AO_COLUMNOFBRICKS; break;
+      case 6: idx = AO_COLUMNOFSOLIDBLOCKS; break;
       case 7:
-        idx = (data1 & 0x78) == 0x78 ? DECODEAREADATA_UNK_0 : DECODEAREADATA_UNK_7;
+        idx = (data1 & 0x78) == 0x78 ? AO_VERTICALPIPE : AO_VERTICALPIPE_DECORATIVE;
         break;
       }
     }
@@ -863,132 +866,125 @@ static inline void decodeareadata_unk1(void) {
 }
 
 void areaobject_dispatch(const enum SMB_areaobject idx) {
-  if (idx == DECODEAREADATA_UNK_0) {
+  switch (idx) {
+  case AO_VERTICALPIPE: {
     VerticalPipe(false);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_1) {
+  case AO_AREASTYLE: {
     // Inlined: AreaStyleObject
     decodeareadata_unk1();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_2) {
+  case AO_ROWOFBRICKS: {
     RowOfBricks();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_3) {
+  case AO_ROWOFSOLIDBLOCKS: {
     RowOfSolidBlocks();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_4) {
+  case AO_ROWOFCOINS: {
     RowOfCoins();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_5) {
+  case AO_COLUMNOFBRICKS: {
     ColumnOfBricks();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_6) {
+  case AO_COLUMNOFSOLIDBLOCKS: {
     ColumnOfSolidBlocks();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_7) {
+  case AO_VERTICALPIPE_DECORATIVE: {
     VerticalPipe(true);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_8) {
+  case AO_HOLE: {
     Hole_Empty();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_9) {
+  case AO_PULLEYROPE: {
     PulleyRopeObject();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_10) {
+  case AO_BRIDGE_HIGH: {
     Bridge_High();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_11) {
+  case AO_BRIDGE_MIDDLE: {
     Bridge_Middle();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_12) {
+  case AO_BRIDGE_LOW: {
     Bridge_Low();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_13) {
+  case AO_HOLE_WATER: {
     Hole_Water();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_14) {
+  case AO_QUESTIONBLOCKROW_HIGH: {
     QuestionBlockRow_High();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_15) {
+  case AO_QUESTIONBLOCKROW_LOW: {
     QuestionBlockRow_Low();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_16) {
+  case AO_ENDLESSROPE: {
     EndlessRope();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_17) {
+  case AO_BALANCEPLATROPE: {
     BalancePlatRope();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_18) {
+  case AO_CASTLEOBJECT: {
     CastleObject();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_19) {
+  case AO_STAIRCASEOBJECT: {
     StaircaseObject();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_20) {
+  case AO_EXITPIPE: {
     ExitPipe();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_21) {
+  case AO_FLAGBALLS: {
     FlagBalls_Residual();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_47) {
+  case AO_UPSIDEDOWNPIPE_HIGH: {
     UpsideDownPipe_High();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_48) {
+  case AO_UPSIDEDOWNPIPE_LOW: {
     UpsideDownPipe_Low();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_22) {
+  case AO_QB_POWERUP: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_49) {
+  case AO_QB_POISONSHROOM: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_23) {
+  case AO_QB_1COIN: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_QUESTIONBLOCK_COIN, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_QUESTIONBLOCK_COIN, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_24) {
+  case AO_QB_HIDDENCOIN: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_HIDDEN_1COIN, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_HIDDEN_1COIN, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_25) {
+  case AO_QB_HIDDEN1UP: {
     // Inlined: Hidden1UpBlock
     if (Hidden1UpFlag) {
       Hidden1UpFlag = false;
@@ -998,121 +994,107 @@ void areaobject_dispatch(const enum SMB_areaobject idx) {
     }
     return;
   }
-  if (idx == DECODEAREADATA_UNK_50) {
+  case AO_QB_HIDDENPOISONSHROOM: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_HIDDEN_POISONSHROOM, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_HIDDEN_POISONSHROOM, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_51) {
+  case AO_QB_HIDDENPOWERUP: {
     // Inlined: QuestionBlock
-    {
-      RenderUnderPart(MT_HIDDEN_POWERUP, read_lrgobj0(), 0);
-    }
+    RenderUnderPart(MT_HIDDEN_POWERUP, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_26) {
+  case AO_BRICK_POWERUP: {
     // Inlined: BrickWithItem
-    {
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_52) {
+  case AO_BRICK_POISONSHROOM: {
     // Inlined: BrickWithItem
-    {
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
+
     return;
   }
-  if (idx == DECODEAREADATA_UNK_27) {
+  case AO_BRICK_VINE: {
     // Inlined: BrickWithItem
-    {
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_28) {
+  case AO_BRICK_STAR: {
     // Inlined: BrickWithItem
-    {
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
+
     return;
   }
-  if (idx == DECODEAREADATA_UNK_29) {
+  case AO_BRICK_COINS: {
     // Inlined: BrickWithCoins
-    {
-      BrickCoinTimerFlag = false;
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    BrickCoinTimerFlag = false;
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_30) {
+  case AO_BRICK_1UP: {
     // Inlined: BrickWithItem
-    {
-      const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
-      RenderUnderPart(mt, read_lrgobj0(), 0);
-    }
+    const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
+    RenderUnderPart(mt, read_lrgobj0(), 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_31) {
+  case AO_WATERPIPE: {
     WaterPipe();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_32) {
+  case AO_EMPTYBLOCK: {
     EmptyBlock();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_33) {
+  case AO_JUMPSPRING: {
     Jumpspring();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_34) {
+  case AO_INTROPIPE: {
     IntroPipe();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_35) {
+  case AO_FLAGPOLEOBJECT: {
     FlagpoleObject();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_36) {
+  case AO_BRIDGEAXE: {
     // Inlined: AxeObj
     VRAM_Buffer_AddrCtrl = ADDRCTRL_BOWSERPALETTEDATA;
     RenderUnderPart(MT_AXE, 6, 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_37) {
+  case AO_BRIDGECHAIN: {
     // Inlined: ChainObj
     RenderUnderPart(MT_BOWSERBRIDGE_CHAIN, 7, 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_38) {
+  case AO_BRIDGEBLOCK: {
     // Inlined: CastleBridgeObj
     areaobjlen_setifflag(0xc);
     RenderUnderPart(MT_BOWSERBRIDGE_BLOCK, 8, 0);
     return;
   }
-  if (idx == DECODEAREADATA_UNK_39) {
+  case AO_SCROLLLOCK_WARP: {
     ScrollLockObject_Warp();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_40) {
+  case AO_SCROLLLOCK1: {
     // Inlined: ScrollLockObject
     ScrollLock ^= 1;
     return;
   }
-  if (idx == DECODEAREADATA_UNK_41) {
+  case AO_SCROLLLOCK2: {
     // Inlined: ScrollLockObject
     ScrollLock ^= 1;
     return;
   }
-  if (idx == DECODEAREADATA_UNK_42) {
+  case AO_FLYING_CHEEPCHEEPS: {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
@@ -1125,7 +1107,7 @@ void areaobject_dispatch(const enum SMB_areaobject idx) {
     EnemyFrenzyQueue = A_FLYING_CHEEPCHEEP;
     return;
   }
-  if (idx == DECODEAREADATA_UNK_43) {
+  case AO_BULLETBILLS_OR_CHEEPCHEEPS: {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
@@ -1138,7 +1120,7 @@ void areaobject_dispatch(const enum SMB_areaobject idx) {
     EnemyFrenzyQueue = A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY;
     return;
   }
-  if (idx == DECODEAREADATA_UNK_44) {
+  case AO_STOPFRENZY: {
     // Inlined: AreaFrenzy
 
     for (int i = 0; i < 5; i++) {
@@ -1151,23 +1133,26 @@ void areaobject_dispatch(const enum SMB_areaobject idx) {
     EnemyFrenzyQueue = A_STOP_FRENZY;
     return;
   }
-  if (idx == DECODEAREADATA_UNK_45) {
+  case AO_LOOP: {
     // NES note: goes to "LoopCmdE" (a no-op)
     return;
   }
-  if (idx == DECODEAREADATA_UNK_53) {
+  case AO_WINDON: {
     WindOn();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_54) {
+  case AO_WINDOFF: {
     WindOff();
     return;
   }
-  if (idx == DECODEAREADATA_UNK_46) {
+  case AO_ALTERAREAATTRIBUTES: {
     AlterAreaAttributes();
     return;
   }
-  jmpengine_overflow(idx);
+  default:
+    jmpengine_overflow(idx);
+    break;
+  }
 }
 
 
