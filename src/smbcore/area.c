@@ -23,7 +23,6 @@ static void WaterPipe(u8 param_1);
 static void IntroPipe(u8 param_1);
 static void ExitPipe(u8 param_1);
 static void VerticalPipe(u8 param_1, bool decorative);
-static struct_yr06r07 GetPipeHeight(u8 param_1);
 static void Hole_Water(u8 param_1);
 static void QuestionBlockRow_High(u8 param_1);
 static void QuestionBlockRow_Low(u8 param_1);
@@ -1388,13 +1387,16 @@ void ExitPipe(const u8 objoff) {
 // SM2MAIN:7731
 // Signature: [X, r00] -> []
 void VerticalPipe(const u8 param_1, const bool decorative) {
-  const struct_yr06r07 sVar5 = GetPipeHeight(param_1);
-  const u8 bVar2 = sVar5.r07;
-  const u8 bVar1 = sVar5.r06;
+  // Inlined: GetPipeHeight
+  areaobjlen_setifflag(param_1, 1);
+  const u8 mt_y = read_lrgobj0(param_1);
+  const u8 value = read_lrgobj1(param_1) & 0x7;
 
-  expect(sVar5.y < 2);
+  const u8 len = areaobjlen(param_1);
 
-  const bool left_side = sVar5.y != 0;
+  expect(len < 2);
+
+  const bool left_side = len != 0;
 
   bool check = areaobjlen(param_1) != 0;
 
@@ -1410,7 +1412,7 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
     if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
-      actor->y = 0x0100 + (bVar2 + MT_Y_TOP_MARGIN) * 16;
+      actor->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT);
       InitPiranhaPlant(actor);
     }
@@ -1424,24 +1426,8 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
     top_metatile = left_side ? MT_PIPE_VERT_DECO_TL : MT_PIPE_VERT_DECO_TR;
   }
 
-  MetatileBuffer[bVar2] = top_metatile;
-  RenderUnderPart(under_metatile, bVar2 + 1, bVar1 - 1);
-}
-
-
-// SMB:9939
-// SM2MAIN:7761
-// Signature: [X] -> [Y, r06, r07]
-struct_yr06r07 GetPipeHeight(const u8 param_1) {
-  areaobjlen_setifflag(param_1, 1);
-  const u8 mt_y = read_lrgobj0(param_1);
-  const u8 value = read_lrgobj1(param_1);
-
-  struct_yr06r07 res;
-  res.y = areaobjlen(param_1);
-  res.r06 = value & 0x7;
-  res.r07 = mt_y;
-  return res;
+  MetatileBuffer[mt_y] = top_metatile;
+  RenderUnderPart(under_metatile, mt_y + 1, value - 1);
 }
 
 
@@ -2026,21 +2012,23 @@ void CloudLedge(const u8 param_1) {
 }
 
 
-static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
-  const struct_yr06r07 sVar6 = GetPipeHeight(objoff);
-  const u8 bVar3 = sVar6.r06;
+static inline void UpsideDownPipe_impl(const u8 objoff, const u8 mt_y) {
+  // Inlined: GetPipeHeight
+  areaobjlen_setifflag(objoff, 1);
+  const u8 value = read_lrgobj1(objoff) & 0x7;
+  const u8 len = areaobjlen(objoff);
 
-  if (areaobjlen(objoff) != 0) {
+  if (len != 0) {
     struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
     if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
-      actor->y = 0x0100 + (val + MT_Y_TOP_MARGIN) * 16;
+      actor->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
       InitPiranhaPlant(actor);
 
-      const u8 cVar1 = bVar3 * 0x10 + (actor->y & 0xff);
+      const u8 cVar1 = value * 0x10 + (actor->y & 0xff);
       const u8 bVar2 = cVar1 - 10;
       set_16_lo(&actor->y, bVar2);
 
@@ -2050,20 +2038,20 @@ static inline void UpsideDownPipe_impl(const u8 objoff, const u8 val) {
     }
   }
 
-  // bVar3 is 0..7, and val is 1 or 4
+  // value is 0..7, and mt_y is 1 or 4
 
-  expect(sVar6.y < 2);
+  expect(len < 2);
 
-  const bool left_side = sVar6.y % 2 != 0;
+  const bool left_side = len % 2 != 0;
 
   const enum SMB_metatile top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
   const enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
 
-  RenderUnderPart(under_metatile, val, bVar3 - 1);
-  if (bVar3 > 0) {
-    MetatileBuffer[val + bVar3] = top_metatile;
+  RenderUnderPart(under_metatile, mt_y, value - 1);
+  if (value > 0) {
+    MetatileBuffer[mt_y + value] = top_metatile;
   } else {
-    MetatileBuffer[val + 1] = top_metatile;
+    MetatileBuffer[mt_y + 1] = top_metatile;
   }
 }
 
