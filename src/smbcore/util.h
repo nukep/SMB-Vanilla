@@ -252,7 +252,7 @@ static inline void draw_timeup(void) {
 
       bool luigi = (CurrentPlayer & 1) != 0;
 
-      if (OperMode != OM_UNK_3) {
+      if (OperMode != OM_GAMEOVER) {
         luigi = !luigi;
       }
 

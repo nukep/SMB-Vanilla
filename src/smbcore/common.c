@@ -814,7 +814,7 @@ void InitializeMemory_boot(const bool warm) {
 
   TESTRUNNER_UNTAINTSMB2JMEMORY();
 
-  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
+  set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
   use_vram1();
   DisableScreenFlag = false;
   ScrollAmount = 0;
@@ -1105,7 +1105,7 @@ void DrawMushroomIcon(void) {
 
 
 static inline void GameMenuRoutine_ResetTitle() {
-  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
+  set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
 
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
@@ -1211,8 +1211,8 @@ void GameMenuRoutine(void) {
     OffScr_Hidden1UpFlag = true;
     FetchNewGameTimerFlag = true;
 
-    expect(OperMode == OM_UNK_0);
-    set_opermodetask(OM_UNK_1, OMT_1_UNK_0);
+    expect(OperMode == OM_TITLESCREEN);
+    set_opermodetask(OM_GAME, OMT_GAME_INIT);
 
     PrimaryHardMode = WorldSelectEnableFlag;
     DemoTimer = 0;
@@ -1230,8 +1230,8 @@ void GameMenuRoutine(void) {
     DiskIOTask = 0;
     HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
 
-    expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_UNK_3);
-    set_opermodetask(OM_UNK_0, OMT_0_UNK_5);
+    expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_MENU);
+    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
 
     PatchPlayerNamePal();
     WorldNumber = 0;
@@ -1292,7 +1292,7 @@ void GameMenuRoutine(void) {
 // SM2MAIN:61e9
 // Signature: [] -> []
 void PauseRoutine(void) {
-  if ((OperMode == OM_UNK_2) || ((OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_3))) {
+  if ((OperMode == OM_VICTORY) || ((OperMode == OM_GAME && OperMode_Task == OMT_GAME_CORE))) {
     if (GamePauseTimer != 0) {
       GamePauseTimer -= 1;
       return;
@@ -1370,19 +1370,19 @@ void SpriteShuffler(void) {
 void OperModeExecutionTree(void) {
   const enum SMB_opermode param_1 = OperMode;
 
-  if (param_1 == OM_UNK_0) {
+  if (param_1 == OM_TITLESCREEN) {
     TitleScreenMode();
     return;
   }
-  if (param_1 == OM_UNK_1) {
+  if (param_1 == OM_GAME) {
     GameMode();
     return;
   }
-  if (param_1 == OM_UNK_2) {
+  if (param_1 == OM_VICTORY) {
     VictoryMode();
     return;
   }
-  if (param_1 == OM_UNK_3) {
+  if (param_1 == OM_GAMEOVER) {
     GameOverMode();
     return;
   }
@@ -1419,34 +1419,34 @@ void TitleScreenMode(void) {
 
   const enum SMB_opermodetask param_1 = OperMode_Task;
 
-  expect(OperMode == OM_UNK_0);
+  expect(OperMode == OM_TITLESCREEN);
 
-  if (param_1 == OMT_0_UNK_0) {
+  if (param_1 == OMT_TITLESCREEN_INIT) {
     InitializeGame();
-    expect(OperMode == OM_UNK_0);
-    set_opermodetask(OM_UNK_0, OMT_0_UNK_1);
+    expect(OperMode == OM_TITLESCREEN);
+    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_SR);
     return;
   }
-  if (param_1 == OMT_0_UNK_1) {
+  if (param_1 == OMT_TITLESCREEN_SR) {
     ScreenRoutines();
     return;
   }
-  if (param_1 == OMT_0_UNK_2) {
+  if (param_1 == OMT_TITLESCREEN_GAMESETUP) {
     PrimaryGameSetup();
-    expect(OperMode == OM_UNK_0);
-    set_opermodetask(OM_UNK_0, OMT_0_UNK_3);
+    expect(OperMode == OM_TITLESCREEN);
+    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_MENU);
     return;
   }
-  if (param_1 == OMT_0_UNK_3) {
+  if (param_1 == OMT_TITLESCREEN_MENU) {
     GameMenuRoutine();
     return;
   }
 #ifdef SMB2J_MODE
-  if (param_1 == OMT_0_UNK_4) {
+  if (param_1 == OMT_TITLESCREEN_DISKINIT) {
     AttractModeDiskRoutines();
     return;
   }
-  if (param_1 == OMT_0_UNK_5) {
+  if (param_1 == OMT_TITLESCREEN_LOADAREAS) {
     HardWorldsCheckpoint();
     return;
   }
@@ -1475,16 +1475,16 @@ bool DemoEngine(void) {
 // SM2MAIN:6298
 // Signature: [] -> []
 void VictoryMode(void) {
-  expect(OperMode == OM_UNK_2);
+  expect(OperMode == OM_VICTORY);
   VictoryModeSubroutines();
 
-  if (OperMode == OM_UNK_2 && OperMode_Task != OMT_2_UNK_0) {
+  if (OperMode == OM_VICTORY && OperMode_Task != OMT_VICTORY_BRIDGECOLLAPSE) {
 #ifdef SMB2J_MODE
     if (WorldNumber == 7) {
-      if (OperMode_Task == OMT_2_W8SMB2J_UNK_5) {
+      if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
         return;
       }
-      if (OperMode_Task == OMT_2_W8SMB2J_UNK_13) {
+      if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
         return;
       }
     }
@@ -1500,7 +1500,7 @@ void VictoryMode(void) {
 // SM2MAIN:62bc
 // Signature: [] -> []
 void VictoryModeSubroutines(void) {
-  expect(OperMode == OM_UNK_2);
+  expect(OperMode == OM_VICTORY);
 
 #ifdef SMB2J_MODE
   if (WorldNumber == 7) {
@@ -1511,29 +1511,29 @@ void VictoryModeSubroutines(void) {
 
   const enum SMB_opermodetask param_1 = OperMode_Task;
 
-  if (param_1 == OMT_2_UNK_0) {
+  if (param_1 == OMT_VICTORY_BRIDGECOLLAPSE) {
     BridgeCollapse();
     return;
   }
-  if (param_1 == OMT_2_UNK_1) {
+  if (param_1 == OMT_VICTORY_SETUP) {
     SetupVictoryMode();
     return;
   }
-  if (param_1 == OMT_2_UNK_2) {
+  if (param_1 == OMT_VICTORY_PLAYERWALK) {
     PlayerVictoryWalk();
     return;
   }
-  if (param_1 == OMT_2_UNK_3) {
+  if (param_1 == OMT_VICTORY_MESSAGES) {
     PrintVictoryMessages();
     return;
   }
 #ifdef SMB2J_MODE
-  if (param_1 == OMT_2_UNK_5) {
+  if (param_1 == OMT_VICTORY_POINTS) {
     EndCastleAward();
     return;
   }
 #endif
-  if (param_1 == OMT_2_UNK_4) {
+  if (param_1 == OMT_VICTORY_END) {
     PlayerEndWorld();
     return;
   }
@@ -1554,8 +1554,8 @@ void SetupVictoryMode(void) {
   }
   EventMusicQueue = MUSIC_EVENT_BOWSERVICTORY;
 
-  expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_1);
-  set_opermodetask(OM_UNK_2, OMT_2_UNK_2);
+  expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SETUP);
+  set_opermodetask(OM_VICTORY, OMT_VICTORY_PLAYERWALK);
 }
 
 
@@ -1580,8 +1580,8 @@ void PlayerVictoryWalk(void) {
     UpdScrollVar();
     VictoryWalkControl += 1;
   } else if (VictoryWalkControl == 0) {
-    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_2);
-    set_opermodetask(OM_UNK_2, OMT_2_UNK_3);
+    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_PLAYERWALK);
+    set_opermodetask(OM_VICTORY, OMT_VICTORY_MESSAGES);
   }
 }
 
@@ -1615,7 +1615,7 @@ void PlayerEndWorld(void) {
 
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
+    set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
   }
 }
 
@@ -1817,21 +1817,21 @@ void ScreenRoutines(void) {
   }
   if (param_1 == SRT_UNK_12) {
     // Inlined: DrawTitleScreen
-    if (OperMode == OM_UNK_0) {
+    if (OperMode == OM_TITLESCREEN) {
       // NES note: The original SMB1 copied data from CHRROM into $0300 - $0439.
       // This port avoids copying it to RAM entirely.
       // SMB2J keeps the data for the title screen graphics in PRGROM.
       VRAM_Buffer_AddrCtrl = ADDRCTRL_TITLESCREENGFXDATA;
       ScreenRoutineTask = SRT_UNK_13;
     } else {
-      expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_1);
-      set_opermodetask(OM_UNK_1, OMT_1_UNK_2);
+      expect(OperMode == OM_GAME && OperMode_Task == OMT_GAME_SR);
+      set_opermodetask(OM_GAME, OMT_GAME_GAMESETUP);
     }
     return;
   }
   if (param_1 == SRT_UNK_13) {
     // Inlined: ClearBuffersDrawIcon
-    if (OperMode != OM_UNK_0) {
+    if (OperMode != OM_TITLESCREEN) {
       // Note: The original game increments the opermode task on non-titlescreen opermodes.
       // However, it seems to never be encountered
       unreachable();
@@ -1849,8 +1849,8 @@ void ScreenRoutines(void) {
     // Inlined: WriteDigits
     draw_top_score_digits();
 
-    expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_UNK_1);
-    set_opermodetask(OM_UNK_0, OMT_0_UNK_2);
+    expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_SR);
+    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_GAMESETUP);
     return;
   }
 #ifdef SMB2J_MODE
@@ -1865,21 +1865,21 @@ void ScreenRoutines(void) {
 
       // TODO: figure out for sure which opermode this is in
       switch (OperMode) {
-      case OM_UNK_0: set_opermodetask(OM_UNK_0, OMT_0_UNK_2); break;
-      case OM_UNK_1: set_opermodetask(OM_UNK_1, OMT_1_UNK_2); break;
-      case OM_UNK_3: set_opermodetask(OM_UNK_3, OMT_3_UNK_2); break;
+      case OM_TITLESCREEN: set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_GAMESETUP); break;
+      case OM_GAME: set_opermodetask(OM_GAME, OMT_GAME_GAMESETUP); break;
+      case OM_GAMEOVER: set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END); break;
       default: unreachable(); break;
       }
     } else {
       // SM2DATA3
       // Inlined: PrintWorld9Msgs
 
-      if (OperMode == OM_UNK_3) {
+      if (OperMode == OM_GAMEOVER) {
         // Inlined: W9GameOver
         ScreenTimer = 0x20;
         VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
-        expect(OperMode == OM_UNK_3 && OperMode_Task == OMT_3_UNK_1);
-        set_opermodetask(OM_UNK_3, OMT_3_UNK_2);
+        expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
+        set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
         return;
       }
 
@@ -1908,7 +1908,7 @@ void ScreenRoutines(void) {
 void InitScreen(void) {
   MoveAllSpritesOffscreen();
   InitializeNameTables();
-  if (OperMode != OM_UNK_0) {
+  if (OperMode != OM_TITLESCREEN) {
     VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
   }
   // Note: Moved ScreenRoutineTask increment to caller
@@ -2046,7 +2046,7 @@ void WriteBottomStatusLine(void) {
 // SM2MAIN:6617
 // Signature: [] -> []
 void DisplayIntermediate(void) {
-  if (OperMode == OM_UNK_3) {
+  if (OperMode == OM_GAMEOVER) {
 
 
     if (SMB1_ONLY) {
@@ -2056,26 +2056,26 @@ void DisplayIntermediate(void) {
     draw_gameover();
 
 #ifdef SMB1_MODE
-    expect(OperMode == OM_UNK_3 && OperMode_Task == OMT_3_UNK_1);
-    set_opermodetask(OM_UNK_3, OMT_3_UNK_2);
+    expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
+    set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
 #endif
 #ifdef SMB2J_MODE
     if (WorldNumber != 8) {
-      expect(OperMode == OM_UNK_3 && OperMode_Task == OMT_3_UNK_1);
-      set_opermodetask(OM_UNK_3, OMT_3_UNK_2);
+      expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
+      set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
     } else {
       ScreenRoutineTask = SRT_UNK_15;
     }
 #endif
 
-  } else if (OperMode == OM_UNK_0) {
+  } else if (OperMode == OM_TITLESCREEN) {
 
-    expect(OperMode == OM_UNK_0 && OperMode_Task == OMT_0_UNK_1);
+    expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_SR);
     ScreenRoutineTask = SRT_UNK_8;
 
-  } else if (OperMode == OM_UNK_1) {
+  } else if (OperMode == OM_GAME) {
 
-    expect(OperMode == OM_UNK_1 && OperMode_Task == OMT_1_UNK_1);
+    expect(OperMode == OM_GAME && OperMode_Task == OMT_GAME_SR);
 
     if (AltEntranceControl != 0 || (AreaType != AREA_CASTLE && DisableIntermediate)) {
       ScreenRoutineTask = SRT_UNK_8;
@@ -2411,7 +2411,7 @@ void SecondaryGameSetup(void) {
 // SM2MAIN:6f2d
 // Signature: [] -> []
 void GetAreaMusic(void) {
-  if (OperMode == OM_UNK_0) {
+  if (OperMode == OM_TITLESCREEN) {
     return;
   }
 
@@ -2558,7 +2558,7 @@ void PlayerLoseLife(void) {
   EventMusicQueue = MUSIC_EVENT_STOP;
   NumberofLives -= 1;
   if (NumberofLives >= 0x80) {
-    set_opermodetask(OM_UNK_3, OMT_3_UNK_0);
+    set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_INIT);
     return;
   }
   u8 bVar1 = WorldNumber * 2;
@@ -2603,18 +2603,18 @@ void PlayerLoseLife(void) {
 // SM2MAIN:7057
 // Signature: [] -> []
 void GameOverMode(void) {
-  expect(OperMode == OM_UNK_3);
+  expect(OperMode == OM_GAMEOVER);
 
   const enum SMB_opermodetask param_1 = OperMode_Task;
-  if (param_1 == OMT_3_UNK_0) {
+  if (param_1 == OMT_GAMEOVER_INIT) {
     SetupGameOver();
     return;
   }
-  if (param_1 == OMT_3_UNK_1) {
+  if (param_1 == OMT_GAMEOVER_SR) {
     ScreenRoutines();
     return;
   }
-  if (param_1 == OMT_3_UNK_2) {
+  if (param_1 == OMT_GAMEOVER_END) {
     RunGameOver();
     return;
   }
@@ -2636,8 +2636,8 @@ void SetupGameOver(void) {
   }
   EventMusicQueue = MUSIC_EVENT_GAMEOVER;
   DisableScreenFlag = true;
-  expect(OperMode == OM_UNK_3 && OperMode_Task == OMT_3_UNK_0);
-  set_opermodetask(OM_UNK_3, OMT_3_UNK_1);
+  expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_INIT);
+  set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_SR);
 }
 
 
@@ -2677,7 +2677,7 @@ void TerminateGame(void) {
   ContinueWorld = WorldNumber;
 #endif
   ScreenTimer = 0;
-  set_opermodetask(OM_UNK_0, SMB1_2J_SWITCH(OMT_0_UNK_0, OMT_0_UNK_4));
+  set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
 }
 
 
@@ -2691,7 +2691,7 @@ void ContinueGame(void) {
   TimerControl = 0;
   Player.status = PLAYERSTATUS_SMALL;
   GameEngineSubroutine = GR_UNK_0;
-  set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
+  set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
 }
 
 
@@ -2711,32 +2711,32 @@ void KillEnemies(const enum SMB_actor_id actor_id) {
 // SM2MAIN:7a37
 // Signature: [] -> []
 void GameMode(void) {
-  expect(OperMode == OM_UNK_1);
+  expect(OperMode == OM_GAME);
 
   const enum SMB_opermodetask param_1 = OperMode_Task;
 
-  if (param_1 == OMT_1_UNK_0) {
+  if (param_1 == OMT_GAME_INIT) {
     InitializeArea();
-    expect(OperMode == OM_UNK_1);
-    set_opermodetask(OM_UNK_1, OMT_1_UNK_1);
+    expect(OperMode == OM_GAME);
+    set_opermodetask(OM_GAME, OMT_GAME_SR);
     return;
   }
-  if (param_1 == OMT_1_UNK_1) {
+  if (param_1 == OMT_GAME_SR) {
     ScreenRoutines();
     return;
   }
-  if (param_1 == OMT_1_UNK_2) {
+  if (param_1 == OMT_GAME_GAMESETUP) {
     SecondaryGameSetup();
-    expect(OperMode == OM_UNK_1);
-    set_opermodetask(OM_UNK_1, OMT_1_UNK_3);
+    expect(OperMode == OM_GAME);
+    set_opermodetask(OM_GAME, OMT_GAME_CORE);
     return;
   }
-  if (param_1 == OMT_1_UNK_3) {
+  if (param_1 == OMT_GAME_CORE) {
     GameCoreRoutine();
     return;
   }
 #ifdef SMB2J_MODE
-  if (param_1 == OMT_1_UNK_4) {
+  if (param_1 == OMT_GAME_LOADAREAS) {
     GameModeDiskRoutines();
     return;
   }
@@ -2770,14 +2770,14 @@ void GameCoreRoutine(void) {
 
   bool doreturn = true;
 
-  CONTINUE_ON(OM_UNK_0, OMT_0_UNK_3);
-  CONTINUE_ON(OM_UNK_1, OMT_1_UNK_3);
-  CONTINUE_ON(OM_UNK_2, OMT_2_UNK_3);
-  CONTINUE_ON(OM_UNK_2, OMT_2_UNK_4);
+  CONTINUE_ON(OM_TITLESCREEN, OMT_TITLESCREEN_MENU);
+  CONTINUE_ON(OM_GAME, OMT_GAME_CORE);
+  CONTINUE_ON(OM_VICTORY, OMT_VICTORY_MESSAGES);
+  CONTINUE_ON(OM_VICTORY, OMT_VICTORY_END);
 
 #ifdef SMB2J_MODE
-  CONTINUE_ON(OM_UNK_0, OMT_0_UNK_5);
-  CONTINUE_ON(OM_UNK_2, OMT_2_UNK_5);
+  CONTINUE_ON(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
+  CONTINUE_ON(OM_VICTORY, OMT_VICTORY_POINTS);
 #endif
 
   if (doreturn) {
@@ -3233,8 +3233,8 @@ void SideExitPipeEntry(void) {
 // Signature: [] -> [A]
 u8 ChgAreaMode(void) {
   DisableScreenFlag = true;
-  expect(OperMode == OM_UNK_1);
-  set_opermodetask(OM_UNK_1, SMB1_2J_SWITCH(OMT_1_UNK_0, OMT_1_UNK_4));
+  expect(OperMode == OM_GAME);
+  set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
   }
@@ -3992,7 +3992,7 @@ void SetupBubble_buggy(const u8 buggy_argument_1, const u8 buggy_argument_2) {
 // SM2MAIN:82bb
 // Signature: [] -> []
 void RunGameTimer(void) {
-  if (OperMode == OM_UNK_0) {
+  if (OperMode == OM_TITLESCREEN) {
     return;
   }
 
@@ -4594,7 +4594,7 @@ void MiscObjectsCore(void) {
 // Signature: [] -> []
 void GiveOneCoin(void) {
   // Inlined: DigitsMathRoutine
-  if (OperMode != OM_UNK_0) {
+  if (OperMode != OM_TITLESCREEN) {
     if (SMB1_ONLY) {
       if (CurrentPlayer == 0) {
         add_to_digits_6(&CoinDigits_Player1[0], 1);
@@ -4625,7 +4625,7 @@ void AddToScore(const i32 amount) {
   // Modified to accept addend
 
   // Inlined: DigitsMathRoutine
-  if (OperMode != OM_UNK_0) {
+  if (OperMode != OM_TITLESCREEN) {
     if (SMB1_ONLY) {
       if (CurrentPlayer == 0) {
         add_to_digits_6(&ScoreDigits_Player1[0], amount);
@@ -7846,8 +7846,8 @@ void BridgeCollapse(void) {
     }
   }
   EventMusicQueue = MUSIC_EVENT_STOP;
-  expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_0);
-  set_opermodetask(OM_UNK_2, OMT_2_UNK_1);
+  expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE);
+  set_opermodetask(OM_VICTORY, OMT_VICTORY_SETUP);
   KillAllEnemies();
 }
 
@@ -8240,7 +8240,7 @@ void AwardTimerCastle(void) {
   }
 
   // Inlined: DigitsMathRoutine
-  if (OperMode != OM_UNK_0) {
+  if (OperMode != OM_TITLESCREEN) {
     add_to_digits_6(&TimerDigits[0], -1);
   }
 
@@ -8256,7 +8256,7 @@ void EndAreaPoints(i32 amount) {
 
   if (SMB1_ONLY) {
     // Inlined: DigitsMathRoutine
-    if (OperMode != OM_UNK_0) {
+    if (OperMode != OM_TITLESCREEN) {
       if (CurrentPlayer == 0) {
         add_to_digits_6(&ScoreDigits_Player1[0], amount);
       } else {
@@ -8277,7 +8277,7 @@ void EndAreaPoints(i32 amount) {
 
   if (SMB2J_ONLY) {
     // Inlined: DigitsMathRoutine
-    if (OperMode != OM_UNK_0) {
+    if (OperMode != OM_TITLESCREEN) {
       add_to_digits_6(&ScoreDigits_Player1[0], amount);
     }
     // Inlined: WriteDigits
@@ -9907,7 +9907,7 @@ static bool handle_bottom_metatiles(const u16 mt_x_1, const u16 mt_x_2, const u1
   }
 
   if (mt == MT_AXE && Player.y_speed >= 0) {
-    set_opermodetask(OM_UNK_2, OMT_2_UNK_0);
+    set_opermodetask(OM_VICTORY, OMT_VICTORY_BRIDGECOLLAPSE);
 #ifdef SMB2J_MODE
     LoadMarioPhysics();
 #endif

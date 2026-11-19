@@ -211,8 +211,8 @@ void PrintVictoryMessages(void) {
   if (finish) {
     WorldEndTimer = 6;
 
-    expect(OperMode == OM_UNK_2 && OperMode_Task == OMT_2_UNK_3);
-    set_opermodetask(OM_UNK_2, OMT_2_UNK_4);
+    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_MESSAGES);
+    set_opermodetask(OM_VICTORY, OMT_VICTORY_END);
   }
 }
 
