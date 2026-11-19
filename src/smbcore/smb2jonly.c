@@ -107,140 +107,6 @@ void LoadFiles(const u8 file_list_number) {
   }
 }
 
-// SM2MAIN:6000
-// Signature: [] -> []
-void Reset(void) {
-  // On a hard reset, the World number is a value such as 0xFF
-  // assuming a hard reset:
-  WorldNumber = 0xFF;
-
-  u8 const last_worldnumber = WorldNumber;
-
-  bool warmboot = WarmBootValidation == 0xa5;
-
-  for (int i = 0; i < 6; i++) {
-    if (ScoreDigits_Top[i] > 9) {
-      warmboot = false;
-      break;
-    }
-  }
-
-  InitializeMemory_boot(warmboot);
-  apu_dmc_raw(0);
-  WorldNumber = last_worldnumber;
-  WarmBootValidation = 0xa5;
-  PseudoRandomBitReg[0] = 0xa5;
-  apu_snd_chn(0xf);
-  ppu_screen_off();
-  DiskIOTask = 0;
-  MoveAllSpritesOffscreen();
-  InitializeNameTables();
-  DisableScreenFlag = true;
-
-  FDSBIOS_IRQFlag = 0xc0;
-
-  // There was an infinite do-nothing loop here for the FDS.
-  // At this point, the NMI would interrupt the loop each frame.
-  // But as for the port, we just call the NMI ourselves.
-}
-
-static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
-  // The VRAM buffers are tightly coupled with the code, so those are hard-coded in here.
-
-  // Unlike SMB1, SMB2J's address table is 16-bit words, not segmented in hi and lo portions
-  // Also unlike SMB1, index 5 (the title screen) is from the ROM.
-
-  switch (addr_ctrl) {
-  case ADDRCTRL_VRAM_BUFFER1:
-    *length = 0x10000 - 0x301;
-    return &VRAM_Buffer1[0];
-
-  case ADDRCTRL_VRAM_BUFFER2:
-  case ADDRCTRL_VRAM_BUFFER2_unused:
-    *length = 0x10000 - 0x341;
-    return &VRAM_Buffer2[0];
-
-  default:
-    {
-      // Get the other ones from ROM
-      const u8 hi = get_VRAM_AddrTable(addr_ctrl * 2 + 1);
-      const u8 lo = get_VRAM_AddrTable(addr_ctrl * 2);
-      const u16 addr = (hi << 8) | lo;
-
-      // TODO - get actual length of the arrays
-      *length = 0x10000 - addr;
-
-      return rom_ptr(addr, FileListNumber);
-    }
-  }
-}
-
-// SM2MAIN:60a0
-// Signature: [] -> []
-void NMI(void) {
-  const bool turn_screen_on = !DisableScreenFlag;
-
-  ppu_screen_off();
-
-  u16 vram_length = 0;
-  const u8 *buf = vram_buffer(VRAM_Buffer_AddrCtrl, &vram_length);
-  update_screen(buf, vram_length);
-
-  if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
-    reset_and_init_vram1();
-  } else {
-    reset_and_init_vram2();
-  }
-
-  use_vram1();
-
-  if (turn_screen_on) {
-    ppu_screen_on();
-  } else {
-    ppu_screen_off();
-  }
-
-  // NES note: SMB2J patches the JSR instruction here when saving the princess
-  if (AltSoundEngineLoaded) {
-    AlternateSoundEngine();
-  } else {
-    SoundEngine();
-  }
-
-  apu_end_frame();
-  ReadJoypads();
-  PauseRoutine();
-  UpdateTopScore();
-  if ((GamePauseStatus & 1) == 0) {
-    dectimers();
-    FrameCounter += 1;
-  }
-
-  // Update PRNG (pseudo-random number generator)
-  update_prng(&PseudoRandomBitReg[0]);
-
-  // NES note: This doesn't exist here in SMB2J.
-  // This replaces the much more involved and complicated IRQ handler.
-  if (IRQUpdateFlag != 0) {
-    ppuscroll_xy(NameTableSelect * 256 + HorizontalScroll, VerticalScroll);
-  } else {
-    ppuscroll_xy(0, 0);
-  }
-
-  if ((GamePauseStatus & 1) == 0) {
-    if (IRQUpdateFlag != 0) {
-      MoveSpritesOffscreen();
-      SpriteShuffler();
-    }
-    if (WorldNumber > 8) {
-      TerminateGame();
-    }
-    OperModeExecutionTree();
-  }
-
-  // NES note: the original would enable NMI again (our port ignores this)
-}
-
 
 // SM2MAIN:n/a
 // Signature: [A] -> []
@@ -315,41 +181,6 @@ void jumptable_VictoryModeSubroutines_forW8(const u8 param_1) {
 }
 
 
-// SM2MAIN:636d
-// Signature: [] -> []
-void PrintVictoryMessages(void) {
-  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
-
-  bool inc_msg_counter = true;
-  bool finish = false;
-
-  switch (MsgCounter) {
-  case 0x000:
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGE;
-    break;
-
-  case 0x100:
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_BUTOURPRINCESSISINANOTHERCASTLE;
-    break;
-
-  case 0x300:
-    inc_msg_counter = false;
-    finish = true;
-    break;
-  }
-
-  if (inc_msg_counter) {
-    MsgCounter += 4;
-  }
-
-  if (finish) {
-    WorldEndTimer = 8;
-    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_MESSAGES);
-    set_opermodetask(OM_VICTORY, OMT_VICTORY_POINTS);
-  }
-}
-
-
 // SM2MAIN:63af
 // Signature: [] -> []
 void EndCastleAward(void) {
@@ -387,39 +218,6 @@ void SetBounce(const struct SMB_actor *actor) {
   if ((actor->id == A_RED_PARATROOPA) || (actor->id == A_GREEN_PARATROOPA_HORIZONTAL)) {
     Player.y_speed = -8;
   }
-}
-
-
-// SM2MAIN:aca3
-// Signature: [X] -> []
-void ChkToStunEnemies(struct SMB_actor *actor) {
-  // The port inlines NoDemote, because it more clearly reveals what's actually going on here.
-  // The NES implementation did a bunch of compares to hoan in on the object types,
-  // but it's more obvious to just do the comparisons directly.
-
-  switch (actor->id) {
-  case A_GOOMBA:
-  case A_POWERUP:
-    break;
-
-  case A_GREEN_PARATROOPA_INPLACE:
-  case A_RED_PARATROOPA:
-    actor->id = A_RED_KOOPA_GREENLIKE;
-    actor_state_set_raw(actor, ACTOR_STATE_STUN);
-    break;
-
-  case A_GREEN_PARATROOPA:
-  case A_GREEN_PARATROOPA_HORIZONTAL:
-    actor->id = A_GREEN_KOOPA;
-    actor_state_set_raw(actor, ACTOR_STATE_STUN);
-    break;
-
-  default:
-    actor_state_set_raw(actor, ACTOR_STATE_STUN);
-    break;
-  }
-
-  SetStun2(actor);
 }
 
 
@@ -688,8 +486,10 @@ void BlowPlayerAround(void) {
 // Signature: [] -> []
 void SimulateWind(void) {
   static const u8 tile[12] = {
+#ifdef SMB2J_MODE
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_0,
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_1, STILE_LEAF_0,
+#endif
   };
 
   static const u8 posadder[12] = {

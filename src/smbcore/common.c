@@ -7,6 +7,217 @@
 #include "util.h"
 #include "vars_redefs.h"
 
+
+// SMB:8000
+// SM2MAIN:6000
+// Signature: [] -> []
+void Reset(void) {
+  if (SMB1_ONLY) {
+    bool warmboot = WarmBootValidation == 0xa5;
+
+    for (int i = 0; i < 6; i++) {
+      if (ScoreDigits_Top[i] > 9) {
+        warmboot = false;
+        break;
+      }
+    }
+
+    InitializeMemory_boot(warmboot);
+    apu_dmc_raw(0);
+    WarmBootValidation = 0xa5;
+    PseudoRandomBitReg[0] = 0xa5;
+    apu_snd_chn(0xf);
+    ppu_screen_off();
+    MoveAllSpritesOffscreen();
+    InitializeNameTables();
+    DisableScreenFlag = true;
+  }
+
+  if (SMB2J_ONLY) {
+    // On a hard reset, the World number is a value such as 0xFF
+    // assuming a hard reset:
+    WorldNumber = 0xFF;
+
+    u8 const last_worldnumber = WorldNumber;
+
+    bool warmboot = WarmBootValidation == 0xa5;
+
+    for (int i = 0; i < 6; i++) {
+      if (ScoreDigits_Top[i] > 9) {
+        warmboot = false;
+        break;
+      }
+    }
+
+    InitializeMemory_boot(warmboot);
+    apu_dmc_raw(0);
+    WorldNumber = last_worldnumber;
+    WarmBootValidation = 0xa5;
+    PseudoRandomBitReg[0] = 0xa5;
+    apu_snd_chn(0xf);
+    ppu_screen_off();
+    DiskIOTask = 0;
+    MoveAllSpritesOffscreen();
+    InitializeNameTables();
+    DisableScreenFlag = true;
+
+    FDSBIOS_IRQFlag = 0xc0;
+  }
+
+  // There was an infinite do-nothing loop here for the FDS.
+  // At this point, the NMI would interrupt the loop each frame.
+  // But as for the port, we just call the NMI ourselves.
+}
+
+static const u8 * vram_buffer(u8 addr_ctrl, u16 *length) {
+  // The VRAM buffers are tightly coupled with the code, so those are hard-coded in here.
+
+  // Unlike SMB1, SMB2J's address table is 16-bit words, not segmented in hi and lo portions
+  // Also unlike SMB1, index 5 (the title screen) is from the ROM.
+
+  if (SMB1_ONLY) {
+    switch (addr_ctrl) {
+    case ADDRCTRL_VRAM_BUFFER1:
+      *length = 0x10000 - 0x301;
+      return &VRAM_Buffer1[0];
+
+    case ADDRCTRL_TITLESCREENGFXDATA:
+      *length = SMB_STATE->opts.consts->Smb1TitleScreenGfxData.size;
+      return SMB_STATE->opts.consts->Smb1TitleScreenGfxData.data;
+
+    case ADDRCTRL_VRAM_BUFFER2:
+    case ADDRCTRL_VRAM_BUFFER2_unused:
+      *length = 0x10000 - 0x341;
+      return &VRAM_Buffer2[0];
+
+    default:
+      {
+        // Get the other ones from ROM
+
+        const u8 hi = get_VRAM_AddrTable_High(addr_ctrl);
+        const u8 lo = get_VRAM_AddrTable_Low(addr_ctrl);
+        const u16 addr = (hi << 8) | lo;
+
+        // TODO - get actual length of the arrays
+        *length = 0x10000 - addr;
+
+        return rom_ptr(addr, 0);
+      }
+    }
+  } else {
+    switch (addr_ctrl) {
+    case ADDRCTRL_VRAM_BUFFER1:
+      *length = 0x10000 - 0x301;
+      return &VRAM_Buffer1[0];
+
+    case ADDRCTRL_VRAM_BUFFER2:
+    case ADDRCTRL_VRAM_BUFFER2_unused:
+      *length = 0x10000 - 0x341;
+      return &VRAM_Buffer2[0];
+
+    default:
+      {
+        // Get the other ones from ROM
+        const u8 hi = get_VRAM_AddrTable(addr_ctrl * 2 + 1);
+        const u8 lo = get_VRAM_AddrTable(addr_ctrl * 2);
+        const u16 addr = (hi << 8) | lo;
+
+        // TODO - get actual length of the arrays
+        *length = 0x10000 - addr;
+
+        return rom_ptr(addr, FileListNumber);
+      }
+    }
+  }
+}
+
+// SMB:8082
+// SM2MAIN:60a0
+// Signature: [] -> []
+void NMI(void) {
+  const bool turn_screen_on = !DisableScreenFlag;
+
+  ppu_screen_off();
+
+  u16 vram_length = 0;
+  const u8 *buf = vram_buffer(VRAM_Buffer_AddrCtrl, &vram_length);
+  update_screen(buf, vram_length);
+
+  if (VRAM_Buffer_AddrCtrl != ADDRCTRL_VRAM_BUFFER2) {
+    reset_and_init_vram1();
+  } else {
+    reset_and_init_vram2();
+  }
+
+  use_vram1();
+
+  if (turn_screen_on) {
+    ppu_screen_on();
+  } else {
+    ppu_screen_off();
+  }
+
+  // NES note: SMB2J patches the JSR instruction here when saving the princess
+  if (AltSoundEngineLoaded) {
+    AlternateSoundEngine();
+  } else {
+    SoundEngine();
+  }
+
+  apu_end_frame();
+  ReadJoypads();
+  PauseRoutine();
+  UpdateTopScore();
+  if ((GamePauseStatus & 1) == 0) {
+    dectimers();
+    FrameCounter += 1;
+  }
+
+  // Update PRNG (pseudo-random number generator)
+  update_prng(&PseudoRandomBitReg[0]);
+
+  if (SMB1_ONLY) {
+    if (Sprite0HitDetectFlag) {
+      // In the NES version, the game waits here until a Sprite 0 hit (the bottom of the status bar).
+      if ((GamePauseStatus & 1) == 0) {
+        MoveSpritesOffscreen();
+        SpriteShuffler();
+      }
+      // In the NES version, the game waits here until Sprite 0 is no longer being hit.
+      // In the NES version, the game wastes 101 CPU cycles here to get the PPU off the bottom of the status bar.
+    }
+
+    ppuscroll_xy(NameTableSelect * 256 + HorizontalScroll, VerticalScroll);
+    // NES note: PPUCTRL was set here, so the increment mode would also normally be assigned.
+    // But we can ignore it because no writes to PPUDATA occur for the rest of the NMI.
+  } else {
+    // NES note: This doesn't exist here in SMB2J.
+    // This replaces the much more involved and complicated IRQ handler.
+    if (IRQUpdateFlag != 0) {
+      ppuscroll_xy(NameTableSelect * 256 + HorizontalScroll, VerticalScroll);
+    } else {
+      ppuscroll_xy(0, 0);
+    }
+  }
+
+  if ((GamePauseStatus & 1) == 0) {
+    if (SMB2J_ONLY) {
+      if (IRQUpdateFlag != 0) {
+        MoveSpritesOffscreen();
+        SpriteShuffler();
+      }
+      if (WorldNumber > 8) {
+        TerminateGame();
+      }
+    }
+    OperModeExecutionTree();
+  }
+
+  // NES note: the original would enable NMI again (our port ignores this)
+}
+
+
+
 // From BoundingBoxCore
 static const struct SMB_boundingbox BBOX_LOOKUP[] = {
   { 2, 8, 14, 32 },
@@ -1234,10 +1445,9 @@ void GameMenuRoutine(void) {
       expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_MENU);
       set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
 
-      // TODO - remove ifdef
-#ifdef SMB2J_MODE
-      PatchPlayerNamePal();
-#endif
+      if (SMB2J_ONLY) {
+        PatchPlayerNamePal();
+      }
 
       WorldNumber = 0;
       LevelNumber = 0;
@@ -1447,7 +1657,6 @@ void TitleScreenMode(void) {
     GameMenuRoutine();
     return;
   }
-#ifdef SMB2J_MODE
   if (param_1 == OMT_TITLESCREEN_DISKINIT) {
     AttractModeDiskRoutines();
     return;
@@ -1456,7 +1665,6 @@ void TitleScreenMode(void) {
     HardWorldsCheckpoint();
     return;
   }
-#endif
   jmpengine_overflow(param_1);
 }
 
@@ -1509,12 +1717,12 @@ void VictoryMode(void) {
 void VictoryModeSubroutines(void) {
   expect(OperMode == OM_VICTORY);
 
-#ifdef SMB2J_MODE
-  if (WorldNumber == 7) {
-    jumptable_VictoryModeSubroutines_forW8(OperMode_Task);
-    return;
+  if (SMB2J_ONLY) {
+    if (WorldNumber == 7) {
+      jumptable_VictoryModeSubroutines_forW8(OperMode_Task);
+      return;
+    }
   }
-#endif
 
   const enum SMB_opermodetask param_1 = OperMode_Task;
 
@@ -1534,12 +1742,10 @@ void VictoryModeSubroutines(void) {
     PrintVictoryMessages();
     return;
   }
-#ifdef SMB2J_MODE
   if (param_1 == OMT_VICTORY_POINTS) {
     EndCastleAward();
     return;
   }
-#endif
   if (param_1 == OMT_VICTORY_END) {
     PlayerEndWorld();
     return;
@@ -1589,6 +1795,115 @@ void PlayerVictoryWalk(void) {
   } else if (VictoryWalkControl == 0) {
     expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_PLAYERWALK);
     set_opermodetask(OM_VICTORY, OMT_VICTORY_MESSAGES);
+  }
+}
+
+static void PrintVictoryMessages_smb1(void) {
+  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
+
+  bool inc_msg_counter = true;
+  bool finish = false;
+
+  if (WorldNumber != 7) {
+
+    // Got Toad
+
+    switch (MsgCounter) {
+    case 0x000:
+      VRAM_Buffer_AddrCtrl = (CurrentPlayer == 0) ? ADDRCTRL_SMB1_THANKYOUMARIO : ADDRCTRL_SMB1_THANKYOULUIGI;
+      break;
+
+    case 0x200:
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_BUTOURPRINCESSISINANOTHERCASTLE;
+      break;
+
+    case 0x400:
+      inc_msg_counter = false;
+      finish = true;
+      break;
+    }
+
+  } else {
+
+    // Rescued the princess
+
+    switch (MsgCounter) {
+    case 0x000:
+      VRAM_Buffer_AddrCtrl = (CurrentPlayer == 0) ? ADDRCTRL_SMB1_THANKYOUMARIO : ADDRCTRL_SMB1_THANKYOULUIGI;
+      break;
+
+    case 0x300:
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_YOURQUESTISOVER;
+      EventMusicQueue = MUSIC_EVENT_PRINCESS;
+      break;
+
+    case 0x400: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_WEPRESENTYOUANEWQUEST; break;
+
+    case 0x500: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_PUSHBUTTONB; break;
+
+    case 0x600: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB1_TOSELECTAWORLD; break;
+
+    case 0x700 - 4:
+      MsgCounter = 0x700;
+      inc_msg_counter = false;
+      finish = true;
+      break;
+    }
+
+  }
+
+  if (inc_msg_counter) {
+    MsgCounter += 4;
+  }
+
+  if (finish) {
+    WorldEndTimer = 6;
+
+    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_MESSAGES);
+    set_opermodetask(OM_VICTORY, OMT_VICTORY_END);
+  }
+}
+
+static void PrintVictoryMessages_smb2j(void) {
+  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
+
+  bool inc_msg_counter = true;
+  bool finish = false;
+
+  switch (MsgCounter) {
+  case 0x000:
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGE;
+    break;
+
+  case 0x100:
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_BUTOURPRINCESSISINANOTHERCASTLE;
+    break;
+
+  case 0x300:
+    inc_msg_counter = false;
+    finish = true;
+    break;
+  }
+
+  if (inc_msg_counter) {
+    MsgCounter += 4;
+  }
+
+  if (finish) {
+    WorldEndTimer = 8;
+    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_MESSAGES);
+    set_opermodetask(OM_VICTORY, OMT_VICTORY_POINTS);
+  }
+}
+
+
+// SMB:83f6
+// Signature: [] -> []
+void PrintVictoryMessages(void) {
+  if (SMB1_ONLY) {
+    PrintVictoryMessages_smb1();
+  } else {
+    PrintVictoryMessages_smb2j();
   }
 }
 
@@ -2216,25 +2531,25 @@ void UpdateTopScore(void) {
 // SM2MAIN:c592
 // Signature: [] -> []
 void InitializeGame(void) {
-#ifdef SMB2J_MODE
-  CompletedWorlds = 0;
-  HardWorldFlag = false;
-  CurrentPlayer = 0;
-  PatchPlayerNamePal();
+  if (SMB2J_ONLY) {
+    CompletedWorlds = 0;
+    HardWorldFlag = false;
+    CurrentPlayer = 0;
+    PatchPlayerNamePal();
 
-  // Inlined: SetupMenuCursor
-  set_MenuCursorTemplate(3, get_MenuCursorTiles(0));
-  set_MenuCursorTemplate(5, get_MenuCursorTiles(1));
+    // Inlined: SetupMenuCursor
+    set_MenuCursorTemplate(3, get_MenuCursorTiles(0));
+    set_MenuCursorTemplate(5, get_MenuCursorTiles(1));
 
-  // Draw a star for each beaten game on the title screen
+    // Draw a star for each beaten game on the title screen
 
-  for (usize i = 0; i < 12; i++) {
-    set_TitleScreenGfxData(0x33 + i, i < GamesBeatenCount ? 0xf1 : 0x26);
+    for (usize i = 0; i < 12; i++) {
+      set_TitleScreenGfxData(0x33 + i, i < GamesBeatenCount ? 0xf1 : 0x26);
+    }
+    for (usize i = 12; i < 24; i++) {
+      set_TitleScreenGfxData(0x4d + i - 12, i < GamesBeatenCount ? 0xf1 : 0x26);
+    }
   }
-  for (usize i = 12; i < 24; i++) {
-    set_TitleScreenGfxData(0x4d + i - 12, i < GamesBeatenCount ? 0xf1 : 0x26);
-  }
-#endif
 
   // Inlined: InitializeMemory
   clear_zero_one_pages();
@@ -2306,9 +2621,9 @@ void InitializeArea(void) {
   }
   AreaMusicQueue = MUSIC_AREA_SILENCE;
   DisableScreenFlag = true;
-#ifdef SMB2J_MODE
-  LoadPhysicsData();
-#endif
+  if (SMB2J_ONLY) {
+    LoadPhysicsData();
+  }
 
   // Note: Moved OperMode_Task assignment to caller
 }
@@ -2580,9 +2895,9 @@ void PlayerLoseLife(void) {
     HalfwayPage = halfway_x >> 8;
   }
 
-#ifdef SMB1_MODE
-  TransposePlayers();
-#endif
+  if (SMB1_ONLY) {
+    TransposePlayers();
+  }
   ContinueGame();
 }
 
@@ -2640,12 +2955,12 @@ void RunGameOver(void) {
       return;
     }
   }
-#ifdef SMB2J_MODE
-  if (WorldNumber != 8) {
-    GameOverMenu();
-    return;
+  if (SMB2J_ONLY) {
+    if (WorldNumber != 8) {
+      GameOverMenu();
+      return;
+    }
   }
-#endif
   if (ScreenTimer == 0) {
     TerminateGame();
   }
@@ -2657,13 +2972,13 @@ void RunGameOver(void) {
 // Signature: [] -> []
 void TerminateGame(void) {
   EventMusicQueue = MUSIC_EVENT_STOP;
-#ifdef SMB1_MODE
-  if (!TransposePlayers()) {
-    ContinueGame();
-    return;
+  if (SMB1_ONLY) {
+    if (!TransposePlayers()) {
+      ContinueGame();
+      return;
+    }
+    ContinueWorld = WorldNumber;
   }
-  ContinueWorld = WorldNumber;
-#endif
   ScreenTimer = 0;
   set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
 }
@@ -2680,6 +2995,31 @@ void ContinueGame(void) {
   Player.status = PLAYERSTATUS_SMALL;
   GameEngineSubroutine = GR_UNK_0;
   set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
+}
+
+
+// Switch between Mario and Luigi.
+// Save and restore their states.
+//
+// SMB:9282
+// Signature: [] -> [C]
+bool TransposePlayers() {
+  // If there are two players, and the other one isn't out of lives
+  if ((NumberOfPlayers != 0) && (OffScr_NumberofLives < 0x80)) {
+    CurrentPlayer ^= 1;
+    // We unrolled a loop here
+    SWAP(NumberofLives, OffScr_NumberofLives);
+    SWAP(HalfwayPage, OffScr_HalfwayPage);
+    SWAP(LevelNumber, OffScr_LevelNumber);
+    SWAP(Hidden1UpFlag, OffScr_Hidden1UpFlag);
+    SWAP(CoinTally, OffScr_CoinTally);
+    SWAP(WorldNumber, OffScr_WorldNumber);
+    SWAP(AreaNumber, OffScr_AreaNumber);
+
+    return false;
+  } else {
+    return true;
+  }
 }
 
 
@@ -2723,12 +3063,10 @@ void GameMode(void) {
     GameCoreRoutine();
     return;
   }
-#ifdef SMB2J_MODE
   if (param_1 == OMT_GAME_LOADAREAS) {
     GameModeDiskRoutines();
     return;
   }
-#endif
   jmpengine_overflow(param_1);
 }
 
@@ -2792,11 +3130,11 @@ void GameCoreRoutine(void) {
   FlagpoleRoutine();
   RunGameTimer();
   ColorRotation();
-#ifdef SMB2J_MODE
-  if (FileListNumber != 0) {
-    SimulateWind();
+  if (SMB2J_ONLY) {
+    if (FileListNumber != 0) {
+      SimulateWind();
+    }
   }
-#endif
 
   bool do_cycle = true;
 
@@ -3456,11 +3794,11 @@ void OnGroundStateSub(void) {
   ImposeFriction(Left_Right_Buttons);
   Player_X_Scroll = MovePlayerHorizontally();
 
-#ifdef SMB2J_MODE
-  if (FileListNumber != 0) {
-    BlowPlayerAround();
+  if (SMB2J_ONLY) {
+    if (FileListNumber != 0) {
+      BlowPlayerAround();
+    }
   }
-#endif
 }
 
 
@@ -3504,11 +3842,11 @@ void LRAir(void) {
   }
   Player_X_Scroll = MovePlayerHorizontally();
 
-#ifdef SMB2J_MODE
-  if (FileListNumber != 0) {
-    BlowPlayerAround();
+  if (SMB2J_ONLY) {
+    if (FileListNumber != 0) {
+      BlowPlayerAround();
+    }
   }
-#endif
 
   if (GameEngineSubroutine == GR_UNK_11) {
     VerticalForce = 0x28;
@@ -4909,14 +5247,12 @@ void BumpBlock(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt, struc
     MushFlowerBlock(block);
     break;
 
-#ifdef SMB2J_MODE
   case MT_QUESTIONBLOCK_POISONSHROOM:
   case MT_HIDDEN_POISONSHROOM:
   case MT_BRICK_2_POISONSHROOM:
   case MT_BRICK_POISONSHROOM:
     PoisonMushBlock(block);
     break;
-#endif
 
   default: break;
   }
@@ -6861,11 +7197,11 @@ void EnemyMovementSubs(struct SMB_actor *actor) {
     return;
   }
   if (param_1 == 4) {
-#ifdef SMB2J_MODE
-    MoveUpsideDownPiranhaP(actor);
-#else
-    MoveNormalEnemy(actor);
-#endif
+    if (SMB2J_ONLY) {
+      MoveUpsideDownPiranhaP(actor);
+    } else {
+      MoveNormalEnemy(actor);
+    }
     return;
   }
   if (param_1 == 5) {
@@ -8898,19 +9234,13 @@ void ShellOrBlockDefeat(struct SMB_actor *actor) {
     add_low_wraparound(&actor->y, 0x18 + 1);
   }
 
-#ifdef SMB1_MODE
-  if (actor->id == A_PIRANHA_PLANT) {
+  if (SMB1_ONLY && actor->id == A_PIRANHA_PLANT) {
     // this reimplements a bug in SMB1
     // NES note: The "A" register is overwritten by the Piranha plant case
     ChkToStunEnemies((actor->y & 0xff), actor);
   } else {
     ChkToStunEnemies(actor->id, actor);
   }
-#endif
-
-#ifdef SMB2J_MODE
-  ChkToStunEnemies(actor);
-#endif
 
   actor_state_clear_kicked(actor);
   actor_state_clear_falling_override(actor);
@@ -9234,13 +9564,13 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
       if (SMB1_ONLY) {
         Player.y_speed = -4;
       }
-#ifdef SMB2J_MODE
-      SetBounce(actor);
-#endif
+      if (SMB2J_ONLY) {
+        SetBounce(actor);
+      }
     } else {
-#ifdef SMB2J_MODE
-      SetBounce(actor);
-#endif
+      if (SMB2J_ONLY) {
+        SetBounce(actor);
+      }
 
       actor->id = actor_is_even(actor) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE;
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
@@ -9272,9 +9602,9 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     if (SMB1_ONLY) {
       Player.y_speed = -3;
     }
-#ifdef SMB2J_MODE
-    SetBounce(actor);
-#endif
+    if (SMB2J_ONLY) {
+      SetBounce(actor);
+    }
   }
   return;
 }
@@ -9893,9 +10223,9 @@ static bool handle_bottom_metatiles(const u16 mt_x_1, const u16 mt_x_2, const u1
 
   if (mt == MT_AXE && Player.y_speed >= 0) {
     set_opermodetask(OM_VICTORY, OMT_VICTORY_BRIDGECOLLAPSE);
-#ifdef SMB2J_MODE
-    LoadMarioPhysics();
-#endif
+    if (SMB2J_ONLY) {
+      LoadMarioPhysics();
+    }
     Player.x_speed = 0x18;
 
     // Yes, this always clears the right metatile.
@@ -10179,8 +10509,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
       SetupFloateyNumber(1, actor);
     }
 
-#ifdef SMB1_MODE
-    if (is_enemy) {
+    if (SMB1_ONLY && is_enemy) {
       // this reimplements a bug in SMB1
       // NES note: The "A" register is overwritten by the call to SetupFloateyNumber.
       // The value happens to be Enemy_Rel_XPos
@@ -10188,11 +10517,6 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     } else {
       ChkToStunEnemies(actor->id, actor);
     }
-#endif
-
-#ifdef SMB2J_MODE
-    ChkToStunEnemies(actor);
-#endif
 
     return;
   }
@@ -10252,6 +10576,61 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     return;
   }
   actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+}
+
+
+// SMB:e01b
+// SM2MAIN:aca3
+// Signature: [A, X] -> []
+// SMB2J signature: [X] -> []
+void ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor) {
+  if (SMB1_ONLY) {
+    // Turn these enemies into koopas
+    switch (actor_id) {
+      case A_GREEN_PARATROOPA_INPLACE:
+      case A_RED_PARATROOPA:
+      case A_PIRANHA_PLANT:
+        actor->id = A_RED_KOOPA_GREENLIKE;
+        break;
+
+      case A_GREEN_PARATROOPA:
+      case A_GREEN_PARATROOPA_HORIZONTAL:
+        actor->id = A_GREEN_KOOPA;
+        break;
+    }
+
+    // Inlined: SetStun
+
+    actor_state_set_stun(actor);
+  } else {
+    // The port inlines NoDemote, because it more clearly reveals what's actually going on here.
+    // The NES implementation did a bunch of compares to hoan in on the object types,
+    // but it's more obvious to just do the comparisons directly.
+
+    switch (actor->id) {
+    case A_GOOMBA:
+    case A_POWERUP:
+      break;
+
+    case A_GREEN_PARATROOPA_INPLACE:
+    case A_RED_PARATROOPA:
+      actor->id = A_RED_KOOPA_GREENLIKE;
+      actor_state_set_raw(actor, ACTOR_STATE_STUN);
+      break;
+
+    case A_GREEN_PARATROOPA:
+    case A_GREEN_PARATROOPA_HORIZONTAL:
+      actor->id = A_GREEN_KOOPA;
+      actor_state_set_raw(actor, ACTOR_STATE_STUN);
+      break;
+
+    default:
+      actor_state_set_raw(actor, ACTOR_STATE_STUN);
+      break;
+    }
+  }
+
+  SetStun2(actor);
 }
 
 

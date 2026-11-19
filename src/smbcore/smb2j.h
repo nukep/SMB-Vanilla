@@ -747,7 +747,7 @@ void smb2j_ImpedePlayerMove(u8 param_1);
 void smb2j_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb2j_EnemyToBGCollisionDet
 
-void smb2j_ChkToStunEnemies(struct SMB_actor *actor);
+void smb2j_ChkToStunEnemies(u8 actor_id, struct SMB_actor *actor);
 #define ChkToStunEnemies smb2j_ChkToStunEnemies
 
 void smb2j_SetStun2(struct SMB_actor *actor);
@@ -1004,5 +1004,11 @@ void smb2j_Square2SfxHandler(void);
 
 void smb2j_AlternateSoundEngine(void);
 #define AlternateSoundEngine smb2j_AlternateSoundEngine
+
+// from smb1
+
+bool smb2j_TransposePlayers();
+#define TransposePlayers smb2j_TransposePlayers
+
 
 #endif

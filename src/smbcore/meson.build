@@ -51,8 +51,9 @@ endif
 smb1core = library('smb1core',
   'common.c',
   'common_sound.c',
+  'smb2j_altsound.c',
   'area.c',
-  'smb1only.c',
+  'smb2jonly.c',
   c_args: smbcore_args + force_cpp_args + ['-DSMB1_MODE'],
   include_directories: ['../../include/smbcore'],
 )

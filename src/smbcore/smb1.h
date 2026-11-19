@@ -919,4 +919,100 @@ void smb1_SoundEngine(void);
 void smb1_Square2SfxHandler(void);
 #define Square2SfxHandler smb1_Square2SfxHandler
 
+
+// from smb2j
+
+bool smb2j_load_file(struct SMB_state *state, int file_id);
+
+void smb1_AlternateSoundEngine(void);
+#define AlternateSoundEngine smb1_AlternateSoundEngine
+
+void smb1_LoadFiles(const u8 file_list_number);
+#define LoadFiles smb1_LoadFiles
+
+static const u8* smb1_vram_buffer(u8 addr_ctrl, u16 *length);
+#define vram_buffer smb1_vram_buffer
+
+void smb1_jumptable_VictoryModeSubroutines_forW8(const u8 param_1);
+#define jumptable_VictoryModeSubroutines_forW8 smb1_jumptable_VictoryModeSubroutines_forW8
+
+void smb1_EndCastleAward(void);
+#define EndCastleAward smb1_EndCastleAward
+
+void smb1_PoisonMushBlock(const struct SMB_block *block);
+#define PoisonMushBlock smb1_PoisonMushBlock
+
+void smb1_SetBounce(const struct SMB_actor *actor);
+#define SetBounce smb1_SetBounce
+
+void smb1_HardWorldsCheckpoint(void);
+#define HardWorldsCheckpoint smb1_HardWorldsCheckpoint
+
+void smb1_AttractModeDiskRoutines(void);
+#define AttractModeDiskRoutines smb1_AttractModeDiskRoutines
+
+void smb1_GameModeDiskRoutines(void);
+#define GameModeDiskRoutines smb1_GameModeDiskRoutines
+
+void smb1_VictoryModeDiskRoutines(void);
+#define VictoryModeDiskRoutines smb1_VictoryModeDiskRoutines
+
+void smb1_DiskScreen(void);
+#define DiskScreen smb1_DiskScreen
+
+void smb1_GameOverMenu(void);
+#define GameOverMenu smb1_GameOverMenu
+
+void smb1_LoadPhysicsData(void);
+#define LoadPhysicsData smb1_LoadPhysicsData
+
+void smb1_LoadMarioPhysics(void);
+#define LoadMarioPhysics smb1_LoadMarioPhysics
+
+void smb1_PatchPlayerNamePal(void);
+#define PatchPlayerNamePal smb1_PatchPlayerNamePal
+
+void smb1_MoveUpsideDownPiranhaP(struct SMB_actor *actor);
+#define MoveUpsideDownPiranhaP smb1_MoveUpsideDownPiranhaP
+
+void smb1_BlowPlayerAround(void);
+#define BlowPlayerAround smb1_BlowPlayerAround
+
+void smb1_SimulateWind(void);
+#define SimulateWind smb1_SimulateWind
+
+void smb1_ScreenSubsForFinalRoom(void);
+#define ScreenSubsForFinalRoom smb1_ScreenSubsForFinalRoom
+
+void smb1_PrintVictoryMsgsForWorld8(void);
+#define PrintVictoryMsgsForWorld8 smb1_PrintVictoryMsgsForWorld8
+
+void smb1_EraseEndingCounters(void);
+#define EraseEndingCounters smb1_EraseEndingCounters
+
+void smb1_AwardExtraLives(void);
+#define AwardExtraLives smb1_AwardExtraLives
+
+void smb1_FadeToBlue(void);
+#define FadeToBlue smb1_FadeToBlue
+
+void smb1_EraseLivesLines(void);
+#define EraseLivesLines smb1_EraseLivesLines
+
+void smb1_RunMushroomRetainers(void);
+#define RunMushroomRetainers smb1_RunMushroomRetainers
+
+void smb1_BackToNormal(void);
+#define BackToNormal smb1_BackToNormal
+
+void smb1_EndingDiskRoutines(void);
+#define EndingDiskRoutines smb1_EndingDiskRoutines
+
+void smb1_MushroomRetainersForW8(void);
+#define MushroomRetainersForW8 smb1_MushroomRetainersForW8
+
+void smb1_WriteNameToVictoryMsg(void);
+#define WriteNameToVictoryMsg smb1_WriteNameToVictoryMsg
+
+
 #endif
