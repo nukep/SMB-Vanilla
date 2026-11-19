@@ -1202,48 +1202,54 @@ void GameMenuRoutine(void) {
     // Let'sa go!
     // (start the game)
 
-#ifdef SMB1_MODE
-    if (button_a_pushed) {
-      GoContinue(ContinueWorld);
-    }
-    LoadAreaPointer();
-    Hidden1UpFlag = true;
-    OffScr_Hidden1UpFlag = true;
-    FetchNewGameTimerFlag = true;
+    if (SMB1_ONLY) {
+      if (button_a_pushed) {
+        GoContinue(ContinueWorld);
+      }
+      LoadAreaPointer();
+      Hidden1UpFlag = true;
+      OffScr_Hidden1UpFlag = true;
+      FetchNewGameTimerFlag = true;
 
-    expect(OperMode == OM_TITLESCREEN);
-    set_opermodetask(OM_GAME, OMT_GAME_INIT);
+      expect(OperMode == OM_TITLESCREEN);
+      set_opermodetask(OM_GAME, OMT_GAME_INIT);
 
-    PrimaryHardMode = WorldSelectEnableFlag;
-    DemoTimer = 0;
-    for (int i = 0; i < 6; i++) {
-      ScoreDigits_Player1[i] = 0;
-      ScoreDigits_Player2[i] = 0;
+      PrimaryHardMode = WorldSelectEnableFlag;
+      DemoTimer = 0;
+      for (int i = 0; i < 6; i++) {
+        ScoreDigits_Player1[i] = 0;
+        ScoreDigits_Player2[i] = 0;
+      }
+      for (int i = 0; i < 6; i++) {
+        CoinDigits_Player1[i] = 0;
+        CoinDigits_Player2[i] = 0;
+      }
     }
-    for (int i = 0; i < 6; i++) {
-      CoinDigits_Player1[i] = 0;
-      CoinDigits_Player2[i] = 0;
-    }
-#endif
+
+    if (SMB2J_ONLY) {
+      CompletedWorlds = 0;
+      DiskIOTask = 0;
+      HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
+
+      expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_MENU);
+      set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
+
+      // TODO - remove ifdef
 #ifdef SMB2J_MODE
-    CompletedWorlds = 0;
-    DiskIOTask = 0;
-    HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
-
-    expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_MENU);
-    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
-
-    PatchPlayerNamePal();
-    WorldNumber = 0;
-    LevelNumber = 0;
-    AreaNumber = 0;
-    for (int i = 0; i < 6; i++) {
-      ScoreDigits_Player1[i] = 0;
-    }
-    for (int i = 0; i < 6; i++) {
-      CoinDigits_Player1[i] = 0;
-    }
+      PatchPlayerNamePal();
 #endif
+
+      WorldNumber = 0;
+      LevelNumber = 0;
+      AreaNumber = 0;
+      for (int i = 0; i < 6; i++) {
+        ScoreDigits_Player1[i] = 0;
+      }
+      for (int i = 0; i < 6; i++) {
+        CoinDigits_Player1[i] = 0;
+      }
+    }
+
     return;
   }
 
@@ -1479,16 +1485,17 @@ void VictoryMode(void) {
   VictoryModeSubroutines();
 
   if (OperMode == OM_VICTORY && OperMode_Task != OMT_VICTORY_BRIDGECOLLAPSE) {
-#ifdef SMB2J_MODE
-    if (WorldNumber == 7) {
-      if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
-        return;
-      }
-      if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
-        return;
+    if (SMB2J_ONLY) {
+      if (WorldNumber == 7) {
+        if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
+          return;
+        }
+        if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
+          return;
+        }
       }
     }
-#endif
+
     EnemiesAndLoopsCore(&Actors[0]);
   }
   RelativePlayerPosition();
@@ -1853,7 +1860,6 @@ void ScreenRoutines(void) {
     set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_GAMESETUP);
     return;
   }
-#ifdef SMB2J_MODE
   if (param_1 == SRT_WORLD9MESSAGES) {
     // SM2DATA3
     // Inlined: PrintWorld9Msgs
@@ -1878,7 +1884,6 @@ void ScreenRoutines(void) {
     ScreenRoutineTask = SRT_HIDESPRITES2;
     return;
   }
-#endif
 
   jmpengine_overflow(param_1);
 }
@@ -2037,18 +2042,19 @@ void DisplayIntermediate(void) {
 
     draw_gameover();
 
-#ifdef SMB1_MODE
-    expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
-    set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
-#endif
-#ifdef SMB2J_MODE
-    if (WorldNumber != 8) {
+    if (SMB1_ONLY) {
       expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
       set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
-    } else {
-      ScreenRoutineTask = SRT_WORLD9MESSAGES;
     }
-#endif
+
+    if (SMB2J_ONLY) {
+      if (WorldNumber != 8) {
+        expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
+        set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
+      } else {
+        ScreenRoutineTask = SRT_WORLD9MESSAGES;
+      }
+    }
 
   } else if (OperMode == OM_TITLESCREEN) {
 
@@ -2072,13 +2078,13 @@ void DisplayIntermediate(void) {
 
     ScreenRoutineTask = SRT_HIDESPRITES2;
 
-#ifdef SMB2J_MODE
-    if (WorldNumber == 8) {
-      ScreenRoutineTask = SRT_WORLD9MESSAGES;
-      DisableScreenFlag = true;
+    if (SMB2J_ONLY) {
+      if (WorldNumber == 8) {
+        ScreenRoutineTask = SRT_WORLD9MESSAGES;
+        DisableScreenFlag = true;
+      }
     }
 
-#endif
   } else {
     unreachable();
   }
@@ -2756,11 +2762,8 @@ void GameCoreRoutine(void) {
   CONTINUE_ON(OM_GAME, OMT_GAME_CORE);
   CONTINUE_ON(OM_VICTORY, OMT_VICTORY_MESSAGES);
   CONTINUE_ON(OM_VICTORY, OMT_VICTORY_END);
-
-#ifdef SMB2J_MODE
   CONTINUE_ON(OM_TITLESCREEN, OMT_TITLESCREEN_LOADAREAS);
   CONTINUE_ON(OM_VICTORY, OMT_VICTORY_POINTS);
-#endif
 
   if (doreturn) {
     return;
@@ -9071,12 +9074,12 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     return;
   }
 
-#ifdef SMB2J_MODE
-  if (actor->id == A_PIRANHA_PLANT_SMB2J) {
-    InjurePlayer();
-    return;
+  if (SMB2J_ONLY) {
+    if (actor->id == A_PIRANHA_PLANT_SMB2J) {
+      InjurePlayer();
+      return;
+    }
   }
-#endif
 
   if ((actor->id != A_SPINY) && (actor->id != A_BULLET_BILL_CANNON)) {
     if (!actor_is_enemy(actor)) {
@@ -12127,22 +12130,23 @@ static inline u8 process_player_action(void) {
           idx = big ? PLAYERFRAME_BIG_WALK_0
                     : PLAYERFRAME_SMALL_WALK_0;
         } else {
-#ifdef SMB2J_MODE
-          expect(is_gameroutine_valid(GameEngineSubroutine));
-          // GameEngineSubroutine < 9
-          // TODO: is this the right way to express "< 9"?
-          switch (GameEngineSubroutine) {
-            case GR_UNK_9:
-            case GR_UNK_10:
-            case GR_UNK_11:
-            case GR_UNK_12:
-              break;
+          if (SMB2J_ONLY) {
+            expect(is_gameroutine_valid(GameEngineSubroutine));
+            // GameEngineSubroutine < 9
+            // TODO: is this the right way to express "< 9"?
+            switch (GameEngineSubroutine) {
+              case GR_UNK_9:
+              case GR_UNK_10:
+              case GR_UNK_11:
+              case GR_UNK_12:
+                break;
 
-            default:
-              NoiseSoundQueue = SOUND_NOISE_SKID;
-              break;
+              default:
+                NoiseSoundQueue = SOUND_NOISE_SKID;
+                break;
+            }
           }
-#endif
+
           Player.anim_ctrl = 0;
           idx = big ? PLAYERFRAME_BIG_SKID
                     : PLAYERFRAME_SMALL_SKID;
