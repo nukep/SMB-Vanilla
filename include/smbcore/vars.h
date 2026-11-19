@@ -456,7 +456,7 @@ struct SMB_vars {
   u8 EnemyDataOffset;
   u8 EnemyObjectPageLoc;
   bool EnemyObjectPageSel;
-  u8 ScreenRoutineTask;
+  enum SMB_screenroutinetask ScreenRoutineTask;
   u8 ScrollThirtyTwo;
   u8 HorizontalScroll;
   u8 VerticalScroll;

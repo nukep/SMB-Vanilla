@@ -481,6 +481,36 @@ enum SMB_opermodetask {
   OMT_3_UNK_2,
 };
 
+// Note: Enum values do not match original games.
+enum SMB_screenroutinetask {
+  SRT_UNK_0,
+  SRT_UNK_1,
+  SRT_UNK_2,
+  SRT_UNK_3,
+  SRT_UNK_4,
+  SRT_UNK_5,
+  SRT_UNK_6,
+  SRT_UNK_7,
+  SRT_UNK_8,
+  SRT_UNK_9,
+  SRT_UNK_10,
+  SRT_UNK_11,
+  SRT_UNK_12,
+  SRT_UNK_13,
+  SRT_UNK_14,
+
+  SRT_UNK_15,   // SMB2J only. would come directly after SRT_UNK_6
+
+  // SMB2J World 8 ending
+  SRT_W8SMB2J_UNK_0,
+  SRT_W8SMB2J_UNK_1,
+  SRT_W8SMB2J_UNK_2,
+  SRT_W8SMB2J_UNK_3,
+  SRT_W8SMB2J_UNK_4,
+  SRT_W8SMB2J_UNK_5,
+  SRT_W8SMB2J_UNK_6,
+};
+
 enum SMB_vram_addrctrl {
   ADDRCTRL_VRAM_BUFFER1 = 0,
   ADDRCTRL_WATERPALETTEDATA,

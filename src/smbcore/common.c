@@ -1725,7 +1725,7 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 // SM2MAIN:64c5
 // Signature: [] -> []
 void ScreenRoutines(void) {
-  const u8 param_1 = ScreenRoutineTask;
+  const enum SMB_screenroutinetask param_1 = ScreenRoutineTask;
 
   if (param_1 == SRT_UNK_0) {
     InitScreen();
