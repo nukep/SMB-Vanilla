@@ -53,6 +53,8 @@ static void UpsideDownPipe_Low(u8 param_1);
 static void WindOn(void);
 static void WindOff(void);
 
+static u8 THEOFFSET;
+
 enum {
   AREAPARSERTASKS_UNK_0,
   AREAPARSERTASKS_UNK_1,
@@ -76,22 +78,22 @@ static u8 read_areadata(int counter, u32 offset) {
   return val;
 }
 
-static u8 read_lrgobj0(const u8 off) {
+static u8 read_lrgobj0(void) {
   // From GetLrgObjAttrib
-  return read_areadata(8, AreaObjOffsetBuffer[off]) & 0xf;
+  return read_areadata(8, AreaObjOffsetBuffer[THEOFFSET]) & 0xf;
 }
 
-static u8 read_lrgobj1(const u8 off) {
+static u8 read_lrgobj1(void) {
   // From GetLrgObjAttrib
-  return read_areadata(7, (u8)(AreaObjOffsetBuffer[off] + 1)) & 0xf;
+  return read_areadata(7, (u8)(AreaObjOffsetBuffer[THEOFFSET] + 1)) & 0xf;
 }
 
-static u8 areaobjlen(u32 offset) {
-  return AreaObjectLength[offset];
+static u8 areaobjlen(void) {
+  return AreaObjectLength[THEOFFSET];
 }
 
-static bool areaobjlen_flag(u32 offset) {
-  return AreaObjectLength[offset] & 0x80;
+static bool areaobjlen_flag(void) {
+  return AreaObjectLength[THEOFFSET] & 0x80;
 }
 
 // SMB:9baf
@@ -99,14 +101,14 @@ static bool areaobjlen_flag(u32 offset) {
 // Signature: [X, Y] -> []
 // Also known as: ChkLrgObjFixedLength
 // Also used in standalone ChkLrgObjLength calls
-static void areaobjlen_setifflag(const u32 off, const u8 value) {
-  if (areaobjlen_flag(off)) {
-    AreaObjectLength[off] = value;
+static void areaobjlen_setifflag(const u8 value) {
+  if (areaobjlen_flag()) {
+    AreaObjectLength[THEOFFSET] = value;
   }
 }
 
 static void areaobjlen_decifnoflag(const u32 off) {
-  if (!areaobjlen_flag(off)) {
+  if ((AreaObjectLength[off] & 0x80) == 0) {
     AreaObjectLength[off] -= 1;
   }
 }
@@ -591,12 +593,13 @@ void ProcessAreaData(void) {
   while (true) {
     bool behind_area_parser_flag;
     for (int objoff = 2; objoff >= 0; objoff--) {
+      THEOFFSET = objoff;
       // Note: BehindAreaParserFlag is optimized away. It's only used in this function and DecodeAreaData
       behind_area_parser_flag = false;
 
       bool decode = true;
 
-      if (areaobjlen_flag(objoff)) {
+      if (areaobjlen_flag()) {
         if (read_areadata(1, AreaDataOffset) != 0xfd) {
           const u8 data1 = read_areadata(2, AreaDataOffset + 1);
           const u8 first_nibble = read_areadata(3, AreaDataOffset) & 0xf;
@@ -625,7 +628,7 @@ void ProcessAreaData(void) {
       if (decode) {
         // RdyDecode
 
-        const u8 off = areaobjlen_flag(objoff) ? AreaDataOffset : AreaObjOffsetBuffer[objoff];
+        const u8 off = areaobjlen_flag() ? AreaDataOffset : AreaObjOffsetBuffer[THEOFFSET];
 
         const u8 data0 = read_areadata(4, off);
 
@@ -644,8 +647,8 @@ void ProcessAreaData(void) {
               LoopCommand += 1;
             }
 
-            if (!areaobjlen_flag(objoff)) {
-              areaobject_dispatch(objoff, idx);
+            if (!areaobjlen_flag()) {
+              areaobject_dispatch(THEOFFSET, idx);
             } else if (AreaObjectPageLoc == (AreaDrawCursorRight_X >> 8)) {
               if (BackloadingFlag) {
                 BackloadingFlag = false;
@@ -655,14 +658,14 @@ void ProcessAreaData(void) {
 
                 return;
               } else if ((data0 >> 4) == (AreaDrawCursorRight_X / 16) % 16) {
-                AreaObjOffsetBuffer[objoff] = AreaDataOffset;
-                areaobject_dispatch(objoff, idx);
+                AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
+                areaobject_dispatch(THEOFFSET, idx);
                 AreaDataOffset += 2;
                 AreaObjectPageSel = false;
               }
             } else if ((data0 & 0xf) == 0xe && BackloadingFlag) {
-              AreaObjOffsetBuffer[objoff] = AreaDataOffset;
-              areaobject_dispatch(objoff, idx);
+              AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
+              areaobject_dispatch(THEOFFSET, idx);
               AreaDataOffset += 2;
               AreaObjectPageSel = false;
             }
@@ -852,6 +855,8 @@ static inline void decodeareadata_unk1(const u8 objoff) {
 }
 
 void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
+  expect(objoff == THEOFFSET);
+
   if (idx == DECODEAREADATA_UNK_0) {
     VerticalPipe(objoff, false);
     return;
@@ -952,28 +957,28 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
   if (idx == DECODEAREADATA_UNK_22) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, read_lrgobj0(), 0);
     }
     return;
   }
   if (idx == DECODEAREADATA_UNK_49) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, read_lrgobj0(), 0);
     }
     return;
   }
   if (idx == DECODEAREADATA_UNK_23) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_QUESTIONBLOCK_COIN, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_QUESTIONBLOCK_COIN, read_lrgobj0(), 0);
     }
     return;
   }
   if (idx == DECODEAREADATA_UNK_24) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_HIDDEN_1COIN, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_HIDDEN_1COIN, read_lrgobj0(), 0);
     }
     return;
   }
@@ -983,21 +988,21 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
       Hidden1UpFlag = false;
       // NES note: SMB2J indeed selects a star block for non-ground areas. Likely an oversight. Ultimately unused in official ROMs, though.
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : SMB1_2J_SWITCH(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
   if (idx == DECODEAREADATA_UNK_50) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_HIDDEN_POISONSHROOM, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_HIDDEN_POISONSHROOM, read_lrgobj0(), 0);
     }
     return;
   }
   if (idx == DECODEAREADATA_UNK_51) {
     // Inlined: QuestionBlock
     {
-      RenderUnderPart(MT_HIDDEN_POWERUP, read_lrgobj0(objoff), 0);
+      RenderUnderPart(MT_HIDDEN_POWERUP, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1005,7 +1010,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     // Inlined: BrickWithItem
     {
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1013,7 +1018,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     // Inlined: BrickWithItem
     {
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1021,7 +1026,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     // Inlined: BrickWithItem
     {
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1029,7 +1034,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     // Inlined: BrickWithItem
     {
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1038,7 +1043,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     {
       BrickCoinTimerFlag = false;
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1046,7 +1051,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
     // Inlined: BrickWithItem
     {
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
-      RenderUnderPart(mt, read_lrgobj0(objoff), 0);
+      RenderUnderPart(mt, read_lrgobj0(), 0);
     }
     return;
   }
@@ -1083,7 +1088,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
   }
   if (idx == DECODEAREADATA_UNK_38) {
     // Inlined: CastleBridgeObj
-    areaobjlen_setifflag(objoff, 0xc);
+    areaobjlen_setifflag(0xc);
     RenderUnderPart(MT_BOWSERBRIDGE_BLOCK, 8, 0);
     return;
   }
@@ -1164,7 +1169,7 @@ void areaobject_dispatch(const u8 objoff, const enum SMB_areaobject idx) {
 // SM2MAIN:74e6
 // Signature: [X] -> []
 void AlterAreaAttributes(const u8 param_1) {
-  const u8 bVar1 = read_areadata(6, (u8)(AreaObjOffsetBuffer[param_1] + 1));
+  const u8 bVar1 = read_areadata(6, (u8)(AreaObjOffsetBuffer[THEOFFSET] + 1));
   if ((bVar1 & 0x40) == 0) {
     TerrainControl = bVar1 & 0xf;
     BackgroundScenery = (bVar1 & 0x30) >> 4;
@@ -1181,15 +1186,16 @@ void AlterAreaAttributes(const u8 param_1) {
 // SM2MAIN:75a3
 // Signature: [X] -> []
 void TreeLedge(const u8 param_1) {
-  const u8 mt_y = read_lrgobj0(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
 
-  if (areaobjlen(param_1) == 0) {
+  if (areaobjlen() == 0) {
     NoUnder(MT_TREELEDGE_R, mt_y);
     return;
   }
 
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
 
     if (AreaDrawCursorRight_X >= 16) {
       NoUnder(MT_TREELEDGE_L, mt_y);
@@ -1214,10 +1220,11 @@ void NoUnder(const enum SMB_metatile mt, const u8 param_2) {
 // SM2MAIN:7606
 // Signature: [X] -> []
 void PulleyRopeObject(const u8 param_1) {
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
     MetatileBuffer[0] = MT_PULLEY_ROPE_TL;
-  } else if (areaobjlen(param_1) != 0) {
+  } else if (areaobjlen() != 0) {
     MetatileBuffer[0] = MT_PULLEY_ROPE_HORZ;
   } else {
     MetatileBuffer[0] = MT_PULLEY_ROPE_TR;
@@ -1229,14 +1236,13 @@ void PulleyRopeObject(const u8 param_1) {
 // SM2MAIN:7652
 // Signature: [X] -> []
 void CastleObject(const u8 objoff) {
-  // objoff is always 0,1,2
-  expect(objoff <= 2);
+  expect(objoff == THEOFFSET);
 
-  const u8 value = read_lrgobj1(objoff);
+  const u8 value = read_lrgobj1();
   const u8 start_at_y = value;
-  areaobjlen_setifflag(objoff, 4);
+  areaobjlen_setifflag(4);
 
-  const u8 j = areaobjlen(objoff);
+  const u8 j = areaobjlen();
 
   expect(j < 5);
 
@@ -1310,7 +1316,8 @@ void CastleObject(const u8 objoff) {
 // SM2MAIN:76bb
 // Signature: [X] -> []
 void WaterPipe(const u8 param_1) {
-  const u8 mt_y = read_lrgobj0(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
   MetatileBuffer[mt_y] = MT_WATERPIPE_T;
   MetatileBuffer[mt_y + 1] = MT_WATERPIPE_B;
 }
@@ -1320,15 +1327,14 @@ void WaterPipe(const u8 param_1) {
 // SM2MAIN:76ce
 // Signature: [X] -> []
 void IntroPipe(const u8 objoff) {
-  // objoff is always 0,1,2
-  expect(objoff <= 2);
+  expect(objoff == THEOFFSET);
 
-  areaobjlen_setifflag(objoff, 3);
+  areaobjlen_setifflag(3);
 
   // Inlined: RenderSidewaysPipe
   // Note: Simplified
 
-  const u8 bVar2 = areaobjlen(objoff);
+  const u8 bVar2 = areaobjlen();
   expect(bVar2 <= 3);
 
   const bool left_side = (bVar2 % 2) != 0;
@@ -1355,15 +1361,14 @@ void IntroPipe(const u8 objoff) {
 // SM2MAIN:76f7
 // Signature: [X] -> []
 void ExitPipe(const u8 objoff) {
-  // objoff is always 0,1,2
-  expect(objoff <= 2);
+  expect(objoff == THEOFFSET);
 
-  areaobjlen_setifflag(objoff, 3);
-  const u8 value = read_lrgobj1(objoff);
+  areaobjlen_setifflag(3);
+  const u8 value = read_lrgobj1();
 
   // Inlined: RenderSidewaysPipe
 
-  const u8 bVar2 = areaobjlen(objoff);
+  const u8 bVar2 = areaobjlen();
   expect(bVar2 <= 3);
 
   expect(value >= 1);
@@ -1388,17 +1393,19 @@ void ExitPipe(const u8 objoff) {
 // Signature: [X, r00] -> []
 void VerticalPipe(const u8 param_1, const bool decorative) {
   // Inlined: GetPipeHeight
-  areaobjlen_setifflag(param_1, 1);
-  const u8 mt_y = read_lrgobj0(param_1);
-  const u8 value = read_lrgobj1(param_1) & 0x7;
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
+  const u8 value = read_lrgobj1() & 0x7;
 
-  const u8 len = areaobjlen(param_1);
+  const u8 len = areaobjlen();
 
   expect(len < 2);
 
   const bool left_side = len != 0;
 
-  bool check = areaobjlen(param_1) != 0;
+  bool check = areaobjlen() != 0;
 
   if (SMB1_ONLY) {
     if (AreaNumber == 0 && WorldNumber == 0) {
@@ -1435,7 +1442,8 @@ void VerticalPipe(const u8 param_1, const bool decorative) {
 // SM2MAIN:779e
 // Signature: [X] -> []
 void Hole_Water(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[10] = MT_WATER_TOP;
   RenderUnderPart(MT_WATER_BLANK, 0xb, 1);
 }
@@ -1445,7 +1453,8 @@ void Hole_Water(const u8 param_1) {
 // SM2MAIN:77af
 // Signature: [X] -> []
 void QuestionBlockRow_High(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[3] = MT_QUESTIONBLOCK_COIN;
 }
 
@@ -1454,7 +1463,8 @@ void QuestionBlockRow_High(const u8 param_1) {
 // SM2MAIN:77b2
 // Signature: [X] -> []
 void QuestionBlockRow_Low(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[7] = MT_QUESTIONBLOCK_COIN;
 }
 
@@ -1463,7 +1473,8 @@ void QuestionBlockRow_Low(const u8 param_1) {
 // SM2MAIN:77c0
 // Signature: [X] -> []
 void Bridge_High(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[6] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 7, 0);
 }
@@ -1473,7 +1484,8 @@ void Bridge_High(const u8 param_1) {
 // SM2MAIN:77c3
 // Signature: [X] -> []
 void Bridge_Middle(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[7] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 8, 0);
 }
@@ -1483,7 +1495,8 @@ void Bridge_Middle(const u8 param_1) {
 // SM2MAIN:77c6
 // Signature: [X] -> []
 void Bridge_Low(const u8 param_1) {
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  areaobjlen_setifflag(read_lrgobj1());
   MetatileBuffer[9] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 10, 0);
 }
@@ -1493,7 +1506,8 @@ void Bridge_Low(const u8 param_1) {
 // SM2MAIN:77db
 // Signature: [X] -> []
 void FlagBalls_Residual(const u8 param_1) {
-  RenderUnderPart(MT_FLAGBALL, 2, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  RenderUnderPart(MT_FLAGBALL, 2, read_lrgobj1());
 }
 
 
@@ -1533,8 +1547,9 @@ void EndlessRope(void) {
 // SM2MAIN:781e
 // Signature: [X] -> []
 void BalancePlatRope(const u8 param_1) {
+  expect(param_1 == THEOFFSET);
   RenderUnderPart(MT_ROPE_NONE, 1, 0xf);
-  RenderUnderPart(MT_ROPE_VERT, 1, read_lrgobj1(param_1));
+  RenderUnderPart(MT_ROPE_VERT, 1, read_lrgobj1());
 }
 
 
@@ -1543,8 +1558,9 @@ void BalancePlatRope(const u8 param_1) {
 // Signature: [X] -> []
 void RowOfCoins(const u8 param_1) {
   const enum SMB_metatile mt = AreaType != AREA_WATER ? MT_COIN : MT_COIN_UNDERWATER;
-  const u8 mt_y = read_lrgobj0(param_1);
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
+  areaobjlen_setifflag(read_lrgobj1());
   RenderUnderPart(mt, mt_y, 0);
 }
 
@@ -1553,7 +1569,8 @@ void RowOfCoins(const u8 param_1) {
 // SM2MAIN:7860
 // Signature: [X] -> []
 void EmptyBlock(const u8 param_1) {
-  RenderUnderPart(MT_BLOCK_EMPTY, read_lrgobj0(param_1), 0);
+  expect(param_1 == THEOFFSET);
+  RenderUnderPart(MT_BLOCK_EMPTY, read_lrgobj0(), 0);
 }
 
 
@@ -1568,8 +1585,9 @@ void RowOfBricks(const u8 param_1) {
   }
   static const enum SMB_metatile metatiles[5] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK, MT_CLOUD_BLOCK };
   const enum SMB_metatile mt = metatiles[bVar1];
-  const u8 mt_y = read_lrgobj0(param_1);
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
+  areaobjlen_setifflag(read_lrgobj1());
   RenderUnderPart(mt, mt_y, 0);
 }
 
@@ -1581,8 +1599,9 @@ void RowOfSolidBlocks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
   const enum SMB_metatile mt = metatiles[AreaType];
-  const u8 mt_y = read_lrgobj0(param_1);
-  areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
+  areaobjlen_setifflag(read_lrgobj1());
   RenderUnderPart(mt, mt_y, 0);
 }
 
@@ -1594,7 +1613,8 @@ void ColumnOfBricks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK };
   const enum SMB_metatile mt = metatiles[AreaType];
-  RenderUnderPart(mt, read_lrgobj0(param_1), read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  RenderUnderPart(mt, read_lrgobj0(), read_lrgobj1());
 }
 
 
@@ -1605,7 +1625,8 @@ void ColumnOfSolidBlocks(const u8 param_1) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
   const enum SMB_metatile mt = metatiles[AreaType];
-  RenderUnderPart(mt, read_lrgobj0(param_1), read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  RenderUnderPart(mt, read_lrgobj0(), read_lrgobj1());
 }
 
 
@@ -1613,8 +1634,9 @@ void ColumnOfSolidBlocks(const u8 param_1) {
 // SM2MAIN:78b0
 // Signature: [X] -> []
 void BulletBillCannon(const u8 param_1) {
-  const u8 mt_y = read_lrgobj0(param_1);
-  const u8 value = read_lrgobj1(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
+  const u8 value = read_lrgobj1();
 
   MetatileBuffer[mt_y] = MT_BULLETBILL_CANNON_T;
   if ((u8)(value - 1) < 0x80) {
@@ -1639,8 +1661,9 @@ void BulletBillCannon(const u8 param_1) {
 // SM2MAIN:78fe
 // Signature: [X] -> []
 void StaircaseObject(const u8 param_1) {
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
     StaircaseControl = 9;
   }
   StaircaseControl -= 1;
@@ -1652,7 +1675,8 @@ void StaircaseObject(const u8 param_1) {
 // SM2MAIN:791a
 // Signature: [X] -> []
 void Jumpspring(const u8 param_1) {
-  const u8 mt_y = read_lrgobj0(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
 
   struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
 
@@ -1682,8 +1706,9 @@ void Jumpspring(const u8 param_1) {
 // SM2MAIN:798a
 // Signature: [X] -> []
 void Hole_Empty(const u8 param_1) {
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
+  expect(param_1 == THEOFFSET);
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
     if (AreaType == AREA_WATER) {
       u16 x = AreaDrawCursorRight_X;
 
@@ -1691,7 +1716,7 @@ void Hole_Empty(const u8 param_1) {
 
       Whirlpool_X(Cannon_Or_Whirlpool_Offset) = x;
 
-      Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (areaobjlen(param_1) + 2) * 0x10;
+      Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (areaobjlen() + 2) * 0x10;
 
       Cannon_Or_Whirlpool_Offset += 1;
       if (Cannon_Or_Whirlpool_Offset >= 5) {
@@ -1951,16 +1976,17 @@ void ScrollLockObject_Warp(void) {
 // SMB:9778
 // Signature: [X] -> []
 void MushroomLedge(const u8 param_1) {
-  const u8 mt_y = read_lrgobj0(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
 
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
-    MushroomLedgeHalfLen[param_1] = areaobjlen(param_1) >> 1;
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
+    MushroomLedgeHalfLen[param_1] = areaobjlen() >> 1;
     NoUnder(MT_MUSHROOMLEDGE_L, mt_y);
     return;
   }
 
-  if (areaobjlen(param_1) == 0) {
+  if (areaobjlen() == 0) {
     NoUnder(MT_MUSHROOMLEDGE_R, mt_y);
     return;
   }
@@ -1969,7 +1995,7 @@ void MushroomLedge(const u8 param_1) {
 
   // Draw the stem under the mushroom ledge
 
-  if (areaobjlen(param_1) == MushroomLedgeHalfLen[param_1]) {
+  if (areaobjlen() == MushroomLedgeHalfLen[param_1]) {
     // Right under the mushroom
     MetatileBuffer[(u8)(mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
 
@@ -1994,16 +2020,17 @@ void CloudLedge(const u8 param_1) {
   // Note: This is mostly the same as SMB1's MushroomLedge, but without the stem.
   // SMB2J replaced it with a cloud ledge.
 
-  const u8 mt_y = read_lrgobj0(param_1);
+  expect(param_1 == THEOFFSET);
+  const u8 mt_y = read_lrgobj0();
 
-  if (areaobjlen_flag(param_1)) {
-    areaobjlen_setifflag(param_1, read_lrgobj1(param_1));
-    MushroomLedgeHalfLen[param_1] = areaobjlen(param_1) >> 1;
+  if (areaobjlen_flag()) {
+    areaobjlen_setifflag(read_lrgobj1());
+    MushroomLedgeHalfLen[param_1] = areaobjlen() >> 1;
     NoUnder(MT_CLOUDLEDGE_L, mt_y);
     return;
   }
 
-  if (areaobjlen(param_1) == 0) {
+  if (areaobjlen() == 0) {
     NoUnder(MT_CLOUDLEDGE_R, mt_y);
     return;
   }
@@ -2013,10 +2040,11 @@ void CloudLedge(const u8 param_1) {
 
 
 static inline void UpsideDownPipe_impl(const u8 objoff, const u8 mt_y) {
+  expect(objoff == THEOFFSET);
   // Inlined: GetPipeHeight
-  areaobjlen_setifflag(objoff, 1);
-  const u8 value = read_lrgobj1(objoff) & 0x7;
-  const u8 len = areaobjlen(objoff);
+  areaobjlen_setifflag(1);
+  const u8 value = read_lrgobj1() & 0x7;
+  const u8 len = areaobjlen();
 
   if (len != 0) {
     struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
