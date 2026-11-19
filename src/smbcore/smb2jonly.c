@@ -729,44 +729,44 @@ void SimulateWind(void) {
 // SM2DATA3:c5fe
 // Signature: [] -> []
 void ScreenSubsForFinalRoom(void) {
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_0) {
+  if (ScreenRoutineTask == SRT_SMB2J_SCREENPALETTE) {
     // Inlined: InitScreenPalette
     VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_1;
+    ScreenRoutineTask = SRT_SMB2J_STATUSBARTOP;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_1) {
+  if (ScreenRoutineTask == SRT_SMB2J_STATUSBARTOP) {
     // Inlined: WriteTopStatusLine
     draw_top_statusbar();
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_2;
+    ScreenRoutineTask = SRT_SMB2J_STATUSBARBOTTOM;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_2) {
+  if (ScreenRoutineTask == SRT_SMB2J_STATUSBARBOTTOM) {
     // Inlined: WriteBottomStatusLine
     WriteBottomStatusLine();
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_3;
+    ScreenRoutineTask = SRT_SMB2J_FINALROOM;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_3) {
+  if (ScreenRoutineTask == SRT_SMB2J_FINALROOM) {
     // Inlined: DrawFinalRoom
     VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PRINCESSPEACHSROOM;
     IRQUpdateFlag = 0x1b;
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_4;
+    ScreenRoutineTask = SRT_SMB2J_AREAPALETTE;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_4) {
+  if (ScreenRoutineTask == SRT_SMB2J_AREAPALETTE) {
     // Inlined: GetAreaPalette
     GetAreaPalette();
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_5;
+    ScreenRoutineTask = SRT_SMB2J_BGPALETTE;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_5) {
+  if (ScreenRoutineTask == SRT_SMB2J_BGPALETTE) {
     // Inlined: GetBackgroundColor
     GetBackgroundColor();
-    ScreenRoutineTask = SRT_W8SMB2J_UNK_6;
+    ScreenRoutineTask = SRT_SMB2J_PRINCESS;
     return;
   }
-  if (ScreenRoutineTask == SRT_W8SMB2J_UNK_6) {
+  if (ScreenRoutineTask == SRT_SMB2J_PRINCESS) {
     // Inlined: RevealPrincess
 
     // Inlined: PrintStatusBarNumbers
@@ -1062,7 +1062,7 @@ void MushroomRetainersForW8(void) {
 // SM2DATA3:c858
 // Signature: [] -> []
 void WriteNameToVictoryMsg(void) {
-  ScreenRoutineTask = SRT_W8SMB2J_UNK_0;
+  ScreenRoutineTask = SRT_SMB2J_SCREENPALETTE;
   if (CurrentPlayer == 0) {
     for (usize i = 0; i < 5; i++) {
       set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));

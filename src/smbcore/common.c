@@ -657,7 +657,7 @@ static void clear_extra1(void) {
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
   EnemyObjectPageSel = false;
-  ScreenRoutineTask = SRT_UNK_0;
+  ScreenRoutineTask = SRT_INIT;
   ScrollThirtyTwo = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
@@ -1727,65 +1727,65 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 void ScreenRoutines(void) {
   const enum SMB_screenroutinetask param_1 = ScreenRoutineTask;
 
-  if (param_1 == SRT_UNK_0) {
+  if (param_1 == SRT_INIT) {
     InitScreen();
-    ScreenRoutineTask = SRT_UNK_1;
+    ScreenRoutineTask = SRT_SETUPINTERMEDIATE;
     return;
   }
-  if (param_1 == SRT_UNK_1) {
+  if (param_1 == SRT_SETUPINTERMEDIATE) {
     SetupIntermediate();
-    ScreenRoutineTask = SRT_UNK_2;
+    ScreenRoutineTask = SRT_STATUSBARTOP;
     return;
   }
-  if (param_1 == SRT_UNK_2) {
+  if (param_1 == SRT_STATUSBARTOP) {
     draw_top_statusbar();
-    ScreenRoutineTask = SRT_UNK_3;
+    ScreenRoutineTask = SRT_STATUSBARBOTTOM;
     return;
   }
-  if (param_1 == SRT_UNK_3) {
+  if (param_1 == SRT_STATUSBARBOTTOM) {
     WriteBottomStatusLine();
-    ScreenRoutineTask = SRT_UNK_4;
+    ScreenRoutineTask = SRT_TIMEUP;
     return;
   }
-  if (param_1 == SRT_UNK_4) {
+  if (param_1 == SRT_TIMEUP) {
     // Inlined: DisplayTimeUp
     if (GameTimerExpiredFlag) {
       GameTimerExpiredFlag = false;
       draw_timeup();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_UNK_5;
+      ScreenRoutineTask = SRT_HIDESPRITES1;
       DisableScreenFlag = false;
     } else {
-      ScreenRoutineTask = SRT_UNK_6;
+      ScreenRoutineTask = SRT_INTERMEDIATE;
     }
     return;
   }
-  if (param_1 == SRT_UNK_5) {
+  if (param_1 == SRT_HIDESPRITES1) {
     // Inlined: ResetSpritesAndScreenTimer
     if (ScreenTimer == 0) {
       MoveAllSpritesOffscreen();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_UNK_6;
+      ScreenRoutineTask = SRT_INTERMEDIATE;
     }
     return;
   }
-  if (param_1 == SRT_UNK_6) {
+  if (param_1 == SRT_INTERMEDIATE) {
     DisplayIntermediate();
     return;
   }
-  if (param_1 == SRT_UNK_7) {
+  if (param_1 == SRT_HIDESPRITES2) {
     // Inlined: ResetSpritesAndScreenTimer
     if (ScreenTimer == 0) {
       MoveAllSpritesOffscreen();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_UNK_8;
+      ScreenRoutineTask = SRT_AREACOLUMN;
     }
     return;
   }
-  if (param_1 == SRT_UNK_8) {
+  if (param_1 == SRT_AREACOLUMN) {
     // Inlined: AreaParserTaskControl
     DisableScreenFlag = true;
 
@@ -1793,43 +1793,43 @@ void ScreenRoutines(void) {
 
     ColumnSets -= 1;
     if (ColumnSets < 0) {
-      ScreenRoutineTask = SRT_UNK_9;
+      ScreenRoutineTask = SRT_AREAPALETTE;
     }
     return;
   }
-  if (param_1 == SRT_UNK_9) {
+  if (param_1 == SRT_AREAPALETTE) {
     GetAreaPalette();
-    ScreenRoutineTask = SRT_UNK_10;
+    ScreenRoutineTask = SRT_BGPALETTE;
     return;
   }
-  if (param_1 == SRT_UNK_10) {
+  if (param_1 == SRT_BGPALETTE) {
     GetBackgroundColor();
-    ScreenRoutineTask = SRT_UNK_11;
+    ScreenRoutineTask = SRT_ALTPALETTE;
     return;
   }
-  if (param_1 == SRT_UNK_11) {
+  if (param_1 == SRT_ALTPALETTE) {
     // Inlined: GetAlternatePalette1
     if (AreaStyle == 1) {
       VRAM_Buffer_AddrCtrl = ADDRCTRL_MUSHROOMPALETTEDATA;
     }
-    ScreenRoutineTask = SRT_UNK_12;
+    ScreenRoutineTask = SRT_TITLESCREEN;
     return;
   }
-  if (param_1 == SRT_UNK_12) {
+  if (param_1 == SRT_TITLESCREEN) {
     // Inlined: DrawTitleScreen
     if (OperMode == OM_TITLESCREEN) {
       // NES note: The original SMB1 copied data from CHRROM into $0300 - $0439.
       // This port avoids copying it to RAM entirely.
       // SMB2J keeps the data for the title screen graphics in PRGROM.
       VRAM_Buffer_AddrCtrl = ADDRCTRL_TITLESCREENGFXDATA;
-      ScreenRoutineTask = SRT_UNK_13;
+      ScreenRoutineTask = SRT_MUSHROOMICON;
     } else {
       expect(OperMode == OM_GAME && OperMode_Task == OMT_GAME_SR);
       set_opermodetask(OM_GAME, OMT_GAME_GAMESETUP);
     }
     return;
   }
-  if (param_1 == SRT_UNK_13) {
+  if (param_1 == SRT_MUSHROOMICON) {
     // Inlined: ClearBuffersDrawIcon
     if (OperMode != OM_TITLESCREEN) {
       // Note: The original game increments the opermode task on non-titlescreen opermodes.
@@ -1841,10 +1841,10 @@ void ScreenRoutines(void) {
     clear_objects_page();
 
     DrawMushroomIcon();
-    ScreenRoutineTask = SRT_UNK_14;
+    ScreenRoutineTask = SRT_TOPSCORE;
     return;
   }
-  if (param_1 == SRT_UNK_14) {
+  if (param_1 == SRT_TOPSCORE) {
     // Inlined: WriteTopScore
     // Inlined: WriteDigits
     draw_top_score_digits();
@@ -1854,46 +1854,28 @@ void ScreenRoutines(void) {
     return;
   }
 #ifdef SMB2J_MODE
-  if (param_1 == SRT_UNK_15) {
-    // Loading SM2DATA3 overwrites DemoReset
+  if (param_1 == SRT_WORLD9MESSAGES) {
+    // SM2DATA3
+    // Inlined: PrintWorld9Msgs
 
-    if (!Sm2Data3Loaded) {
-      // Inlined: DemoReset
-      DemoTimer = 0x18;
-      LoadAreaPointer();
-      InitializeArea();
-
-      // TODO: figure out for sure which opermode this is in
-      switch (OperMode) {
-      case OM_TITLESCREEN: set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_GAMESETUP); break;
-      case OM_GAME: set_opermodetask(OM_GAME, OMT_GAME_GAMESETUP); break;
-      case OM_GAMEOVER: set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END); break;
-      default: unreachable(); break;
-      }
-    } else {
-      // SM2DATA3
-      // Inlined: PrintWorld9Msgs
-
-      if (OperMode == OM_GAMEOVER) {
-        // Inlined: W9GameOver
-        ScreenTimer = 0x20;
-        VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
-        expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
-        set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
-        return;
-      }
-
-      if (FantasyW9MsgFlag == 0) {
-        VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FANTASYWORLD9;
-        ScreenTimer = 0x10;
-        FantasyW9MsgFlag += 1;
-      }
-
-      DisableScreenFlag = 0;
-
-      ScreenRoutineTask = SRT_UNK_7;
+    if (OperMode == OM_GAMEOVER) {
+      // Inlined: W9GameOver
+      ScreenTimer = 0x20;
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
+      expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
+      set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
+      return;
     }
 
+    if (FantasyW9MsgFlag == 0) {
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FANTASYWORLD9;
+      ScreenTimer = 0x10;
+      FantasyW9MsgFlag += 1;
+    }
+
+    DisableScreenFlag = 0;
+
+    ScreenRoutineTask = SRT_HIDESPRITES2;
     return;
   }
 #endif
@@ -2064,21 +2046,21 @@ void DisplayIntermediate(void) {
       expect(OperMode == OM_GAMEOVER && OperMode_Task == OMT_GAMEOVER_SR);
       set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_END);
     } else {
-      ScreenRoutineTask = SRT_UNK_15;
+      ScreenRoutineTask = SRT_WORLD9MESSAGES;
     }
 #endif
 
   } else if (OperMode == OM_TITLESCREEN) {
 
     expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_SR);
-    ScreenRoutineTask = SRT_UNK_8;
+    ScreenRoutineTask = SRT_AREACOLUMN;
 
   } else if (OperMode == OM_GAME) {
 
     expect(OperMode == OM_GAME && OperMode_Task == OMT_GAME_SR);
 
     if (AltEntranceControl != 0 || (AreaType != AREA_CASTLE && DisableIntermediate)) {
-      ScreenRoutineTask = SRT_UNK_8;
+      ScreenRoutineTask = SRT_AREACOLUMN;
       return;
     }
 
@@ -2088,11 +2070,11 @@ void DisplayIntermediate(void) {
     ScreenTimer = 7;
     DisableScreenFlag = false;
 
-    ScreenRoutineTask = SRT_UNK_7;
+    ScreenRoutineTask = SRT_HIDESPRITES2;
 
 #ifdef SMB2J_MODE
     if (WorldNumber == 8) {
-      ScreenRoutineTask = SRT_UNK_15;
+      ScreenRoutineTask = SRT_WORLD9MESSAGES;
       DisableScreenFlag = true;
     }
 
@@ -2626,7 +2608,7 @@ void GameOverMode(void) {
 // SM2MAIN:7063
 // Signature: [] -> []
 void SetupGameOver(void) {
-  ScreenRoutineTask = SRT_UNK_0;
+  ScreenRoutineTask = SRT_INIT;
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
   }
