@@ -74,7 +74,7 @@ enum {
 
 static u8 read_areadata(int counter, u32 offset) {
   u8 val = AreaData[offset];
-  // printf("%02d: AreaData[%d] = %02X\n", counter, offset, val);
+  // printf("  %02d: AreaData[%d] = %02X\n", counter, offset, val);
   return val;
 }
 
@@ -608,22 +608,27 @@ void ProcessAreaData(void) {
       bool decode = true;
 
       if (areaobjlen_flag()) {
-        if (read_areadata(1, AreaDataOffset) != 0xfd) {
+        const u8 data0 = read_areadata(3, AreaDataOffset);
+
+        if (data0 != 0xfd) {
           const u8 data1 = read_areadata(2, AreaDataOffset + 1);
-          const u8 first_nibble = read_areadata(3, AreaDataOffset) & 0xf;
+
+          const enum SMB_areaobject idx = areaobject_deserialize(data0 & 0xf, data1);
 
           if (!AreaObjectPageSel) {
             if (data1 & 0x80) {
               AreaObjectPageSel = true;
               AreaObjectPageLoc += 1;
-            } else if ((first_nibble == 0xd) && ((data1 & 0x40) == 0)) {
+            } else if (idx == AO_GOTOPAGE) {
               AreaObjectPageSel = true;
               AreaObjectPageLoc = data1 & 0x1f;
               decode = false;
             }
           }
 
-          if (first_nibble != 0xe || !BackloadingFlag) {
+          if (idx == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
+
+          } else {
             if ((AreaDrawCursorRight_X >> 8) > AreaObjectPageLoc) {
               // SetBehind
               behind_area_parser_flag = true;
@@ -641,12 +646,14 @@ void ProcessAreaData(void) {
         const u8 data0 = read_areadata(4, off);
 
         if (data0 != 0xfd) {
+          const u16 obj_x = AreaObjectPageLoc*256 + (data0 & 0xf0);
+
           // Bit 7 is never used
           const u8 data1 = read_areadata(5, (u8)(off + 1)) & 0x7f;
 
           const enum SMB_areaobject idx = areaobject_deserialize(data0 & 0xf, data1);
 
-          if (idx != AO_DONOTHING) {
+          if (idx != AO_GOTOPAGE) {
             // Inlined: DecodeAreaData
 
             expect(idx != AO_INVALID);
@@ -655,27 +662,33 @@ void ProcessAreaData(void) {
               LoopCommand += 1;
             }
 
-            if (!areaobjlen_flag()) {
-              areaobject_dispatch(idx);
-            } else if (AreaObjectPageLoc == (AreaDrawCursorRight_X >> 8)) {
+            bool dispatch = true;
+
+            if (areaobjlen_flag()) {
               if (BackloadingFlag) {
-                BackloadingFlag = false;
+                if ((obj_x >> 8) == (AreaDrawCursorRight_X >> 8)) {
+                  BackloadingFlag = false;
 
-                // ChkLength
-                areaobjlen_decifnoflag(0);
+                  // ChkLength
+                  areaobjlen_decifnoflag(0);
 
-                return;
-              } else if ((data0 >> 4) == (AreaDrawCursorRight_X / 16) % 16) {
+                  return;
+                }
+
+                dispatch = idx == AO_ALTERAREAATTRIBUTES;
+              } else {
+                dispatch = obj_x == AreaDrawCursorRight_X;
+              }
+            }
+
+            if (dispatch) {
+              if (areaobjlen_flag()) {
                 AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
-                areaobject_dispatch(idx);
                 AreaDataOffset += 2;
                 AreaObjectPageSel = false;
               }
-            } else if ((data0 & 0xf) == 0xe && BackloadingFlag) {
-              AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
+
               areaobject_dispatch(idx);
-              AreaDataOffset += 2;
-              AreaObjectPageSel = false;
             }
           }
         }
@@ -715,7 +728,7 @@ enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1) {
 
   case 0xd:
     if ((data1 & 0x40) == 0) {
-      return AO_DONOTHING;
+      return AO_GOTOPAGE;
     }
     switch (data1 & 0x3f) {
     case 0x00: idx = AO_INTROPIPE; break;
@@ -733,14 +746,14 @@ enum SMB_areaobject areaobject_deserialize(const u8 data0, const u8 data1) {
 
 #ifdef SMB1_MODE
     // not encountered normally, but here as an edge case
-    case 0x0c: idx = AO_ALTERAREAATTRIBUTES; break;
+    case 0x0c: idx = AO_ALTERAREAATTRIBUTES_GLITCH; break;
 #endif
 
 #ifdef SMB2J_MODE
     case 0x0c: idx = AO_WINDON; break;
     case 0x0d: idx = AO_WINDOFF; break;
     // not encountered normally, but here as an edge case
-    case 0x0e: idx = AO_ALTERAREAATTRIBUTES; break;
+    case 0x0e: idx = AO_ALTERAREAATTRIBUTES_GLITCH; break;
 #endif
 
     default: idx = AO_INVALID; break;
@@ -1145,6 +1158,7 @@ void areaobject_dispatch(const enum SMB_areaobject idx) {
     WindOff();
     return;
   }
+  case AO_ALTERAREAATTRIBUTES_GLITCH:
   case AO_ALTERAREAATTRIBUTES: {
     AlterAreaAttributes();
     return;
