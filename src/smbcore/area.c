@@ -14,46 +14,46 @@ static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
 static void AreaParserCore(void);
 static void ProcessAreaData(void);
-static void areaobject_dispatch(const enum SMB_areaobject_kind idx);
-static void AlterAreaAttributes(void);
-static void ScrollLockObject_Warp(void);
-static void TreeLedge(void);
+static void areaobject_dispatch(const struct SMB_areaobject *obj);
+static void AlterAreaAttributes(const struct SMB_areaobject *obj);
+static void ScrollLockObject_Warp(const struct SMB_areaobject *obj);
+static void TreeLedge(const struct SMB_areaobject *obj);
 static void NoUnder(const enum SMB_metatile mt, const u8 param_2);
-static void PulleyRopeObject(void);
-static void CastleObject(void);
-static void WaterPipe(void);
-static void IntroPipe(void);
-static void ExitPipe(void);
-static void VerticalPipe(void);
-static void Hole_Water(void);
-static void QuestionBlockRow_High(void);
-static void QuestionBlockRow_Low(void);
-static void Bridge_High(void);
-static void Bridge_Middle(void);
-static void Bridge_Low(void);
-static void FlagBalls_Residual(void);
-static void FlagpoleObject(void);
-static void EndlessRope(void);
-static void BalancePlatRope(void);
-static void RowOfCoins(void);
-static void EmptyBlock(void);
-static void RowOfBricks(void);
-static void RowOfSolidBlocks(void);
-static void ColumnOfBricks(void);
-static void ColumnOfSolidBlocks(void);
-static void BulletBillCannon(void);
-static void StaircaseObject(void);
-static void Jumpspring(void);
-static void Hole_Empty(void);
+static void PulleyRopeObject(const struct SMB_areaobject *obj);
+static void CastleObject(const struct SMB_areaobject *obj);
+static void WaterPipe(const struct SMB_areaobject *obj);
+static void IntroPipe(const struct SMB_areaobject *obj);
+static void ExitPipe(const struct SMB_areaobject *obj);
+static void VerticalPipe(const struct SMB_areaobject *obj);
+static void Hole_Water(const struct SMB_areaobject *obj);
+static void QuestionBlockRow_High(const struct SMB_areaobject *obj);
+static void QuestionBlockRow_Low(const struct SMB_areaobject *obj);
+static void Bridge_High(const struct SMB_areaobject *obj);
+static void Bridge_Middle(const struct SMB_areaobject *obj);
+static void Bridge_Low(const struct SMB_areaobject *obj);
+static void FlagBalls_Residual(const struct SMB_areaobject *obj);
+static void FlagpoleObject(const struct SMB_areaobject *obj);
+static void EndlessRope(const struct SMB_areaobject *obj);
+static void BalancePlatRope(const struct SMB_areaobject *obj);
+static void RowOfCoins(const struct SMB_areaobject *obj);
+static void EmptyBlock(const struct SMB_areaobject *obj);
+static void RowOfBricks(const struct SMB_areaobject *obj);
+static void RowOfSolidBlocks(const struct SMB_areaobject *obj);
+static void ColumnOfBricks(const struct SMB_areaobject *obj);
+static void ColumnOfSolidBlocks(const struct SMB_areaobject *obj);
+static void BulletBillCannon(const struct SMB_areaobject *obj);
+static void StaircaseObject(const struct SMB_areaobject *obj);
+static void Jumpspring(const struct SMB_areaobject *obj);
+static void Hole_Empty(const struct SMB_areaobject *obj);
 static void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3);
 
-static void MushroomLedge(void);    // SMB1 only
-static void CloudLedge(void);       // SMB2J only
+static void MushroomLedge(const struct SMB_areaobject *obj);    // SMB1 only
+static void CloudLedge(const struct SMB_areaobject *obj);       // SMB2J only
 
-static void UpsideDownPipe_High(void);
-static void UpsideDownPipe_Low(void);
-static void WindOn(void);
-static void WindOff(void);
+static void UpsideDownPipe_High(const struct SMB_areaobject *obj);
+static void UpsideDownPipe_Low(const struct SMB_areaobject *obj);
+static void WindOn(const struct SMB_areaobject *obj);
+static void WindOff(const struct SMB_areaobject *obj);
 
 static u8 THEOFFSET;
 
@@ -76,7 +76,6 @@ enum {
 
 static u8 read_areadata(int counter, u32 offset) {
   u8 val = AreaData[offset];
-  // printf("  %02d: AreaData[%d] = %02X\n", counter, offset, val);
   return val;
 }
 
@@ -92,21 +91,6 @@ static const struct SMB_areaobject *areaobject_at(const u32 off) {
 
 static const struct SMB_areaobject *areaobject(void) {
   return areaobject_at(areaobjoffbuffer());
-}
-
-static u8 read_areadata_y(void) {
-  // From GetLrgObjAttrib
-  return areaobject()->mt_y;
-}
-
-static u8 read_lrgobj1(void) {
-  // From GetLrgObjAttrib
-  return areaobject()->attr & 0xf;
-}
-
-static u8 read_areadata_fullvalue(void) {
-  // From GetLrgObjAttrib
-  return areaobject()->attr;
 }
 
 static u8 areaobjlen(void) {
@@ -633,8 +617,10 @@ void ProcessAreaData(void) {
           struct SMB_areaobject pseudo;
           areaobject_deserialize(&pseudo, data0 & 0xf, data1, nullptr);
 
+          const bool next_page = data1 & 0x80;
+
           if (!AreaObjectPageSel) {
-            if (pseudo.next_page) {
+            if (next_page) {
               AreaObjectPageSel = true;
               AreaObjectPageLoc += 1;
             } else if (pseudo.kind == AO_GOTOPAGE) {
@@ -704,7 +690,7 @@ void ProcessAreaData(void) {
                 AreaObjectPageSel = false;
               }
 
-              areaobject_dispatch(obj->kind);
+              areaobject_dispatch(obj);
             }
           }
         }
@@ -725,144 +711,138 @@ void ProcessAreaData(void) {
   }
 }
 
-static inline void decodeareadata_unk1(void) {
-  const u8 param_1 = AreaStyle;
-
-  if (param_1 == AREASTYLEOBJECT_UNK_0) {
-    TreeLedge();
-    return;
-  }
-
-  if (param_1 == AREASTYLEOBJECT_UNK_1) {
-    if (SMB1_ONLY) {
-      MushroomLedge();
-    } else {
-      CloudLedge();
-    }
-    return;
-  }
-
-  if (param_1 == AREASTYLEOBJECT_UNK_2) {
-    BulletBillCannon();
-    return;
-  }
-
-  jmpengine_overflow(param_1);
-}
-
-void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
-  switch (idx) {
+void areaobject_dispatch(const struct SMB_areaobject *obj) {
+  switch (obj->kind) {
   case AO_VERTICALPIPE: {
-    VerticalPipe();
+    VerticalPipe(obj);
     return;
   }
-  case AO_AREASTYLE: {
+  case AO_LEDGE_OR_CANNON:
     // Inlined: AreaStyleObject
-    decodeareadata_unk1();
-    return;
-  }
+    switch (AreaStyle) {
+    case AREASTYLEOBJECT_UNK_0:
+      TreeLedge(obj);
+      break;
+
+    case AREASTYLEOBJECT_UNK_1:
+      if (SMB1_ONLY) {
+        MushroomLedge(obj);
+      } else {
+        CloudLedge(obj);
+      }
+      break;
+
+    case AREASTYLEOBJECT_UNK_2:
+      BulletBillCannon(obj);
+      break;
+
+    default:
+      unreachable();
+    }
+      return;
+
   case AO_ROWOFBRICKS: {
-    RowOfBricks();
+    RowOfBricks(obj);
     return;
   }
   case AO_ROWOFSOLIDBLOCKS: {
-    RowOfSolidBlocks();
+    RowOfSolidBlocks(obj);
     return;
   }
   case AO_ROWOFCOINS: {
-    RowOfCoins();
+    RowOfCoins(obj);
     return;
   }
   case AO_COLUMNOFBRICKS: {
-    ColumnOfBricks();
+    ColumnOfBricks(obj);
     return;
   }
   case AO_COLUMNOFSOLIDBLOCKS: {
-    ColumnOfSolidBlocks();
+    ColumnOfSolidBlocks(obj);
     return;
   }
   case AO_HOLE: {
-    Hole_Empty();
+    Hole_Empty(obj);
     return;
   }
   case AO_PULLEYROPE: {
-    PulleyRopeObject();
+    PulleyRopeObject(obj);
     return;
   }
   case AO_BRIDGE_HIGH: {
-    Bridge_High();
+    Bridge_High(obj);
     return;
   }
   case AO_BRIDGE_MIDDLE: {
-    Bridge_Middle();
+    Bridge_Middle(obj);
     return;
   }
   case AO_BRIDGE_LOW: {
-    Bridge_Low();
+    Bridge_Low(obj);
     return;
   }
   case AO_HOLE_WATER: {
-    Hole_Water();
+    Hole_Water(obj);
     return;
   }
   case AO_QUESTIONBLOCKROW_HIGH: {
-    QuestionBlockRow_High();
+    QuestionBlockRow_High(obj);
     return;
   }
   case AO_QUESTIONBLOCKROW_LOW: {
-    QuestionBlockRow_Low();
+    QuestionBlockRow_Low(obj);
     return;
   }
   case AO_ENDLESSROPE: {
-    EndlessRope();
+    EndlessRope(obj);
     return;
   }
   case AO_BALANCEPLATROPE: {
-    BalancePlatRope();
+    BalancePlatRope(obj);
     return;
   }
   case AO_CASTLEOBJECT: {
-    CastleObject();
+    CastleObject(obj);
     return;
   }
   case AO_STAIRCASEOBJECT: {
-    StaircaseObject();
+    StaircaseObject(obj);
     return;
   }
   case AO_EXITPIPE: {
-    ExitPipe();
+    ExitPipe(obj);
     return;
   }
   case AO_FLAGBALLS: {
-    FlagBalls_Residual();
+    FlagBalls_Residual(obj);
     return;
   }
   case AO_UPSIDEDOWNPIPE_HIGH: {
-    UpsideDownPipe_High();
+    UpsideDownPipe_High(obj);
     return;
   }
   case AO_UPSIDEDOWNPIPE_LOW: {
-    UpsideDownPipe_Low();
+    UpsideDownPipe_Low(obj);
     return;
   }
   case AO_QB_POWERUP: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, read_areadata_y(), 0);
+    RenderUnderPart(MT_QUESTIONBLOCK_POWERUP, obj->mt_y, 0);
     return;
   }
   case AO_QB_POISONSHROOM: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, read_areadata_y(), 0);
+    RenderUnderPart(MT_QUESTIONBLOCK_POISONSHROOM, obj->mt_y, 0);
     return;
   }
   case AO_QB_1COIN: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_QUESTIONBLOCK_COIN, read_areadata_y(), 0);
+    RenderUnderPart(MT_QUESTIONBLOCK_COIN, obj->mt_y, 0);
     return;
   }
   case AO_QB_HIDDENCOIN: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_HIDDEN_1COIN, read_areadata_y(), 0);
+    RenderUnderPart(MT_HIDDEN_1COIN, obj->mt_y, 0);
     return;
   }
   case AO_QB_HIDDEN1UP: {
@@ -871,43 +851,43 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
       Hidden1UpFlag = false;
       // NES note: SMB2J indeed selects a star block for non-ground areas. Likely an oversight. Ultimately unused in official ROMs, though.
       const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_HIDDEN_1UP : SMB1_2J_SWITCH(MT_BRICK_2_1UP, MT_BRICK_2_STAR);
-      RenderUnderPart(mt, read_areadata_y(), 0);
+      RenderUnderPart(mt, obj->mt_y, 0);
     }
     return;
   }
   case AO_QB_HIDDENPOISONSHROOM: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_HIDDEN_POISONSHROOM, read_areadata_y(), 0);
+    RenderUnderPart(MT_HIDDEN_POISONSHROOM, obj->mt_y, 0);
     return;
   }
   case AO_QB_HIDDENPOWERUP: {
     // Inlined: QuestionBlock
-    RenderUnderPart(MT_HIDDEN_POWERUP, read_areadata_y(), 0);
+    RenderUnderPart(MT_HIDDEN_POWERUP, obj->mt_y, 0);
     return;
   }
   case AO_BRICK_POWERUP: {
     // Inlined: BrickWithItem
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POWERUP : MT_BRICK_POWERUP;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
     return;
   }
   case AO_BRICK_POISONSHROOM: {
     // Inlined: BrickWithItem
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_POISONSHROOM : MT_BRICK_POISONSHROOM;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
 
     return;
   }
   case AO_BRICK_VINE: {
     // Inlined: BrickWithItem
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_VINE : MT_BRICK_VINE;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
     return;
   }
   case AO_BRICK_STAR: {
     // Inlined: BrickWithItem
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_STAR : MT_BRICK_STAR;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
 
     return;
   }
@@ -915,33 +895,33 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
     // Inlined: BrickWithCoins
     BrickCoinTimerFlag = false;
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_COINS : MT_BRICK_COINS;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
     return;
   }
   case AO_BRICK_1UP: {
     // Inlined: BrickWithItem
     const enum SMB_metatile mt = AreaType == AREA_GROUND ? MT_BRICK_2_1UP : MT_BRICK_1UP;
-    RenderUnderPart(mt, read_areadata_y(), 0);
+    RenderUnderPart(mt, obj->mt_y, 0);
     return;
   }
   case AO_WATERPIPE: {
-    WaterPipe();
+    WaterPipe(obj);
     return;
   }
   case AO_EMPTYBLOCK: {
-    EmptyBlock();
+    EmptyBlock(obj);
     return;
   }
   case AO_JUMPSPRING: {
-    Jumpspring();
+    Jumpspring(obj);
     return;
   }
   case AO_INTROPIPE: {
-    IntroPipe();
+    IntroPipe(obj);
     return;
   }
   case AO_FLAGPOLEOBJECT: {
-    FlagpoleObject();
+    FlagpoleObject(obj);
     return;
   }
   case AO_BRIDGEAXE: {
@@ -962,7 +942,7 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
     return;
   }
   case AO_SCROLLLOCK_WARP: {
-    ScrollLockObject_Warp();
+    ScrollLockObject_Warp(obj);
     return;
   }
   case AO_SCROLLLOCK: {
@@ -1014,20 +994,20 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
     return;
   }
   case AO_WINDON: {
-    WindOn();
+    WindOn(obj);
     return;
   }
   case AO_WINDOFF: {
-    WindOff();
+    WindOff(obj);
     return;
   }
   case AO_ALTERAREAATTRIBUTES_GLITCH:
   case AO_ALTERAREAATTRIBUTES: {
-    AlterAreaAttributes();
+    AlterAreaAttributes(obj);
     return;
   }
   default:
-    jmpengine_overflow(idx);
+    jmpengine_overflow(obj->kind);
     break;
   }
 }
@@ -1035,41 +1015,39 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
 
 // SMB:96c5
 // SM2MAIN:74e6
-void AlterAreaAttributes(void) {
-  const u8 bVar1 = read_areadata_fullvalue();
-  if ((bVar1 & 0x40) == 0) {
-    TerrainControl = bVar1 & 0xf;
-    BackgroundScenery = (bVar1 & 0x30) >> 4;
-  } else if ((bVar1 & 7) < 4) {
-    ForegroundScenery = bVar1 & 3;
+void AlterAreaAttributes(const struct SMB_areaobject *obj) {
+  if (obj->alterarea.change_terrain) {
+    TerrainControl = obj->alterarea.terrain_ctrl;
+    BackgroundScenery = obj->alterarea.background_scenery;
   } else {
-    ForegroundScenery = 0;
-    BackgroundColorCtrl = bVar1 & 7;
+    ForegroundScenery = obj->alterarea.foreground_scenery;
+
+    if (obj->alterarea.background_color_ctrl != 0) {
+      BackgroundColorCtrl = obj->alterarea.background_color_ctrl;
+    }
   }
 }
 
 
 // SMB:974c
 // SM2MAIN:75a3
-void TreeLedge(void) {
-  const u8 mt_y = read_areadata_y();
-
+void TreeLedge(const struct SMB_areaobject *obj) {
   if (areaobjlen() == 0) {
-    NoUnder(MT_TREELEDGE_R, mt_y);
+    NoUnder(MT_TREELEDGE_R, obj->mt_y);
     return;
   }
 
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
 
     if (AreaDrawCursorRight_X >= 16) {
-      NoUnder(MT_TREELEDGE_L, mt_y);
+      NoUnder(MT_TREELEDGE_L, obj->mt_y);
       return;
     }
   }
 
-  MetatileBuffer[mt_y] = MT_TREELEDGE_M;
-  RenderUnderPart(MT_TREELEDGE_TRUNK, mt_y + 1, 0xf);
+  MetatileBuffer[obj->mt_y] = MT_TREELEDGE_M;
+  RenderUnderPart(MT_TREELEDGE_TRUNK, obj->mt_y + 1, 0xf);
 }
 
 
@@ -1083,9 +1061,9 @@ void NoUnder(const enum SMB_metatile mt, const u8 param_2) {
 
 // SMB:97ba
 // SM2MAIN:7606
-void PulleyRopeObject(void) {
+void PulleyRopeObject(const struct SMB_areaobject *obj) {
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
     MetatileBuffer[0] = MT_PULLEY_ROPE_TL;
   } else if (areaobjlen() != 0) {
     MetatileBuffer[0] = MT_PULLEY_ROPE_HORZ;
@@ -1097,18 +1075,18 @@ void PulleyRopeObject(void) {
 
 // SMB:9806
 // SM2MAIN:7652
-void CastleObject(void) {
-  const u8 value = read_lrgobj1();
-  const u8 start_at_y = value;
+void CastleObject(const struct SMB_areaobject *obj) {
+  const u8 length = obj->length;
+  const u8 start_at_y = length;
   areaobjlen_setifflag(4);
 
   const u8 j = areaobjlen();
 
   expect(j < 5);
 
-  // value is which y to start drawing the castle. it's 0 or 6.
+  // length is which y to start drawing the castle. it's 0 or 6.
   // shorter castles (in X-1 and X-2 levels) don't draw the bottom
-  expect(value < 11);
+  expect(length < 11);
 
 #define _ MT_0
 #define T MT_CASTLE_TOP
@@ -1174,16 +1152,15 @@ void CastleObject(void) {
 
 // SMB:986f
 // SM2MAIN:76bb
-void WaterPipe(void) {
-  const u8 mt_y = read_areadata_y();
-  MetatileBuffer[mt_y] = MT_WATERPIPE_T;
-  MetatileBuffer[mt_y + 1] = MT_WATERPIPE_B;
+void WaterPipe(const struct SMB_areaobject *obj) {
+  MetatileBuffer[obj->mt_y] = MT_WATERPIPE_T;
+  MetatileBuffer[obj->mt_y + 1] = MT_WATERPIPE_B;
 }
 
 
 // SMB:9882
 // SM2MAIN:76ce
-void IntroPipe(void) {
+void IntroPipe(const struct SMB_areaobject *obj) {
   areaobjlen_setifflag(3);
 
   // Inlined: RenderSidewaysPipe
@@ -1214,9 +1191,9 @@ void IntroPipe(void) {
 
 // SMB:98ab
 // SM2MAIN:76f7
-void ExitPipe(void) {
+void ExitPipe(const struct SMB_areaobject *obj) {
   areaobjlen_setifflag(3);
-  const u8 value = read_lrgobj1();
+  const u8 value = obj->length;
 
   // Inlined: RenderSidewaysPipe
 
@@ -1242,14 +1219,9 @@ void ExitPipe(void) {
 
 // SMB:98e5
 // SM2MAIN:7731
-void VerticalPipe(void) {
+void VerticalPipe(const struct SMB_areaobject *obj) {
   // Inlined: GetPipeHeight
   areaobjlen_setifflag(1);
-  const u8 mt_y = read_areadata_y();
-  const u8 fullvalue = read_areadata_fullvalue();
-  const u8 length = fullvalue & 0x7;
-
-  const bool decorative = (fullvalue & 0x08) == 0;
 
   const u8 len = areaobjlen();
 
@@ -1271,7 +1243,7 @@ void VerticalPipe(void) {
     if (actor) {
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
-      actor->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
+      actor->y = 0x0100 + (obj->mt_y + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT);
       InitPiranhaPlant(actor);
     }
@@ -1280,20 +1252,20 @@ void VerticalPipe(void) {
   enum SMB_metatile top_metatile   = left_side ? MT_PIPE_VERT_WARP_TL : MT_PIPE_VERT_WARP_TR;
   enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
 
-  if (decorative) {
+  if (obj->verticalpipe.decorative) {
     // This pipe doesn't go somewhere
     top_metatile = left_side ? MT_PIPE_VERT_DECO_TL : MT_PIPE_VERT_DECO_TR;
   }
 
-  MetatileBuffer[mt_y] = top_metatile;
-  RenderUnderPart(under_metatile, mt_y + 1, length - 1);
+  MetatileBuffer[obj->mt_y] = top_metatile;
+  RenderUnderPart(under_metatile, obj->mt_y + 1, obj->verticalpipe.length - 1);
 }
 
 
 // SMB:9957
 // SM2MAIN:779e
-void Hole_Water(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void Hole_Water(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[10] = MT_WATER_TOP;
   RenderUnderPart(MT_WATER_BLANK, 0xb, 1);
 }
@@ -1301,24 +1273,24 @@ void Hole_Water(void) {
 
 // SMB:9968
 // SM2MAIN:77af
-void QuestionBlockRow_High(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void QuestionBlockRow_High(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[3] = MT_QUESTIONBLOCK_COIN;
 }
 
 
 // SMB:996b
 // SM2MAIN:77b2
-void QuestionBlockRow_Low(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void QuestionBlockRow_Low(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[7] = MT_QUESTIONBLOCK_COIN;
 }
 
 
 // SMB:9979
 // SM2MAIN:77c0
-void Bridge_High(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void Bridge_High(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[6] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 7, 0);
 }
@@ -1326,8 +1298,8 @@ void Bridge_High(void) {
 
 // SMB:997c
 // SM2MAIN:77c3
-void Bridge_Middle(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void Bridge_Middle(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[7] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 8, 0);
 }
@@ -1335,8 +1307,8 @@ void Bridge_Middle(void) {
 
 // SMB:997f
 // SM2MAIN:77c6
-void Bridge_Low(void) {
-  areaobjlen_setifflag(read_lrgobj1());
+void Bridge_Low(const struct SMB_areaobject *obj) {
+  areaobjlen_setifflag(obj->length);
   MetatileBuffer[9] = MT_BRIDGE_RAILING;
   RenderUnderPart(MT_BRIDGE_BLOCK, 10, 0);
 }
@@ -1344,15 +1316,15 @@ void Bridge_Low(void) {
 
 // SMB:9994
 // SM2MAIN:77db
-void FlagBalls_Residual(void) {
-  RenderUnderPart(MT_FLAGBALL, 2, read_lrgobj1());
+void FlagBalls_Residual(const struct SMB_areaobject *obj) {
+  RenderUnderPart(MT_FLAGBALL, 2, obj->length);
 }
 
 
 // SMB:999e
 // SM2MAIN:77e5
 // Signature: [] -> []
-void FlagpoleObject(void) {
+void FlagpoleObject(const struct SMB_areaobject *obj) {
   MetatileBuffer[0] = MT_FLAGPOLE_T;
   RenderUnderPart(MT_FLAGPOLE_M, 1, 8);
   MetatileBuffer[10] = MT_STAIR_BLOCK;
@@ -1376,39 +1348,38 @@ void FlagpoleObject(void) {
 // SMB:99d0
 // SM2MAIN:7817
 // Signature: [] -> []
-void EndlessRope(void) {
+void EndlessRope(const struct SMB_areaobject *obj) {
   RenderUnderPart(MT_ROPE_VERT, 0, 0xf);
 }
 
 
 // SMB:99d7
 // SM2MAIN:781e
-void BalancePlatRope(void) {
+void BalancePlatRope(const struct SMB_areaobject *obj) {
   RenderUnderPart(MT_ROPE_NONE, 1, 0xf);
-  RenderUnderPart(MT_ROPE_VERT, 1, read_lrgobj1());
+  RenderUnderPart(MT_ROPE_VERT, 1, obj->length);
 }
 
 
 // SMB:99f2
 // SM2MAIN:7839
-void RowOfCoins(void) {
+void RowOfCoins(const struct SMB_areaobject *obj) {
   const enum SMB_metatile mt = AreaType != AREA_WATER ? MT_COIN : MT_COIN_UNDERWATER;
-  const u8 mt_y = read_areadata_y();
-  areaobjlen_setifflag(read_lrgobj1());
-  RenderUnderPart(mt, mt_y, 0);
+  areaobjlen_setifflag(obj->length);
+  RenderUnderPart(mt, obj->mt_y, 0);
 }
 
 
 // SMB:9a19
 // SM2MAIN:7860
-void EmptyBlock(void) {
-  RenderUnderPart(MT_BLOCK_EMPTY, read_areadata_y(), 0);
+void EmptyBlock(const struct SMB_areaobject *obj) {
+  RenderUnderPart(MT_BLOCK_EMPTY, obj->mt_y, 0);
 }
 
 
 // SMB:9a2e
 // SM2MAIN:7875
-void RowOfBricks(void) {
+void RowOfBricks(const struct SMB_areaobject *obj) {
   expect(is_areatype_valid(AreaType));
   u8 bVar1 = AreaType;
   if (CloudTypeOverride) {
@@ -1416,60 +1387,57 @@ void RowOfBricks(void) {
   }
   static const enum SMB_metatile metatiles[5] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK, MT_CLOUD_BLOCK };
   const enum SMB_metatile mt = metatiles[bVar1];
-  const u8 mt_y = read_areadata_y();
-  areaobjlen_setifflag(read_lrgobj1());
-  RenderUnderPart(mt, mt_y, 0);
+  areaobjlen_setifflag(obj->length);
+  RenderUnderPart(mt, obj->mt_y, 0);
 }
 
 
 // SMB:9a3e
 // SM2MAIN:7885
-void RowOfSolidBlocks(void) {
+void RowOfSolidBlocks(const struct SMB_areaobject *obj) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
   const enum SMB_metatile mt = metatiles[AreaType];
-  const u8 mt_y = read_areadata_y();
-  areaobjlen_setifflag(read_lrgobj1());
-  RenderUnderPart(mt, mt_y, 0);
+  areaobjlen_setifflag(obj->length);
+  RenderUnderPart(mt, obj->mt_y, 0);
 }
 
 
 // SMB:9a50
 // SM2MAIN:7897
-void ColumnOfBricks(void) {
+void ColumnOfBricks(const struct SMB_areaobject *obj) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK };
   const enum SMB_metatile mt = metatiles[AreaType];
-  RenderUnderPart(mt, read_areadata_y(), read_lrgobj1());
+  RenderUnderPart(mt, obj->mt_y, obj->length);
 }
 
 
 // SMB:9a59
 // SM2MAIN:78a0
-void ColumnOfSolidBlocks(void) {
+void ColumnOfSolidBlocks(const struct SMB_areaobject *obj) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
   const enum SMB_metatile mt = metatiles[AreaType];
-  RenderUnderPart(mt, read_areadata_y(), read_lrgobj1());
+  RenderUnderPart(mt, obj->mt_y, obj->length);
 }
 
 
 // SMB:9a69
 // SM2MAIN:78b0
-void BulletBillCannon(void) {
-  const u8 mt_y = read_areadata_y();
-  const u8 value = read_lrgobj1();
+void BulletBillCannon(const struct SMB_areaobject *obj) {
+  const u8 value = obj->length;
 
-  MetatileBuffer[mt_y] = MT_BULLETBILL_CANNON_T;
+  MetatileBuffer[obj->mt_y] = MT_BULLETBILL_CANNON_T;
   if ((u8)(value - 1) < 0x80) {
-    MetatileBuffer[(u8)(mt_y + 1)] = MT_BULLETBILL_CANNON_BODY;
+    MetatileBuffer[(u8)(obj->mt_y + 1)] = MT_BULLETBILL_CANNON_BODY;
     const u8 bVar2 = value - 2;
     if (bVar2 < 0x80) {
-      RenderUnderPart(MT_BULLETBILL_CANNON_B, mt_y + 2, bVar2);
+      RenderUnderPart(MT_BULLETBILL_CANNON_B, obj->mt_y + 2, bVar2);
     }
   }
 
-  Cannons[Cannon_Or_Whirlpool_Offset].y = (mt_y + MT_Y_TOP_MARGIN) * 16;
+  Cannons[Cannon_Or_Whirlpool_Offset].y = (obj->mt_y + MT_Y_TOP_MARGIN) * 16;
   Cannons[Cannon_Or_Whirlpool_Offset].x = AreaDrawCursorRight_X;
 
   Cannon_Or_Whirlpool_Offset += 1;
@@ -1481,9 +1449,9 @@ void BulletBillCannon(void) {
 
 // SMB:9ab7
 // SM2MAIN:78fe
-void StaircaseObject(void) {
+void StaircaseObject(const struct SMB_areaobject *obj) {
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
     StaircaseControl = 9;
   }
   StaircaseControl -= 1;
@@ -1493,9 +1461,7 @@ void StaircaseObject(void) {
 
 // SMB:9ad3
 // SM2MAIN:791a
-void Jumpspring(void) {
-  const u8 mt_y = read_areadata_y();
-
+void Jumpspring(const struct SMB_areaobject *obj) {
   struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
 
   if (!jumpspring) {
@@ -1508,23 +1474,23 @@ void Jumpspring(void) {
   }
 
   jumpspring->x = AreaDrawCursorRight_X;
-  jumpspring->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
-  jumpspring->jumpspring_fixed_y = (mt_y + MT_Y_TOP_MARGIN) * 16;
+  jumpspring->y = 0x0100 + (obj->mt_y + MT_Y_TOP_MARGIN) * 16;
+  jumpspring->jumpspring_fixed_y = (obj->mt_y + MT_Y_TOP_MARGIN) * 16;
 
   // Original incremented the value
   expect_weak(!actor_is_active(jumpspring));
   actor_activate(jumpspring, A_JUMPSPRING);
 
-  MetatileBuffer[mt_y] = MT_JUMPSPRING_T;
-  MetatileBuffer[mt_y + 1] = MT_JUMPSPRING_B;
+  MetatileBuffer[obj->mt_y] = MT_JUMPSPRING_T;
+  MetatileBuffer[obj->mt_y + 1] = MT_JUMPSPRING_B;
 }
 
 
 // SMB:9b41
 // SM2MAIN:798a
-void Hole_Empty(void) {
+void Hole_Empty(const struct SMB_areaobject *obj) {
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
     if (AreaType == AREA_WATER) {
       u16 x = AreaDrawCursorRight_X;
 
@@ -1754,7 +1720,7 @@ MAYBE_UNUSED static inline void draw_warpzone_smb2j(const u8 idx) {
 // SMB:96f2
 // SM2MAIN:7513
 // Signature: [] -> []
-void ScrollLockObject_Warp(void) {
+void ScrollLockObject_Warp(const struct SMB_areaobject *obj) {
   if (SMB1_ONLY) {
     if (WorldNumber == 0) {
       WarpZoneControl = 4;
@@ -1776,71 +1742,67 @@ void ScrollLockObject_Warp(void) {
 
 
 // SMB:9778
-void MushroomLedge(void) {
-  const u8 mt_y = read_areadata_y();
-
+void MushroomLedge(const struct SMB_areaobject *obj) {
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
     MushroomLedgeHalfLen[THEOFFSET] = areaobjlen() >> 1;
-    NoUnder(MT_MUSHROOMLEDGE_L, mt_y);
+    NoUnder(MT_MUSHROOMLEDGE_L, obj->mt_y);
     return;
   }
 
   if (areaobjlen() == 0) {
-    NoUnder(MT_MUSHROOMLEDGE_R, mt_y);
+    NoUnder(MT_MUSHROOMLEDGE_R, obj->mt_y);
     return;
   }
 
-  MetatileBuffer[mt_y] = MT_MUSHROOMLEDGE_M;
+  MetatileBuffer[obj->mt_y] = MT_MUSHROOMLEDGE_M;
 
   // Draw the stem under the mushroom ledge
 
   if (areaobjlen() == mushroomledgehalflen()) {
     // Right under the mushroom
-    MetatileBuffer[(u8)(mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
+    MetatileBuffer[(u8)(obj->mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
 
     // Bug workaround: In SMB1 World 4-3, the mushroom ledges attempt to draw the stems at y = 13 and beyond.
     // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
     // There are no hammer bros in that level, but setting this ensures RAM tests pass.
-    if (mt_y + 2 == 13) {
+    if (obj->mt_y + 2 == 13) {
       // 0x50 is the original value for MT_MUSHROOMLEDGE_STEM_UNDER
       Miscs[0].hammerenemy_offset = 0x50;
       return;
     }
 
     // The rest of the stem
-    RenderUnderPart(MT_MUSHROOMLEDGE_STEM_UNDER, mt_y + 2, 0xf);
+    RenderUnderPart(MT_MUSHROOMLEDGE_STEM_UNDER, obj->mt_y + 2, 0xf);
   }
 }
 
 
 // SM2MAIN:75cf
-void CloudLedge(void) {
+void CloudLedge(const struct SMB_areaobject *obj) {
   // Note: This is mostly the same as SMB1's MushroomLedge, but without the stem.
   // SMB2J replaced it with a cloud ledge.
 
-  const u8 mt_y = read_areadata_y();
-
   if (areaobjlen_flag()) {
-    areaobjlen_setifflag(read_lrgobj1());
+    areaobjlen_setifflag(obj->length);
     MushroomLedgeHalfLen[THEOFFSET] = areaobjlen() >> 1;
-    NoUnder(MT_CLOUDLEDGE_L, mt_y);
+    NoUnder(MT_CLOUDLEDGE_L, obj->mt_y);
     return;
   }
 
   if (areaobjlen() == 0) {
-    NoUnder(MT_CLOUDLEDGE_R, mt_y);
+    NoUnder(MT_CLOUDLEDGE_R, obj->mt_y);
     return;
   }
 
-  MetatileBuffer[mt_y] = MT_CLOUDLEDGE_M;
+  MetatileBuffer[obj->mt_y] = MT_CLOUDLEDGE_M;
 }
 
 
-static inline void UpsideDownPipe_impl(const u8 mt_y) {
+static inline void UpsideDownPipe_impl(const struct SMB_areaobject *obj, const u8 mt_y) {
   // Inlined: GetPipeHeight
   areaobjlen_setifflag(1);
-  const u8 value = read_lrgobj1() & 0x7;
+  const u8 value = obj->length & 0x7;
   const u8 len = areaobjlen();
 
   if (len != 0) {
@@ -1881,26 +1843,26 @@ static inline void UpsideDownPipe_impl(const u8 mt_y) {
 }
 
 // SM2DATA2+SM2DATA4:c470
-void UpsideDownPipe_High(void) {
-  UpsideDownPipe_impl(1);
+void UpsideDownPipe_High(const struct SMB_areaobject *obj) {
+  UpsideDownPipe_impl(obj, 1);
 }
 
 
 // SM2DATA2+SM2DATA4:c475
-void UpsideDownPipe_Low(void) {
-  UpsideDownPipe_impl(4);
+void UpsideDownPipe_Low(const struct SMB_areaobject *obj) {
+  UpsideDownPipe_impl(obj, 4);
 }
 
 // SM2DATA2+SM2DATA4:c5be
 // Signature: [] -> []
-void WindOn(void) {
+void WindOn(const struct SMB_areaobject *obj) {
   WindFlag = true;
 }
 
 
 // SM2DATA2+SM2DATA4:c5c2
 // Signature: [] -> []
-void WindOff(void) {
+void WindOff(const struct SMB_areaobject *obj) {
   WindFlag = false;
 }
 

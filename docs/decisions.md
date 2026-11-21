@@ -162,3 +162,9 @@ This is also an implementation detail of the NES.
 
 To make the code easier to understand - and to remove a potential footgun - sprite indices are multiples-of-1.
 
+
+## Level data is parsed ahead-of-time
+
+The original game parses the area data incrementally as it's rendered to the screen. It's a very simple format, so it wasn't too bad.
+
+This port decides to parse the original area data into new data structures that are more flexible to changes.

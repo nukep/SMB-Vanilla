@@ -77,6 +77,27 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
   area->objects = objects;
 }
 
+void parse_alterarea(struct SMB_areaobject_alterarea *aa, const u8 data1) {
+  aa->change_terrain = (data1 & 0x40) == 0;
+
+  if (aa->change_terrain) {
+    aa->terrain_ctrl = data1 & 0xf;
+    aa->background_scenery = (data1 >> 4) & 0x3;
+
+    // These two are unused
+    aa->foreground_scenery = 0;
+    aa->background_color_ctrl = 0;
+  } else {
+    if (data1 & 0x4) {
+      aa->foreground_scenery = 0;
+      aa->background_color_ctrl = data1 & 0x7;
+    } else {
+      aa->foreground_scenery = data1 & 0x3;
+      aa->background_color_ctrl = 0;
+    }
+  }
+}
+
 
 void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx) {
   struct area_parser_ctx tmpctx = { .page=0, .page_sel=false };
@@ -89,11 +110,9 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
 
   obj->kind = AO_INVALID;
   obj->mt_y = data0 & 0xf;
-  obj->next_page = next_page;
 
-  poison_u8(obj->attr);
+  poison_u8(obj->length);
 
-  obj->attr = data1 & 0x7f;
   const u8 mt_y = obj->mt_y;
 
   if (mt_y < 0xc) {
@@ -150,36 +169,38 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
       }
 
       obj->kind = kind;
+      obj->length = 0;
       break;
     }
 
     case 1:
-      obj->kind = AO_AREASTYLE;
-      obj->attr = data1 & 0x7f;
+      obj->kind = AO_LEDGE_OR_CANNON;
+      obj->length = data1 & 0xf;
       break;
     case 2:
       obj->kind = AO_ROWOFBRICKS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 3:
       obj->kind = AO_ROWOFSOLIDBLOCKS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 4:
       obj->kind = AO_ROWOFCOINS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 5:
       obj->kind = AO_COLUMNOFBRICKS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 6:
       obj->kind = AO_COLUMNOFSOLIDBLOCKS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 7:
       obj->kind = AO_VERTICALPIPE;
-      obj->attr = data1 & 0x7f;
+      obj->verticalpipe.decorative = (data1 & 0x08) == 0;
+      obj->verticalpipe.length = data1 & 0x7;
       break;
     }
 
@@ -188,35 +209,35 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
     switch ((data1 >> 4) & 7) {
     case 0:
       obj->kind = AO_HOLE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 1:
       obj->kind = AO_PULLEYROPE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 2:
       obj->kind = AO_BRIDGE_HIGH;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 3:
       obj->kind = AO_BRIDGE_MIDDLE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 4:
       obj->kind = AO_BRIDGE_LOW;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 5:
       obj->kind = AO_HOLE_WATER;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 6:
       obj->kind = AO_QUESTIONBLOCKROW_HIGH;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 7:
       obj->kind = AO_QUESTIONBLOCKROW_LOW;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     }
 
@@ -249,15 +270,21 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
 
       if (SMB1_ONLY) {
         switch (data1 & 0x3f) {
-          // not encountered normally, but here as an edge case
-          case 0x0c: kind = AO_ALTERAREAATTRIBUTES_GLITCH; break;
+        // not encountered normally, but here as an edge case
+        case 0x0c:
+          kind = AO_ALTERAREAATTRIBUTES_GLITCH;
+          parse_alterarea(&obj->alterarea, data1);
+          break;
         }
       } else {
         switch (data1 & 0x3f) {
           case 0x0c: kind = AO_WINDON; break;
           case 0x0d: kind = AO_WINDOFF; break;
                      // not encountered normally, but here as an edge case
-          case 0x0e: kind = AO_ALTERAREAATTRIBUTES_GLITCH; break;
+          case 0x0e:
+            kind = AO_ALTERAREAATTRIBUTES_GLITCH;
+            parse_alterarea(&obj->alterarea, data1);
+            break;
         }
       }
     }
@@ -268,32 +295,34 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
 
     obj->kind = AO_ALTERAREAATTRIBUTES;
 
+    parse_alterarea(&obj->alterarea, data1);
+
   } else if (mt_y == 0xf) {
 
     switch ((data1 >> 4) & 7) {
     case 0:
       obj->kind = AO_ENDLESSROPE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 1:
       obj->kind = AO_BALANCEPLATROPE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 2:
       obj->kind = AO_CASTLEOBJECT;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 3:
       obj->kind = AO_STAIRCASEOBJECT;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 4:
       obj->kind = AO_EXITPIPE;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     case 5:
       obj->kind = AO_FLAGBALLS;
-      obj->attr = data1 & 0x7f;
+      obj->length = data1 & 0xf;
       break;
     }
 
@@ -303,22 +332,20 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
       // but are here as an edge case
       case 6:
         obj->kind = AO_QB_POWERUP;
-        obj->attr = data1 & 0x7f;
         break;
       case 7:
         obj->kind = AO_QB_1COIN;
-        obj->attr = data1 & 0x7f;
         break;
       }
     } else {
       switch ((data1 >> 4) & 7) {
       case 6:
         obj->kind = AO_UPSIDEDOWNPIPE_HIGH;
-        obj->attr = data1 & 0x7f;
+        obj->length = data1 & 0xf;
         break;
       case 7:
         obj->kind = AO_UPSIDEDOWNPIPE_LOW;
-        obj->attr = data1 & 0x7f;
+        obj->length = data1 & 0xf;
         break;
       }
     }
@@ -334,6 +361,7 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
 
 
   obj->mt_x = ctx->page * 16 + (data0 >> 4);
+
 
   ctx->page_sel = false;
 }

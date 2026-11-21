@@ -560,7 +560,7 @@ enum SMB_vram_addrctrl {
 
 enum SMB_areaobject_kind {
   AO_VERTICALPIPE,
-  AO_AREASTYLE,
+  AO_LEDGE_OR_CANNON,
   AO_ROWOFBRICKS,
   AO_ROWOFSOLIDBLOCKS,
   AO_ROWOFCOINS,
@@ -627,7 +627,7 @@ static inline const char * SMB_areaobject_kind_to_str(const enum SMB_areaobject_
 
   switch (kind) {
   TOSTR(AO_VERTICALPIPE)
-  TOSTR(AO_AREASTYLE)
+  TOSTR(AO_LEDGE_OR_CANNON)
   TOSTR(AO_ROWOFBRICKS)
   TOSTR(AO_ROWOFSOLIDBLOCKS)
   TOSTR(AO_ROWOFCOINS)
@@ -691,19 +691,30 @@ static inline const char * SMB_areaobject_kind_to_str(const enum SMB_areaobject_
 #undef TOSTR
 }
 
+struct SMB_areaobject_verticalpipe {
+  u8 length;
+  bool decorative;
+};
+
+struct SMB_areaobject_alterarea {
+  bool change_terrain;
+  u8 terrain_ctrl;
+  u8 background_scenery;
+  u8 foreground_scenery;
+  u8 background_color_ctrl;
+};
+
 struct SMB_areaobject {
   enum SMB_areaobject_kind kind;
 
   u16 mt_x;
   u16 mt_y;
 
-  bool next_page;
-
   // A tagged union
   union {
-    struct {
-      u8 attr;
-    };
+    u8 length;
+    struct SMB_areaobject_verticalpipe verticalpipe;
+    struct SMB_areaobject_alterarea alterarea;
   };
 };
 
