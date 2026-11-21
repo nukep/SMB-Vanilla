@@ -84,19 +84,29 @@ static u8 areaobjoffbuffer(void) {
   return AreaObjOffsetBuffer[THEOFFSET];
 }
 
+static const struct SMB_areaobject *areaobject_at(const u32 off) {
+  expect(off % 2 == 0);
+  expect(off / 2 < ActiveArea.num_objects);
+  return &ActiveArea.objects[off/2];
+}
+
+static const struct SMB_areaobject *areaobject(void) {
+  return areaobject_at(areaobjoffbuffer());
+}
+
 static u8 read_areadata_y(void) {
   // From GetLrgObjAttrib
-  return read_areadata(8, areaobjoffbuffer()) & 0xf;
+  return areaobject()->mt_y;
 }
 
 static u8 read_lrgobj1(void) {
   // From GetLrgObjAttrib
-  return read_areadata(7, (u8)(areaobjoffbuffer() + 1)) & 0xf;
+  return areaobject()->attr & 0xf;
 }
 
 static u8 read_areadata_fullvalue(void) {
   // From GetLrgObjAttrib
-  return read_areadata(7, (u8)(areaobjoffbuffer() + 1));
+  return areaobject()->attr;
 }
 
 static u8 areaobjlen(void) {
@@ -621,7 +631,7 @@ void ProcessAreaData(void) {
           const u8 data1 = read_areadata(2, AreaDataOffset + 1);
 
           struct SMB_areaobject pseudo;
-          areaobject_deserialize(&pseudo, data0 & 0xf, data1);
+          areaobject_deserialize(&pseudo, data0 & 0xf, data1, nullptr);
 
           if (!AreaObjectPageSel) {
             if (pseudo.next_page) {
@@ -654,26 +664,23 @@ void ProcessAreaData(void) {
         const u8 data0 = read_areadata(4, off);
 
         if (data0 != 0xfd) {
-          const u16 obj_x = AreaObjectPageLoc*256 + (data0 & 0xf0);
+          const struct SMB_areaobject *obj = areaobject_at(off);
 
-          // Bit 7 is never used
-          const u8 data1 = read_areadata(5, off + 1) & 0x7f;
+          expect(obj->kind != AO_INVALID);
 
-          struct SMB_areaobject pseudo;
-          areaobject_deserialize(&pseudo, data0 & 0xf, data1);
-
-          expect(pseudo.kind != AO_INVALID);
-
-          if (pseudo.kind != AO_GOTOPAGE) {
+          if (obj->kind != AO_GOTOPAGE) {
             // Inlined: DecodeAreaData
 
-            if (pseudo.kind == AO_LOOP) {
+            if (obj->kind == AO_LOOP) {
               LoopCommand += 1;
             }
 
             bool dispatch = true;
 
             if (areaobjlen_flag()) {
+              const u16 obj_x = AreaObjectPageLoc*256 + (data0 & 0xf0);
+              assert(obj->mt_x * 16 == obj_x);
+
               if (BackloadingFlag) {
                 if ((obj_x >> 8) == (AreaDrawCursorRight_X >> 8)) {
                   BackloadingFlag = false;
@@ -684,7 +691,7 @@ void ProcessAreaData(void) {
                   return;
                 }
 
-                dispatch = pseudo.kind == AO_ALTERAREAATTRIBUTES;
+                dispatch = obj->kind == AO_ALTERAREAATTRIBUTES;
               } else {
                 dispatch = obj_x == AreaDrawCursorRight_X;
               }
@@ -697,7 +704,7 @@ void ProcessAreaData(void) {
                 AreaObjectPageSel = false;
               }
 
-              areaobject_dispatch(pseudo.kind);
+              areaobject_dispatch(obj->kind);
             }
           }
         }
@@ -1029,9 +1036,7 @@ void areaobject_dispatch(const enum SMB_areaobject_kind idx) {
 // SMB:96c5
 // SM2MAIN:74e6
 void AlterAreaAttributes(void) {
-  expect(areaobjoffbuffer() % 2 == 0);
-
-  const u8 bVar1 = read_areadata(6, areaobjoffbuffer() + 1);
+  const u8 bVar1 = read_areadata_fullvalue();
   if ((bVar1 & 0x40) == 0) {
     TerrainControl = bVar1 & 0xf;
     BackgroundScenery = (bVar1 & 0x30) >> 4;
@@ -1639,36 +1644,22 @@ void GetAreaDataAddrs(void) {
   EnemyData = LoadedArea.enemy_data;
   AreaData = LoadedArea.area_data;
 
-  const u8 area_data_0 = read_areadata(9, 0);
-  // gg ppp fff
+  ActiveArea = LoadedArea;
 
-  const u8 area_data_1 = read_areadata(10, 1);
-  // aa bb tttt
+  ForegroundScenery = LoadedArea.foreground_scenery;
 
-  const u8 gg = area_data_0 >> 6;
-  const u8 ppp = (area_data_0 & 0x38) >> 3;
-  const u8 fff = area_data_0 & 7;
-
-  if (fff >= 4) {
-    ForegroundScenery = 0;
-    BackgroundColorCtrl = fff;
-  } else {
-    ForegroundScenery = fff;
+  if (LoadedArea.background_color_ctrl != 0) {
+    BackgroundColorCtrl = LoadedArea.background_color_ctrl;
   }
-  PlayerEntranceCtrl = ppp;
-  GameTimerSetting = gg;
 
-  const u8 aa = area_data_1 >> 6;
-  const u8 bb = (area_data_1 & 0x30) >> 4;
-  const u8 tttt = area_data_1 & 0xf;
+  PlayerEntranceCtrl = LoadedArea.player_entrance_ctrl;
+  GameTimerSetting = LoadedArea.timer;
 
-  TerrainControl = tttt;
-  BackgroundScenery = bb;
-  if (aa == 3) {
-    AreaStyle = 0;
+  TerrainControl = LoadedArea.terrain_ctrl;
+  BackgroundScenery = LoadedArea.background_scenery;
+  AreaStyle = LoadedArea.style;
+  if (LoadedArea.cloud_type_override) {
     CloudTypeOverride = true;
-  } else {
-    AreaStyle = aa;
   }
 
   AreaData += 2;

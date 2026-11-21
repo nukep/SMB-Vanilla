@@ -1,5 +1,6 @@
 // The start of something magical! ✨
 
+#include "areadata.h"
 #include "interface.h"
 #include "api.h"
 #include "consts.h"
@@ -412,6 +413,12 @@ bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_ar
   dest->intermission = area_pointer == 0x29;
   dest->area_data = rom_ptr(area_data_addr, filenum);
   dest->enemy_data = rom_ptr(enemy_data_addr, filenum);
+
+  dest->num_objects = 0;
+  dest->objects = nullptr;
+
+  parse_areadata(dest, dest->area_data);
+
   return true;
 }
 

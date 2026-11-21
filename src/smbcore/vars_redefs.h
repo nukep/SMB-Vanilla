@@ -189,6 +189,7 @@
 #define AreaType                         VAR(AreaType)
 #define AreaAddrsLOffset                 VAR(AreaAddrsLOffset)
 #define LoadedArea                       VAR(LoadedArea)
+#define ActiveArea                       VAR(ActiveArea)
 #define EntrancePage                     VAR(EntrancePage)
 #define AltEntranceControl               VAR(AltEntranceControl)
 #define CurrentPlayer                    VAR(CurrentPlayer)

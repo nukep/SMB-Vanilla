@@ -465,6 +465,7 @@ struct SMB_vars {
   u8 AreaAddrsLOffset;
 
   struct SMB_area LoadedArea;   // replaces AreaPointer
+  struct SMB_area ActiveArea;
 
   u8 EntrancePage;
   u8 AltEntranceControl;

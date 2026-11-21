@@ -1,6 +1,10 @@
 #include "areadata.h"
 #include "interface.h"
 
+struct area_parser_ctx {
+  u8 page;
+  bool page_sel;
+};
 
 void parse_areadata(struct SMB_area *area, const u8 *areadata) {
   area->timer = 0;
@@ -36,6 +40,7 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
     area->background_color_ctrl = fff;
   } else {
     area->foreground_scenery = fff;
+    area->background_color_ctrl = 0;
   }
 
   area->terrain_ctrl = tttt;
@@ -56,11 +61,16 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
 
   struct SMB_areaobject *objects = malloc(num_objects * sizeof(struct SMB_areaobject));
 
+  struct area_parser_ctx ctx = {
+    .page = 0,
+    .page_sel = false
+  };
+
   for (usize i = 0; i < num_objects; i++) {
     const u8 data0 = *areadata++;
     const u8 data1 = *areadata++;
 
-    areaobject_deserialize(&objects[i], data0, data1);
+    areaobject_deserialize(&objects[i], data0, data1, &ctx);
   }
 
   area->num_objects = num_objects;
@@ -68,11 +78,18 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
 }
 
 
-void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1) {
+void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx) {
+  struct area_parser_ctx tmpctx = { .page=0, .page_sel=false };
+  if (ctx == nullptr) {
+    // temporary
+    ctx = &tmpctx;
+  }
+
+  const bool next_page = (data1 & 0x80) != 0;
+
   obj->kind = AO_INVALID;
-  obj->mt_x = data0 >> 4;
   obj->mt_y = data0 & 0xf;
-  obj->next_page = (data1 & 0x80) != 0;
+  obj->next_page = next_page;
 
   poison_u8(obj->attr);
 
@@ -209,6 +226,11 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
 
     if ((data1 & 0x40) == 0) {
       kind = AO_GOTOPAGE;
+      // next_page takes priority
+      if (!next_page) {
+        ctx->page_sel = true;
+        ctx->page = data1 & 0x1f;
+      }
     } else {
       switch (data1 & 0x3f) {
         case 0x00: kind = AO_INTROPIPE; break;
@@ -302,5 +324,17 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
     }
 
   }
+
+  if (!ctx->page_sel) {
+    if (next_page) {
+      ctx->page_sel = true;
+      ctx->page += 1;
+    }
+  }
+
+
+  obj->mt_x = ctx->page * 16 + (data0 >> 4);
+
+  ctx->page_sel = false;
 }
 
