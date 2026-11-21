@@ -558,7 +558,7 @@ enum SMB_vram_addrctrl {
 };
 
 
-enum SMB_areaobject {
+enum SMB_areaobject_kind {
   AO_VERTICALPIPE,
   AO_AREASTYLE,
   AO_ROWOFBRICKS,
@@ -599,8 +599,7 @@ enum SMB_areaobject {
   AO_BRIDGECHAIN,
   AO_BRIDGEBLOCK,
   AO_SCROLLLOCK_WARP,
-  AO_SCROLLLOCK1,
-  AO_SCROLLLOCK2,
+  AO_SCROLLLOCK,
   AO_FLYING_CHEEPCHEEPS,
   AO_BULLETBILLS_OR_CHEEPCHEEPS,
   AO_STOPFRENZY,
@@ -621,6 +620,48 @@ enum SMB_areaobject {
   AO_WINDOFF,
 
   AO_INVALID
+};
+
+struct SMB_areaobject {
+  enum SMB_areaobject_kind kind;
+
+  u16 mt_x;
+  u16 mt_y;
+
+  bool next_page;
+
+  // A tagged union
+  union {
+    struct {
+      u8 attr;
+    };
+  };
+};
+
+struct SMB_area {
+  // Old fields
+
+  u8 area_type;
+  u8 area_pointer;
+  u8 area_loffset;
+  bool intermission;
+  const u8 *area_data;
+  const u8 *enemy_data;
+
+  // New fields
+
+  u8 timer;
+  u8 player_entrance_ctrl;
+  u8 background_scenery;
+  u8 foreground_scenery;
+  u8 background_color_ctrl;
+  u8 style;
+  bool cloud_type_override;
+  u8 terrain_ctrl;
+
+  usize num_objects;
+  struct SMB_areaobject *objects;
+
 };
 
 
