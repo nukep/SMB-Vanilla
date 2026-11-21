@@ -1,3 +1,4 @@
+#include "base.h"
 #include "consts.h"
 #include "ctx.h"
 #include "tiles.h"
@@ -11,7 +12,7 @@ static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
 static void AreaParserCore(void);
 static void ProcessAreaData(void);
-static enum SMB_areaobject_kind areaobject_deserialize(const u8 data0, const u8 data1);
+static void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1);
 static void areaobject_dispatch(const enum SMB_areaobject_kind idx);
 static void AlterAreaAttributes(void);
 static void ScrollLockObject_Warp(void);
@@ -657,11 +658,7 @@ static void parse_areadata(struct SMB_area *area, const u8 *areadata) {
     const u8 data0 = *areadata++;
     const u8 data1 = *areadata++;
 
-    objects[i].kind = areaobject_deserialize(data0, data1);
-    objects[i].mt_x = data0 >> 4;
-    objects[i].mt_y = data0 & 0xf;
-    objects[i].next_page = (data1 & 0x80) != 0;
-    objects[i].attr = data1 & 0x7f;
+    areaobject_deserialize(&objects[i], data0, data1);
   }
 
   area->num_objects = num_objects;
@@ -687,7 +684,9 @@ void ProcessAreaData(void) {
         if (data0 != 0xfd) {
           const u8 data1 = read_areadata(2, AreaDataOffset + 1);
 
-          const enum SMB_areaobject_kind idx = areaobject_deserialize(data0 & 0xf, data1);
+          struct SMB_areaobject pseudo;
+          areaobject_deserialize(&pseudo, data0 & 0xf, data1);
+          const enum SMB_areaobject_kind idx = pseudo.kind;
 
           if (!AreaObjectPageSel) {
             if (data1 & 0x80) {
@@ -725,7 +724,9 @@ void ProcessAreaData(void) {
           // Bit 7 is never used
           const u8 data1 = read_areadata(5, off + 1) & 0x7f;
 
-          const enum SMB_areaobject_kind idx = areaobject_deserialize(data0 & 0xf, data1);
+          struct SMB_areaobject pseudo;
+          areaobject_deserialize(&pseudo, data0 & 0xf, data1);
+          const enum SMB_areaobject_kind idx = pseudo.kind;
 
           if (idx != AO_GOTOPAGE) {
             // Inlined: DecodeAreaData
@@ -783,146 +784,240 @@ void ProcessAreaData(void) {
   }
 }
 
-enum SMB_areaobject_kind areaobject_deserialize(const u8 mt_y, const u8 data1) {
+void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1) {
+  obj->kind = AO_INVALID;
+  obj->mt_x = data0 >> 4;
+  obj->mt_y = data0 & 0xf;
+  obj->next_page = (data1 & 0x80) != 0;
+
+  poison_u8(obj->attr);
+
+  obj->attr = data1 & 0x7f;
+  const u8 mt_y = obj->mt_y;
+
   if (mt_y < 0xc) {
+
     switch ((data1 >> 4) & 7) {
-    case 0:
+    case 0: {
       // _000 ____
       // Attribute-less objects
 
+      enum SMB_areaobject_kind kind = AO_INVALID;
+
       if (SMB1_ONLY) {
         switch (data1 & 0xf) {
-        case 0x0: return AO_QB_POWERUP;
-        case 0x1: return AO_QB_1COIN;
-        case 0x2: return AO_QB_HIDDENCOIN;
-        case 0x3: return AO_QB_HIDDEN1UP;
-        case 0x4: return AO_BRICK_POWERUP;
-        case 0x5: return AO_BRICK_VINE;
-        case 0x6: return AO_BRICK_STAR;
-        case 0x7: return AO_BRICK_COINS;
-        case 0x8: return AO_BRICK_1UP;
-        case 0x9: return AO_WATERPIPE;
-        case 0xa: return AO_EMPTYBLOCK;
-        case 0xb: return AO_JUMPSPRING;
+        case 0x0: kind = AO_QB_POWERUP; break;
+        case 0x1: kind = AO_QB_1COIN; break;
+        case 0x2: kind = AO_QB_HIDDENCOIN; break;
+        case 0x3: kind = AO_QB_HIDDEN1UP; break;
+        case 0x4: kind = AO_BRICK_POWERUP; break;
+        case 0x5: kind = AO_BRICK_VINE; break;
+        case 0x6: kind = AO_BRICK_STAR; break;
+        case 0x7: kind = AO_BRICK_COINS; break;
+        case 0x8: kind = AO_BRICK_1UP; break;
+        case 0x9: kind = AO_WATERPIPE; break;
+        case 0xa: kind = AO_EMPTYBLOCK; break;
+        case 0xb: kind = AO_JUMPSPRING; break;
 
         // items after this point are not encountered normally,
         // but are here as an edge case
 
-        case 0xc: return AO_INTROPIPE;
-        case 0xd: return AO_FLAGPOLEOBJECT;
-        case 0xe: return AO_BRIDGEAXE;
-        case 0xf: return AO_BRIDGECHAIN;
+        case 0xc: kind = AO_INTROPIPE; break;
+        case 0xd: kind = AO_FLAGPOLEOBJECT; break;
+        case 0xe: kind = AO_BRIDGEAXE; break;
+        case 0xf: kind = AO_BRIDGECHAIN; break;
         }
       } else {
         switch (data1 & 0xf) {
-        case 0x0: return AO_QB_POWERUP;
-        case 0x1: return AO_QB_POISONSHROOM;
-        case 0x2: return AO_QB_1COIN;
-        case 0x3: return AO_QB_HIDDENCOIN;
-        case 0x4: return AO_QB_HIDDEN1UP;
-        case 0x5: return AO_QB_HIDDENPOISONSHROOM;
-        case 0x6: return AO_QB_HIDDENPOWERUP;
-        case 0x7: return AO_BRICK_POWERUP;
-        case 0x8: return AO_BRICK_POISONSHROOM;
-        case 0x9: return AO_BRICK_VINE;
-        case 0xa: return AO_BRICK_STAR;
-        case 0xb: return AO_BRICK_COINS;
-        case 0xc: return AO_BRICK_1UP;
-        case 0xd: return AO_WATERPIPE;
-        case 0xe: return AO_EMPTYBLOCK;
-        case 0xf: return AO_JUMPSPRING;
+        case 0x0: kind = AO_QB_POWERUP; break;
+        case 0x1: kind = AO_QB_POISONSHROOM; break;
+        case 0x2: kind = AO_QB_1COIN; break;
+        case 0x3: kind = AO_QB_HIDDENCOIN; break;
+        case 0x4: kind = AO_QB_HIDDEN1UP; break;
+        case 0x5: kind = AO_QB_HIDDENPOISONSHROOM; break;
+        case 0x6: kind = AO_QB_HIDDENPOWERUP; break;
+        case 0x7: kind = AO_BRICK_POWERUP; break;
+        case 0x8: kind = AO_BRICK_POISONSHROOM; break;
+        case 0x9: kind = AO_BRICK_VINE; break;
+        case 0xa: kind = AO_BRICK_STAR; break;
+        case 0xb: kind = AO_BRICK_COINS; break;
+        case 0xc: kind = AO_BRICK_1UP; break;
+        case 0xd: kind = AO_WATERPIPE; break;
+        case 0xe: kind = AO_EMPTYBLOCK; break;
+        case 0xf: kind = AO_JUMPSPRING; break;
         }
       }
+
+      obj->kind = kind;
       break;
-
-    case 1: return AO_AREASTYLE;
-    case 2: return AO_ROWOFBRICKS;
-    case 3: return AO_ROWOFSOLIDBLOCKS;
-    case 4: return AO_ROWOFCOINS;
-    case 5: return AO_COLUMNOFBRICKS;
-    case 6: return AO_COLUMNOFSOLIDBLOCKS;
-    case 7: return AO_VERTICALPIPE;
     }
-  }
 
-  if (mt_y == 0xc) {
+    case 1:
+      obj->kind = AO_AREASTYLE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 2:
+      obj->kind = AO_ROWOFBRICKS;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 3:
+      obj->kind = AO_ROWOFSOLIDBLOCKS;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 4:
+      obj->kind = AO_ROWOFCOINS;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 5:
+      obj->kind = AO_COLUMNOFBRICKS;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 6:
+      obj->kind = AO_COLUMNOFSOLIDBLOCKS;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 7:
+      obj->kind = AO_VERTICALPIPE;
+      obj->attr = data1 & 0x7f;
+      break;
+    }
+
+  } else if (mt_y == 0xc) {
+
     switch ((data1 >> 4) & 7) {
-    case 0: return AO_HOLE;
-    case 1: return AO_PULLEYROPE;
-    case 2: return AO_BRIDGE_HIGH;
-    case 3: return AO_BRIDGE_MIDDLE;
-    case 4: return AO_BRIDGE_LOW;
-    case 5: return AO_HOLE_WATER;
-    case 6: return AO_QUESTIONBLOCKROW_HIGH;
-    case 7: return AO_QUESTIONBLOCKROW_LOW;
+    case 0:
+      obj->kind = AO_HOLE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 1:
+      obj->kind = AO_PULLEYROPE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 2:
+      obj->kind = AO_BRIDGE_HIGH;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 3:
+      obj->kind = AO_BRIDGE_MIDDLE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 4:
+      obj->kind = AO_BRIDGE_LOW;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 5:
+      obj->kind = AO_HOLE_WATER;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 6:
+      obj->kind = AO_QUESTIONBLOCKROW_HIGH;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 7:
+      obj->kind = AO_QUESTIONBLOCKROW_LOW;
+      obj->attr = data1 & 0x7f;
+      break;
     }
-  }
 
-  if (mt_y == 0xd) {
+  } else if (mt_y == 0xd) {
+
+    enum SMB_areaobject_kind kind = AO_INVALID;
+
     if ((data1 & 0x40) == 0) {
-      return AO_GOTOPAGE;
-    }
-
-    switch (data1 & 0x3f) {
-    case 0x00: return AO_INTROPIPE;
-    case 0x01: return AO_FLAGPOLEOBJECT;
-    case 0x02: return AO_BRIDGEAXE;
-    case 0x03: return AO_BRIDGECHAIN;
-    case 0x04: return AO_BRIDGEBLOCK;
-    case 0x05: return AO_SCROLLLOCK_WARP;
-    case 0x06: return AO_SCROLLLOCK;
-    case 0x07: return AO_SCROLLLOCK;
-    case 0x08: return AO_FLYING_CHEEPCHEEPS;
-    case 0x09: return AO_BULLETBILLS_OR_CHEEPCHEEPS;
-    case 0x0a: return AO_STOPFRENZY;
-    case 0x0b: return AO_LOOP;
-    }
-
-    if (SMB1_ONLY) {
-      switch (data1 & 0x3f) {
-      // not encountered normally, but here as an edge case
-      case 0x0c: return AO_ALTERAREAATTRIBUTES_GLITCH;
-      }
+      kind = AO_GOTOPAGE;
     } else {
       switch (data1 & 0x3f) {
-      case 0x0c: return AO_WINDON;
-      case 0x0d: return AO_WINDOFF;
-      // not encountered normally, but here as an edge case
-      case 0x0e: return AO_ALTERAREAATTRIBUTES_GLITCH;
+        case 0x00: kind = AO_INTROPIPE; break;
+        case 0x01: kind = AO_FLAGPOLEOBJECT; break;
+        case 0x02: kind = AO_BRIDGEAXE; break;
+        case 0x03: kind = AO_BRIDGECHAIN; break;
+        case 0x04: kind = AO_BRIDGEBLOCK; break;
+        case 0x05: kind = AO_SCROLLLOCK_WARP; break;
+        case 0x06: kind = AO_SCROLLLOCK; break;
+        case 0x07: kind = AO_SCROLLLOCK; break;
+        case 0x08: kind = AO_FLYING_CHEEPCHEEPS; break;
+        case 0x09: kind = AO_BULLETBILLS_OR_CHEEPCHEEPS; break;
+        case 0x0a: kind = AO_STOPFRENZY; break;
+        case 0x0b: kind = AO_LOOP; break;
+      }
+
+      if (SMB1_ONLY) {
+        switch (data1 & 0x3f) {
+          // not encountered normally, but here as an edge case
+          case 0x0c: kind = AO_ALTERAREAATTRIBUTES_GLITCH; break;
+        }
+      } else {
+        switch (data1 & 0x3f) {
+          case 0x0c: kind = AO_WINDON; break;
+          case 0x0d: kind = AO_WINDOFF; break;
+                     // not encountered normally, but here as an edge case
+          case 0x0e: kind = AO_ALTERAREAATTRIBUTES_GLITCH; break;
+        }
       }
     }
-  }
 
-  if (mt_y == 0xe) {
-    return AO_ALTERAREAATTRIBUTES;
-  }
+    obj->kind = kind;
 
-  if (mt_y == 0xf) {
+  } else if (mt_y == 0xe) {
+
+    obj->kind = AO_ALTERAREAATTRIBUTES;
+
+  } else if (mt_y == 0xf) {
+
     switch ((data1 >> 4) & 7) {
-    case 0: return AO_ENDLESSROPE;
-    case 1: return AO_BALANCEPLATROPE;
-    case 2: return AO_CASTLEOBJECT;
-    case 3: return AO_STAIRCASEOBJECT;
-    case 4: return AO_EXITPIPE;
-    case 5: return AO_FLAGBALLS;
+    case 0:
+      obj->kind = AO_ENDLESSROPE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 1:
+      obj->kind = AO_BALANCEPLATROPE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 2:
+      obj->kind = AO_CASTLEOBJECT;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 3:
+      obj->kind = AO_STAIRCASEOBJECT;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 4:
+      obj->kind = AO_EXITPIPE;
+      obj->attr = data1 & 0x7f;
+      break;
+    case 5:
+      obj->kind = AO_FLAGBALLS;
+      obj->attr = data1 & 0x7f;
+      break;
     }
 
     if (SMB1_ONLY) {
       switch ((data1 >> 4) & 7) {
       // items after this point are not encountered normally,
       // but are here as an edge case
-      case 6: return AO_QB_POWERUP;
-      case 7: return AO_QB_1COIN;
+      case 6:
+        obj->kind = AO_QB_POWERUP;
+        obj->attr = data1 & 0x7f;
+        break;
+      case 7:
+        obj->kind = AO_QB_1COIN;
+        obj->attr = data1 & 0x7f;
+        break;
       }
     } else {
       switch ((data1 >> 4) & 7) {
-      case 6: return AO_UPSIDEDOWNPIPE_HIGH;
-      case 7: return AO_UPSIDEDOWNPIPE_LOW;
+      case 6:
+        obj->kind = AO_UPSIDEDOWNPIPE_HIGH;
+        obj->attr = data1 & 0x7f;
+        break;
+      case 7:
+        obj->kind = AO_UPSIDEDOWNPIPE_LOW;
+        obj->attr = data1 & 0x7f;
+        break;
       }
     }
-  }
 
-  return AO_INVALID;
+  }
 }
 
 static inline void decodeareadata_unk1(void) {
