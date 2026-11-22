@@ -74,25 +74,6 @@ enum {
   AREASTYLEOBJECT_UNK_2,
 };
 
-static u8 read_areadata(int counter, u32 offset) {
-  u8 val = AreaData[offset];
-  return val;
-}
-
-static u8 areaobjoffbuffer(void) {
-  return AreaObjOffsetBuffer[THEOFFSET];
-}
-
-static const struct SMB_areaobject *areaobject_at(const u32 off) {
-  expect(off % 2 == 0);
-  expect(off / 2 < ActiveArea.num_objects);
-  return &ActiveArea.objects[off/2];
-}
-
-static const struct SMB_areaobject *areaobject(void) {
-  return areaobject_at(areaobjoffbuffer());
-}
-
 static u8 areaobjlen(void) {
   return AreaObjectLength[THEOFFSET];
 }
@@ -603,35 +584,26 @@ void ProcessAreaData(void) {
     bool behind_area_parser_flag;
     for (int objoff = 2; objoff >= 0; objoff--) {
       THEOFFSET = objoff;
-      // Note: BehindAreaParserFlag is optimized away. It's only used in this function and DecodeAreaData
       behind_area_parser_flag = false;
 
       bool decode = true;
 
       if (areaobjlen_flag()) {
-        expect(AreaDataOffset % 2 == 0);
-
-        const u8 i = AreaDataOffset / 2;
+        const u8 i = AreaDataIndex;
 
         // Before or at the end of the objects list
-        expect(i <= ActiveArea.num_objects);
+        expect_weak(i <= ActiveArea.num_objects);
 
         const bool end_of_objects = i >= ActiveArea.num_objects;
 
         if (!end_of_objects) {
           const struct SMB_areaobject *obj = &ActiveArea.objects[i];
-          const u8 data1 = read_areadata(2, AreaDataOffset + 1);
 
-          const bool next_page = data1 & 0x80;
-
-            if (next_page) {
-            } else if (obj->kind == AO_GOTOPAGE) {
-              decode = false;
-              // AreaDataOffset += 2;
-            }
+          if (obj->kind == AO_GOTOPAGE) {
+            decode = false;
+          }
 
           if (obj->kind == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
-
           } else {
             if (obj->mt_x / 16 < AreaDrawCursorRight_X / 256) {
               // SetBehind
@@ -645,23 +617,19 @@ void ProcessAreaData(void) {
       if (decode) {
         // RdyDecode
 
-        const u8 off = areaobjlen_flag() ? AreaDataOffset : areaobjoffbuffer();
-
-        expect(off % 2 == 0);
-
-        const u8 i = off / 2;
+        const u8 i = areaobjlen_flag() ? AreaDataIndex : AreaObjectIndexBuffer[THEOFFSET];
 
         // Before or at the end of the objects list
-        expect(i <= ActiveArea.num_objects);
+        expect_weak(i <= ActiveArea.num_objects);
 
         const bool end_of_objects = i >= ActiveArea.num_objects;
 
         if (!end_of_objects) {
-          const struct SMB_areaobject *obj = areaobject_at(off);
+          const struct SMB_areaobject *obj = &ActiveArea.objects[i];
 
           expect(obj->kind != AO_INVALID);
 
-          if (obj->kind != AO_GOTOPAGE) {
+          if (obj->kind != AO_GOTOPAGE && obj->kind != AO_GOTOPAGE_GLITCH) {
             // Inlined: DecodeAreaData
 
             if (obj->kind == AO_LOOP) {
@@ -689,8 +657,11 @@ void ProcessAreaData(void) {
 
             if (dispatch) {
               if (areaobjlen_flag()) {
-                AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
-                AreaDataOffset += 2;
+                AreaObjectIndexBuffer[THEOFFSET] = AreaDataIndex;
+
+                // Note: the original's level data was restricted to 256 bytes. so we wrap it here to keep potential glitches.
+                AreaDataIndex += 1;
+                AreaDataIndex %= 128;
               }
 
               areaobject_dispatch(obj);
@@ -698,7 +669,9 @@ void ProcessAreaData(void) {
           }
         }
       } else {
-        AreaDataOffset += 2;
+        // See above comment for why the modulo is here
+        AreaDataIndex += 1;
+        AreaDataIndex %= 128;
       }
 
       // ChkLength

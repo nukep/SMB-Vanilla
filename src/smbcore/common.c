@@ -853,9 +853,9 @@ static void clear_extra1(void) {
   poison_u8(AreaDrawCursorRight_X);
   TerrainControl = 0;
   BackloadingFlag = false;
-  AreaDataOffset = 0;
+  AreaDataIndex = 0;
   for (int i = 0; i < 3; i++) {
-    AreaObjOffsetBuffer[i] = 0;
+    AreaObjectIndexBuffer[i] = 0;
     AreaObjectLength[i] = 0;
   }
   AreaStyle = 0;
@@ -5665,7 +5665,10 @@ void ExecGameLoopback(const u8 param_1) {
   EnemyObjectPageSel = false;
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
-  AreaDataOffset = get_AreaDataOfsLoopback(param_1);
+
+  const u8 offset = get_AreaDataOfsLoopback(param_1);
+  expect(offset % 2 == 0);
+  AreaDataIndex = offset / 2;
 }
 
 

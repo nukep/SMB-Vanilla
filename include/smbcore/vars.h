@@ -436,8 +436,8 @@ struct SMB_vars {
   u8 ScrollLock;
   u8 TerrainControl;
   bool BackloadingFlag;          // behaves as a boolean. values are many values (up to about 17) in the original, and is tested for 0/non-0
-  u8 AreaDataOffset;
-  u8 AreaObjOffsetBuffer[3];
+  u8 AreaDataIndex;               // half of the original "AreaDataOffset". Specific to this port.
+  u8 AreaObjectIndexBuffer[3];    // half of the original "AreaObjOffsetBuffer". Specific to this port.
   u8 AreaObjectLength[3];
   u8 AreaStyle;
   u8 StaircaseControl;

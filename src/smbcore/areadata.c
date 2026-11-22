@@ -3,8 +3,9 @@
 
 struct area_parser_ctx {
   u8 page;
-  bool page_sel;
 };
+
+static void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx);
 
 void parse_areadata(struct SMB_area *area, const u8 *areadata) {
   area->timer = 0;
@@ -63,7 +64,6 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
 
   struct area_parser_ctx ctx = {
     .page = 0,
-    .page_sel = false
   };
 
   for (usize i = 0; i < num_objects; i++) {
@@ -99,13 +99,7 @@ void parse_alterarea(struct SMB_areaobject_alterarea *aa, const u8 data1) {
 }
 
 
-void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx) {
-  struct area_parser_ctx tmpctx = { .page=0, .page_sel=false };
-  if (ctx == nullptr) {
-    // temporary
-    ctx = &tmpctx;
-  }
-
+static void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx) {
   const bool next_page = (data1 & 0x80) != 0;
 
   obj->kind = AO_INVALID;
@@ -249,8 +243,11 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
       kind = AO_GOTOPAGE;
       // next_page takes priority
       if (!next_page) {
-        ctx->page_sel = true;
         ctx->page = data1 & 0x1f;
+      } else {
+        // This never occurs in normal level data.
+        // It's possible to set the next_page bit with the AO_GOTOPAGE object through hacks or glitches, though.
+        kind = AO_GOTOPAGE_GLITCH;
       }
     } else {
       switch (data1 & 0x3f) {
@@ -349,20 +346,12 @@ void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8
         break;
       }
     }
-
   }
 
-  if (!ctx->page_sel) {
-    if (next_page) {
-      ctx->page_sel = true;
-      ctx->page += 1;
-    }
+  if (next_page) {
+    ctx->page += 1;
   }
-
 
   obj->mt_x = ctx->page * 16 + (data0 >> 4);
-
-
-  ctx->page_sel = false;
 }
 
