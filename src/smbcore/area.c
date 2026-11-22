@@ -82,10 +82,6 @@ static bool areaobjlen_flag(void) {
   return AreaObjectLength[THEOFFSET] & 0x80;
 }
 
-static u8 mushroomledgehalflen(void) {
-  return MushroomLedgeHalfLen[THEOFFSET];
-}
-
 // SMB:9baf
 // SM2MAIN:79f0
 // Signature: [X, Y] -> []
@@ -617,7 +613,7 @@ void ProcessAreaData(void) {
       if (decode) {
         // RdyDecode
 
-        const u8 i = areaobjlen_flag() ? AreaDataIndex : AreaObjectIndexBuffer[THEOFFSET];
+        const u8 i = areaobjlen_flag() ? AreaDataIndex : AreaObjectIndexBuffer[objoff];
 
         // Before or at the end of the objects list
         expect_weak(i <= ActiveArea.num_objects);
@@ -657,7 +653,7 @@ void ProcessAreaData(void) {
 
             if (dispatch) {
               if (areaobjlen_flag()) {
-                AreaObjectIndexBuffer[THEOFFSET] = AreaDataIndex;
+                AreaObjectIndexBuffer[objoff] = AreaDataIndex;
 
                 // Note: the original's level data was restricted to 256 bytes. so we wrap it here to keep potential glitches.
                 AreaDataIndex += 1;
@@ -675,7 +671,7 @@ void ProcessAreaData(void) {
       }
 
       // ChkLength
-      areaobjlen_decifnoflag(THEOFFSET);
+      areaobjlen_decifnoflag(objoff);
     }
 
     if (!behind_area_parser_flag && !BackloadingFlag) {
@@ -1718,7 +1714,6 @@ void ScrollLockObject_Warp(const struct SMB_areaobject *obj) {
 void MushroomLedge(const struct SMB_areaobject *obj) {
   if (areaobjlen_flag()) {
     areaobjlen_setifflag(obj->length);
-    MushroomLedgeHalfLen[THEOFFSET] = areaobjlen() >> 1;
     NoUnder(MT_MUSHROOMLEDGE_L, obj->mt_y);
     return;
   }
@@ -1732,9 +1727,9 @@ void MushroomLedge(const struct SMB_areaobject *obj) {
 
   // Draw the stem under the mushroom ledge
 
-  if (areaobjlen() == mushroomledgehalflen()) {
+  if (areaobjlen() == obj->length / 2) {
     // Right under the mushroom
-    MetatileBuffer[(u8)(obj->mt_y + 1)] = MT_MUSHROOMLEDGE_STEM_T;
+    MetatileBuffer[obj->mt_y + 1] = MT_MUSHROOMLEDGE_STEM_T;
 
     // Bug workaround: In SMB1 World 4-3, the mushroom ledges attempt to draw the stems at y = 13 and beyond.
     // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
@@ -1758,7 +1753,6 @@ void CloudLedge(const struct SMB_areaobject *obj) {
 
   if (areaobjlen_flag()) {
     areaobjlen_setifflag(obj->length);
-    MushroomLedgeHalfLen[THEOFFSET] = areaobjlen() >> 1;
     NoUnder(MT_CLOUDLEDGE_L, obj->mt_y);
     return;
   }

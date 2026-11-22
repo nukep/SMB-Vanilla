@@ -166,7 +166,6 @@
 #define AreaObjectLength                 VAR_array(AreaObjectLength)
 #define AreaStyle                        VAR(AreaStyle)
 #define StaircaseControl                 VAR(StaircaseControl)
-#define MushroomLedgeHalfLen             VAR_array(MushroomLedgeHalfLen)
 #define EnemyDataOffset                  VAR(EnemyDataOffset)
 #define EnemyObjectPageLoc               VAR(EnemyObjectPageLoc)
 #define EnemyObjectPageSel               VAR(EnemyObjectPageSel)

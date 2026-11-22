@@ -860,9 +860,6 @@ static void clear_extra1(void) {
   }
   AreaStyle = 0;
   StaircaseControl = 0;
-  for (int i = 0; i < 3; i++) {
-    MushroomLedgeHalfLen[i] = 0;
-  }
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
   EnemyObjectPageSel = false;

@@ -441,7 +441,6 @@ struct SMB_vars {
   u8 AreaObjectLength[3];
   u8 AreaStyle;
   u8 StaircaseControl;
-  u8 MushroomLedgeHalfLen[3];
   u8 EnemyDataOffset;
   u8 EnemyObjectPageLoc;
   bool EnemyObjectPageSel;
