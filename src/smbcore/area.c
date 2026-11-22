@@ -609,31 +609,31 @@ void ProcessAreaData(void) {
       bool decode = true;
 
       if (areaobjlen_flag()) {
-        const u8 data0 = read_areadata(3, AreaDataOffset);
+        expect(AreaDataOffset % 2 == 0);
 
-        if (data0 != 0xfd) {
+        const u8 i = AreaDataOffset / 2;
+
+        // Before or at the end of the objects list
+        expect(i <= ActiveArea.num_objects);
+
+        const bool end_of_objects = i >= ActiveArea.num_objects;
+
+        if (!end_of_objects) {
+          const struct SMB_areaobject *obj = &ActiveArea.objects[i];
           const u8 data1 = read_areadata(2, AreaDataOffset + 1);
-
-          struct SMB_areaobject pseudo;
-          areaobject_deserialize(&pseudo, data0 & 0xf, data1, nullptr);
 
           const bool next_page = data1 & 0x80;
 
-          if (!AreaObjectPageSel) {
             if (next_page) {
-              AreaObjectPageSel = true;
-              AreaObjectPageLoc += 1;
-            } else if (pseudo.kind == AO_GOTOPAGE) {
-              AreaObjectPageSel = true;
-              AreaObjectPageLoc = data1 & 0x1f;
+            } else if (obj->kind == AO_GOTOPAGE) {
               decode = false;
+              // AreaDataOffset += 2;
             }
-          }
 
-          if (pseudo.kind == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
+          if (obj->kind == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
 
           } else {
-            if ((AreaDrawCursorRight_X >> 8) > AreaObjectPageLoc) {
+            if (obj->mt_x / 16 < AreaDrawCursorRight_X / 256) {
               // SetBehind
               behind_area_parser_flag = true;
               decode = false;
@@ -647,9 +647,16 @@ void ProcessAreaData(void) {
 
         const u8 off = areaobjlen_flag() ? AreaDataOffset : areaobjoffbuffer();
 
-        const u8 data0 = read_areadata(4, off);
+        expect(off % 2 == 0);
 
-        if (data0 != 0xfd) {
+        const u8 i = off / 2;
+
+        // Before or at the end of the objects list
+        expect(i <= ActiveArea.num_objects);
+
+        const bool end_of_objects = i >= ActiveArea.num_objects;
+
+        if (!end_of_objects) {
           const struct SMB_areaobject *obj = areaobject_at(off);
 
           expect(obj->kind != AO_INVALID);
@@ -664,11 +671,8 @@ void ProcessAreaData(void) {
             bool dispatch = true;
 
             if (areaobjlen_flag()) {
-              const u16 obj_x = AreaObjectPageLoc*256 + (data0 & 0xf0);
-              assert(obj->mt_x * 16 == obj_x);
-
               if (BackloadingFlag) {
-                if ((obj_x >> 8) == (AreaDrawCursorRight_X >> 8)) {
+                if (obj->mt_x / 16 == AreaDrawCursorRight_X / 256) {
                   BackloadingFlag = false;
 
                   // ChkLength
@@ -679,7 +683,7 @@ void ProcessAreaData(void) {
 
                 dispatch = obj->kind == AO_ALTERAREAATTRIBUTES;
               } else {
-                dispatch = obj_x == AreaDrawCursorRight_X;
+                dispatch = obj->mt_x * 16 == AreaDrawCursorRight_X;
               }
             }
 
@@ -687,7 +691,6 @@ void ProcessAreaData(void) {
               if (areaobjlen_flag()) {
                 AreaObjOffsetBuffer[THEOFFSET] = AreaDataOffset;
                 AreaDataOffset += 2;
-                AreaObjectPageSel = false;
               }
 
               areaobject_dispatch(obj);
@@ -695,10 +698,7 @@ void ProcessAreaData(void) {
           }
         }
       } else {
-        // NextAObj
-        // inlined: IncAreaObjOffset
         AreaDataOffset += 2;
-        AreaObjectPageSel = false;
       }
 
       // ChkLength

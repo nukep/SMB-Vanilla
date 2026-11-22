@@ -161,8 +161,6 @@
 #define ScrollLock                       VAR(ScrollLock)
 #define TerrainControl                   VAR(TerrainControl)
 #define BackloadingFlag                  VAR(BackloadingFlag)
-#define AreaObjectPageLoc                VAR(AreaObjectPageLoc)
-#define AreaObjectPageSel                VAR(AreaObjectPageSel)
 #define AreaDataOffset                   VAR(AreaDataOffset)
 #define AreaObjOffsetBuffer              VAR_array(AreaObjOffsetBuffer)
 #define AreaObjectLength                 VAR_array(AreaObjectLength)

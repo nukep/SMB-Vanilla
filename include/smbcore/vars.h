@@ -436,8 +436,6 @@ struct SMB_vars {
   u8 ScrollLock;
   u8 TerrainControl;
   bool BackloadingFlag;          // behaves as a boolean. values are many values (up to about 17) in the original, and is tested for 0/non-0
-  u8 AreaObjectPageLoc;
-  bool AreaObjectPageSel;
   u8 AreaDataOffset;
   u8 AreaObjOffsetBuffer[3];
   u8 AreaObjectLength[3];
