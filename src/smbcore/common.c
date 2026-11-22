@@ -853,11 +853,14 @@ static void clear_extra1(void) {
   poison_u8(AreaDrawCursorRight_X);
   TerrainControl = 0;
   BackloadingFlag = false;
+
   AreaDataIndex = 0;
+
   for (int i = 0; i < 3; i++) {
-    AreaObjectIndexBuffer[i] = 0;
-    AreaObjectLength[i] = 0;
+    AreaObjectRenderState[i].remaining_length = 0;
+    AreaObjectRenderState[i].obj = nullptr;
   }
+
   AreaStyle = 0;
   StaircaseControl = 0;
   EnemyDataOffset = 0;
@@ -2591,9 +2594,9 @@ void InitializeArea(void) {
 
   GetScreenPosition();
 
-  AreaObjectLength[0] = 0xff;
-  AreaObjectLength[1] = 0xff;
-  AreaObjectLength[2] = 0xff;
+  for (int i = 0; i < 3; i++) {
+    AreaObjectRenderState[i].remaining_length = -1;
+  }
 
   ColumnSets = 11;
 

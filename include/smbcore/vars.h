@@ -248,6 +248,11 @@ struct SMB_music_pattern {
   const u8 *noise;
 };
 
+struct SMB_areaobject_renderstate {
+  i16 remaining_length;
+  const struct SMB_areaobject *obj;
+};
+
 struct SMB_vars {
   // Pointers. Points to ROM data
   const u8 *AreaData;
@@ -437,8 +442,7 @@ struct SMB_vars {
   u8 TerrainControl;
   bool BackloadingFlag;          // behaves as a boolean. values are many values (up to about 17) in the original, and is tested for 0/non-0
   u8 AreaDataIndex;               // half of the original "AreaDataOffset". Specific to this port.
-  u8 AreaObjectIndexBuffer[3];    // half of the original "AreaObjOffsetBuffer". Specific to this port.
-  u8 AreaObjectLength[3];
+  struct SMB_areaobject_renderstate AreaObjectRenderState[3];    // Provides state for the objects being rendered. Replaces AreaObjOffsetBuffer and AreaObjectLength.
   u8 AreaStyle;
   u8 StaircaseControl;
   u8 EnemyDataOffset;

@@ -338,11 +338,11 @@ static void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, c
       switch ((data1 >> 4) & 7) {
       case 6:
         obj->kind = AO_UPSIDEDOWNPIPE_HIGH;
-        obj->length = data1 & 0xf;
+        obj->length = data1 & 0x7;
         break;
       case 7:
         obj->kind = AO_UPSIDEDOWNPIPE_LOW;
-        obj->length = data1 & 0xf;
+        obj->length = data1 & 0x7;
         break;
       }
     }
