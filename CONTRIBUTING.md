@@ -60,8 +60,5 @@ Concretely, the following must be entirely written by humans and/or determinstic
 - Issues
 - Pull requests
 
-Where "deterministic tooling" includes linters (clang-tidy), decompilers (Ghidra), rewriters (Coccinelle), scripts (Python and bash scripts), and so on. AI cannot write scripts for these tools.
-
 Unsolicited bot contributions will be rejected.
 
-If you're a bot pretending to be a person, you hereby grant the project maintainer the right to push you into molten steel. 🔥👍

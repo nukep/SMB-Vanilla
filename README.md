@@ -2,16 +2,16 @@
 
 ![Badge: Latest build - 0.1.0](https://img.shields.io/badge/Latest_build-0.1.0-orange)
 
-An accurate C decompilation and port of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
+An accurate, human-readable C decompilation + port of the NES games "Super Mario Bros" and "Super Mario Bros 2 Japan" (aka Lost Levels).
 
-For contributions, please visit **[Codeberg](https://codeberg.org/dannysp/SMB-Vanilla)**. **[GitHub](https://github.com/nukep/SMB-Vanilla)** is a mirror. Bug reports and discussions are welcome on both!
+This project lives on **[Codeberg](https://codeberg.org/dannysp/SMB-Vanilla)** and **[GitHub](https://github.com/nukep/SMB-Vanilla)**. Bug reports and discussions are welcome on both! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
 
 <img width="512" src="./docs/screenshot1.png" alt="Screenshot" />
 
 ## What makes SMB Vanilla so cool?
 
 - **Structured C**, with named functions and parameters, enums, 16-bit integers, and data structures. This does not implement a 6502 CPU state machine of any kind.
-- **Plays nearly-identical to the original games**. This has been thoroughly tested against TAS runs. It reimplements non-gamebreaking glitches, including collision, short-fire Mario, and even the Minus world. The few practical differences are documented in [docs/differences.md](./docs/differences.md).
+- **Plays nearly-identical to the original games**. This has been thoroughly tested against several TAS runs, including [glitch-heavy ones](https://tasvideos.org/7094S). It reimplements non-gamebreaking glitches, including collision, short-fire Mario, and even the Minus world. The few practical differences are documented in [docs/differences.md](./docs/differences.md).
 - **A cross-reference for ethusiasts**. Romhackers who mostly work in assembly can get value from this project, because they can study and compare with a higher-level version of the code.
 - **Sensible refactors (work in progress)**. For example, screen coordinates are absolute instead of relative, and high/low byte variables are fused into 16-bit values. More decisions like it are documented in [docs/decisions.md](./docs/decisions.md). Neat!
 
@@ -66,14 +66,11 @@ Romhacks that modify code or other types of data are not supported.
 See [BUILDING.md](./BUILDING.md) for details.
 
 
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
-
-
 ## Special Thanks
 
 Shoutout to doppelganger, for creating the go-to Super Mario Bros disassembly. Their work has been immensely helpful, and the diassembly is the basis for the label names used in this project.
+
+I'd like to thank [HappyLee](https://www.youtube.com/@HappyLeeHL) for providing a decent chunk of the reference TAS movies I used to verify the behavior of the many strange and wonderful glitches in this game.
 
 
 ## Other cool links to check out
