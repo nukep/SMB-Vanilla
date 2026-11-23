@@ -32,6 +32,22 @@ static inline enum SMB_metatile metatile_deserialize(const u8 value) {
   }
 }
 
+static inline enum SMB_tilesprite tilesprite_deserialize(const u8 value) {
+  if (SMB1_ONLY) {
+    return SMB_tilesprite_deserialize_smb1(value);
+  } else {
+    return SMB_tilesprite_deserialize_smb2j(value);
+  }
+}
+
+static inline u8 tilesprite_serialize(const enum SMB_tilesprite value) {
+  if (SMB1_ONLY) {
+    return SMB_tilesprite_serialize_smb1(value);
+  } else {
+    return SMB_tilesprite_serialize_smb2j(value);
+  }
+}
+
 static inline enum SMB_areatype areatype_deserialize(const u8 value) {
   // just a simple cast
   return (enum SMB_areatype)value;

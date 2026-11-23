@@ -86,7 +86,7 @@ enum SMB_sprite_flags {
   SPRITE_FLAGS_FLIP180 = SPRITE_FLAGS_FLIPHORZ | SPRITE_FLAGS_FLIPVERT
 };
 
-static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette, u8 flags) {
+static inline void draw_sprite(int sprite_id, int x, int y, enum SMB_tilesprite tile, u8 palette, u8 flags) {
   u8 attr = 0;
   if (flags & SPRITE_FLAGS_DRAWBEHIND) { attr |= 0x20; };
   if (flags & SPRITE_FLAGS_FLIPHORZ) { attr |= 0x40; };
@@ -94,7 +94,7 @@ static inline void draw_sprite(int sprite_id, int x, int y, u8 tile, u8 palette,
   attr |= palette & 3;
 
   Sprite_Data[sprite_id*4 + 0] = y;
-  Sprite_Data[sprite_id*4 + 1] = tile;
+  Sprite_Data[sprite_id*4 + 1] = tilesprite_serialize(tile);
   Sprite_Data[sprite_id*4 + 2] = attr;
   Sprite_Data[sprite_id*4 + 3] = x;
 }

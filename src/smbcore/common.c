@@ -717,7 +717,7 @@ static void clear_objects_page(void) {
 
 static void clear_spritedata(void) {
   for (int i = 0; i < 64; i++) {
-    draw_sprite(i, 0, 0, 0, 0, SPRITE_FLAGS_NONE);
+    draw_sprite(i, 0, 0, STILE_PLAYER__0x00, 0, SPRITE_FLAGS_NONE);
   }
 }
 
@@ -2013,8 +2013,8 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 
   const u8 spridx = cond ? Blocks[BlockOffsetToggle].sprite_index : actor->sprite_index;
 
-  static const u8 tiles[24] = {
-    0xff, 0xff, // dummy
+  static const enum SMB_tilesprite tiles[24] = {
+    0xff, 0xff, // unused
     STILE_SCORE_10,    STILE_SCORE_0,     //  "100"
     STILE_SCORE_20,    STILE_SCORE_0,     //  "200"
     STILE_SCORE_40,    STILE_SCORE_0,     //  "400"
@@ -2029,6 +2029,8 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
   };
 
   const u8 ctrl = actor->floateynum_control;
+
+  expect(ctrl != 0);
 
   const u8 x = actor->floateynum_x;
   const u8 y = actor->floateynum_y - 9;
@@ -2690,9 +2692,7 @@ void SecondaryGameSetup(void) {
   Fireballs[1].sprite_explosion_index = 58;
 
   if (SMB1_ONLY) {
-#ifdef SMB1_MODE
     draw_sprite(0, 88, 24, STILE_SPRITE0TEST, 3, SPRITE_FLAGS_DRAWBEHIND);
-#endif
 
     // NES note: there was a call here to "DoNothing2", which, well, does nothing
 
@@ -4169,7 +4169,7 @@ static void draw_fireball(const u8 spridx, const u8 frame, const u8 x, const u8 
 
   const bool rotate_90 = frame & 1;
   const bool rotate_180 = frame & 2;
-  const u8 tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
+  const enum SMB_tilesprite tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
 
   draw_sprite(spridx, x, y, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 }
@@ -10981,7 +10981,7 @@ void DrawVine(const u8 vineoff) {
     const u8 x = xpos + (even ? 0 : 6);
     const u8 y = ypos + i * 8;
 
-    u8 tile = STILE_VINE;
+    enum SMB_tilesprite tile = STILE_VINE;
 
     if (vineoff == 0 && i == 0) {
       tile = STILE_VINE_T;
@@ -11005,12 +11005,12 @@ void DrawVine(const u8 vineoff) {
 void DrawHammer(struct SMB_misc *misc) {
   static const u8 xpos1_lookup[4] = { 4, 0, 4, 0 };
   static const u8 ypos1_lookup[4] = { 0, 4, 0, 4 };
-  static const u8 tilenum1_lookup[4] = { STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED, STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED };
+  static const enum SMB_tilesprite tilenum1_lookup[4] = { STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED, STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED };
   // 0 2 1 3
 
   static const u8 xpos2_lookup[4] = { 0, 8, 0, 8 };
   static const u8 ypos2_lookup[4] = { 8, 0, 8, 0 };
-  static const u8 tilenum2_lookup[4] = { STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED, STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED };
+  static const enum SMB_tilesprite tilenum2_lookup[4] = { STILE_HAMMER_HANDLE, STILE_HAMMER_HANDLE_ROTATED, STILE_HAMMER_HEAD, STILE_HAMMER_HEAD_ROTATED };
   // 1 3 0 2
 
   const u8 spridx = misc->sprite_index;
@@ -11054,7 +11054,7 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
   draw_sprite(spridx + 1, xpos + 8, ypos + 0,             STILE_FLAGPOLE_FLAG_SKULL,    1, SPRITE_FLAGS_NONE);
   draw_sprite(spridx + 2, xpos + 8, ypos + 8 + carry_bug, STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
 
-  static const u8 score_tiles[][2] = {
+  static const enum SMB_tilesprite score_tiles[][2] = {
     { STILE_SCORE_50,    STILE_SCORE_00 },        // 5000
     { STILE_SCORE_20,    STILE_SCORE_00 },        // 2000
     { STILE_SCORE_80,    STILE_SCORE_0 },         // 800
@@ -11071,8 +11071,8 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
       expect(FlagpoleScore < 6);
     }
 
-    const u8 left_tileidx  = score_tiles[FlagpoleScore][0];
-    const u8 right_tileidx = score_tiles[FlagpoleScore][1];
+    const enum SMB_tilesprite left_tileidx  = score_tiles[FlagpoleScore][0];
+    const enum SMB_tilesprite right_tileidx = score_tiles[FlagpoleScore][1];
     const u8 xposN = xpos + 20;
     const u8 yposN = FlagpoleFNum_Y_f >> 8;
     const u8 palette = 1;
@@ -11098,7 +11098,7 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
   const u8 x = Enemy_Rel_XPos;
   const u8 y = (actor->y & 0xff);
 
-  const u8 tile = CloudTypeOverride ? STILE_BALL : STILE_PLATFORM;
+  const enum SMB_tilesprite tile = CloudTypeOverride ? STILE_BALL : STILE_PLATFORM;
 
   for (int i = 0; i < 6; i++) {
     draw_sprite(spridx + i, x + i * 8, y, tile, 2, SPRITE_FLAGS_NONE);
@@ -11132,14 +11132,14 @@ void DrawLargePlatform(const struct SMB_actor *actor) {
 // SM2MAIN:b32c
 // Signature: [X] -> []
 void JCoinGfxHandler(struct SMB_misc *misc) {
-  static const u8 jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
+  static const enum SMB_tilesprite jumping_coin_tiles[4] = { STILE_JUMPING_COIN_0, STILE_JUMPING_COIN_1, STILE_JUMPING_COIN_2, STILE_JUMPING_COIN_3 };
 
   const u8 spridx = misc->sprite_index;
 
   if (misc->state < 2) {
     const u8 x = Misc_Rel_XPos;
     const u8 y = (misc->y & 0xff);
-    const u8 tile = jumping_coin_tiles[(FrameCounter >> 1) & 3];
+    const enum SMB_tilesprite tile = jumping_coin_tiles[(FrameCounter >> 1) & 3];
 
     draw_sprite(spridx + 0, x, y + 0, tile, 2, SPRITE_FLAGS_NONE);
     draw_sprite(spridx + 1, x, y + 8, tile, 2, SPRITE_FLAGS_FLIPVERT);
@@ -11243,35 +11243,35 @@ static inline void draw_enemy_object_2x3(const u8 tableoff, const u8 spridx,
 {
   u8 tableoff_tmp = tableoff;
 
-  const u8 left_tileidx_1  = get_EnemyGraphicsTable(tableoff_tmp);
-  const u8 right_tileidx_1 = get_EnemyGraphicsTable(tableoff_tmp + 1);
+  const enum SMB_tilesprite left_tileidx_1  = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp));
+  const enum SMB_tilesprite right_tileidx_1 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp + 1));
   tableoff_tmp += 2;
-  const u8 left_tileidx_2  = get_EnemyGraphicsTable(tableoff_tmp);
-  const u8 right_tileidx_2 = get_EnemyGraphicsTable(tableoff_tmp + 1);
+  const enum SMB_tilesprite left_tileidx_2  = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp));
+  const enum SMB_tilesprite right_tileidx_2 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp + 1));
   tableoff_tmp += 2;
-  const u8 left_tileidx_3  = get_EnemyGraphicsTable(tableoff_tmp);
-  const u8 right_tileidx_3 = get_EnemyGraphicsTable(tableoff_tmp + 1);
+  const enum SMB_tilesprite left_tileidx_3  = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp));
+  const enum SMB_tilesprite right_tileidx_3 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff_tmp + 1));
 
-  u8 t0 = left_tileidx_1;
-  u8 t1 = right_tileidx_1;
-  u8 t2 = left_tileidx_2;
-  u8 t3 = right_tileidx_2;
-  u8 t4 = left_tileidx_3;
-  u8 t5 = right_tileidx_3;
+  enum SMB_tilesprite t0 = left_tileidx_1;
+  enum SMB_tilesprite t1 = right_tileidx_1;
+  enum SMB_tilesprite t2 = left_tileidx_2;
+  enum SMB_tilesprite t3 = right_tileidx_2;
+  enum SMB_tilesprite t4 = left_tileidx_3;
+  enum SMB_tilesprite t5 = right_tileidx_3;
 
   if (flip_horz) {
-    SWAP(t0, t1);
-    SWAP(t2, t3);
-    SWAP(t4, t5);
+    SWAP_tilesprite(t0, t1);
+    SWAP_tilesprite(t2, t3);
+    SWAP_tilesprite(t4, t5);
   }
 
   if (flip_vert) {
     if (tall) {
-      SWAP(t0, t4);
-      SWAP(t1, t5);
+      SWAP_tilesprite(t0, t4);
+      SWAP_tilesprite(t1, t5);
     } else {
-      SWAP(t2, t4);
-      SWAP(t3, t5);
+      SWAP_tilesprite(t2, t4);
+      SWAP_tilesprite(t3, t5);
     }
   }
 
@@ -11442,17 +11442,17 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       tableoff = TOFF_LAKITU_2;
     }
 
-    u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
-    u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
-    u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
-    u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
-    u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
-    u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
+    enum SMB_tilesprite t0 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 0));
+    enum SMB_tilesprite t1 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 1));
+    enum SMB_tilesprite t2 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 2));
+    enum SMB_tilesprite t3 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 3));
+    enum SMB_tilesprite t4 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 4));
+    enum SMB_tilesprite t5 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 5));
 
     if (flip_horz) {
-      SWAP(t0, t1);
-      SWAP(t2, t3);
-      SWAP(t4, t5);
+      SWAP_tilesprite(t0, t1);
+      SWAP_tilesprite(t2, t3);
+      SWAP_tilesprite(t4, t5);
     }
 
     u8 sprite_flags = SPRITE_FLAGS_NONE;
@@ -11511,12 +11511,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       // Spiny eggs shouldn't be "defeated". They'd appear as regular spinys once defeated.
       expect_weak(!is_defeated);
 
-      u8 t0 = get_EnemyGraphicsTable(tableoff + 1);
-      u8 t1 = get_EnemyGraphicsTable(tableoff + 0);
-      u8 t2 = get_EnemyGraphicsTable(tableoff + 3);
-      u8 t3 = get_EnemyGraphicsTable(tableoff + 2);
-      u8 t4 = get_EnemyGraphicsTable(tableoff + 5);
-      u8 t5 = get_EnemyGraphicsTable(tableoff + 4);
+      enum SMB_tilesprite t0 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 1));
+      enum SMB_tilesprite t1 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 0));
+      enum SMB_tilesprite t2 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 3));
+      enum SMB_tilesprite t3 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 2));
+      enum SMB_tilesprite t4 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 5));
+      enum SMB_tilesprite t5 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 4));
 
       draw_sprite(spridx + 0, xpos + 0, ypos + 0 * 8, t0, palette, SPRITE_FLAGS_NONE);
       draw_sprite(spridx + 1, xpos + 8, ypos + 0 * 8, t1, palette, SPRITE_FLAGS_FLIP180);
@@ -11839,12 +11839,12 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
       }
 
       if (SMB1_ONLY) {
-        u8 t0 = get_EnemyGraphicsTable(tableoff + 0);
-        u8 t1 = get_EnemyGraphicsTable(tableoff + 1);
-        u8 t2 = get_EnemyGraphicsTable(tableoff + 2);
-        u8 t3 = get_EnemyGraphicsTable(tableoff + 3);
-        u8 t4 = get_EnemyGraphicsTable(tableoff + 4);
-        u8 t5 = get_EnemyGraphicsTable(tableoff + 5);
+        enum SMB_tilesprite t0 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 0));
+        enum SMB_tilesprite t1 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 1));
+        enum SMB_tilesprite t2 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 2));
+        enum SMB_tilesprite t3 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 3));
+        enum SMB_tilesprite t4 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 4));
+        enum SMB_tilesprite t5 = tilesprite_deserialize(get_EnemyGraphicsTable(tableoff + 5));
 
         // Only for world 8. For worlds 9 and greater (in glitched levels), the last sprite is not flipped
         const u8 last_sprite_flags = WorldNumber == 7 ? SPRITE_FLAGS_FLIPHORZ : SPRITE_FLAGS_NONE;
@@ -12069,10 +12069,10 @@ void DrawBlock(const struct SMB_block *block) {
     draw_sprite(spridx + 2, x + 0, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIPVERT);
     draw_sprite(spridx + 3, x + 8, y + 8, STILE_BLOCK_EMPTY, palette, SPRITE_FLAGS_FLIP180);
   } else {
-    u8 t0 = STILE_BRICK_T;
-    u8 t1 = STILE_BRICK_T;
-    u8 t2 = STILE_BRICK;
-    u8 t3 = STILE_BRICK;
+    enum SMB_tilesprite t0 = STILE_BRICK_T;
+    enum SMB_tilesprite t1 = STILE_BRICK_T;
+    enum SMB_tilesprite t2 = STILE_BRICK;
+    enum SMB_tilesprite t3 = STILE_BRICK;
 
     if (AreaType != AREA_GROUND) {
       t0 = STILE_BRICK;
@@ -12109,7 +12109,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
   const bool draw_brick_chunk = GameEngineSubroutine != GR_UNK_5;
 
   const u8 palette = draw_brick_chunk ? 3 : 2;
-  const u8 tile = draw_brick_chunk ? STILE_BRICK_CHUNK : STILE_BALL;
+  const enum SMB_tilesprite tile = draw_brick_chunk ? STILE_BRICK_CHUNK : STILE_BALL;
 
   // Cycle through flipping them vertically and horizontally based on the frame counter
   // None -> Horz -> Vert -> Vert+Horz -> None -> ...
@@ -12186,7 +12186,7 @@ void DrawExplosion_Fireworks(const u8 param_1, const u8 spridx) {
   // Original signature: [A, Y] -> []
   expect(param_1 < 3);
 
-  static const u8 tiles[3] = { STILE_EXPLOSION_0, STILE_EXPLOSION_1, STILE_EXPLOSION_2 };
+  static const enum SMB_tilesprite tiles[3] = { STILE_EXPLOSION_0, STILE_EXPLOSION_1, STILE_EXPLOSION_2 };
 
   const u8 x = Fireball_Rel_XPos;
   const u8 y = Fireball_Rel_YPos;
@@ -12257,7 +12257,7 @@ static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos,
   // Inlined: DrawPlayerLoop
 
   // From PlayerGraphicsTable
-  static const u8 tiles[NUM_PLAYERFRAMES][8] = {
+  static const enum SMB_tilesprite tiles[NUM_PLAYERFRAMES][8] = {
     { STILE_PLAYER__0x00, STILE_PLAYER__0x01, STILE_PLAYER__0x02, STILE_PLAYER__0x03, STILE_PLAYER__0x04, STILE_PLAYER__0x05, STILE_PLAYER__0x06, STILE_PLAYER__0x07 },
     { STILE_PLAYER__0x08, STILE_PLAYER__0x09, STILE_PLAYER__0x0a, STILE_PLAYER__0x0b, STILE_PLAYER__0x0c, STILE_PLAYER__0x0d, STILE_PLAYER__0x0e, STILE_PLAYER__0x0f },
     { STILE_PLAYER__0x10, STILE_PLAYER__0x11, STILE_PLAYER__0x12, STILE_PLAYER__0x13, STILE_PLAYER__0x14, STILE_PLAYER__0x15, STILE_PLAYER__0x16, STILE_PLAYER__0x17 },
@@ -12292,20 +12292,20 @@ static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos,
     frame = PLAYERFRAME_BIG_FIREBALL_THROW;
   }
 
-  u8 t0 = tiles[frame][0];
-  u8 t1 = tiles[frame][1];
-  u8 t2 = tiles[frame][2];
-  u8 t3 = tiles[frame][3];
-  u8 t4 = tiles[frame][4];
-  u8 t5 = tiles[frame][5];
-  u8 t6 = tiles[frame][6];
-  u8 t7 = tiles[frame][7];
+  enum SMB_tilesprite t0 = tiles[frame][0];
+  enum SMB_tilesprite t1 = tiles[frame][1];
+  enum SMB_tilesprite t2 = tiles[frame][2];
+  enum SMB_tilesprite t3 = tiles[frame][3];
+  enum SMB_tilesprite t4 = tiles[frame][4];
+  enum SMB_tilesprite t5 = tiles[frame][5];
+  enum SMB_tilesprite t6 = tiles[frame][6];
+  enum SMB_tilesprite t7 = tiles[frame][7];
 
   if (facing_left) {
-    SWAP(t0, t1);
-    SWAP(t2, t3);
-    SWAP(t4, t5);
-    SWAP(t6, t7);
+    SWAP_tilesprite(t0, t1);
+    SWAP_tilesprite(t2, t3);
+    SWAP_tilesprite(t4, t5);
+    SWAP_tilesprite(t6, t7);
   }
 
   bool row2_symmetric = false;
@@ -12356,9 +12356,9 @@ static void draw_player(const u8 spridx, u8 frame, const u8 xpos, const u8 ypos,
     t5 = tiles[PLAYERFRAME_BIG_FIREBALL_THROW][5];
 
     if (facing_left) {
-      SWAP(t0, t1);
-      SWAP(t2, t3);
-      SWAP(t4, t5);
+      SWAP_tilesprite(t0, t1);
+      SWAP_tilesprite(t2, t3);
+      SWAP_tilesprite(t4, t5);
     }
 
     row2_symmetric = false;

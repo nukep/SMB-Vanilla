@@ -115,13 +115,15 @@ static inline u8 _poison_u8_random(void) {
   (u8)(~(bits))
 
 
-#define SWAP(a, b) \
+#define SWAP_type(ty, a, b) \
   do {             \
-    u8 tmp = a;  \
+    ty tmp = a;  \
     a = b;         \
     b = tmp;       \
   } while (0)
 
+#define SWAP(a, b) SWAP_type(u8, a, b)
+#define SWAP_tilesprite(a, b) SWAP_type(enum SMB_tilesprite, a, b)
 
 // Higher-bit math helpers
 
