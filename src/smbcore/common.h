@@ -39,9 +39,6 @@ void smb_ReadJoypads(void);
 void smb_update_prng(u8 *prng);
 #define update_prng smb_update_prng
 
-void smb_jumptable_VictoryModeSubroutines_forW8(u8 param_1);
-#define jumptable_VictoryModeSubroutines_forW8 smb_jumptable_VictoryModeSubroutines_forW8
-
 void smb_PauseRoutine(void);
 #define PauseRoutine smb_PauseRoutine
 
