@@ -10,15 +10,12 @@
 
 #include <string.h>
 
-void smb1_Reset(void);
-void smb1_NMI(void);
+void smb_Reset(void);
+void smb_NMI(void);
 
 bool smb2j_load_file(struct SMB_state *state, int file_id);
-void smb2j_Reset(void);
-void smb2j_NMI(void);
 
-void smb1_set_world_and_level(u16 world, u8 level);
-void smb2j_set_world_and_level(u16 world, u8 level);
+void smb_set_world_and_level(u16 world, u8 level);
 
 struct sprite {
   struct SMB_tile tile;
@@ -918,24 +915,24 @@ bool SMB_tick(struct SMB_state *state) {
 
   if (state->opts.which_game == GAME_SMB1) {
     if (!state->reset_occurred) {
-      smb1_Reset();
+      smb_Reset();
     }
 
     // The NES wrote to OAM registers to initiate copying sprites
     // $2003 = 0
     // $4014 = 2
     transfer_sprite_data(&sprites[0], &state->vars.Sprite_Data[0]);
-    smb1_NMI();
+    smb_NMI();
 
     if (!state->reset_occurred) {
-      smb1_set_world_and_level(state->start_on_world - 1, state->start_on_level - 1);
+      smb_set_world_and_level(state->start_on_world - 1, state->start_on_level - 1);
       state->reset_occurred = true;
     }
   }
 
   if (state->opts.which_game == GAME_SMB2J) {
     if (!state->reset_occurred) {
-      smb2j_Reset();
+      smb_Reset();
     }
 
     // The NES wrote to OAM registers to initiate copying sprites
@@ -956,10 +953,10 @@ bool SMB_tick(struct SMB_state *state) {
       }
     }
 
-    smb2j_NMI();
+    smb_NMI();
 
     if (!state->reset_occurred) {
-      smb2j_set_world_and_level(state->start_on_world - 1, state->start_on_level - 1);
+      smb_set_world_and_level(state->start_on_world - 1, state->start_on_level - 1);
       state->reset_occurred = true;
     }
   }

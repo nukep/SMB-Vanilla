@@ -10,13 +10,7 @@ extern "C" {
 
 #include "interface.h"
 
-#ifdef SMB1_MODE
-#include "smb1.h"
-#endif
-
-#ifdef SMB2J_MODE
-#include "smb2j.h"
-#endif
+#include "common.h"
 
 #include "consts_redefs.h"
 #include "vars_redefs.h"

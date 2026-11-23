@@ -35,10 +35,3 @@ Players and enemies (actors) could also potentially be separated, but it's a maj
 
 I believe that looking at the callgraph is probably inadequate here. The enemy (actor) code is mostly polymorphic (via jumptables, detecting classes of actors), so I think we need to attack it that way.
 
-
-## Remove compile-time modes for SMB1 and SMB2J
-
-Early on, I had hoped that differences in behavior between SMB1 and SMB2J could be configured at runtime.
-Later on, as the complexity became evident, I settled on compile-time with `#ifdef SMB1_MODE` and `#ifdef SMB2J_MODE`.
-
-Several jumptables and enum variants are rearranged in SMB2J. For example, the metatile `MT_COIN` is 0xC2 in SMB1, but 0xC3 in SMB2J. This has been canonicalized in this port, but there are other remaining examples of code like this.
