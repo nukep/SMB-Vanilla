@@ -248,13 +248,9 @@ struct SMB_music_pattern {
   const u8 *noise;
 };
 
-struct SMB_area {
-  u8 area_type;
-  u8 area_pointer;
-  u8 area_loffset;
-  bool intermission;
-  const u8 *area_data;
-  const u8 *enemy_data;
+struct SMB_areaobject_renderstate {
+  i16 remaining_length;
+  const struct SMB_areaobject *obj;
 };
 
 struct SMB_vars {
@@ -445,14 +441,10 @@ struct SMB_vars {
   u8 ScrollLock;
   u8 TerrainControl;
   bool BackloadingFlag;          // behaves as a boolean. values are many values (up to about 17) in the original, and is tested for 0/non-0
-  u8 AreaObjectPageLoc;
-  bool AreaObjectPageSel;
-  u8 AreaDataOffset;
-  u8 AreaObjOffsetBuffer[3];
-  u8 AreaObjectLength[3];
+  u8 AreaDataIndex;               // half of the original "AreaDataOffset". Specific to this port.
+  struct SMB_areaobject_renderstate AreaObjectRenderState[3];    // Provides state for the objects being rendered. Replaces AreaObjOffsetBuffer and AreaObjectLength.
   u8 AreaStyle;
   u8 StaircaseControl;
-  u8 MushroomLedgeHalfLen[3];
   u8 EnemyDataOffset;
   u8 EnemyObjectPageLoc;
   bool EnemyObjectPageSel;
@@ -474,6 +466,7 @@ struct SMB_vars {
   u8 AreaAddrsLOffset;
 
   struct SMB_area LoadedArea;   // replaces AreaPointer
+  struct SMB_area ActiveArea;
 
   u8 EntrancePage;
   u8 AltEntranceControl;

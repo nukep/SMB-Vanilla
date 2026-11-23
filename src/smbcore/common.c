@@ -853,18 +853,16 @@ static void clear_extra1(void) {
   poison_u8(AreaDrawCursorRight_X);
   TerrainControl = 0;
   BackloadingFlag = false;
-  AreaObjectPageLoc = 0;
-  AreaObjectPageSel = false;
-  AreaDataOffset = 0;
+
+  AreaDataIndex = 0;
+
   for (int i = 0; i < 3; i++) {
-    AreaObjOffsetBuffer[i] = 0;
-    AreaObjectLength[i] = 0;
+    AreaObjectRenderState[i].remaining_length = 0;
+    AreaObjectRenderState[i].obj = nullptr;
   }
+
   AreaStyle = 0;
   StaircaseControl = 0;
-  for (int i = 0; i < 3; i++) {
-    MushroomLedgeHalfLen[i] = 0;
-  }
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
   EnemyObjectPageSel = false;
@@ -2596,10 +2594,12 @@ void InitializeArea(void) {
 
   GetScreenPosition();
 
-  AreaObjectLength[0] -= 1;
-  AreaObjectLength[1] -= 1;
-  AreaObjectLength[2] -= 1;
+  for (int i = 0; i < 3; i++) {
+    AreaObjectRenderState[i].remaining_length = -1;
+  }
+
   ColumnSets = 11;
+
   if (SMB1_ONLY) {
     GetAreaDataAddrs();
 
@@ -5662,12 +5662,13 @@ void ExecGameLoopback(const u8 param_1) {
   ScreenLeft -= 0x400;
   ScreenRight -= 0x400;
 
-  AreaObjectPageLoc -= 4;
   EnemyObjectPageSel = false;
-  AreaObjectPageSel = false;
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
-  AreaDataOffset = get_AreaDataOfsLoopback(param_1);
+
+  const u8 offset = get_AreaDataOfsLoopback(param_1);
+  expect(offset % 2 == 0);
+  AreaDataIndex = offset / 2;
 }
 
 

@@ -3,34 +3,6 @@
 
 #include "base.h"
 
-// AREA
-
-typedef struct struct_ycr07 struct_ycr07;
-
-struct struct_ycr07 {
-  u8 y;
-  bool c;
-  u8 r07;
-};
-
-
-typedef struct struct_yr07 struct_yr07;
-
-struct struct_yr07 {
-  u8 y;
-  u8 r07;
-};
-
-
-typedef struct struct_yr06r07 struct_yr06r07;
-
-struct struct_yr06r07 {
-  u8 y;
-  u8 r06;
-  u8 r07;
-};
-
-
 // SOUND
 
 typedef struct struct_az struct_az;
