@@ -1,13 +1,25 @@
 #ifndef SMBCORE_TYPES_H
 #define SMBCORE_TYPES_H
 
+#include "consts.h"
 #include "vars.h"
 #include "vars_redefs.h"
 #include "deserialize.h"
 
 static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
-  // just a simple cast
-  return (enum SMB_actor_id)value;
+  if (SMB1_ONLY) {
+    return SMB_actor_id_deserialize_smb1(value);
+  } else {
+    return SMB_actor_id_deserialize_smb2j(value);
+  }
+}
+
+static inline u8 actor_id_serialize(const enum SMB_actor_id value) {
+  if (SMB1_ONLY) {
+    return SMB_actor_id_serialize_smb1(value);
+  } else {
+    return SMB_actor_id_serialize_smb2j(value);
+  }
 }
 
 static inline enum SMB_metatile metatile_deserialize(const u8 value) {
@@ -86,21 +98,21 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
 // struct-of-arrays access
 #define XSOA(addr, sname, var) if (blockoff >= (addr)-0x500) { return metatile_deserialize(sname[blockoff - ((addr) - 0x500)].var); }
 
-    X(0x06CF, DuplicateObj_Offset);                 // 31,15
-    X(0x06CE, FireballCounter);                     // 30,15
-    X(0x06CD, EnemyFrenzyQueue);                    // 29,15
-    X(0x06CC, SecondaryHardMode);                   // 28,15
-    X(0x06CB, EnemyFrenzyBuffer);                   // 27,15
-    XARRAY(0x06C7, Unused_0x6C7);                   // 23-26,15
-    XSOA(0x06BE, Miscs, collision_flag);            // 30-31,14 and 16-22,15
-    X(0x06BC, BrickCoinTimerFlag);                  // 28,14
-    X(0x06BB, 0);                                   // 27,14
-    X(0x06BA, 0);                                   // 26,14
-    X(0x06B9, 0);                                   // 25,14
-    X(0x06B8, 0);                                   // 24,14
-    X(0x06B7, JumpCoinMiscOffset);                  // 23,14
-    XSOA(0x06AE, Miscs, hammerenemy_offset);        // 30-31,13 and 16-22,14
-    if (blockoff >= (0x06A1 - 0x500)) {             // 17-29,13
+    X(0x06CF, DuplicateObj_Offset);                     // 31,15
+    X(0x06CE, FireballCounter);                         // 30,15
+    X(0x06CD, actor_id_serialize(EnemyFrenzyQueue));    // 29,15
+    X(0x06CC, SecondaryHardMode);                       // 28,15
+    X(0x06CB, actor_id_serialize(EnemyFrenzyBuffer));   // 27,15
+    XARRAY(0x06C7, Unused_0x6C7);                       // 23-26,15
+    XSOA(0x06BE, Miscs, collision_flag);                // 30-31,14 and 16-22,15
+    X(0x06BC, BrickCoinTimerFlag);                      // 28,14
+    X(0x06BB, 0);                                       // 27,14
+    X(0x06BA, 0);                                       // 26,14
+    X(0x06B9, 0);                                       // 25,14
+    X(0x06B8, 0);                                       // 24,14
+    X(0x06B7, JumpCoinMiscOffset);                      // 23,14
+    XSOA(0x06AE, Miscs, hammerenemy_offset);            // 30-31,13 and 16-22,14
+    if (blockoff >= (0x06A1 - 0x500)) {                 // 17-29,13
       // These metatiles are already deserialized
       return MetatileBuffer[blockoff - (0x06A1 - 0x500)];
     }
@@ -174,37 +186,131 @@ static inline void player_collides_left_clear(void) {
   Player.collision_bits &= INVBITS_u8(PLAYER_COLLISIONBIT_LEFT);
 }
 
-static inline bool actor_is_valid(const struct SMB_actor *actor) {
-  return actor->id <= 0x3f;
-}
-
 static inline bool actor_is_enemy(const struct SMB_actor *actor) {
-  return actor->id <= A_FLYING_CHEEPCHEEP;
+  switch (actor->id) {
+  case A_GREEN_KOOPA:
+  case A_RED_KOOPA_GREENLIKE:
+  case A_BUZZY_BEETLE:
+  case A_RED_KOOPA:
+  case A_PIRANHA_PLANT_SMB2J:
+  case A_HAMMER_BRO:
+  case A_GOOMBA:
+  case A_BLOOBER:
+  case A_BULLET_BILL:
+  case A_GREEN_PARATROOPA_INPLACE:
+  case A_CHEEPCHEEP_GRAY:
+  case A_CHEEPCHEEP_RED:
+  case A_PODOBOO:
+  case A_PIRANHA_PLANT:
+  case A_GREEN_PARATROOPA:
+  case A_RED_PARATROOPA:
+  case A_GREEN_PARATROOPA_HORIZONTAL:
+  case A_LAKITU:
+  case A_SPINY:
+  case A_UNK_0x13:
+  case A_FLYING_CHEEPCHEEP:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
-static inline bool actor_is_unknown_class(const struct SMB_actor *actor) {
-  // I'm not sure what this is
-  return actor->id >= 0x18;
-}
-
+// Returns true if the integer value of the actor id from the original games is an even number
 static inline bool actor_is_even(const struct SMB_actor *actor) {
-  return (actor->id & 1) == 0;
+  switch (actor->id) {
+  case A_GREEN_KOOPA:
+  case A_BUZZY_BEETLE:
+  case A_PIRANHA_PLANT_SMB2J:
+  case A_GOOMBA:
+  case A_BULLET_BILL:
+  case A_CHEEPCHEEP_GRAY:
+  case A_PODOBOO:
+  case A_GREEN_PARATROOPA:
+  case A_GREEN_PARATROOPA_HORIZONTAL:
+  case A_SPINY:
+  case A_FLYING_CHEEPCHEEP:
+  case A_FIREWORKS:
+  case A_STOP_FRENZY:
+  case A_UNK_0x1A:
+  case A_FIREBAR_2:
+  case A_FIREBAR_4:
+  case A_FIREBAR_6:
+  case A_FIREBAR_8:
+  case A_LARGEPLATFORM_BALANCE:
+  case A_LARGEPLATFORM_LIFT1:
+  case A_LARGEPLATFORM_X_MOVING:
+  case A_LARGEPLATFORM_RIGHT:
+  case A_SMALLPLATFORM_2:
+  case A_POWERUP:
+  case A_FLAGPOLE:
+  case A_JUMPSPRING:
+  case A_WARPZONE:
+  case A_UNK_0x36:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 static inline bool actor_is_firebar(const struct SMB_actor *actor) {
-  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_8;
+  switch (actor->id) {
+  case A_FIREBAR_1:
+  case A_FIREBAR_2:
+  case A_FIREBAR_3:
+  case A_FIREBAR_4:
+  case A_FIREBAR_5:
+  case A_FIREBAR_6:
+  case A_FIREBAR_7:
+  case A_FIREBAR_8:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 static inline bool actor_is_firebar_short(const struct SMB_actor *actor) {
-  return actor->id >= A_FIREBAR_1 && actor->id <= A_FIREBAR_4;
+  switch (actor->id) {
+  case A_FIREBAR_1:
+  case A_FIREBAR_2:
+  case A_FIREBAR_3:
+  case A_FIREBAR_4:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 static inline bool actor_is_firebar_long(const struct SMB_actor *actor) {
-  return actor->id >= A_FIREBAR_5 && actor->id <= A_FIREBAR_8;
+  switch (actor->id) {
+  case A_FIREBAR_5:
+  case A_FIREBAR_6:
+  case A_FIREBAR_7:
+  case A_FIREBAR_8:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 static inline bool actor_is_platform_large(const struct SMB_actor *actor) {
-  return actor->id >= A_LARGEPLATFORM_BALANCE && actor->id <= A_LARGEPLATFORM_RIGHT;
+  switch (actor->id) {
+  case A_LARGEPLATFORM_BALANCE:
+  case A_LARGEPLATFORM_Y_MOVING:
+  case A_LARGEPLATFORM_LIFT1:
+  case A_LARGEPLATFORM_LIFT2:
+  case A_LARGEPLATFORM_X_MOVING:
+  case A_LARGEPLATFORM_DROP:
+  case A_LARGEPLATFORM_RIGHT:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 

@@ -100,7 +100,7 @@ struct SMB_consts {
 };
 
 enum SMB_actor_id {
-  A_GREEN_KOOPA=0,
+  A_GREEN_KOOPA,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges
   A_BUZZY_BEETLE,
   A_RED_KOOPA,
@@ -155,6 +155,8 @@ enum SMB_actor_id {
   A_WARPZONE,
   A_RETAINER,
   A_UNK_0x36,
+
+  A_INVALID
 };
 
 

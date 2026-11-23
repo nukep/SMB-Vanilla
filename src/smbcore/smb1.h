@@ -751,7 +751,7 @@ void smb1_ImpedePlayerMove(u8 param_1);
 void smb1_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb1_EnemyToBGCollisionDet
 
-void smb1_ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor);
+void smb1_ChkToStunEnemies(const enum SMB_actor_id actor_id, struct SMB_actor *actor);
 #define ChkToStunEnemies smb1_ChkToStunEnemies
 
 void smb1_SetStun2(struct SMB_actor *actor);

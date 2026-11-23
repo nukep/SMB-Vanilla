@@ -5861,226 +5861,226 @@ void CheckThreeBytes(void) {
 // SM2MAIN:8e50
 // Signature: [X] -> []
 void CheckpointEnemyID(struct SMB_actor *actor) {
-  expect(actor_is_valid(actor));
-
   if (actor_is_enemy(actor)) {
     add_low_wraparound(&actor->y, 8);
     actor->offscr_bits_masked = 1;
   }
 
-  if (actor->id == A_GREEN_KOOPA) {
+  switch (actor->id) {
+  case A_GREEN_KOOPA:
     InitNormalEnemy(actor);
     return;
-  }
-  if (actor->id == A_RED_KOOPA_GREENLIKE) {
+
+  case A_RED_KOOPA_GREENLIKE:
     InitNormalEnemy(actor);
     return;
-  }
-  if (actor->id == A_BUZZY_BEETLE) {
+
+  case A_BUZZY_BEETLE:
     InitNormalEnemy(actor);
     return;
-  }
-  if (actor->id == A_RED_KOOPA) {
+
+  case A_RED_KOOPA:
     InitRedKoopa(actor);
     return;
-  }
-  if (actor->id == A_PIRANHA_PLANT_SMB2J) {
+
+  case A_PIRANHA_PLANT_SMB2J:
     if (SMB2J_ONLY) {
       InitPiranhaPlant(actor);
     }
     return;
-  }
-  if (actor->id == A_HAMMER_BRO) {
+
+  case A_HAMMER_BRO:
     InitHammerBro(actor);
     return;
-  }
-  if (actor->id == A_GOOMBA) {
+
+  case A_GOOMBA:
     InitGoomba(actor);
     return;
-  }
-  if (actor->id == A_BLOOBER) {
+
+  case A_BLOOBER:
     InitBloober(actor);
     return;
-  }
-  if (actor->id == A_BULLET_BILL) {
+
+  case A_BULLET_BILL:
     InitBulletBill(actor);
     return;
-  }
-  if (actor->id == A_GREEN_PARATROOPA_INPLACE) {
+
+  case A_GREEN_PARATROOPA_INPLACE:
     return;
-  }
-  if (actor->id == A_CHEEPCHEEP_GRAY) {
+
+  case A_CHEEPCHEEP_GRAY:
     InitCheepCheep(actor);
     return;
-  }
-  if (actor->id == A_CHEEPCHEEP_RED) {
+
+  case A_CHEEPCHEEP_RED:
     InitCheepCheep(actor);
     return;
-  }
-  if (actor->id == A_PODOBOO) {
+
+  case A_PODOBOO:
     InitPodoboo(actor);
     return;
-  }
-  if (actor->id == A_PIRANHA_PLANT) {
+
+  case A_PIRANHA_PLANT:
     InitPiranhaPlant(actor);
     return;
-  }
-  if (actor->id == A_GREEN_PARATROOPA) {
+
+  case A_GREEN_PARATROOPA:
     InitJumpGPTroopa(actor);
     return;
-  }
-  if (actor->id == A_RED_PARATROOPA) {
+
+  case A_RED_PARATROOPA:
     InitRedPTroopa(actor);
     return;
-  }
-  if (actor->id == A_GREEN_PARATROOPA_HORIZONTAL) {
+
+  case A_GREEN_PARATROOPA_HORIZONTAL:
     InitHorizFlySwimEnemy(actor);
     return;
-  }
-  if (actor->id == A_LAKITU) {
+
+  case A_LAKITU:
     InitLakitu(actor);
     return;
-  }
-  if (actor->id == A_SPINY) {
+
+  case A_SPINY:
     InitEnemyFrenzy(actor);
     return;
-  }
-  if (actor->id == A_UNK_0x13) {
+
+  case A_UNK_0x13:
     return;
-  }
-  if (actor->id == A_FLYING_CHEEPCHEEP) {
+
+  case A_FLYING_CHEEPCHEEP:
     InitEnemyFrenzy(actor);
     return;
-  }
-  if (actor->id == A_BOWSER_FLAME) {
+
+  case A_BOWSER_FLAME:
     InitEnemyFrenzy(actor);
     return;
-  }
-  if (actor->id == A_FIREWORKS) {
+
+  case A_FIREWORKS:
     InitEnemyFrenzy(actor);
     return;
-  }
-  if (actor->id == A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY) {
+
+  case A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY:
     InitEnemyFrenzy(actor);
     return;
-  }
-  if (actor->id == A_STOP_FRENZY) {
+
+  case A_STOP_FRENZY:
     EndFrenzy(actor);
     return;
-  }
-  if (actor->id == A_UNK_0x19) {
+
+  case A_UNK_0x19:
     return;
-  }
-  if (actor->id == A_UNK_0x1A) {
+
+  case A_UNK_0x1A:
     return;
-  }
-  if (actor->id == A_FIREBAR_1) {
+
+  case A_FIREBAR_1:
     InitShortFirebar(actor);
     return;
-  }
-  if (actor->id == A_FIREBAR_2) {
+
+  case A_FIREBAR_2:
     InitShortFirebar(actor);
     return;
-  }
-  if (actor->id == A_FIREBAR_3) {
+
+  case A_FIREBAR_3:
     InitShortFirebar(actor);
     return;
-  }
-  if (actor->id == A_FIREBAR_4) {
+
+  case A_FIREBAR_4:
     InitShortFirebar(actor);
     return;
-  }
-  if (actor->id == A_FIREBAR_5) {
+
+  case A_FIREBAR_5:
     InitLongFirebar(actor);
     return;
-  }
-  if (actor->id == A_FIREBAR_6) {
+
+  case A_FIREBAR_6:
     return;
-  }
-  if (actor->id == A_FIREBAR_7) {
+
+  case A_FIREBAR_7:
     return;
-  }
-  if (actor->id == A_FIREBAR_8) {
+
+  case A_FIREBAR_8:
     return;
-  }
-  if (actor->id == A_UNK_0x23) {
+
+  case A_UNK_0x23:
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_BALANCE) {
+
+  case A_LARGEPLATFORM_BALANCE:
     InitBalPlatform(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_Y_MOVING) {
+
+  case A_LARGEPLATFORM_Y_MOVING:
     InitVertPlatform(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_LIFT1) {
+
+  case A_LARGEPLATFORM_LIFT1:
     LargeLiftUp(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_LIFT2) {
+
+  case A_LARGEPLATFORM_LIFT2:
     LargeLiftDown(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_X_MOVING) {
+
+  case A_LARGEPLATFORM_X_MOVING:
     InitHoriPlatform(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_DROP) {
+
+  case A_LARGEPLATFORM_DROP:
     InitDropPlatform(actor);
     return;
-  }
-  if (actor->id == A_LARGEPLATFORM_RIGHT) {
+
+  case A_LARGEPLATFORM_RIGHT:
     InitHoriPlatform(actor);
     return;
-  }
-  if (actor->id == A_SMALLPLATFORM_1) {
+
+  case A_SMALLPLATFORM_1:
     PlatLiftUp(actor);
     return;
-  }
-  if (actor->id == A_SMALLPLATFORM_2) {
+
+  case A_SMALLPLATFORM_2:
     PlatLiftDown(actor);
     return;
-  }
-  if (actor->id == A_BOWSER) {
+
+  case A_BOWSER:
     InitBowser(actor);
     return;
-  }
-  if (actor->id == A_POWERUP) {
+
+  case A_POWERUP:
     PwrUpJmp();
     return;
-  }
-  if (actor->id == A_VINE) {
+
+  case A_VINE:
     // NES note: Y is set to 0x60 by the jump engine and used by Setup_Vine. This is a bug.
     // The bug is worked around in Setup_Vine.
     // This port indicates the bug with a null pointer.
     Setup_Vine(actor, nullptr);
     return;
-  }
-  if (actor->id == A_FLAGPOLE) {
+
+  case A_FLAGPOLE:
     return;
-  }
-  if (actor->id == A_STARFLAG) {
+
+  case A_STARFLAG:
     return;
-  }
-  if (actor->id == A_JUMPSPRING) {
+
+  case A_JUMPSPRING:
     return;
-  }
-  if (actor->id == A_BULLET_BILL_CANNON) {
+
+  case A_BULLET_BILL_CANNON:
     return;
-  }
-  if (actor->id == A_WARPZONE) {
+
+  case A_WARPZONE:
     return;
-  }
-  if (actor->id == A_RETAINER) {
+
+  case A_RETAINER:
     InitRetainerObj(actor);
     return;
-  }
-  if (actor->id == A_UNK_0x36) {
-    return;
-  }
-  jmpengine_overflow(actor->id);
 
+  case A_UNK_0x36:
+    return;
+
+  case A_INVALID:
+   unreachable();
+  }
 }
 
 
@@ -6994,150 +6994,144 @@ void PosPlatform(struct SMB_actor *actor, const u8 param_2) {
 // SM2MAIN:94b7
 // Signature: [r08] -> []
 void RunEnemyObjectsCore(struct SMB_actor *actor) {
-  u8 bVar1;
-
-  bVar1 = 0;
-  if (actor->id >= 0x15) {
-    bVar1 = actor->id - 0x14;
-  }
-
-  const u8 param_1 = bVar1;
-
-  if (param_1 == 0) {
+  switch (actor->id) {
+  case A_GREEN_KOOPA:
+  case A_RED_KOOPA_GREENLIKE:
+  case A_BUZZY_BEETLE:
+  case A_RED_KOOPA:
+  case A_PIRANHA_PLANT_SMB2J:
+  case A_HAMMER_BRO:
+  case A_GOOMBA:
+  case A_BLOOBER:
+  case A_BULLET_BILL:
+  case A_GREEN_PARATROOPA_INPLACE:
+  case A_CHEEPCHEEP_GRAY:
+  case A_CHEEPCHEEP_RED:
+  case A_PODOBOO:
+  case A_PIRANHA_PLANT:
+  case A_GREEN_PARATROOPA:
+  case A_RED_PARATROOPA:
+  case A_GREEN_PARATROOPA_HORIZONTAL:
+  case A_LAKITU:
+  case A_SPINY:
+  case A_UNK_0x13:
+  case A_FLYING_CHEEPCHEEP:
     RunNormalEnemies(actor);
-    return;
-  }
-  if (param_1 == 1) {
+    break;
+
+  case A_BOWSER_FLAME:
     RunBowserFlame(actor);
-    return;
-  }
-  if (param_1 == 2) {
+    break;
+
+  case A_FIREWORKS:
     RunFireworks(actor);
-    return;
-  }
-  if (param_1 == 3) {
-    return;
-  }
-  if (param_1 == 4) {
-    return;
-  }
-  if (param_1 == 5) {
-    return;
-  }
-  if (param_1 == 6) {
-    return;
-  }
-  if (param_1 == 7) {
+    break;
+
+  case A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY:
+    break;
+
+  case A_STOP_FRENZY:
+    break;
+
+  case A_UNK_0x19:
+    break;
+
+  case A_UNK_0x1A:
+    break;
+
+  case A_FIREBAR_1:
+  case A_FIREBAR_2:
+  case A_FIREBAR_3:
+  case A_FIREBAR_4:
+  case A_FIREBAR_5:
+  case A_FIREBAR_6:
+  case A_FIREBAR_7:
+  case A_FIREBAR_8:
     RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 8) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 9) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 10) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 0xb) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 0xc) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 0xd) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 0xe) {
-    RunFirebarObj(actor);
-    return;
-  }
-  if (param_1 == 0xf) {
-    return;
-  }
-  if (param_1 == 0x10) {
+    break;
+
+  case A_UNK_0x23:
+    break;
+
+  case A_LARGEPLATFORM_BALANCE:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x11) {
+    break;
+
+  case A_LARGEPLATFORM_Y_MOVING:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x12) {
+    break;
+
+  case A_LARGEPLATFORM_LIFT1:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x13) {
+    break;
+
+  case A_LARGEPLATFORM_LIFT2:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x14) {
+    break;
+
+  case A_LARGEPLATFORM_X_MOVING:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x15) {
+    break;
+
+  case A_LARGEPLATFORM_DROP:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x16) {
+    break;
+
+  case A_LARGEPLATFORM_RIGHT:
     RunLargePlatform(actor);
-    return;
-  }
-  if (param_1 == 0x17) {
+    break;
+
+  case A_SMALLPLATFORM_1:
     RunSmallPlatform(actor);
-    return;
-  }
-  if (param_1 == 0x18) {
+    break;
+
+  case A_SMALLPLATFORM_2:
     RunSmallPlatform(actor);
-    return;
-  }
-  if (param_1 == 0x19) {
+    break;
+
+  case A_BOWSER:
     RunBowser(actor);
-    return;
-  }
-  if (param_1 == 0x1a) {
+    break;
+
+  case A_POWERUP:
     // NES note: Power ups are always set to index 5.
     // The original makes this assumption in PowerUpObjHandler
     expect_is_powerupoff(actor->self_idx);
     PowerUpObjHandler(actor);
-    return;
-  }
-  if (param_1 == 0x1b) {
+    break;
+
+  case A_VINE:
     if (actor->self_idx == 5) {
       VineObjectHandler(actor);
     }
-    return;
-  }
-  if (param_1 == 0x1c) {
-    return;
-  }
-  if (param_1 == 0x1d) {
+    break;
+
+  case A_FLAGPOLE:
+    break;
+
+  case A_STARFLAG:
     RunStarFlagObj(actor);
-    return;
-  }
-  if (param_1 == 0x1e) {
+    break;
+
+  case A_JUMPSPRING:
     JumpspringHandler(actor);
-    return;
-  }
-  if (param_1 == 0x1f) {
-    return;
-  }
-  if (param_1 == 0x20) {
+    break;
+
+  case A_BULLET_BILL_CANNON:
+    break;
+
+  case A_WARPZONE:
     WarpZoneObject(actor);
-    return;
-  }
-  if (param_1 == 0x21) {
+    break;
+
+  case A_RETAINER:
     RunRetainerObj(actor);
-    return;
+    break;
+
+  case A_UNK_0x36:
+  case A_INVALID:
+    unreachable();
   }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -7179,95 +7173,96 @@ void EnemyMovementSubs(struct SMB_actor *actor) {
     return;
   }
 
-  const u8 param_1 = actor->id;
+  switch (actor->id) {
+  case A_GREEN_KOOPA:
+    MoveNormalEnemy(actor);
+    return;
 
-  if (param_1 == 0) {
+  case A_RED_KOOPA_GREENLIKE:
     MoveNormalEnemy(actor);
     return;
-  }
-  if (param_1 == 1) {
+
+  case A_BUZZY_BEETLE:
     MoveNormalEnemy(actor);
     return;
-  }
-  if (param_1 == 2) {
+
+  case A_RED_KOOPA:
     MoveNormalEnemy(actor);
     return;
-  }
-  if (param_1 == 3) {
-    MoveNormalEnemy(actor);
-    return;
-  }
-  if (param_1 == 4) {
+
+  case A_PIRANHA_PLANT_SMB2J:
     if (SMB2J_ONLY) {
       MoveUpsideDownPiranhaP(actor);
     } else {
       MoveNormalEnemy(actor);
     }
     return;
-  }
-  if (param_1 == 5) {
+
+  case A_HAMMER_BRO:
     ProcHammerBro(actor);
     return;
-  }
-  if (param_1 == 6) {
+
+  case A_GOOMBA:
     MoveNormalEnemy(actor);
     return;
-  }
-  if (param_1 == 7) {
+
+  case A_BLOOBER:
     MoveBloober(actor, false);
     return;
-  }
-  if (param_1 == 8) {
+
+  case A_BULLET_BILL:
     MoveBulletBill(actor);
     return;
-  }
-  if (param_1 == 9) {
+
+  case A_GREEN_PARATROOPA_INPLACE:
     return;
-  }
-  if (param_1 == 10) {
+
+  case A_CHEEPCHEEP_GRAY:
     MoveSwimmingCheepCheep(actor);
     return;
-  }
-  if (param_1 == 0xb) {
+
+  case A_CHEEPCHEEP_RED:
     MoveSwimmingCheepCheep(actor);
     return;
-  }
-  if (param_1 == 0xc) {
+
+  case A_PODOBOO:
     MovePodoboo(actor);
     return;
-  }
-  if (param_1 == 0xd) {
+
+  case A_PIRANHA_PLANT:
     MovePiranhaPlant(actor);
     return;
-  }
-  if (param_1 == 0xe) {
+
+  case A_GREEN_PARATROOPA:
     MoveJumpingEnemy(actor);
     return;
-  }
-  if (param_1 == 0xf) {
+
+  case A_RED_PARATROOPA:
     ProcMoveRedPTroopa(actor);
     return;
-  }
-  if (param_1 == 0x10) {
+
+  case A_GREEN_PARATROOPA_HORIZONTAL:
     MoveFlyGreenPTroopa(actor);
     return;
-  }
-  if (param_1 == 0x11) {
+
+  case A_LAKITU:
     MoveLakitu(actor);
     return;
-  }
-  if (param_1 == 0x12) {
+
+  case A_SPINY:
     MoveNormalEnemy(actor);
     return;
-  }
-  if (param_1 == 0x13) {
+
+  case A_UNK_0x13:
     return;
-  }
-  if (param_1 == 0x14) {
+
+  case A_FLYING_CHEEPCHEEP:
     MoveFlyingCheepCheep(actor);
     return;
+
+  default:
+    unreachable();
   }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -7329,37 +7324,38 @@ void RunLargePlatform(struct SMB_actor *actor) {
 // SM2MAIN:95b7
 // Signature: [X] -> []
 void LargePlatformSubroutines(struct SMB_actor *actor) {
-  const u8 param_1 = actor->id - 0x24;
-
-  if (param_1 == 0) {
+  switch (actor->id) {
+  case A_LARGEPLATFORM_BALANCE:
     BalancePlatform(actor);
-    return;
-  }
-  if (param_1 == 1) {
+    break;
+
+  case A_LARGEPLATFORM_Y_MOVING:
     YMovingPlatform(actor);
-    return;
-  }
-  if (param_1 == 2) {
+    break;
+
+  case A_LARGEPLATFORM_LIFT1:
     MoveLargeLiftPlat(actor);
-    return;
-  }
-  if (param_1 == 3) {
+    break;
+
+  case A_LARGEPLATFORM_LIFT2:
     MoveLargeLiftPlat(actor);
-    return;
-  }
-  if (param_1 == 4) {
+    break;
+
+  case A_LARGEPLATFORM_X_MOVING:
     XMovingPlatform(actor);
-    return;
-  }
-  if (param_1 == 5) {
+    break;
+
+  case A_LARGEPLATFORM_DROP:
     DropPlatform(actor);
-    return;
-  }
-  if (param_1 == 6) {
+    break;
+
+  case A_LARGEPLATFORM_RIGHT:
     RightPlatform(actor);
-    return;
+    break;
+
+  default:
+    unreachable();
   }
-  jmpengine_overflow(param_1);
 }
 
 
@@ -9238,7 +9234,7 @@ void ShellOrBlockDefeat(struct SMB_actor *actor) {
   if (SMB1_ONLY && actor->id == A_PIRANHA_PLANT) {
     // this reimplements a bug in SMB1
     // NES note: The "A" register is overwritten by the Piranha plant case
-    ChkToStunEnemies((actor->y & 0xff), actor);
+    ChkToStunEnemies(actor_id_deserialize(actor->y & 0xff), actor);
   } else {
     ChkToStunEnemies(actor->id, actor);
   }
@@ -10514,7 +10510,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
       // this reimplements a bug in SMB1
       // NES note: The "A" register is overwritten by the call to SetupFloateyNumber.
       // The value happens to be Enemy_Rel_XPos
-      ChkToStunEnemies(Enemy_Rel_XPos, actor);
+      ChkToStunEnemies(actor_id_deserialize(Enemy_Rel_XPos), actor);
     } else {
       ChkToStunEnemies(actor->id, actor);
     }
@@ -10584,7 +10580,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
 // SM2MAIN:aca3
 // Signature: [A, X] -> []
 // SMB2J signature: [X] -> []
-void ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor) {
+void ChkToStunEnemies(const enum SMB_actor_id actor_id, struct SMB_actor *actor) {
   if (SMB1_ONLY) {
     // Turn these enemies into koopas
     switch (actor_id) {
@@ -10598,6 +10594,9 @@ void ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor) {
       case A_GREEN_PARATROOPA_HORIZONTAL:
         actor->id = A_GREEN_KOOPA;
         break;
+
+      default:
+        break;
     }
 
     // Inlined: SetStun
@@ -10608,6 +10607,8 @@ void ChkToStunEnemies(const u8 actor_id, struct SMB_actor *actor) {
     // The NES implementation did a bunch of compares to hoan in on the object types,
     // but it's more obvious to just do the comparisons directly.
 
+    // Note: does NOT use the actor_id parameter.
+    // SMB2J does not implement the quirk.
     switch (actor->id) {
     case A_GOOMBA:
     case A_POWERUP:
@@ -11413,7 +11414,8 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   }
 
   // Workaround for CheckpointEnemyID() -> Setup_Vine() bug
-  rEF = actor->id;
+  expect(actor->id != A_INVALID);
+  rEF = actor_id_serialize(actor->id);
 
   const u8 xpos = Enemy_Rel_XPos;
   u8 ypos = (actor->y & 0xff);

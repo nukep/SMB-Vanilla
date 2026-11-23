@@ -2,6 +2,7 @@
 #define SMBCORE_DESERIALIZE_H
 
 #include "base_public.h"
+#include "consts.h"
 #include "vars.h"
 
 enum SMB_metatile SMB_metatile_deserialize_smb1(const u8 val);
@@ -17,7 +18,10 @@ enum SMB_opermode SMB_opermode_deserialize(const u8 val);
 enum SMB_vram_addrctrl SMB_vram_addrctrl_deserialize(const u8 val);
 enum SMB_playerstatus SMB_playerstatus_deserialize(const u8 val);
 enum SMB_areatype SMB_areatype_deserialize(const u8 val);
-enum SMB_actor_id SMB_actor_id_deserialize(const u8 val);
+enum SMB_actor_id SMB_actor_id_deserialize_smb1(const u8 val);
+enum SMB_actor_id SMB_actor_id_deserialize_smb2j(const u8 val);
+u8 SMB_actor_id_serialize_smb1(const enum SMB_actor_id val);
+u8 SMB_actor_id_serialize_smb2j(const enum SMB_actor_id val);
 enum SMB_block_state SMB_block_state_deserialize(const u8 val);
 enum SMB_gameroutine SMB_gameroutine_deserialize(const u8 val);
 enum SMB_sound_noise SMB_sound_noise_deserialize(const u8 val);
