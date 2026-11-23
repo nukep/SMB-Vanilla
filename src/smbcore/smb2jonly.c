@@ -399,7 +399,7 @@ void LoadPhysicsData(void) {
 // Signature: [] -> []
 void LoadMarioPhysics(void) {
   // The original game modifies an instruction to "ASL" (restores a bitshift instruction that's there by default)
-  PhysicsInstructionOpcode = 0x0e;
+  MarioPhysics = true;
 
   // NES note: This originally updated lookup tables used by PlayerPhysicsSub.
   // The logic is moved there.
@@ -407,7 +407,7 @@ void LoadMarioPhysics(void) {
 
 static void LoadLuigiPhysics(void) {
   // The original game modifies an instruction to "RTS" (early-returns from that subroutine)
-  PhysicsInstructionOpcode = 0x60;
+  MarioPhysics = false;
 
   // NES note: This originally updated lookup tables used by PlayerPhysicsSub.
   // The logic is moved there.
@@ -485,11 +485,9 @@ void BlowPlayerAround(void) {
 // SM2DATA2+SM2DATA4:c550
 // Signature: [] -> []
 void SimulateWind(void) {
-  static const u8 tile[12] = {
-#ifdef SMB2J_MODE
+  static const enum SMB_tilesprite tile[12] = {
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_0,
     STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_1, STILE_LEAF_0, STILE_LEAF_1, STILE_LEAF_0,
-#endif
   };
 
   static const u8 posadder[12] = {

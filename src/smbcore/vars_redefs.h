@@ -336,20 +336,12 @@
 #define LeavesXPos                VAR(LeavesXPos)
 #define LeavesYPos                VAR(LeavesYPos)
 
-#define PhysicsInstructionOpcode  VAR(PhysicsInstructionOpcode)
+#define MarioPhysics              VAR(MarioPhysics)
 #define PiranhaPlantCompareOperand VAR(PiranhaPlantCompareOperand)
 #define GamesBeatenCount          VAR(GamesBeatenCount)
 
 // If in World 4+, or the hard worlds
 #define PiranhaPlantHardMode (PiranhaPlantCompareOperand != 0x21)
-
-
-#ifdef SMB1_MODE
-#  define MarioPhysics true
-#endif
-#ifdef SMB2J_MODE
-#  define MarioPhysics (PhysicsInstructionOpcode != 0x60)
-#endif
 
 // reuses memory
 

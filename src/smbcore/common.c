@@ -10070,24 +10070,39 @@ static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
   // It sometimes = 3 as well.
   // It occurs in level 8-2 in this SMB2J TAS: https://tasvideos.org/5394S
 
-#ifdef SMB1_MODE
-  static const i8 xpos_adder_lookup[4] = { (i8)0x8a, -7, 7, -1 };
-  static const i8 ploc_adder_lookup[4] = { 7, -1, 0, 24 };
-#endif
-#ifdef SMB2J_MODE
-  static const i8 xpos_adder_lookup[4] = { (i8)0x69, -7, 7, -1 };
-  static const i8 ploc_adder_lookup[4] = { 7, -1, 0, 24 };
-#endif
+  i8 x_add = 0;
+  i8 x_page_add = 0;
+  switch (Player.facing_dir) {
+  case 0:
+    x_add = SMB1_2J_SWITCH((i8)0x8a, (i8)0x69);
+    x_page_add = 7;
+    break;
+
+  case DIR_RIGHT:
+    x_add = -7;
+    x_page_add = -1;
+    break;
+
+  case DIR_LEFT:
+    x_add = 7;
+    x_page_add = 0;
+    break;
+
+  case 3:
+    x_add = -1;
+    x_page_add = 24;
+    break;
+  }
 
   Player.x &= 0xff00;
-  Player.x += ((u8)(mt_x * 16) + xpos_adder_lookup[Player.facing_dir]) & 0xff;
+  Player.x += ((u8)(mt_x * 16) + x_add) & 0xff;
 
   if ((mt_x % 32) == 0) {
     // mt_x is the first column of an even page
 
     Player.x &= 0x00ff;
     Player.x += ScreenRight & 0xff00;
-    Player.x += (ploc_adder_lookup[Player.facing_dir]) << 8;
+    Player.x += (x_page_add) << 8;
   }
 
   return true;

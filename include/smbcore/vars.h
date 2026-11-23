@@ -639,7 +639,7 @@ struct SMB_vars {
   u8 LeavesYPos[12];
 
   // SMB2J only. The original game modifies an instruction opcode
-  u8 PhysicsInstructionOpcode;
+  bool MarioPhysics;
 
   // SMB2J only. The original game modifies an instruction operand
   u8 PiranhaPlantCompareOperand;

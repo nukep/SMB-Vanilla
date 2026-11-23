@@ -473,7 +473,6 @@ bool smb2j_load_file(struct SMB_state *state, const int file_id) {
 }
 
 bool load_smb2j(struct SMB_state *state) {
-  state->vars.PhysicsInstructionOpcode = 0x0e;
   state->vars.PiranhaPlantCompareOperand = 0x21;
 
   // Load these automatically
@@ -866,6 +865,8 @@ bool SMB_state_init(struct SMB_state *state) {
   for (int i = 0; i < 9; i++) {
     state->vars.Miscs[i].self_idx = i;
   }
+
+  state->vars.MarioPhysics = true;
 
   return true;
 }
