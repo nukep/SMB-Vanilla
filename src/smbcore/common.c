@@ -1982,7 +1982,8 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_GREEN_KOOPA_GLITCH:
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
   case A_GOOMBA:
   case A_BLOOBER:
   case A_BULLET_BILL:
@@ -5883,10 +5884,11 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     InitRedKoopa(actor);
     return;
 
-  case A_PIRANHA_PLANT_SMB2J:
-    if (SMB2J_ONLY) {
-      InitPiranhaPlant(actor);
-    }
+  case A_GREEN_KOOPA_GLITCH:
+    return;
+
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
+    InitPiranhaPlant(actor);
     return;
 
   case A_HAMMER_BRO:
@@ -6999,7 +7001,8 @@ void RunEnemyObjectsCore(struct SMB_actor *actor) {
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_GREEN_KOOPA_GLITCH:
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
   case A_HAMMER_BRO:
   case A_GOOMBA:
   case A_BLOOBER:
@@ -7190,12 +7193,12 @@ void EnemyMovementSubs(struct SMB_actor *actor) {
     MoveNormalEnemy(actor);
     return;
 
-  case A_PIRANHA_PLANT_SMB2J:
-    if (SMB2J_ONLY) {
-      MoveUpsideDownPiranhaP(actor);
-    } else {
-      MoveNormalEnemy(actor);
-    }
+  case A_GREEN_KOOPA_GLITCH:
+    MoveNormalEnemy(actor);
+    return;
+
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
+    MoveUpsideDownPiranhaP(actor);
     return;
 
   case A_HAMMER_BRO:
@@ -9052,9 +9055,7 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
   switch (actor->kind) {
   case A_HAMMER_BRO:
   case A_PIRANHA_PLANT:
-#ifdef SMB2J_MODE
-  case A_PIRANHA_PLANT_SMB2J:
-#endif
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
 
     left_bound = sl - 0x10;
 
@@ -9077,6 +9078,7 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
+  case A_GREEN_KOOPA_GLITCH:
   case A_GOOMBA:
   case A_BLOOBER:
   case A_BULLET_BILL:
@@ -9084,10 +9086,6 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
   case A_CHEEPCHEEP_GRAY:
   case A_CHEEPCHEEP_RED:
   case A_PODOBOO:
-#ifdef SMB1_MODE
-  // Note: This matches the behavior of SMB1, even though this id isn't supposed to be used.
-  case A_PIRANHA_PLANT_SMB2J:
-#endif
 
     left_bound -= 1;
 
@@ -9114,9 +9112,7 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
     if (actor->kind == A_FLAGPOLE) { return false; }
     if (actor->kind == A_STARFLAG) { return false; }
     if (actor->kind == A_JUMPSPRING) { return false; }
-    if (SMB2J_ONLY) {
-      if (actor->kind == A_PIRANHA_PLANT_SMB2J) { return false; }
-    }
+    if (actor->kind == A_PIRANHA_PLANT_UPSIDEDOWN) { return false; }
 
     return true;
   }
@@ -9219,11 +9215,9 @@ void HandleEnemyFBallCol(struct SMB_actor *actor) {
 // SM2MAIN:a3d6
 // Signature: [X] -> []
 void ShellOrBlockDefeat(struct SMB_actor *actor) {
-  if (SMB2J_ONLY) {
-    if (actor->kind == A_PIRANHA_PLANT_SMB2J) {
-      // +1 is possible oversight in original game, didn't clc before adc
-      add_low_wraparound(&actor->y, 0x18 + 1 - 0x31);
-    }
+  if (actor->kind == A_PIRANHA_PLANT_UPSIDEDOWN) {
+    // +1 is possible oversight in original game, didn't clc before adc
+    add_low_wraparound(&actor->y, 0x18 + 1 - 0x31);
   }
 
   if (actor->kind == A_PIRANHA_PLANT) {
@@ -9401,11 +9395,9 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     return;
   }
 
-  if (SMB2J_ONLY) {
-    if (actor->kind == A_PIRANHA_PLANT_SMB2J) {
-      InjurePlayer();
-      return;
-    }
+  if (actor->kind == A_PIRANHA_PLANT_UPSIDEDOWN) {
+    InjurePlayer();
+    return;
   }
 
   if ((actor->kind != A_SPINY) && (actor->kind != A_BULLET_BILL_CANNON)) {
@@ -9453,7 +9445,8 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     case A_RED_KOOPA_GREENLIKE:
     case A_BUZZY_BEETLE:
     case A_RED_KOOPA:
-    case A_PIRANHA_PLANT_SMB2J:
+    case A_GREEN_KOOPA_GLITCH:
+    case A_PIRANHA_PLANT_UPSIDEDOWN:
     case A_HAMMER_BRO:
     case A_GOOMBA:
       cond1 = true;
@@ -9540,7 +9533,8 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     case A_RED_KOOPA_GREENLIKE:
     case A_BUZZY_BEETLE:
     case A_RED_KOOPA:
-    case A_PIRANHA_PLANT_SMB2J:
+    case A_GREEN_KOOPA_GLITCH:
+    case A_PIRANHA_PLANT_UPSIDEDOWN:
     case A_GOOMBA:
       cond4 = true;
       break;
@@ -9674,10 +9668,7 @@ static inline bool EnemiesCollision_condition(const struct SMB_actor *actor) {
   if (!actor_is_enemy(actor)) { return true; }
   if (actor->kind == A_LAKITU) { return true; }
   if (actor->kind == A_PIRANHA_PLANT) { return true; }
-
-  if (SMB2J_ONLY) {
-    if (actor->kind == A_PIRANHA_PLANT_SMB2J) { return true; }
-  }
+  if (actor->kind == A_PIRANHA_PLANT_UPSIDEDOWN) { return true; }
 
   if (actor->offscr_bits_masked != 0) { return true; }
 
@@ -9777,13 +9768,10 @@ void EnemyTurnAround(struct SMB_actor *actor) {
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
+  case A_GREEN_KOOPA_GLITCH:
   case A_GOOMBA:
   case A_GREEN_PARATROOPA:
   case A_SPINY:
-#ifdef SMB1_MODE
-  // Note: This matches the behavior of SMB1, even though this id isn't supposed to be used.
-  case A_PIRANHA_PLANT_SMB2J:
-#endif
     // Inlined: RXSpd
     actor->x_speed *= -1;
     actor->moving_dir ^= 3;
@@ -10467,11 +10455,8 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
+  case A_GREEN_KOOPA_GLITCH:
   case A_GOOMBA:
-#ifdef SMB1_MODE
-  // Note: This matches the behavior of SMB1, even though this id isn't supposed to be used.
-  case A_PIRANHA_PLANT_SMB2J:
-#endif
     break;
 
   default:
@@ -11586,8 +11571,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     break;
   }
 
-#ifdef SMB1_MODE
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_GREEN_KOOPA_GLITCH:
     // A glitched version of a koopa
 
     tableoff = TOFF_KOOPA_1;
@@ -11615,7 +11599,6 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, draw_behind, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
 
     break;
-#endif
 
   case A_BUZZY_BEETLE:
     palette = 3;
@@ -11878,12 +11861,10 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     break;
   }
 
-#ifdef SMB2J_MODE
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
 
     flip_vert = true;
     tall = true;
-#endif
   case A_PIRANHA_PLANT:
     tableoff = TOFF_PIRANHA_PLANT_1;
     next_tableoff = TOFF_PIRANHA_PLANT_2;

@@ -106,7 +106,8 @@ enum SMB_actor_kind {
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges
   A_BUZZY_BEETLE,
   A_RED_KOOPA,
-  A_PIRANHA_PLANT_SMB2J,
+  A_GREEN_KOOPA_GLITCH,         // SMB1 only. stays in place
+  A_PIRANHA_PLANT_UPSIDEDOWN,   // SMB2J only.
   A_HAMMER_BRO,
   A_GOOMBA,
   A_BLOOBER,

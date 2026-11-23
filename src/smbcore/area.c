@@ -1756,7 +1756,7 @@ static inline void UpsideDownPipe_impl(struct SMB_areaobject_renderstate *state,
       // Inlined: SetupPiranhaPlant
       actor->x = AreaDrawCursorRight_X + 8;
       actor->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
-      actor_activate(actor, A_PIRANHA_PLANT_SMB2J);
+      actor_activate(actor, A_PIRANHA_PLANT_UPSIDEDOWN);
       InitPiranhaPlant(actor);
 
       const u8 cVar1 = state->obj->length * 0x10 + (actor->y & 0xff);

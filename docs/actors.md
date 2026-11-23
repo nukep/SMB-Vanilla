@@ -86,7 +86,7 @@ A_GREEN_KOOPA                        (00): 1110 0111
 A_RED_KOOPA_GREENLIKE                (01): 0010 0111
 A_BUZZY_BEETLE                       (02): 1110 0111
 A_RED_KOOPA                          (03): 1110 0111
-A_PIRANHA_PLANT_SMB2J                (04): 0010 0010
+A_PIRANHA_PLANT_UPSIDEDOWN           (04): 0010 0010
 A_HAMMER_BRO                         (05): 0010 1011
 A_GOOMBA                             (06): 0010 0111
 A_BLOOBER                            (07): 0010 0010

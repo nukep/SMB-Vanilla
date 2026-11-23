@@ -278,7 +278,7 @@ enum SMB_actor_kind SMB_actor_kind_deserialize_smb1(const u8 val) {
   case 0x01: return A_RED_KOOPA_GREENLIKE;
   case 0x02: return A_BUZZY_BEETLE;
   case 0x03: return A_RED_KOOPA;
-  case 0x04: return A_PIRANHA_PLANT_SMB2J;
+  case 0x04: return A_GREEN_KOOPA_GLITCH;
   case 0x05: return A_HAMMER_BRO;
   case 0x06: return A_GOOMBA;
   case 0x07: return A_BLOOBER;
@@ -340,7 +340,7 @@ enum SMB_actor_kind SMB_actor_kind_deserialize_smb2j(const u8 val) {
   case 0x01: return A_RED_KOOPA_GREENLIKE;
   case 0x02: return A_BUZZY_BEETLE;
   case 0x03: return A_RED_KOOPA;
-  case 0x04: return A_PIRANHA_PLANT_SMB2J;
+  case 0x04: return A_PIRANHA_PLANT_UPSIDEDOWN;
   case 0x05: return A_HAMMER_BRO;
   case 0x06: return A_GOOMBA;
   case 0x07: return A_BLOOBER;
@@ -402,7 +402,7 @@ u8 SMB_actor_kind_serialize_smb1(const enum SMB_actor_kind val) {
   case A_RED_KOOPA_GREENLIKE:              return 0x01;
   case A_BUZZY_BEETLE:                     return 0x02;
   case A_RED_KOOPA:                        return 0x03;
-  case A_PIRANHA_PLANT_SMB2J:              return 0x04;
+  case A_GREEN_KOOPA_GLITCH:               return 0x04;
   case A_HAMMER_BRO:                       return 0x05;
   case A_GOOMBA:                           return 0x06;
   case A_BLOOBER:                          return 0x07;
@@ -454,6 +454,7 @@ u8 SMB_actor_kind_serialize_smb1(const enum SMB_actor_kind val) {
   case A_RETAINER:                         return 0x35;
   case A_UNK_0x36:                         return 0x36;
 
+  case A_PIRANHA_PLANT_UPSIDEDOWN: return 0xff;   // Not in SMB1
   case A_INVALID: return 0xff;
   }
 }
@@ -464,7 +465,7 @@ u8 SMB_actor_kind_serialize_smb2j(const enum SMB_actor_kind val) {
   case A_RED_KOOPA_GREENLIKE:              return 0x01;
   case A_BUZZY_BEETLE:                     return 0x02;
   case A_RED_KOOPA:                        return 0x03;
-  case A_PIRANHA_PLANT_SMB2J:              return 0x04;
+  case A_PIRANHA_PLANT_UPSIDEDOWN:         return 0x04;
   case A_HAMMER_BRO:                       return 0x05;
   case A_GOOMBA:                           return 0x06;
   case A_BLOOBER:                          return 0x07;
@@ -516,6 +517,7 @@ u8 SMB_actor_kind_serialize_smb2j(const enum SMB_actor_kind val) {
   case A_RETAINER:                         return 0x35;
   case A_UNK_0x36:                         return 0x36;
 
+  case A_GREEN_KOOPA_GLITCH: return 0xff;   // Not in SMB2J
   case A_INVALID: return 0xff;
   }
 }

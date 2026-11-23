@@ -192,7 +192,8 @@ static inline bool actor_is_enemy(const struct SMB_actor *actor) {
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
   case A_RED_KOOPA:
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_GREEN_KOOPA_GLITCH:
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
   case A_HAMMER_BRO:
   case A_GOOMBA:
   case A_BLOOBER:
@@ -221,7 +222,8 @@ static inline bool actor_is_even(const struct SMB_actor *actor) {
   switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_BUZZY_BEETLE:
-  case A_PIRANHA_PLANT_SMB2J:
+  case A_GREEN_KOOPA_GLITCH:
+  case A_PIRANHA_PLANT_UPSIDEDOWN:
   case A_GOOMBA:
   case A_BULLET_BILL:
   case A_CHEEPCHEEP_GRAY:
