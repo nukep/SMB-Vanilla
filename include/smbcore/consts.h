@@ -99,7 +99,9 @@ struct SMB_consts {
   struct SMB_consts_boundedarray AltSound_MusicLengthLookupTbl;
 };
 
-enum SMB_actor_id {
+// Actor kinds for SMB1 and SMB2J.
+// Note: Enum values do not match original games.
+enum SMB_actor_kind {
   A_GREEN_KOOPA,
   A_RED_KOOPA_GREENLIKE,        // red, but falls off ledges
   A_BUZZY_BEETLE,

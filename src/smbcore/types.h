@@ -6,19 +6,19 @@
 #include "vars_redefs.h"
 #include "deserialize.h"
 
-static inline enum SMB_actor_id actor_id_deserialize(const u8 value) {
+static inline enum SMB_actor_kind actor_id_deserialize(const u8 value) {
   if (SMB1_ONLY) {
-    return SMB_actor_id_deserialize_smb1(value);
+    return SMB_actor_kind_deserialize_smb1(value);
   } else {
-    return SMB_actor_id_deserialize_smb2j(value);
+    return SMB_actor_kind_deserialize_smb2j(value);
   }
 }
 
-static inline u8 actor_id_serialize(const enum SMB_actor_id value) {
+static inline u8 actor_id_serialize(const enum SMB_actor_kind value) {
   if (SMB1_ONLY) {
-    return SMB_actor_id_serialize_smb1(value);
+    return SMB_actor_kind_serialize_smb1(value);
   } else {
-    return SMB_actor_id_serialize_smb2j(value);
+    return SMB_actor_kind_serialize_smb2j(value);
   }
 }
 
@@ -187,7 +187,7 @@ static inline void player_collides_left_clear(void) {
 }
 
 static inline bool actor_is_enemy(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
@@ -216,9 +216,9 @@ static inline bool actor_is_enemy(const struct SMB_actor *actor) {
   }
 }
 
-// Returns true if the integer value of the actor id from the original games is an even number
+// Returns true if the integer value of the actor kind from the original games is an even number
 static inline bool actor_is_even(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_BUZZY_BEETLE:
   case A_PIRANHA_PLANT_SMB2J:
@@ -255,7 +255,7 @@ static inline bool actor_is_even(const struct SMB_actor *actor) {
 }
 
 static inline bool actor_is_firebar(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_FIREBAR_1:
   case A_FIREBAR_2:
   case A_FIREBAR_3:
@@ -272,7 +272,7 @@ static inline bool actor_is_firebar(const struct SMB_actor *actor) {
 }
 
 static inline bool actor_is_firebar_short(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_FIREBAR_1:
   case A_FIREBAR_2:
   case A_FIREBAR_3:
@@ -285,7 +285,7 @@ static inline bool actor_is_firebar_short(const struct SMB_actor *actor) {
 }
 
 static inline bool actor_is_firebar_long(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_FIREBAR_5:
   case A_FIREBAR_6:
   case A_FIREBAR_7:
@@ -298,7 +298,7 @@ static inline bool actor_is_firebar_long(const struct SMB_actor *actor) {
 }
 
 static inline bool actor_is_platform_large(const struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_LARGEPLATFORM_BALANCE:
   case A_LARGEPLATFORM_Y_MOVING:
   case A_LARGEPLATFORM_LIFT1:
@@ -370,9 +370,9 @@ static inline void actor_deactivate(struct SMB_actor *actor) {
   actor->flag = 0;
 }
 
-static inline void actor_activate(struct SMB_actor *actor, const enum SMB_actor_id id) {
+static inline void actor_activate(struct SMB_actor *actor, const enum SMB_actor_kind kind) {
   actor->flag = 1;
-  actor->id = id;
+  actor->kind = kind;
 }
 
 static inline bool actor_is_active(const struct SMB_actor *actor) {
@@ -380,8 +380,8 @@ static inline bool actor_is_active(const struct SMB_actor *actor) {
   return actor->flag != 0;
 }
 
-static inline bool actor_is(const struct SMB_actor *actor, const enum SMB_actor_id id) {
-  return actor->id == id;
+static inline bool actor_is(const struct SMB_actor *actor, const enum SMB_actor_kind kind) {
+  return actor->kind == kind;
 }
 
 

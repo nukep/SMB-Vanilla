@@ -215,7 +215,7 @@ void PoisonMushBlock(const struct SMB_block *block) {
 void SetBounce(const struct SMB_actor *actor) {
   Player.y_speed = -6;
 
-  if ((actor->id == A_RED_PARATROOPA) || (actor->id == A_GREEN_PARATROOPA_HORIZONTAL)) {
+  if ((actor->kind == A_RED_PARATROOPA) || (actor->kind == A_GREEN_PARATROOPA_HORIZONTAL)) {
     Player.y_speed = -8;
   }
 }
@@ -841,7 +841,7 @@ void MushroomRetainersForW8(void) {
     }
 
     Actors[0].sprite_index = sprite_indices[i];
-    Actors[0].id = A_RETAINER;
+    Actors[0].kind = A_RETAINER;
 
     set_16_lo(&Actors[0].y, y_lookup[i]);
 

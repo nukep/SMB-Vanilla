@@ -272,7 +272,7 @@ enum SMB_areatype SMB_areatype_deserialize(const u8 val) {
   return (enum SMB_areatype)val;
 }
 
-enum SMB_actor_id SMB_actor_id_deserialize_smb1(const u8 val) {
+enum SMB_actor_kind SMB_actor_kind_deserialize_smb1(const u8 val) {
   switch (val) {
   case 0x00: return A_GREEN_KOOPA;
   case 0x01: return A_RED_KOOPA_GREENLIKE;
@@ -334,7 +334,7 @@ enum SMB_actor_id SMB_actor_id_deserialize_smb1(const u8 val) {
   }
 }
 
-enum SMB_actor_id SMB_actor_id_deserialize_smb2j(const u8 val) {
+enum SMB_actor_kind SMB_actor_kind_deserialize_smb2j(const u8 val) {
   switch (val) {
   case 0x00: return A_GREEN_KOOPA;
   case 0x01: return A_RED_KOOPA_GREENLIKE;
@@ -396,7 +396,7 @@ enum SMB_actor_id SMB_actor_id_deserialize_smb2j(const u8 val) {
   }
 }
 
-u8 SMB_actor_id_serialize_smb1(const enum SMB_actor_id val) {
+u8 SMB_actor_kind_serialize_smb1(const enum SMB_actor_kind val) {
   switch (val) {
   case A_GREEN_KOOPA:                      return 0x00;
   case A_RED_KOOPA_GREENLIKE:              return 0x01;
@@ -458,7 +458,7 @@ u8 SMB_actor_id_serialize_smb1(const enum SMB_actor_id val) {
   }
 }
 
-u8 SMB_actor_id_serialize_smb2j(const enum SMB_actor_id val) {
+u8 SMB_actor_kind_serialize_smb2j(const enum SMB_actor_kind val) {
   switch (val) {
   case A_GREEN_KOOPA:                      return 0x00;
   case A_RED_KOOPA_GREENLIKE:              return 0x01;

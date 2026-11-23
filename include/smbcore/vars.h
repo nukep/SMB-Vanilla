@@ -51,7 +51,7 @@ struct SMB_player {
 
 struct SMB_actor {
   u8 flag;
-  enum SMB_actor_id id;
+  enum SMB_actor_kind kind;
 
   u16 x;
   u16 y;
@@ -383,8 +383,8 @@ struct SMB_vars {
   bool BrickCoinTimerFlag;
   u8 Unused_0x6C7[4];            // exists as an array to handle the get_metatile() overflow case
   bool SecondaryHardMode;
-  enum SMB_actor_id EnemyFrenzyBuffer;
-  enum SMB_actor_id EnemyFrenzyQueue;
+  enum SMB_actor_kind EnemyFrenzyBuffer;
+  enum SMB_actor_kind EnemyFrenzyQueue;
   u8 FireballCounter;
   u8 DuplicateObj_Offset;
   u8 LakituReappearTimer;

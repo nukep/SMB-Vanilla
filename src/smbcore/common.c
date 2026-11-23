@@ -463,7 +463,7 @@ static void clear_zero_one_pages(void) {
     struct SMB_actor *actor = &Actors[i];
 
     actor->flag = 0;
-    actor->id = A_GREEN_KOOPA;
+    actor->kind = A_GREEN_KOOPA;
     actor->state = 0;
     actor->moving_dir = 0;
 
@@ -1977,7 +1977,7 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 
   bool cond = false;
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
@@ -3026,9 +3026,9 @@ bool TransposePlayers() {
 // SMB:9716
 // SM2MAIN:756d
 // Signature: [A] -> []
-void KillEnemies(const enum SMB_actor_id actor_id) {
+void KillEnemies(const enum SMB_actor_kind actor_kind) {
   for (int i = 0; i < 5; i++) {
-    if (actor_is(&Actors[i], actor_id)) {
+    if (actor_is(&Actors[i], actor_kind)) {
       actor_deactivate(&Actors[i]);
     }
   }
@@ -4840,7 +4840,7 @@ static inline void ProcHammerObj(struct SMB_misc *misc) {
         // SetHSpd
         misc->y_speed = -2;
 
-        // Intended for a hammer bro, but could be other actor ids (see above note)
+        // Intended for a hammer bro, but could be other actor kinds (see above note)
         actor_state_clear_hammerbro_throw_unchecked(owner);
 
         expect(owner->moving_dir == DIR_RIGHT || owner->moving_dir == DIR_LEFT);
@@ -4997,7 +4997,7 @@ void WriteScoreAndCoinTally(void) {
 void SetupPowerUp(const struct SMB_block *block) {
   struct SMB_actor *actor = &Actors[5];
 
-  actor->id = A_POWERUP;
+  actor->kind = A_POWERUP;
   actor->x = block->x;
   actor->y = 0x0100 + ((block->y - 8) & 0xff);
   PwrUpJmp();
@@ -5734,14 +5734,14 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
     if (EnemyData[EnemyDataOffset] == 0xff) {
       // CheckFrenzyBuffer
-      enum SMB_actor_id bVar4 = EnemyFrenzyBuffer;
+      enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
       if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
         if (VineFlagOffset != 1) {
           return;
         }
         bVar4 = A_VINE;
       }
-      actor->id = bVar4;
+      actor->kind = bVar4;
       // Inlined: InitEnemyObject
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       CheckpointEnemyID(actor);
@@ -5772,14 +5772,14 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
         if (sr_ahead < ex) {
           // CheckFrenzyBuffer
-          enum SMB_actor_id bVar4 = EnemyFrenzyBuffer;
+          enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
           if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
             if (VineFlagOffset != 1) {
               return;
             }
             bVar4 = A_VINE;
           }
-          actor->id = bVar4;
+          actor->kind = bVar4;
           // Inlined: InitEnemyObject
           actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
           CheckpointEnemyID(actor);
@@ -5800,7 +5800,7 @@ void ProcLoopCommand(struct SMB_actor *actor) {
             HandleGroupEnemies(raw - 0x37);
             return;
           }
-          enum SMB_actor_id bVar4 = actor_id_deserialize(raw);
+          enum SMB_actor_kind bVar4 = actor_id_deserialize(raw);
           if (bVar4 == A_GOOMBA && PrimaryHardMode) {
             bVar4 = A_BUZZY_BEETLE;
           }
@@ -5866,7 +5866,7 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     actor->offscr_bits_masked = 1;
   }
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
     InitNormalEnemy(actor);
     return;
@@ -6316,7 +6316,7 @@ void LakituAndSpinyHandler(struct SMB_actor *actor) {
 
       if (!actor_is_active(other)) {
         actor_state_set_raw(other, ACTOR_STATE_NORMAL);
-        other->id = A_LAKITU;
+        other->kind = A_LAKITU;
         SetupLakitu(other);
         u8 bVar1 = 0x20;
 
@@ -6372,7 +6372,7 @@ void InitShortFirebar(struct SMB_actor *actor) {
   i8 speed;
   u8 dir;
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_FIREBAR_1: speed = 0x28; dir = 0; break;
   case A_FIREBAR_2: speed = 0x38; dir = 0; break;
   case A_FIREBAR_3: speed = 0x28; dir = 16; break;
@@ -6490,7 +6490,7 @@ void InitBowser(struct SMB_actor *actor) {
         continue;
       }
       if (actor_is(other, A_BOWSER)) {
-        other->id = A_GREEN_KOOPA;
+        other->kind = A_GREEN_KOOPA;
         actor_deactivate(other);
       }
     }
@@ -6679,7 +6679,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
     return;
   }
 
-  enum SMB_actor_id actor_id;
+  enum SMB_actor_kind actor_kind;
 
   if (AreaType == AREA_WATER) {
     // Auto-appearing cheep cheeps (in SMB1 2-2 and 7-2)
@@ -6696,7 +6696,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
       red_cheepcheep = !red_cheepcheep;
     }
 
-    actor_id = red_cheepcheep ? A_CHEEPCHEEP_RED : A_CHEEPCHEEP_GRAY;
+    actor_kind = red_cheepcheep ? A_CHEEPCHEEP_RED : A_CHEEPCHEEP_GRAY;
   } else {
     // Auto-appearing bullet bills (in SMB1 5-3 and 6-3)
 
@@ -6713,7 +6713,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
     Square2SoundQueue |= SOUND_SQ2_KABOOM;
 
     // Spawn a bullet bill
-    actor_id = A_BULLET_BILL;
+    actor_kind = A_BULLET_BILL;
   }
 
   const u8 rng_bag = random_from_bag(PseudoRandomBitReg[actor->self_idx], &BitMFilter);
@@ -6724,7 +6724,7 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
   };
 
   PutAtRightExtent(ypos_lookup[rng_bag], actor);
-  actor_activate(actor, actor_id);
+  actor_activate(actor, actor_kind);
   actor->y_frac = 0;
 
   FrenzyEnemyTimer = 0x20;
@@ -6738,15 +6738,15 @@ void BulletBillCheepCheep(struct SMB_actor *actor) {
 void HandleGroupEnemies(const u8 groupenemy_data) {
   // Note: the groupenemy_data parameter is adjusted by the caller,
   // instead of in this call like the original.
-  enum SMB_actor_id id;
+  enum SMB_actor_kind kind;
 
   if ((groupenemy_data & 4) != 0) {
-    id = A_GREEN_KOOPA;
+    kind = A_GREEN_KOOPA;
   } else {
     if (PrimaryHardMode) {
-      id = A_BUZZY_BEETLE;
+      kind = A_BUZZY_BEETLE;
     } else {
-      id = A_GOOMBA;
+      kind = A_GOOMBA;
     }
   }
 
@@ -6774,7 +6774,7 @@ void HandleGroupEnemies(const u8 groupenemy_data) {
     Actors[k].x = xpos;
     Actors[k].y = ypos;
 
-    actor_activate(&Actors[k], id);
+    actor_activate(&Actors[k], kind);
     CheckpointEnemyID(&Actors[k]);
 
     xpos += 0x18;
@@ -6811,32 +6811,32 @@ void InitPiranhaPlant(struct SMB_actor *actor) {
 // SM2MAIN:93d5
 // Signature: [X] -> []
 void InitEnemyFrenzy(struct SMB_actor *actor) {
-  EnemyFrenzyBuffer = actor->id;
+  EnemyFrenzyBuffer = actor->kind;
 
-  if (actor->id == A_SPINY) {
+  if (actor->kind == A_SPINY) {
     LakituAndSpinyHandler(actor);
     return;
   }
-  if (actor->id == A_UNK_0x13) {
+  if (actor->kind == A_UNK_0x13) {
     return;
   }
-  if (actor->id == A_FLYING_CHEEPCHEEP) {
+  if (actor->kind == A_FLYING_CHEEPCHEEP) {
     InitFlyingCheepCheep(actor);
     return;
   }
-  if (actor->id == A_BOWSER_FLAME) {
+  if (actor->kind == A_BOWSER_FLAME) {
     InitBowserFlame(actor);
     return;
   }
-  if (actor->id == A_FIREWORKS) {
+  if (actor->kind == A_FIREWORKS) {
     InitFireworks(actor);
     return;
   }
-  if (actor->id == A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY) {
+  if (actor->kind == A_BULLET_BILL_OR_CHEEPCHEEP_FRENZY) {
     BulletBillCheepCheep(actor);
     return;
   }
-  jmpengine_overflow(actor->id - A_SPINY);
+  jmpengine_overflow(actor->kind - A_SPINY);
 }
 
 
@@ -6994,7 +6994,7 @@ void PosPlatform(struct SMB_actor *actor, const u8 param_2) {
 // SM2MAIN:94b7
 // Signature: [r08] -> []
 void RunEnemyObjectsCore(struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
@@ -7169,11 +7169,11 @@ void RunNormalEnemies(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void EnemyMovementSubs(struct SMB_actor *actor) {
   if (!actor_is_enemy(actor)) {
-    jmpengine_overflow(actor->id);
+    jmpengine_overflow(actor->kind);
     return;
   }
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
     MoveNormalEnemy(actor);
     return;
@@ -7324,7 +7324,7 @@ void RunLargePlatform(struct SMB_actor *actor) {
 // SM2MAIN:95b7
 // Signature: [X] -> []
 void LargePlatformSubroutines(struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_LARGEPLATFORM_BALANCE:
     BalancePlatform(actor);
     break;
@@ -7363,7 +7363,7 @@ void LargePlatformSubroutines(struct SMB_actor *actor) {
 // SM2MAIN:95cd
 // Signature: [X] -> []
 void EraseEnemyObject(struct SMB_actor *actor) {
-  actor->id = A_GREEN_KOOPA;
+  actor->kind = A_GREEN_KOOPA;
   actor_deactivate(actor);
   actor_state_set_raw(actor, 0);
   actor->floateynum_control = 0;
@@ -8337,7 +8337,7 @@ void BowserGfxHandler(struct SMB_actor *actor) {
                       actor_state_get_raw(actor));
   dup_actor->moving_dir = actor->moving_dir;
 
-  dup_actor->id = A_BOWSER;
+  dup_actor->kind = A_BOWSER;
 
   GetEnemyOffscreenBits(dup_actor);
   RelativeEnemyPosition(dup_actor);
@@ -9038,7 +9038,7 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
   // because ADC and SBC were not accompanied with a CLC or SEC.
   // These quirks are separated in case a feature-enhancing port wants to remove them.
 
-  if (actor->id == A_FLYING_CHEEPCHEEP) {
+  if (actor->kind == A_FLYING_CHEEPCHEEP) {
     return false;
   }
 
@@ -9049,7 +9049,7 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
   i16 left_bound  = sl - 0x48;
   i16 right_bound = sr + 0x48;
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_HAMMER_BRO:
   case A_PIRANHA_PLANT:
 #ifdef SMB2J_MODE
@@ -9070,9 +9070,9 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
 
   // carry quirk, only for these enemies
   // NES note: These are all less than A_PIRANHA_PLANT.
-  // CPY #13 clears the carry bit because actor->id < 13.
+  // CPY #13 clears the carry bit because actor->kind < 13.
   // SBC #$48 then subtracts 0x48+1 because carry = 0.
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
@@ -9110,12 +9110,12 @@ static inline bool offscreenboundscheck_condition(const struct SMB_actor *actor)
     // Note: this reads the actor state even if the slot is deactivated
 
     if (actor_state_get_raw_unchecked(actor) == ACTOR_STATE_SPINY_EGG) { return false; }
-    if (actor->id == A_PIRANHA_PLANT) { return false; }
-    if (actor->id == A_FLAGPOLE) { return false; }
-    if (actor->id == A_STARFLAG) { return false; }
-    if (actor->id == A_JUMPSPRING) { return false; }
+    if (actor->kind == A_PIRANHA_PLANT) { return false; }
+    if (actor->kind == A_FLAGPOLE) { return false; }
+    if (actor->kind == A_STARFLAG) { return false; }
+    if (actor->kind == A_JUMPSPRING) { return false; }
     if (SMB2J_ONLY) {
-      if (actor->id == A_PIRANHA_PLANT_SMB2J) { return false; }
+      if (actor->kind == A_PIRANHA_PLANT_SMB2J) { return false; }
     }
 
     return true;
@@ -9149,7 +9149,7 @@ void FireballEnemyCollision(struct SMB_fireball *fireball) {
     if (!actor_is_active(other)) { continue; }
     if (actor_state_is_defeated(other)) { continue; }
     if (actor_is_platform_large(other)) { continue; }
-    if (other->id == A_GOOMBA && actor_state_get_raw(other) >= 2) { continue; }
+    if (other->kind == A_GOOMBA && actor_state_get_raw(other) >= 2) { continue; }
     if (other->offscr_bits_masked != 0) { continue; }
 
     if (boundingbox_overlaps(&other->bbox, &fireball->bbox)) {
@@ -9172,7 +9172,7 @@ static void bowser_hit_fireball(struct SMB_actor *actor, struct SMB_actor *float
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
   actor->x_speed = 0;
   actor->y_speed = -2;
-  actor->id = actor_id_deserialize(get_BowserIdentities(WorldNumber));
+  actor->kind = actor_id_deserialize(get_BowserIdentities(WorldNumber));
 
   actor_state_set_raw(actor, (WorldNumber < 3) ? 3 : 0);
   actor_state_set_defeated(actor);
@@ -9220,23 +9220,23 @@ void HandleEnemyFBallCol(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void ShellOrBlockDefeat(struct SMB_actor *actor) {
   if (SMB2J_ONLY) {
-    if (actor->id == A_PIRANHA_PLANT_SMB2J) {
+    if (actor->kind == A_PIRANHA_PLANT_SMB2J) {
       // +1 is possible oversight in original game, didn't clc before adc
       add_low_wraparound(&actor->y, 0x18 + 1 - 0x31);
     }
   }
 
-  if (actor->id == A_PIRANHA_PLANT) {
+  if (actor->kind == A_PIRANHA_PLANT) {
     // +1 is possible oversight in original game, didn't clc before adc
     add_low_wraparound(&actor->y, 0x18 + 1);
   }
 
-  if (SMB1_ONLY && actor->id == A_PIRANHA_PLANT) {
+  if (SMB1_ONLY && actor->kind == A_PIRANHA_PLANT) {
     // this reimplements a bug in SMB1
     // NES note: The "A" register is overwritten by the Piranha plant case
     ChkToStunEnemies(actor_id_deserialize(actor->y & 0xff), actor);
   } else {
-    ChkToStunEnemies(actor->id, actor);
+    ChkToStunEnemies(actor->kind, actor);
   }
 
   actor_state_clear_kicked(actor);
@@ -9375,7 +9375,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     return;
   }
 
-  if (actor->id == A_POWERUP) {
+  if (actor->kind == A_POWERUP) {
     expect_is_powerupoff(actor->self_idx);
     HandlePowerUpCollision(actor);
     return;
@@ -9396,19 +9396,19 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
 
   actor_collideswith_player_set(actor);
 
-  if (actor->id == A_PODOBOO || actor->id == A_PIRANHA_PLANT) {
+  if (actor->kind == A_PODOBOO || actor->kind == A_PIRANHA_PLANT) {
     InjurePlayer();
     return;
   }
 
   if (SMB2J_ONLY) {
-    if (actor->id == A_PIRANHA_PLANT_SMB2J) {
+    if (actor->kind == A_PIRANHA_PLANT_SMB2J) {
       InjurePlayer();
       return;
     }
   }
 
-  if ((actor->id != A_SPINY) && (actor->id != A_BULLET_BILL_CANNON)) {
+  if ((actor->kind != A_SPINY) && (actor->kind != A_BULLET_BILL_CANNON)) {
     if (!actor_is_enemy(actor)) {
       InjurePlayer();
       return;
@@ -9420,7 +9420,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     }
 
     if (!actor_state_is_kicked(actor) && (actor_state_get_raw(actor) & 6) != 0) {
-      if (actor->id == A_GOOMBA) {
+      if (actor->kind == A_GOOMBA) {
         return;
       }
       Square1SoundQueue = SOUND_SQ1_KICK;
@@ -9443,12 +9443,12 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     }
   }
 
-  expect(actor_is_enemy(actor) || actor->id == A_BULLET_BILL_CANNON);
+  expect(actor_is_enemy(actor) || actor->kind == A_BULLET_BILL_CANNON);
 
   if (StompTimer == 0) {
     bool cond1 = false;
 
-    switch (actor->id) {
+    switch (actor->kind) {
     case A_GREEN_KOOPA:
     case A_RED_KOOPA_GREENLIKE:
     case A_BUZZY_BEETLE:
@@ -9494,7 +9494,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
     }
   }
 
-  if (actor->id == A_SPINY) {
+  if (actor->kind == A_SPINY) {
     InjurePlayer();
     return;
   }
@@ -9504,7 +9504,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
 
   u8 points;
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_HAMMER_BRO:
     points = 6;
     cond3 = false;
@@ -9535,7 +9535,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
   if (cond3) {
     bool cond4 = false;
 
-    switch (actor->id) {
+    switch (actor->kind) {
     case A_GREEN_KOOPA:
     case A_RED_KOOPA_GREENLIKE:
     case A_BUZZY_BEETLE:
@@ -9569,7 +9569,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
         SetBounce(actor);
       }
 
-      actor->id = actor_is_even(actor) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE;
+      actor->kind = actor_is_even(actor) ? A_GREEN_KOOPA : A_RED_KOOPA_GREENLIKE;
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       SetupFloateyNumber(3, actor);
       // Inlined: InitVStf
@@ -9672,11 +9672,11 @@ void SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor) {
 
 static inline bool EnemiesCollision_condition(const struct SMB_actor *actor) {
   if (!actor_is_enemy(actor)) { return true; }
-  if (actor->id == A_LAKITU) { return true; }
-  if (actor->id == A_PIRANHA_PLANT) { return true; }
+  if (actor->kind == A_LAKITU) { return true; }
+  if (actor->kind == A_PIRANHA_PLANT) { return true; }
 
   if (SMB2J_ONLY) {
-    if (actor->id == A_PIRANHA_PLANT_SMB2J) { return true; }
+    if (actor->kind == A_PIRANHA_PLANT_SMB2J) { return true; }
   }
 
   if (actor->offscr_bits_masked != 0) { return true; }
@@ -9772,7 +9772,7 @@ void ProcEnemyCollisions(struct SMB_actor *actor1, struct SMB_actor *actor2) {
 // SM2MAIN:a78d
 // Signature: [X] -> []
 void EnemyTurnAround(struct SMB_actor *actor) {
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_KOOPA:
   case A_RED_KOOPA_GREENLIKE:
   case A_BUZZY_BEETLE:
@@ -10447,7 +10447,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     return;
   }
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_GREEN_PARATROOPA:
     EnemyJump(actor);
     return;
@@ -10498,7 +10498,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     const bool is_enemy = actor_is_enemy(actor);
 
     if (is_enemy) {
-      if (actor->id == A_GOOMBA) {
+      if (actor->kind == A_GOOMBA) {
         // Inlined: KillEnemyAboveBlock
         ShellOrBlockDefeat(actor);
         actor->y_speed = -4;
@@ -10512,7 +10512,7 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
       // The value happens to be Enemy_Rel_XPos
       ChkToStunEnemies(actor_id_deserialize(Enemy_Rel_XPos), actor);
     } else {
-      ChkToStunEnemies(actor->id, actor);
+      ChkToStunEnemies(actor->kind, actor);
     }
 
     return;
@@ -10546,13 +10546,13 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
 
     bool cond = true;
 
-    if (actor->id == A_SPINY) {
+    if (actor->kind == A_SPINY) {
       actor->moving_dir = DIR_RIGHT;
       actor->x_speed = 8;
       cond = (FrameCounter & 7) != 0;
     }
 
-    if (actor->id == A_GOOMBA) {
+    if (actor->kind == A_GOOMBA) {
       cond = false;
     }
 
@@ -10580,23 +10580,23 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
 // SM2MAIN:aca3
 // Signature: [A, X] -> []
 // SMB2J signature: [X] -> []
-void ChkToStunEnemies(const enum SMB_actor_id actor_id, struct SMB_actor *actor) {
+void ChkToStunEnemies(const enum SMB_actor_kind actor_kind, struct SMB_actor *actor) {
   if (SMB1_ONLY) {
     // Turn these enemies into koopas
-    switch (actor_id) {
-      case A_GREEN_PARATROOPA_INPLACE:
-      case A_RED_PARATROOPA:
-      case A_PIRANHA_PLANT:
-        actor->id = A_RED_KOOPA_GREENLIKE;
-        break;
+    switch (actor_kind) {
+    case A_GREEN_PARATROOPA_INPLACE:
+    case A_RED_PARATROOPA:
+    case A_PIRANHA_PLANT:
+      actor->kind = A_RED_KOOPA_GREENLIKE;
+      break;
 
-      case A_GREEN_PARATROOPA:
-      case A_GREEN_PARATROOPA_HORIZONTAL:
-        actor->id = A_GREEN_KOOPA;
-        break;
+    case A_GREEN_PARATROOPA:
+    case A_GREEN_PARATROOPA_HORIZONTAL:
+      actor->kind = A_GREEN_KOOPA;
+      break;
 
-      default:
-        break;
+    default:
+      break;
     }
 
     // Inlined: SetStun
@@ -10607,22 +10607,22 @@ void ChkToStunEnemies(const enum SMB_actor_id actor_id, struct SMB_actor *actor)
     // The NES implementation did a bunch of compares to hoan in on the object types,
     // but it's more obvious to just do the comparisons directly.
 
-    // Note: does NOT use the actor_id parameter.
+    // Note: does NOT use the actor_kind parameter.
     // SMB2J does not implement the quirk.
-    switch (actor->id) {
+    switch (actor->kind) {
     case A_GOOMBA:
     case A_POWERUP:
       break;
 
     case A_GREEN_PARATROOPA_INPLACE:
     case A_RED_PARATROOPA:
-      actor->id = A_RED_KOOPA_GREENLIKE;
+      actor->kind = A_RED_KOOPA_GREENLIKE;
       actor_state_set_raw(actor, ACTOR_STATE_STUN);
       break;
 
     case A_GREEN_PARATROOPA:
     case A_GREEN_PARATROOPA_HORIZONTAL:
-      actor->id = A_GREEN_KOOPA;
+      actor->kind = A_GREEN_KOOPA;
       actor_state_set_raw(actor, ACTOR_STATE_STUN);
       break;
 
@@ -11405,17 +11405,17 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   expect(BowserGfxFlag == 0);
 
-  expect(actor_is_enemy(actor) || actor->id == A_JUMPSPRING || actor->id == A_BULLET_BILL_CANNON || actor->id == A_RETAINER);
+  expect(actor_is_enemy(actor) || actor->kind == A_JUMPSPRING || actor->kind == A_BULLET_BILL_CANNON || actor->kind == A_RETAINER);
 
-  if (actor->id == A_PIRANHA_PLANT) {
+  if (actor->kind == A_PIRANHA_PLANT) {
     if ((actor->piranha_plant_y_speed >= 0) && (actor->frame_timer != 0)) {
       return;
     }
   }
 
   // Workaround for CheckpointEnemyID() -> Setup_Vine() bug
-  expect(actor->id != A_INVALID);
-  rEF = actor_id_serialize(actor->id);
+  expect(actor->kind != A_INVALID);
+  rEF = actor_id_serialize(actor->kind);
 
   const u8 xpos = Enemy_Rel_XPos;
   u8 ypos = (actor->y & 0xff);
@@ -11446,7 +11446,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
   const bool cond1 = TimerControl == 0 && !is_kicked && !is_defeated;
 
-  switch (actor->id) {
+  switch (actor->kind) {
   case A_LAKITU: {
     palette = 1;
     tall = true;
@@ -11550,7 +11550,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   case A_RED_KOOPA: {
     palette = 1;
 
-    if (actor->id == A_RED_KOOPA || actor->id == A_RED_KOOPA_GREENLIKE) {
+    if (actor->kind == A_RED_KOOPA || actor->kind == A_RED_KOOPA_GREENLIKE) {
       palette = 2;
     }
 
@@ -11709,7 +11709,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   case A_FLYING_CHEEPCHEEP:
     palette = 2;
 
-    if (actor->id == A_CHEEPCHEEP_GRAY) {
+    if (actor->kind == A_CHEEPCHEEP_GRAY) {
       palette = 1;
     }
 
@@ -11919,7 +11919,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
     next_tableoff = TOFF_PARATROOPA_2;
     palette = 1;
 
-    if (actor->id == A_RED_PARATROOPA) {
+    if (actor->kind == A_RED_PARATROOPA) {
       palette = 2;
     }
 

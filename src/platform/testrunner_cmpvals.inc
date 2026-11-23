@@ -12,7 +12,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
   // Note: partially in $00-$0F range, which overlaps with FDS bios.
   // V_soa_u8        (flag)
 
-  V_soa_u8    (id)
+  V_soa_u8    (kind)
   V_soa_u8    (state)
   V_soa_u8    (moving_dir)
   V_soa_u16   (x)

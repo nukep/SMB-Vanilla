@@ -141,7 +141,7 @@ void smb2j_TerminateGame(void);
 void smb2j_ContinueGame(void);
 #define ContinueGame smb2j_ContinueGame
 
-void smb2j_KillEnemies(const enum SMB_actor_id actor_id);
+void smb2j_KillEnemies(const enum SMB_actor_kind actor_kind);
 #define KillEnemies smb2j_KillEnemies
 
 void smb2j_GameMode(void);
@@ -747,7 +747,7 @@ void smb2j_ImpedePlayerMove(u8 param_1);
 void smb2j_EnemyToBGCollisionDet(struct SMB_actor *actor);
 #define EnemyToBGCollisionDet smb2j_EnemyToBGCollisionDet
 
-void smb2j_ChkToStunEnemies(const enum SMB_actor_id actor_id, struct SMB_actor *actor);
+void smb2j_ChkToStunEnemies(const enum SMB_actor_kind actor_kind, struct SMB_actor *actor);
 #define ChkToStunEnemies smb2j_ChkToStunEnemies
 
 void smb2j_SetStun2(struct SMB_actor *actor);
