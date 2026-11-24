@@ -1,3 +1,4 @@
+#include "common.h"
 #include "base.h"
 #include "consts.h"
 #include "ctx.h"
@@ -5680,62 +5681,47 @@ void EnemiesAndLoopsCore(struct SMB_actor *actor) {
     return;
   }
 
-  if ((AreaParserTaskNum & 7) != 7) {
-    ProcLoopCommand(actor);
+  if ((AreaParserTaskNum & 7) == 7) {
+    return;
+  }
+
+  while (ProcLoopCommand(actor)) {
   }
 }
 
-
-// SMB:c08c
-// SM2MAIN:8c77
-// Signature: [Y] -> []
-void ExecGameLoopback(const u8 param_1) {
-  Player.x -= 0x400;
-  AreaDrawCursorRight_X -= 0x0400;
-
-  ScreenLeft -= 0x400;
-  ScreenRight -= 0x400;
-
-  EnemyObjectPageSel = false;
-  EnemyDataOffset = 0;
-  EnemyObjectPageLoc = 0;
-
-  const u8 offset = get_AreaDataOfsLoopback(param_1);
-  expect(offset % 2 == 0);
-  AreaDataIndex = offset / 2;
-}
 
 static inline u8 read_actordata(const u8 offset) {
   return EnemyData[(u8)(EnemyDataOffset + offset)];
 }
 
-// SMB:c0cc
-// SM2MAIN:8cb7
-// Signature: [X] -> []
-void ProcLoopCommand(struct SMB_actor *actor) {
-  while (true) {
-    if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
-      for (int i = SMB1_2J_SWITCH(0xb,0xc)-1; i >= 0; i--) {
-        const usize idx = (usize)i;
-        if (WorldNumber != get_LoopCmdWorldNumber(idx) || (AreaDrawCursorRight_X >> 8) != get_LoopCmdPageNumber(idx)) {
-          continue;
-        }
+bool ProcLoopCommand(struct SMB_actor *actor) {
+  if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
+    int i;
+    bool do_loopback = false;
 
-        if ((Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0) {
+    for (i = SMB1_2J_SWITCH(11,12)-1; i >= 0; i--) {
+      const usize idx = (usize)i;
+      if (WorldNumber == get_LoopCmdWorldNumber(idx)) {
+        if ((AreaDrawCursorRight_X >> 8) == get_LoopCmdPageNumber(idx)) {
+          break;
+        }
+      }
+    }
+
+    if (i >= 0) {
+      const usize idx = (usize)i;
+
+      const bool cond2 = (Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0;
+
+      if (SMB1_ONLY && WorldNumber != 6) {
+        if (!cond2) {
+          do_loopback = true;
+        }
+        MultiLoopPassCntr = 0;
+        MultiLoopCorrectCntr = 0;
+      } else {
+        if (cond2) {
           MultiLoopCorrectCntr += 1;
-        }
-
-        if (SMB1_ONLY) {
-          if (WorldNumber != 6) {
-            if ((Player.y & 0xff) != get_LoopCmdYPosition(idx) || Player.state != PLAYERSTATE_UNK_0) {
-              ExecGameLoopback(idx);
-              KillAllEnemies();
-            }
-            MultiLoopPassCntr = 0;
-            MultiLoopCorrectCntr = 0;
-            LoopCommand = 0;
-            break;
-          }
         }
 
         MultiLoopPassCntr += 1;
@@ -5748,35 +5734,103 @@ void ProcLoopCommand(struct SMB_actor *actor) {
 
         if (MultiLoopPassCntr == cmp_val) {
           if (MultiLoopCorrectCntr != cmp_val) {
-            ExecGameLoopback(idx);
-            KillAllEnemies();
+            do_loopback = true;
           }
           MultiLoopPassCntr = 0;
           MultiLoopCorrectCntr = 0;
         }
-        LoopCommand = 0;
-        break;
+      }
+
+      LoopCommand = 0;
+
+      if (do_loopback) {
+        // Inlined: ExecGameLoopback
+        Player.x -= 0x400;
+        AreaDrawCursorRight_X -= 0x0400;
+
+        ScreenLeft -= 0x400;
+        ScreenRight -= 0x400;
+
+        EnemyObjectPageSel = false;
+        EnemyDataOffset = 0;
+        EnemyObjectPageLoc = 0;
+
+        const u8 offset = get_AreaDataOfsLoopback(idx);
+        expect(offset % 2 == 0);
+        AreaDataIndex = offset / 2;
+        KillAllEnemies();
       }
     }
+  }
 
-    if (EnemyFrenzyQueue != FRENZYQUEUE_EMPTY) {
-      actor_activate(actor, EnemyFrenzyQueue);
-      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-      EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
-      // Inlined: InitEnemyObject
-      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(actor);
-      return;
+  if (EnemyFrenzyQueue != FRENZYQUEUE_EMPTY) {
+    actor_activate(actor, EnemyFrenzyQueue);
+    actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+    EnemyFrenzyQueue = FRENZYQUEUE_EMPTY;
+    // Inlined: InitEnemyObject
+    actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+    CheckpointEnemyID(actor);
+    return false;
+  }
+
+  const u8 data0 = read_actordata(0);
+
+  if (data0 == 0xff) {
+    // CheckFrenzyBuffer
+    enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
+    if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
+      if (VineFlagOffset != 1) {
+        return false;
+      }
+      bVar4 = A_VINE;
+    }
+    actor->kind = bVar4;
+    // Inlined: InitEnemyObject
+    actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+    CheckpointEnemyID(actor);
+    return false;
+  }
+
+  const u8 data1 = read_actordata(1);
+
+  const u8 a_x = (data0 & 0xf0) >> 4;
+  const u8 a_y = data0 & 0x0f;
+
+  if (actor->self_idx >= 5) {
+    if (a_y != 0xe && (data1 & 0x3f) != 0x2e) {
+      return false;
+    }
+  }
+
+  if (!EnemyObjectPageSel) {
+    if ((data1 & 0x80) != 0) {
+      EnemyObjectPageSel = true;
+      EnemyObjectPageLoc += 1;
     }
 
-    const u8 data0 = read_actordata(0);
+    if ((data1 & 0x80) == 0 && a_y == 0xf) {
+      EnemyObjectPageLoc = data1 & 0x3f;
+      EnemyDataOffset += 2;
+      EnemyObjectPageSel = true;
+      return true;
+    }
+  }
 
-    if (read_actordata(0) == 0xff) {
+  actor->x = EnemyObjectPageLoc << 8;
+  actor->x += a_x * 16;
+
+  const u16 sr = ScreenRight;
+  const u16 ex = actor->x;
+
+  if (ex >= sr) {
+    const u16 sr_ahead = ((sr + 0x30) / 16) * 16;
+
+    if (ex > sr_ahead) {
       // CheckFrenzyBuffer
       enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
       if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
         if (VineFlagOffset != 1) {
-          return;
+          return false;
         }
         bVar4 = A_VINE;
       }
@@ -5784,138 +5838,92 @@ void ProcLoopCommand(struct SMB_actor *actor) {
       // Inlined: InitEnemyObject
       actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
       CheckpointEnemyID(actor);
-      return;
+      return false;
     }
 
-    if (actor->self_idx >= 5) {
-      if (((read_actordata(0) & 0xf) != 0xe) && (read_actordata(1) & 0x3f) != 0x2e) {
-        return;
-      }
-    }
+    actor->y = 0x0100 + a_y * 16;
+  }
 
-    if ((i8) read_actordata(1) < 0 && !EnemyObjectPageSel) {
-      EnemyObjectPageSel = true;
-      EnemyObjectPageLoc += 1;
-    }
+  if (a_y == 0xe) {
+    const u8 data2 = read_actordata(2);
 
-    if ((read_actordata(0) & 0xf) == 0xf && !EnemyObjectPageSel) {
-      EnemyObjectPageLoc = read_actordata(1) & 0x3f;
-      EnemyDataOffset += 2;
-      EnemyObjectPageSel = true;
-      continue;
-    }
-
-    actor->x = EnemyObjectPageLoc << 8;
-    actor->x += read_actordata(0) & 0xf0;
-
-    const u16 sr = ScreenRight;
-    const u16 ex = actor->x;
-
-    if (sr <= ex) {
-      const u16 sr_ahead = ((sr + 0x30) / 16) * 16;
-
-      if (sr_ahead < ex) {
-        // CheckFrenzyBuffer
-        enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
-        if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
-          if (VineFlagOffset != 1) {
-            return;
-          }
-          bVar4 = A_VINE;
-        }
-        actor->kind = bVar4;
-        // Inlined: InitEnemyObject
-        actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-        CheckpointEnemyID(actor);
-        return;
-      }
-
-      const u8 bVar1 = read_actordata(0);
-      actor->y = 0x0100 + ((bVar1 * 0x10) & 0xff);
-      if ((u8)(bVar1 * 0x10) != 0xe0) {
-        if ((read_actordata(1) & 0x40) != 0 && !SecondaryHardMode) {
-          EnemyDataOffset += 2;
-          EnemyObjectPageSel = false;
-          return;
-        }
-
-        u8 raw = read_actordata(1) & 0x3f;
-
-        if (raw >= 0x37 && raw <= 0x3e) {
-          // Inlined: HandleGroupEnemies
-
-          // 0..7 inclusive
-          const u8 groupenemy_data = raw - 0x37;
-
-          enum SMB_actor_kind kind = A_GREEN_KOOPA;
-
-          if ((groupenemy_data & 4) == 0) {
-            kind = PrimaryHardMode ? A_BUZZY_BEETLE : A_GOOMBA;
-          }
-
-          const u16 ypos = (groupenemy_data & 2) ? 0x170 : 0x1b0;
-
-          const u8 num_group_enemies = (groupenemy_data & 1) ? 3 : 2;
-
-          u16 xpos = ScreenRight;
-
-          for (usize i = 0; i < num_group_enemies; i++) {
-            struct SMB_actor *other = actors_get_first_empty_slot_nonpowerup();
-
-            if (other) {
-              other->x = xpos;
-              other->y = ypos;
-
-              actor_activate(other, kind);
-              CheckpointEnemyID(other);
-
-              xpos += 0x18;
-            }
-          }
-
-          EnemyDataOffset += 2;
-          EnemyObjectPageSel = false;
-          return;
-        }
-
-        enum SMB_actor_kind bVar4 = actor_id_deserialize(raw);
-        if (bVar4 == A_GOOMBA && PrimaryHardMode) {
-          bVar4 = A_BUZZY_BEETLE;
-        }
-        actor_activate(actor, bVar4);
-        // Inlined: InitEnemyObject
-        actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-        CheckpointEnemyID(actor);
-        if (!actor_is_active(actor)) {
-          return;
-        }
-        EnemyDataOffset += 2;
-        EnemyObjectPageSel = false;
-        return;
-      }
-    } else if ((read_actordata(0) & 0xf) != 0xe) {
-      EnemyDataOffset += 2;
-      EnemyObjectPageSel = false;
-      return;
-    }
-
-    bool cond = WorldNumber == (read_actordata(2) >> 5);
+    bool cond = WorldNumber == (data2 >> 5);
 
     if (SMB2J_ONLY) {
       cond |= WorldNumber == 8;
     }
 
     if (cond) {
-      expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, read_actordata(1)));
+      expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, data1));
 
-      EntrancePage = read_actordata(2) & 0x1f;
+      EntrancePage = data2 & 0x1f;
     }
 
     EnemyDataOffset += 3;
     EnemyObjectPageSel = false;
-    return;
 
+    return false;
   }
+
+  const bool actor_in_hardmode_only = (data1 & 0x40) != 0;
+
+  // actor_in_hardmode_only --> SecondaryHardMode
+
+  if (!actor_in_hardmode_only || SecondaryHardMode) {
+    if (ex >= sr) {
+      const u8 raw = data1 & 0x3f;
+
+      if (raw >= 0x37 && raw <= 0x3e) {
+        // Inlined: HandleGroupEnemies
+
+        // 0..7 inclusive
+        const u8 groupenemy_data = raw - 0x37;
+
+        enum SMB_actor_kind kind = A_GREEN_KOOPA;
+
+        if ((groupenemy_data & 4) == 0) {
+          kind = PrimaryHardMode ? A_BUZZY_BEETLE : A_GOOMBA;
+        }
+
+        const u16 ypos = (groupenemy_data & 2) ? 0x170 : 0x1b0;
+
+        const u8 num_group_enemies = (groupenemy_data & 1) ? 3 : 2;
+
+        u16 xpos = ScreenRight;
+
+        for (usize i = 0; i < num_group_enemies; i++) {
+          struct SMB_actor *other = actors_get_first_empty_slot_nonpowerup();
+
+          if (other) {
+            other->x = xpos;
+            other->y = ypos;
+
+            actor_activate(other, kind);
+            CheckpointEnemyID(other);
+
+            xpos += 0x18;
+          }
+        }
+      } else {
+        enum SMB_actor_kind kind = actor_id_deserialize(raw);
+        if (kind == A_GOOMBA && PrimaryHardMode) {
+          kind = A_BUZZY_BEETLE;
+        }
+        actor_activate(actor, kind);
+        // Inlined: InitEnemyObject
+        actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+        CheckpointEnemyID(actor);
+        if (!actor_is_active(actor)) {
+          return false;
+        }
+      }
+    }
+  }
+
+  EnemyDataOffset += 2;
+  EnemyObjectPageSel = false;
+
+  return false;
 }
 
 

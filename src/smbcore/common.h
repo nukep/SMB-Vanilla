@@ -387,10 +387,7 @@ void smb_MovePlatformUp(struct SMB_actor *actor);
 void smb_EnemiesAndLoopsCore(struct SMB_actor *actor);
 #define EnemiesAndLoopsCore smb_EnemiesAndLoopsCore
 
-void smb_ExecGameLoopback(u8 param_1);
-#define ExecGameLoopback smb_ExecGameLoopback
-
-void smb_ProcLoopCommand(struct SMB_actor *actor);
+bool smb_ProcLoopCommand(struct SMB_actor *actor);
 #define ProcLoopCommand smb_ProcLoopCommand
 
 void smb_CheckpointEnemyID(struct SMB_actor *actor);
