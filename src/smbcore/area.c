@@ -1557,7 +1557,7 @@ void GetAreaDataAddrs(void) {
   AreaType = areatype_deserialize(LoadedArea.area_type);
   AreaAddrsLOffset = LoadedArea.area_loffset;
 
-  EnemyData = LoadedArea.enemy_data;
+  EnemyData = LoadedArea.actor_data;
   AreaData = LoadedArea.area_data;
 
   ActiveArea = LoadedArea;

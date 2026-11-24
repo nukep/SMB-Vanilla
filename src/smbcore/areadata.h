@@ -6,6 +6,6 @@
 
 struct area_parser_ctx;
 
-void parse_areadata(struct SMB_area *area, const u8 *areadata);
+void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actordata);
 
 #endif

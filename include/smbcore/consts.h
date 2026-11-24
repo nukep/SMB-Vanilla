@@ -1032,6 +1032,32 @@ struct SMB_areaobject {
   };
 };
 
+enum SMB_area_actorobject_kind {
+  AOA_ACTOR,
+  AOA_JUMP,
+};
+
+struct SMB_area_actorobject {
+  enum SMB_area_actorobject_kind kind;
+
+  u16 x;
+  u16 y;
+
+  union {
+    struct {
+      enum SMB_actor_kind actor_kind;
+      bool hardmode;
+      u8 num_actors;
+    };
+
+    struct {
+      u8 world_number;
+      u8 entrance_page;
+      u8 area_pointer;
+    };
+  };
+};
+
 struct SMB_area {
   // Old fields
 
@@ -1040,7 +1066,7 @@ struct SMB_area {
   u8 area_loffset;
   bool intermission;
   const u8 *area_data;
-  const u8 *enemy_data;
+  const u8 *actor_data;
 
   // New fields
 
@@ -1056,6 +1082,8 @@ struct SMB_area {
   usize num_objects;
   struct SMB_areaobject *objects;
 
+  usize num_actorobjects;
+  struct SMB_area_actorobject *actorobjects;
 };
 
 

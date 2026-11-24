@@ -5694,6 +5694,20 @@ static inline u8 read_actordata(const u8 offset) {
   return EnemyData[(u8)(EnemyDataOffset + offset)];
 }
 
+static void CheckFrenzyBuffer(struct SMB_actor *actor) {
+  enum SMB_actor_kind kind = EnemyFrenzyBuffer;
+  if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
+    if (VineFlagOffset != 1) {
+      return;
+    }
+    kind = A_VINE;
+  }
+  actor->kind = kind;
+  // Inlined: InitEnemyObject
+  actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
+  CheckpointEnemyID(actor);
+}
+
 bool ProcLoopCommand(struct SMB_actor *actor) {
   if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
     int i;
@@ -5776,18 +5790,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
   const u8 data0 = read_actordata(0);
 
   if (data0 == 0xff) {
-    // CheckFrenzyBuffer
-    enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
-    if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
-      if (VineFlagOffset != 1) {
-        return false;
-      }
-      bVar4 = A_VINE;
-    }
-    actor->kind = bVar4;
-    // Inlined: InitEnemyObject
-    actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-    CheckpointEnemyID(actor);
+    CheckFrenzyBuffer(actor);
     return false;
   }
 
@@ -5796,6 +5799,8 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
   const u8 a_x = (data0 & 0xf0) >> 4;
   const u8 a_y = data0 & 0x0f;
 
+  const bool next_page = (data1 & 0x80) != 0;
+
   if (actor->self_idx >= 5) {
     if (a_y != 0xe && (data1 & 0x3f) != 0x2e) {
       return false;
@@ -5803,12 +5808,12 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
   }
 
   if (!EnemyObjectPageSel) {
-    if ((data1 & 0x80) != 0) {
+    if (next_page) {
       EnemyObjectPageSel = true;
       EnemyObjectPageLoc += 1;
     }
 
-    if ((data1 & 0x80) == 0 && a_y == 0xf) {
+    if (!next_page && a_y == 0xf) {
       EnemyObjectPageLoc = data1 & 0x3f;
       EnemyDataOffset += 2;
       EnemyObjectPageSel = true;
@@ -5826,18 +5831,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     const u16 sr_ahead = ((sr + 0x30) / 16) * 16;
 
     if (ex > sr_ahead) {
-      // CheckFrenzyBuffer
-      enum SMB_actor_kind bVar4 = EnemyFrenzyBuffer;
-      if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
-        if (VineFlagOffset != 1) {
-          return false;
-        }
-        bVar4 = A_VINE;
-      }
-      actor->kind = bVar4;
-      // Inlined: InitEnemyObject
-      actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
-      CheckpointEnemyID(actor);
+      CheckFrenzyBuffer(actor);
       return false;
     }
 
