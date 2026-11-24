@@ -86,7 +86,7 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
     num_actorobjects += 1;
 
     // Each items is 2 bytes, with the sole exception of a "change area" object
-    if ((tmp_data[1] & 0xf) == 0xe) {
+    if ((tmp_data[0] & 0xf) == 0xe) {
       tmp_data += 3;
     } else {
       tmp_data += 2;
@@ -118,9 +118,17 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
       if (!next_page && a_y == 0xf) {
         pagesel = true;
         pageloc = data1 & 0x3f;
+
+        // HACKHACKHACK
+        // Should be handled better
+        i -= 1;
+        num_actorobjects -= 1;
         continue;
       }
     }
+
+    obj->x = pageloc * 0x100 + a_x * 16;
+    obj->y = 0x100 + a_y * 16;
 
     if (a_y == 0xe) {
       const u8 data2 = *actordata++;
@@ -131,8 +139,6 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
       obj->area_pointer = data1;
     } else {
       obj->kind = AOA_ACTOR;
-      obj->x = pageloc * 0x100 + a_x * 16;
-      obj->y = 0x100 + a_y * 16;
       obj->hardmode = (data1 & 0x40) != 0;
       obj->num_actors = 1;
 

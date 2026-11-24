@@ -844,6 +844,7 @@ static void clear_extra1(void) {
 
   AreaStyle = 0;
   StaircaseControl = 0;
+  ActorDataIndex = 0;
   EnemyDataOffset = 0;
   EnemyObjectPageLoc = 0;
   EnemyObjectPageSel = false;
@@ -5709,6 +5710,8 @@ static void CheckFrenzyBuffer(struct SMB_actor *actor) {
 }
 
 bool ProcLoopCommand(struct SMB_actor *actor) {
+  expect(EnemyData == ActiveArea.actor_data);
+
   if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
     int i;
     bool do_loopback = false;
@@ -5766,6 +5769,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
         ScreenRight -= 0x400;
 
         EnemyObjectPageSel = false;
+        ActorDataIndex = 0;
         EnemyDataOffset = 0;
         EnemyObjectPageLoc = 0;
 
@@ -5787,13 +5791,18 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     return false;
   }
 
-  const u8 data0 = read_actordata(0);
+  struct SMB_area_actorobject *obj = nullptr;
 
-  if (data0 == 0xff) {
+  if (ActorDataIndex < ActiveArea.num_actorobjects) {
+    obj = &ActiveArea.actorobjects[ActorDataIndex];
+  }
+
+  if (!obj) {
     CheckFrenzyBuffer(actor);
     return false;
   }
 
+  const u8 data0 = read_actordata(0);
   const u8 data1 = read_actordata(1);
 
   const u8 a_x = (data0 & 0xf0) >> 4;
@@ -5821,8 +5830,9 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     }
   }
 
-  actor->x = EnemyObjectPageLoc << 8;
-  actor->x += a_x * 16;
+  expect(EnemyObjectPageLoc * 256 + a_x * 16 == obj->x);
+
+  actor->x = obj->x;
 
   const u16 sr = ScreenRight;
   const u16 ex = actor->x;
@@ -5841,56 +5851,66 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
   if (a_y == 0xe) {
     const u8 data2 = read_actordata(2);
 
-    bool cond = WorldNumber == (data2 >> 5);
+    expect(obj->kind == AOA_JUMP);
+    expect((data2 >> 5) == obj->world_number);
+    expect((data2 & 0x1f) == obj->entrance_page);
+    expect(data1 == obj->area_pointer);
+
+    bool cond = WorldNumber == obj->world_number;
 
     if (SMB2J_ONLY) {
       cond |= WorldNumber == 8;
     }
 
     if (cond) {
-      expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, data1));
+      expect(load_area_from_areapointer(&LoadedArea, get_canonical_worldnumber(), AreaNumber, obj->area_pointer));
 
-      EntrancePage = data2 & 0x1f;
+      EntrancePage = obj->entrance_page;
     }
 
+    ActorDataIndex += 1;
     EnemyDataOffset += 3;
     EnemyObjectPageSel = false;
 
     return false;
   }
 
-  const bool actor_in_hardmode_only = (data1 & 0x40) != 0;
+  expect(obj->kind == AOA_ACTOR);
 
-  // actor_in_hardmode_only --> SecondaryHardMode
+  expect(((data1 & 0x40) != 0) == obj->hardmode);
 
-  if (!actor_in_hardmode_only || SecondaryHardMode) {
+  // obj->hardmode --> SecondaryHardMode
+
+  if (!obj->hardmode || SecondaryHardMode) {
     if (ex >= sr) {
       const u8 raw = data1 & 0x3f;
 
-      if (raw >= 0x37 && raw <= 0x3e) {
+      expect((raw >= 0x37 && raw <= 0x3e) == obj->num_actors > 1);
+
+      if (obj->num_actors > 1) {
         // Inlined: HandleGroupEnemies
 
         // 0..7 inclusive
         const u8 groupenemy_data = raw - 0x37;
 
-        enum SMB_actor_kind kind = A_GREEN_KOOPA;
+        enum SMB_actor_kind kind = obj->actor_kind;
 
-        if ((groupenemy_data & 4) == 0) {
-          kind = PrimaryHardMode ? A_BUZZY_BEETLE : A_GOOMBA;
+        if (PrimaryHardMode && kind == A_GOOMBA) {
+          kind = A_BUZZY_BEETLE;
         }
 
-        const u16 ypos = (groupenemy_data & 2) ? 0x170 : 0x1b0;
+        expect(((groupenemy_data & 2) ? 0x170 : 0x1b0) == obj->y);
 
-        const u8 num_group_enemies = (groupenemy_data & 1) ? 3 : 2;
+        expect(((groupenemy_data & 1) ? 3 : 2) == obj->num_actors);
 
         u16 xpos = ScreenRight;
 
-        for (usize i = 0; i < num_group_enemies; i++) {
+        for (usize i = 0; i < obj->num_actors; i++) {
           struct SMB_actor *other = actors_get_first_empty_slot_nonpowerup();
 
           if (other) {
             other->x = xpos;
-            other->y = ypos;
+            other->y = obj->y;
 
             actor_activate(other, kind);
             CheckpointEnemyID(other);
@@ -5899,10 +5919,13 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
           }
         }
       } else {
-        enum SMB_actor_kind kind = actor_id_deserialize(raw);
-        if (kind == A_GOOMBA && PrimaryHardMode) {
+        expect(actor_id_deserialize(raw) == obj->actor_kind);
+        enum SMB_actor_kind kind = obj->actor_kind;
+
+        if (PrimaryHardMode && kind == A_GOOMBA) {
           kind = A_BUZZY_BEETLE;
         }
+
         actor_activate(actor, kind);
         // Inlined: InitEnemyObject
         actor_state_set_raw(actor, ACTOR_STATE_NORMAL);
@@ -5914,6 +5937,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     }
   }
 
+  ActorDataIndex += 1;
   EnemyDataOffset += 2;
   EnemyObjectPageSel = false;
 

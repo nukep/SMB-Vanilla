@@ -164,6 +164,7 @@
 #define AreaObjectRenderState            VAR_array(AreaObjectRenderState)
 #define AreaStyle                        VAR(AreaStyle)
 #define StaircaseControl                 VAR(StaircaseControl)
+#define ActorDataIndex                   VAR(ActorDataIndex)
 #define EnemyDataOffset                  VAR(EnemyDataOffset)
 #define EnemyObjectPageLoc               VAR(EnemyObjectPageLoc)
 #define EnemyObjectPageSel               VAR(EnemyObjectPageSel)

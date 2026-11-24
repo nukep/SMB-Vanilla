@@ -444,6 +444,9 @@ struct SMB_vars {
   struct SMB_areaobject_renderstate AreaObjectRenderState[3];    // Provides state for the objects being rendered. Replaces AreaObjOffsetBuffer and AreaObjectLength.
   u8 AreaStyle;
   u8 StaircaseControl;
+
+  u8 ActorDataIndex;
+
   u8 EnemyDataOffset;
   u8 EnemyObjectPageLoc;
   bool EnemyObjectPageSel;
