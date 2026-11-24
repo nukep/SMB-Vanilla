@@ -114,7 +114,6 @@
 #define FireballCounter                  VAR(FireballCounter)
 #define DuplicateObj_Offset              VAR(DuplicateObj_Offset)
 #define LakituReappearTimer              VAR(LakituReappearTimer)
-#define NumberofGroupEnemies             VAR(NumberofGroupEnemies)
 #define ColorRotateOffset                VAR(ColorRotateOffset)
 #define WarpZoneControl                  VAR(WarpZoneControl)
 #define FireworksCounter                 VAR(FireworksCounter)

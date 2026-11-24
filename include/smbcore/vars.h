@@ -388,7 +388,6 @@ struct SMB_vars {
   u8 FireballCounter;
   u8 DuplicateObj_Offset;
   u8 LakituReappearTimer;
-  u8 NumberofGroupEnemies;
   u8 ColorRotateOffset;
   u8 WarpZoneControl;
   u8 FireworksCounter;
