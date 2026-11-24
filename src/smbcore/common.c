@@ -845,9 +845,6 @@ static void clear_extra1(void) {
   AreaStyle = 0;
   StaircaseControl = 0;
   ActorDataIndex = 0;
-  EnemyDataOffset = 0;
-  EnemyObjectPageLoc = 0;
-  EnemyObjectPageSel = false;
   ScreenRoutineTask = SRT_INIT;
   ScrollThirtyTwo = 0;
   HorizontalScroll = 0;
@@ -5691,10 +5688,6 @@ void EnemiesAndLoopsCore(struct SMB_actor *actor) {
 }
 
 
-static inline u8 read_actordata(const u8 offset) {
-  return EnemyData[(u8)(EnemyDataOffset + offset)];
-}
-
 static void CheckFrenzyBuffer(struct SMB_actor *actor) {
   enum SMB_actor_kind kind = EnemyFrenzyBuffer;
   if (EnemyFrenzyBuffer == FRENZYBUFFER_EMPTY) {
@@ -5768,10 +5761,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
         ScreenLeft -= 0x400;
         ScreenRight -= 0x400;
 
-        EnemyObjectPageSel = false;
         ActorDataIndex = 0;
-        EnemyDataOffset = 0;
-        EnemyObjectPageLoc = 0;
 
         const u8 offset = get_AreaDataOfsLoopback(idx);
         expect(offset % 2 == 0);
@@ -5802,35 +5792,24 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     return false;
   }
 
-  const u8 data0 = read_actordata(0);
-  const u8 data1 = read_actordata(1);
-
-  const u8 a_x = (data0 & 0xf0) >> 4;
-  const u8 a_y = data0 & 0x0f;
-
-  const bool next_page = (data1 & 0x80) != 0;
-
   if (actor->self_idx >= 5) {
-    if (a_y != 0xe && (data1 & 0x3f) != 0x2e) {
+    if (obj->kind == AOA_ACTOR && obj->actor_kind != A_POWERUP) {
+      return false;
+    }
+
+    // This is likely unintentional.
+    // The original code compares two bytes, regardless of the kind of object.
+    // This also includes AOA_GOTOPAGE.
+    // The biggest pageloc value in original SMB1 and SMB2J is 0x18, so this always runs except for glitched levels.
+    if (obj->kind == AOA_GOTOPAGE && obj->pageloc != 0x2e) {
       return false;
     }
   }
 
-  if (!EnemyObjectPageSel) {
-    if (next_page) {
-      EnemyObjectPageSel = true;
-      EnemyObjectPageLoc += 1;
-    }
-
-    if (!next_page && a_y == 0xf) {
-      EnemyObjectPageLoc = data1 & 0x3f;
-      EnemyDataOffset += 2;
-      EnemyObjectPageSel = true;
-      return true;
-    }
+  if (obj->kind == AOA_GOTOPAGE) {
+    ActorDataIndex += 1;
+    return true;
   }
-
-  expect(EnemyObjectPageLoc * 256 + a_x * 16 == obj->x);
 
   actor->x = obj->x;
 
@@ -5845,17 +5824,10 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
       return false;
     }
 
-    actor->y = 0x0100 + a_y * 16;
+    actor->y = obj->y;
   }
 
-  if (a_y == 0xe) {
-    const u8 data2 = read_actordata(2);
-
-    expect(obj->kind == AOA_JUMP);
-    expect((data2 >> 5) == obj->world_number);
-    expect((data2 & 0x1f) == obj->entrance_page);
-    expect(data1 == obj->area_pointer);
-
+  if (obj->kind == AOA_JUMP) {
     bool cond = WorldNumber == obj->world_number;
 
     if (SMB2J_ONLY) {
@@ -5869,39 +5841,22 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     }
 
     ActorDataIndex += 1;
-    EnemyDataOffset += 3;
-    EnemyObjectPageSel = false;
 
     return false;
   }
-
-  expect(obj->kind == AOA_ACTOR);
-
-  expect(((data1 & 0x40) != 0) == obj->hardmode);
 
   // obj->hardmode --> SecondaryHardMode
 
   if (!obj->hardmode || SecondaryHardMode) {
     if (ex >= sr) {
-      const u8 raw = data1 & 0x3f;
-
-      expect((raw >= 0x37 && raw <= 0x3e) == obj->num_actors > 1);
-
       if (obj->num_actors > 1) {
         // Inlined: HandleGroupEnemies
-
-        // 0..7 inclusive
-        const u8 groupenemy_data = raw - 0x37;
 
         enum SMB_actor_kind kind = obj->actor_kind;
 
         if (PrimaryHardMode && kind == A_GOOMBA) {
           kind = A_BUZZY_BEETLE;
         }
-
-        expect(((groupenemy_data & 2) ? 0x170 : 0x1b0) == obj->y);
-
-        expect(((groupenemy_data & 1) ? 3 : 2) == obj->num_actors);
 
         u16 xpos = ScreenRight;
 
@@ -5910,7 +5865,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
 
           if (other) {
             other->x = xpos;
-            other->y = obj->y;
+            other->y = obj->group_y;
 
             actor_activate(other, kind);
             CheckpointEnemyID(other);
@@ -5919,7 +5874,6 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
           }
         }
       } else {
-        expect(actor_id_deserialize(raw) == obj->actor_kind);
         enum SMB_actor_kind kind = obj->actor_kind;
 
         if (PrimaryHardMode && kind == A_GOOMBA) {
@@ -5938,8 +5892,6 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
   }
 
   ActorDataIndex += 1;
-  EnemyDataOffset += 2;
-  EnemyObjectPageSel = false;
 
   return false;
 }

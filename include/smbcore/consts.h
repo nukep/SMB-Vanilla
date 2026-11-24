@@ -1035,6 +1035,7 @@ struct SMB_areaobject {
 enum SMB_area_actorobject_kind {
   AOA_ACTOR,
   AOA_JUMP,
+  AOA_GOTOPAGE,   // Outside of parsing, this is used to handle likely unintentional behavior in the actor loop code
 };
 
 struct SMB_area_actorobject {
@@ -1048,12 +1049,17 @@ struct SMB_area_actorobject {
       enum SMB_actor_kind actor_kind;
       bool hardmode;
       u8 num_actors;
+      u16 group_y;
     };
 
     struct {
       u8 world_number;
       u8 entrance_page;
       u8 area_pointer;
+    };
+
+    struct {
+      u8 pageloc;
     };
   };
 };

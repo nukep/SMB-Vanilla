@@ -118,11 +118,9 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
       if (!next_page && a_y == 0xf) {
         pagesel = true;
         pageloc = data1 & 0x3f;
+        obj->kind = AOA_GOTOPAGE;
+        obj->pageloc = pageloc;
 
-        // HACKHACKHACK
-        // Should be handled better
-        i -= 1;
-        num_actorobjects -= 1;
         continue;
       }
     }
@@ -138,11 +136,11 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
       obj->entrance_page = data2 & 0x1f;
       obj->area_pointer = data1;
     } else {
+      const u8 raw = data1 & 0x3f;
+
       obj->kind = AOA_ACTOR;
       obj->hardmode = (data1 & 0x40) != 0;
       obj->num_actors = 1;
-
-      const u8 raw = data1 & 0x3f;
 
       if (raw >= 0x37 && raw <= 0x3e) {
         // 0..7 inclusive
@@ -153,7 +151,7 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actorda
         const u8 num_actors = (group_data & 1) ? 3 : 2;
 
         obj->actor_kind = kind;
-        obj->y = y;
+        obj->group_y = y;
         obj->num_actors = num_actors;
       } else {
         enum SMB_actor_kind kind = actor_id_deserialize(raw);
