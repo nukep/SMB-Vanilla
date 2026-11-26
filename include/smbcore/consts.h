@@ -1068,7 +1068,6 @@ struct SMB_area {
   // Old fields
 
   u8 area_type;
-  u8 area_pointer;
   u8 area_loffset;
   bool intermission;
   const u8 *area_data;

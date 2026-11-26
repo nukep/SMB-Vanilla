@@ -290,7 +290,9 @@ const u8* SMB_state_rom_ptr(struct SMB_state *state, u16 addr, u8 filenum) {
     if (filenum == 0) {
       // SM2MAIN only
 
-      return &consts->rom[addr - consts->org1 + consts->offset1];
+      if (addr >= consts->org1 && addr < consts->org1 + 0x8000) {
+        return &consts->rom[addr - consts->org1 + consts->offset1];
+      }
     }
 
     if (filenum == 1) {
@@ -405,7 +407,6 @@ bool SMB_state_load_area_from_areapointer(struct SMB_state *state, struct SMB_ar
 
   // TODO - user areatype_deserialize
   dest->area_type = area_type;
-  dest->area_pointer = area_pointer;
   dest->area_loffset = loffset;
   dest->intermission = area_pointer == 0x29;
   dest->area_data = rom_ptr(area_data_addr, filenum);
