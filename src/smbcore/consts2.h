@@ -11,7 +11,7 @@
 #define FRENZYBUFFER_EMPTY A_GREEN_KOOPA
 
 static inline bool is_gameroutine_valid(const u8 gr) {
-  return gr <= GR_UNK_12;
+  return gr <= GR_FIREFLOWER;
 }
 
 static inline bool is_areatype_valid(const u8 areatype) {

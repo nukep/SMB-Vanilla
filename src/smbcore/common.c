@@ -427,7 +427,7 @@ static void clear_zero_one_pages(void) {
   Up_Down_Buttons = BUTTON_NONE;
   Left_Right_Buttons = BUTTON_NONE;
   PreviousA_B_Buttons = BUTTON_NONE;
-  GameEngineSubroutine = GR_UNK_0;
+  GameEngineSubroutine = GR_INIT;
 
   Player.moving_dir = 0;
   Player.x_speed = 0;
@@ -435,7 +435,7 @@ static void clear_zero_one_pages(void) {
   Player.x = 0;
   Player.y = 0;
 
-  Player.state = PLAYERSTATE_UNK_0;
+  Player.state = PLAYERSTATE_ONGROUND;
 
   Player.y_speed = 0;
 
@@ -854,7 +854,7 @@ static void clear_extra1(void) {
   CloudTypeOverride = false;
   BackgroundColorCtrl = 0;
   LoopCommand = 0;
-  StarFlagTaskControl = STARFLAGTASK_UNK_0;
+  StarFlagTaskControl = STARFLAGTASK_INIT;
   TimerControl = 0;
   CoinTallyFor1Ups = 0;
   JoypadBitMask1 = 0;
@@ -1378,7 +1378,7 @@ void GameMenuRoutine(void) {
     }
 
     GameCoreRoutine();
-    if (GameEngineSubroutine == GR_UNK_6) {
+    if (GameEngineSubroutine == GR_LOSELIFE) {
       GameMenuRoutine_ResetTitle();
     }
     return;
@@ -1475,7 +1475,7 @@ void GameMenuRoutine(void) {
   SavedJoypadBits1 = BUTTON_NONE;
 
   GameCoreRoutine();
-  if (GameEngineSubroutine == GR_UNK_6) {
+  if (GameEngineSubroutine == GR_LOSELIFE) {
     GameMenuRoutine_ResetTitle();
   }
 }
@@ -2783,7 +2783,7 @@ void Entrance_GameTimerSetup(void) {
 
   VerticalForceDown = 0x28;
   Player.facing_dir = DIR_RIGHT;
-  Player.state = PLAYERSTATE_UNK_0;
+  Player.state = PLAYERSTATE_ONGROUND;
 
   // the memory was cleared from earlier in the original
   expect(Player.collision_bits == 0);
@@ -2856,7 +2856,7 @@ void Entrance_GameTimerSetup(void) {
   }
 
   if (JoypadOverride != 0) {
-    Player.state = PLAYERSTATE_UNK_3;
+    Player.state = PLAYERSTATE_CLIMBING;
 
     struct SMB_block *block = &Blocks[0];
 
@@ -2878,7 +2878,7 @@ void Entrance_GameTimerSetup(void) {
     SetupBubble_buggy(buggy_argument_1, buggy_argument_2);
   }
 
-  GameEngineSubroutine = GR_UNK_7;
+  GameEngineSubroutine = GR_ENTRANCE;
 }
 
 
@@ -3030,7 +3030,7 @@ void ContinueGame(void) {
   FetchNewGameTimerFlag = true;
   TimerControl = 0;
   Player.status = PLAYERSTATUS_SMALL;
-  GameEngineSubroutine = GR_UNK_0;
+  GameEngineSubroutine = GR_INIT;
   set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
 }
 
@@ -3317,55 +3317,55 @@ void GetScreenPosition(void) {
 // Signature: [] -> []
 void GameRoutines(void) {
   switch (GameEngineSubroutine) {
-  case GR_UNK_0:
+  case GR_INIT:
     Entrance_GameTimerSetup();
     break;
 
-  case GR_UNK_1:
+  case GR_VINEAUTOCLIMB:
     Vine_AutoClimb();
     break;
 
-  case GR_UNK_2:
+  case GR_SIDEEXITPIPEENTRY:
     SideExitPipeEntry();
     break;
 
-  case GR_UNK_3:
+  case GR_VERTICALPIPEENTRY:
     VerticalPipeEntry();
     break;
 
-  case GR_UNK_4:
+  case GR_FLAGPOLESLIDE:
     FlagpoleSlide();
     break;
 
-  case GR_UNK_5:
+  case GR_ENDLEVEL:
     PlayerEndLevel();
     break;
 
-  case GR_UNK_6:
+  case GR_LOSELIFE:
     PlayerLoseLife();
     break;
 
-  case GR_UNK_7:
+  case GR_ENTRANCE:
     PlayerEntrance();
     break;
 
-  case GR_UNK_8:
+  case GR_CONTROL:
     PlayerCtrlRoutine();
     break;
 
-  case GR_UNK_9:
+  case GR_CHANGESIZE:
     PlayerChangeSize();
     break;
 
-  case GR_UNK_10:
+  case GR_INJURYBLINK:
     PlayerInjuryBlink();
     break;
 
-  case GR_UNK_11:
+  case GR_DEATH:
     PlayerDeath();
     break;
 
-  case GR_UNK_12:
+  case GR_FIREFLOWER:
     PlayerFireFlower();
     break;
   }
@@ -3392,7 +3392,7 @@ void PlayerEntrance(void) {
 
       if (DisableCollisionDet) {
         // Climb up vine
-        Player.state = PLAYERSTATE_UNK_3;
+        Player.state = PLAYERSTATE_CLIMBING;
         set_metatile(4, 11, MT_MOUNTAIN_R);
         AutoControlPlayer(BUTTON_U);
       } else {
@@ -3429,7 +3429,7 @@ void PlayerEntrance(void) {
   AltEntranceControl = 0;
   DisableCollisionDet = false;
   Player.facing_dir = DIR_RIGHT;
-  GameEngineSubroutine = GR_UNK_8;
+  GameEngineSubroutine = GR_CONTROL;
 }
 
 
@@ -3446,14 +3446,14 @@ void AutoControlPlayer(const u8 param_1) {
 // SM2MAIN:7c41
 // Signature: [] -> []
 void PlayerCtrlRoutine(void) {
-  if (GameEngineSubroutine != GR_UNK_11) {
+  if (GameEngineSubroutine != GR_DEATH) {
     if ((AreaType == AREA_WATER) && ((Player.y < 0x100 || Player.y >= 0x1d0))) {
       SavedJoypadBits1 = BUTTON_NONE;
     }
     A_B_Buttons        = SavedJoypadBits1 & (BUTTON_A | BUTTON_B);
     Up_Down_Buttons    = SavedJoypadBits1 & (BUTTON_U | BUTTON_D);
     Left_Right_Buttons = SavedJoypadBits1 & (BUTTON_L | BUTTON_R);
-    if ((((SavedJoypadBits1 & BUTTON_D) != 0) && (Player.state == PLAYERSTATE_UNK_0)) && (Left_Right_Buttons != 0)) {
+    if ((((SavedJoypadBits1 & BUTTON_D) != 0) && (Player.state == PLAYERSTATE_ONGROUND)) && (Left_Right_Buttons != 0)) {
       Left_Right_Buttons = BUTTON_NONE;
       Up_Down_Buttons = BUTTON_NONE;
     }
@@ -3486,13 +3486,13 @@ void PlayerCtrlRoutine(void) {
     expect(is_gameroutine_valid(GameEngineSubroutine));
 
     switch (GameEngineSubroutine) {
-    case GR_UNK_4:
-    case GR_UNK_6:
-    case GR_UNK_8:
-    case GR_UNK_9:
-    case GR_UNK_10:
-    case GR_UNK_11:
-    case GR_UNK_12:
+    case GR_FLAGPOLESLIDE:
+    case GR_LOSELIFE:
+    case GR_CONTROL:
+    case GR_CHANGESIZE:
+    case GR_INJURYBLINK:
+    case GR_DEATH:
+    case GR_FIREFLOWER:
       Player.sprite_draw_behind = false;
       break;
 
@@ -3515,7 +3515,7 @@ void PlayerCtrlRoutine(void) {
         ChgAreaMode();
       }
     } else {
-      if (GameEngineSubroutine != GR_UNK_11) {
+      if (GameEngineSubroutine != GR_DEATH) {
         if (!DeathMusicLoaded) {
           EventMusicQueue = MUSIC_EVENT_DEATH;
           DeathMusicLoaded = true;
@@ -3524,7 +3524,7 @@ void PlayerCtrlRoutine(void) {
       }
       if ((i16)(Player.y - cVar1) >= 0) {
         if (EventMusicBuffer == MUSIC_EVENT_NONE) {
-          GameEngineSubroutine = GR_UNK_6;
+          GameEngineSubroutine = GR_LOSELIFE;
         }
       }
     }
@@ -3544,8 +3544,8 @@ void Vine_AutoClimb(void) {
     JoypadOverride = 8;
 
     // Seems like a redundant assignment
-    expect_weak(Player.state == PLAYERSTATE_UNK_3);
-    Player.state = PLAYERSTATE_UNK_3;
+    expect_weak(Player.state == PLAYERSTATE_CLIMBING);
+    Player.state = PLAYERSTATE_CLIMBING;
 
     // Climb the vine
     AutoControlPlayer(BUTTON_U);
@@ -3675,7 +3675,7 @@ void PlayerDeath(void) {
 // Signature: [] -> []
 void DonePlayerTask(void) {
   TimerControl = 0;
-  GameEngineSubroutine = GR_UNK_8;
+  GameEngineSubroutine = GR_CONTROL;
 }
 
 
@@ -3706,8 +3706,8 @@ void FlagpoleSlide(void) {
       AutoControlPlayer(BUTTON_NONE);
     }
   } else {
-    expect(GameEngineSubroutine == GR_UNK_4);
-    GameEngineSubroutine = GR_UNK_5;
+    expect(GameEngineSubroutine == GR_FLAGPOLESLIDE);
+    GameEngineSubroutine = GR_ENDLEVEL;
   }
 }
 
@@ -3717,14 +3717,16 @@ void FlagpoleSlide(void) {
 // Signature: [] -> []
 void PlayerEndLevel(void) {
   AutoControlPlayer(BUTTON_R);
+
   if (SMB1_ONLY) {
-    if (((Player.y & 0xff) >= 0xae) && (ScrollLock != 0)) {
+    if ((Player.y & 0xff) >= 0xae && ScrollLock != 0) {
       EventMusicQueue = MUSIC_EVENT_LEVELEND;
       ScrollLock = 0;
     }
   }
+
   if (SMB2J_ONLY) {
-    if (((Player.y & 0xff) >= 0xae)) {
+    if ((Player.y & 0xff) >= 0xae) {
       ScrollLock = 0;
       if (FlagpoleMusicFlag == 0) {
         EventMusicQueue = MUSIC_EVENT_LEVELEND;
@@ -3732,28 +3734,30 @@ void PlayerEndLevel(void) {
       }
     }
   }
+
   if (!player_collides_dir(DIR_RIGHT)) {
-    if (StarFlagTaskControl == STARFLAGTASK_UNK_0) {
-      StarFlagTaskControl = STARFLAGTASK_UNK_1;
+    if (StarFlagTaskControl == STARFLAGTASK_INIT) {
+      StarFlagTaskControl = STARFLAGTASK_GETFIREWORKSCOUNT;
     }
     Player.sprite_draw_behind = true;
     Player.sprite_palette = 0;
   }
-  if (StarFlagTaskControl != STARFLAGTASK_UNK_5) {
-    return;
-  }
-  LevelNumber += 1;
-  if (SMB1_ONLY) {
-    if (LevelNumber == 3 && CoinTallyFor1Ups >= get_Hidden1UpCoinAmts(WorldNumber)) {
+
+  if (StarFlagTaskControl == STARFLAGTASK_NEXTLEVEL) {
+    LevelNumber += 1;
+
+    u8 min_coins_for_1ups = 10;
+
+    if (SMB1_ONLY) {
+      min_coins_for_1ups = get_Hidden1UpCoinAmts(WorldNumber);
+    }
+
+    if (LevelNumber == 3 && CoinTallyFor1Ups >= min_coins_for_1ups) {
       Hidden1UpFlag = true;
     }
+
+    NextArea();
   }
-  if (SMB2J_ONLY) {
-    if (LevelNumber == 3 && CoinTallyFor1Ups >= 10) {
-      Hidden1UpFlag = true;
-    }
-  }
-  NextArea();
 }
 
 
@@ -3782,34 +3786,36 @@ void NextArea(void) {
 // Signature: [] -> []
 void PlayerMovementSubs(void) {
   if (!Player.is_small) {
-    if (Player.state == PLAYERSTATE_UNK_0) {
+    if (Player.state == PLAYERSTATE_ONGROUND) {
       Player.is_crouching = (Up_Down_Buttons & BUTTON_D) != 0;
     }
   } else {
     Player.is_crouching = false;
   }
+
   PlayerPhysicsSub();
+
   if (Player.is_changing_size) {
     return;
   }
-  if (Player.state != PLAYERSTATE_UNK_3) {
+  if (Player.state != PLAYERSTATE_CLIMBING) {
     ClimbSideTimer = 0x18;
   }
 
   switch (Player.state) {
-  case PLAYERSTATE_UNK_0:
+  case PLAYERSTATE_ONGROUND:
     OnGroundStateSub();
     break;
 
-  case PLAYERSTATE_UNK_1:
+  case PLAYERSTATE_JUMPINGORSWIMMING:
     JumpSwimSub();
     break;
 
-  case PLAYERSTATE_UNK_2:
+  case PLAYERSTATE_FALLING:
     FallingSub();
     break;
 
-  case PLAYERSTATE_UNK_3:
+  case PLAYERSTATE_CLIMBING:
     ClimbingSub();
     break;
   }
@@ -3881,7 +3887,7 @@ void LRAir(void) {
     }
   }
 
-  if (GameEngineSubroutine == GR_UNK_11) {
+  if (GameEngineSubroutine == GR_DEATH) {
     VerticalForce = 0x28;
   }
   MovePlayerVertically();
@@ -3935,7 +3941,7 @@ void ClimbingSub(void) {
 // SM2MAIN:7fbc
 // Signature: [] -> []
 void PlayerPhysicsSub(void) {
-  if (Player.state == PLAYERSTATE_UNK_3) {
+  if (Player.state == PLAYERSTATE_CLIMBING) {
     const u8 vertdir = up_down_buttons_as_vertdir();
 
     if (player_collides_vertdir(vertdir)) {
@@ -3959,11 +3965,11 @@ void PlayerPhysicsSub(void) {
 
   const bool button_a_newly_pressed = ((A_B_Buttons & BUTTON_A) != 0) && ((A_B_Buttons & BUTTON_A & PreviousA_B_Buttons) == 0);
   if ((JumpspringAnimCtrl == 0) && button_a_newly_pressed) {
-    if (Player.state == PLAYERSTATE_UNK_0 || (SwimmingFlag && (JumpSwimTimer != 0 || (Player.y_speed >= 0)))) {
+    if (Player.state == PLAYERSTATE_ONGROUND || (SwimmingFlag && (JumpSwimTimer != 0 || (Player.y_speed >= 0)))) {
       JumpSwimTimer = 0x20;
       Player.y_frac = 0;
       JumpOrigin_Y = Player.y;
-      Player.state = PLAYERSTATE_UNK_1;
+      Player.state = PLAYERSTATE_JUMPINGORSWIMMING;
 
       u8 bVar1;
       if (!SwimmingFlag) {
@@ -4027,7 +4033,7 @@ void PlayerPhysicsSub(void) {
   const bool holding_b = (A_B_Buttons & BUTTON_B) != 0;
   const bool running = same_direction && holding_b;
 
-  if (Player.state == PLAYERSTATE_UNK_0) {
+  if (Player.state == PLAYERSTATE_ONGROUND) {
     // ProcPRun
     if ((AreaType != AREA_WATER)) {
       if (running) {
@@ -4043,7 +4049,7 @@ void PlayerPhysicsSub(void) {
     bVar1 = 0;
   }
 
-  bVar2 = (Player.state == PLAYERSTATE_UNK_0 && AreaType == AREA_WATER) ? 1 : 0;
+  bVar2 = (Player.state == PLAYERSTATE_ONGROUND && AreaType == AREA_WATER) ? 1 : 0;
 
   if (bVar1) {
     bVar2 += 1;
@@ -4058,7 +4064,7 @@ void PlayerPhysicsSub(void) {
   // getxphy
   MaximumLeftSpeed  = max_left_xspd_lookup[bVar2];
   MaximumRightSpeed = max_right_xspd_lookup[bVar2];
-  if (GameEngineSubroutine == GR_UNK_7) {
+  if (GameEngineSubroutine == GR_ENTRANCE) {
     MaximumRightSpeed = 12;
   }
 
@@ -4167,7 +4173,7 @@ void ProcFireball_Bubble(void) {
     cond &= Fireballs[FireballCounter & 1].state == 0;
     cond &= Player.y >= 0x100 && Player.y < 0x200;
     cond &= !Player.is_crouching;
-    cond &= Player.state != PLAYERSTATE_UNK_3;
+    cond &= Player.state != PLAYERSTATE_CLIMBING;
 
     if (cond) {
       Square1SoundQueue = SOUND_SQ1_FIREBALL;
@@ -4373,10 +4379,10 @@ void RunGameTimer(void) {
 
   // GameEngineSubroutine >= 8 and GameEngineSubroutine != 11
   switch (GameEngineSubroutine) {
-  case GR_UNK_8:
-  case GR_UNK_9:
-  case GR_UNK_10:
-  case GR_UNK_12:
+  case GR_CONTROL:
+  case GR_CHANGESIZE:
+  case GR_INJURYBLINK:
+  case GR_FIREFLOWER:
   {
     const bool is_time_up = GameTimerDisplay[0] == 0 && GameTimerDisplay[1] == 0 && GameTimerDisplay[2] == 0;
     if (is_time_up) {
@@ -4495,7 +4501,7 @@ void FlagpoleRoutine(void) {
 
   static const i32 amounts[5] = { 500, 200, 80, 40, 10 };
 
-  if ((GameEngineSubroutine == GR_UNK_4) && (Player.state == PLAYERSTATE_UNK_3)) {
+  if ((GameEngineSubroutine == GR_FLAGPOLESLIDE) && (Player.state == PLAYERSTATE_CLIMBING)) {
     if (((actor->y & 0xff) >= 0xaa) || ((Player.y & 0xff) >= 0xa2)) {
       bool cond = false;
 
@@ -4511,7 +4517,7 @@ void FlagpoleRoutine(void) {
 
         AddToScore(amounts[FlagpoleScore]);
       }
-      GameEngineSubroutine = GR_UNK_5;
+      GameEngineSubroutine = GR_ENDLEVEL;
     } else {
       const bool bVar3 = (Player.y & 0xff) >= 0xa2;
       const u8 bVar1 = (actor->y_frac - 1) + bVar3;
@@ -5721,7 +5727,7 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
 
       const usize idx = (usize)i;
 
-      const bool cond2 = (Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0;
+      const bool cond2 = (Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_ONGROUND;
 
       if (SMB1_ONLY && WorldNumber != 6) {
         if (!cond2) {
@@ -8437,26 +8443,26 @@ void RunFireworks(struct SMB_actor *actor) {
 void RunStarFlagObj(struct SMB_actor *actor) {
   EnemyFrenzyBuffer = FRENZYBUFFER_EMPTY;
 
+
   switch (StarFlagTaskControl) {
-  case STARFLAGTASK_UNK_0: {
-    // StarFlagExit();
+  case STARFLAGTASK_INIT:
     break;
-  }
-  case STARFLAGTASK_UNK_1: {
+
+  case STARFLAGTASK_GETFIREWORKSCOUNT:
     GameTimerFireworks(actor);
-    StarFlagTaskControl = STARFLAGTASK_UNK_2;
+    StarFlagTaskControl = STARFLAGTASK_POINTS;
     break;
-  }
-  case STARFLAGTASK_UNK_2: {
+
+  case STARFLAGTASK_POINTS:
     // AwardGameTimerPoints
     if (GameTimerDisplay[0] == 0 && GameTimerDisplay[1] == 0 && GameTimerDisplay[2] == 0) {
-      StarFlagTaskControl = STARFLAGTASK_UNK_3;
+      StarFlagTaskControl = STARFLAGTASK_RAISEFLAG;
     } else {
       AwardTimerCastle();
     }
     break;
-  }
-  case STARFLAGTASK_UNK_3: {
+
+  case STARFLAGTASK_RAISEFLAG:
     // RaiseFlagSetoffFWorks
     if ((actor->y & 0xff) >= 0x72) {
       sub_low_wraparound(&actor->y, 1);
@@ -8467,20 +8473,20 @@ void RunStarFlagObj(struct SMB_actor *actor) {
     } else {
       DrawStarFlag(actor);
       actor->interval_timer = 6;
-      StarFlagTaskControl = STARFLAGTASK_UNK_4;
+      StarFlagTaskControl = STARFLAGTASK_WAIT;
     }
     break;
-  }
-  case STARFLAGTASK_UNK_4: {
+
+  case STARFLAGTASK_WAIT:
     // DelayToAreaEnd
 
     DrawStarFlag(actor);
     if ((actor->interval_timer == 0) && (EventMusicBuffer == MUSIC_EVENT_NONE)) {
-      StarFlagTaskControl = STARFLAGTASK_UNK_5;
+      StarFlagTaskControl = STARFLAGTASK_NEXTLEVEL;
     }
     break;
-  }
-  case STARFLAGTASK_UNK_5: break;
+
+  case STARFLAGTASK_NEXTLEVEL: break;
   }
 }
 
@@ -9307,15 +9313,15 @@ void HandlePowerUpCollision(struct SMB_actor *actor) {
     AreaMusicQueue = MUSIC_AREA_STAR;
   } else if (Player.status == PLAYERSTATUS_SMALL) {
     Player.status = PLAYERSTATUS_BIG;
-    GameEngineSubroutine = GR_UNK_9;
-    Player.state = PLAYERSTATE_UNK_0;
+    GameEngineSubroutine = GR_CHANGESIZE;
+    Player.state = PLAYERSTATE_ONGROUND;
     TimerControl = 0xff;
     ScrollAmount = 0;
   } else if (Player.status == PLAYERSTATUS_BIG) {
     Player.status = PLAYERSTATUS_FIREFLOWER;
     GetPlayerColors();
-    GameEngineSubroutine = GR_UNK_12;
-    Player.state = PLAYERSTATE_UNK_0;
+    GameEngineSubroutine = GR_FIREFLOWER;
+    Player.state = PLAYERSTATE_ONGROUND;
     TimerControl = 0xff;
     ScrollAmount = 0;
   }
@@ -9337,7 +9343,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
   if (actor->offscr_bits_masked != 0) {
     return;
   }
-  if (GameEngineSubroutine != GR_UNK_8) {
+  if (GameEngineSubroutine != GR_CONTROL) {
     return;
   }
   if (actor_state_is_defeated(actor)) {
@@ -9613,15 +9619,15 @@ void ForceInjury(void) {
     EventMusicQueue = MUSIC_EVENT_DEATH;
     Player.y_speed = -4;
     Player.x_speed = 0;
-    GameEngineSubroutine = GR_UNK_11;
+    GameEngineSubroutine = GR_DEATH;
   } else {
     InjuryTimer = 8;
     Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
     Player.status = PLAYERSTATUS_SMALL;
     GetPlayerColors();
-    GameEngineSubroutine = GR_UNK_10;
+    GameEngineSubroutine = GR_INJURYBLINK;
   }
-  Player.state = PLAYERSTATE_UNK_1;
+  Player.state = PLAYERSTATE_JUMPINGORSWIMMING;
   TimerControl = 0xff;
   ScrollAmount = 0;
 }
@@ -9853,7 +9859,7 @@ void ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struc
       tmp3 = actor1->self_idx;
     }
     actor2->platform_collision_flag = tmp3;
-    Player.state = PLAYERSTATE_UNK_0;
+    Player.state = PLAYERSTATE_ONGROUND;
   } else if ((u8)(Player.bbox.br_x - actor1->bbox.tl_x) <= 7) {
     ImpedePlayerMove(DIR_RIGHT);
   } else if ((u8)(actor1->bbox.br_x - Player.bbox.tl_x - 1) <= 8) {
@@ -9868,7 +9874,7 @@ void ProcLPlatCollisions(const struct SMB_actor *actor1, const u8 param_3, struc
 void PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor) {
   expect(param_1 == 1 || param_1 == 2);
 
-  if ((GameEngineSubroutine != GR_UNK_11) && ((actor->y >> 8) == 1)) {
+  if ((GameEngineSubroutine != GR_DEATH) && ((actor->y >> 8) == 1)) {
     u16 ypos = actor->y;
     if (param_1 == 1) {
       add_low_wraparound(&ypos, 0x80);
@@ -9887,7 +9893,7 @@ void PositionPlayerOnS_Plat(const u8 param_1, const struct SMB_actor *actor) {
 // SM2MAIN:a896
 // Signature: [X] -> []
 void PositionPlayerOnVPlat(const struct SMB_actor *actor) {
-  if (GameEngineSubroutine == GR_UNK_11) {
+  if (GameEngineSubroutine == GR_DEATH) {
     return;
   }
 
@@ -9947,7 +9953,7 @@ static inline bool handle_coin_metatile(const u16 mt_x, const u16 mt_y) {
 
 static void handle_vertical_pipe(void) {
   ChangeAreaTimer = 0x30;
-  GameEngineSubroutine = GR_UNK_3;
+  GameEngineSubroutine = GR_VERTICALPIPEENTRY;
   Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
 
   Player.sprite_draw_behind = true;
@@ -10005,10 +10011,10 @@ static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
   expect_weak(Player.y >= 0x100 && Player.y < 0x200);
 
   if ((mt == MT_FLAGPOLE_T) || (mt == MT_FLAGPOLE_M)) {
-    if (GameEngineSubroutine != GR_UNK_5) {
+    if (GameEngineSubroutine != GR_ENDLEVEL) {
       Player.facing_dir = DIR_RIGHT;
       ScrollLock += 1;
-      if (GameEngineSubroutine != GR_UNK_4) {
+      if (GameEngineSubroutine != GR_FLAGPOLESLIDE) {
         KillEnemies(A_BULLET_BILL_CANNON);
         EventMusicQueue = MUSIC_EVENT_STOP;
         FlagpoleSoundQueue = SOUND_SQ1_FLAGPOLE;
@@ -10035,12 +10041,12 @@ static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
           }
         }
       }
-      GameEngineSubroutine = GR_UNK_4;
+      GameEngineSubroutine = GR_FLAGPOLESLIDE;
     }
   } else if ((mt == MT_SPECIAL_VINE) && ((Player.y & 0xff) < 0x20)) {
-    GameEngineSubroutine = GR_UNK_1;
+    GameEngineSubroutine = GR_VINEAUTOCLIMB;
   }
-  Player.state = PLAYERSTATE_UNK_3;
+  Player.state = PLAYERSTATE_CLIMBING;
   Player.x_speed = 0;
   Player.x_speed_frac = 0;
   if ((u8)((Player.x & 0xff) - (ScreenLeft & 0xff)) < 0x10) {
@@ -10093,7 +10099,7 @@ static bool handle_climbing(const u16 mt_x, const u16 mt_y) {
 }
 
 static bool handle_sideways_pipe(const enum SMB_metatile mt) {
-  if ((mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL) && (Player.state == PLAYERSTATE_UNK_0) && (Player.facing_dir == DIR_RIGHT)) {
+  if ((mt == MT_WATERPIPE_B || mt == MT_PIPE_SIDEWAYS_BL) && (Player.state == PLAYERSTATE_ONGROUND) && (Player.facing_dir == DIR_RIGHT)) {
     // Yes, the original game reads sprite attributes to determine behavior!
     if (!Player.sprite_draw_behind && Player.sprite_palette == 0) {
       Square1SoundQueue = SOUND_SQ1_PIPE_OR_INJURY;
@@ -10106,8 +10112,8 @@ static bool handle_sideways_pipe(const enum SMB_metatile mt) {
       ChangeAreaTimer = first_page ? 0xa0 : 0x34;
     }
 
-    if (GameEngineSubroutine == GR_UNK_8) {
-      GameEngineSubroutine = GR_UNK_2;
+    if (GameEngineSubroutine == GR_CONTROL) {
+      GameEngineSubroutine = GR_SIDEEXITPIPEENTRY;
     }
     return true;
   }
@@ -10243,7 +10249,7 @@ static bool handle_bottom_metatiles(const u16 mt_x_1, const u16 mt_x_2, const u1
       Player.y_speed_frac = 0;
       StompChainCounter = 0;
     }
-    Player.state = PLAYERSTATE_UNK_0;
+    Player.state = PLAYERSTATE_ONGROUND;
   }
 
   return false;
@@ -10260,22 +10266,22 @@ void PlayerBGCollision(void) {
 
   // GameEngineSubroutine < 4 or GameEngineSubroutine == 11
   switch (GameEngineSubroutine) {
-  case GR_UNK_0:
-  case GR_UNK_1:
-  case GR_UNK_2:
-  case GR_UNK_3:
-  case GR_UNK_11:
+  case GR_INIT:
+  case GR_VINEAUTOCLIMB:
+  case GR_SIDEEXITPIPEENTRY:
+  case GR_VERTICALPIPEENTRY:
+  case GR_DEATH:
     return;
 
   default: break;
   }
 
   if (!SwimmingFlag) {
-    if ((Player.state == PLAYERSTATE_UNK_0) || (Player.state == PLAYERSTATE_UNK_3)) {
-      Player.state = PLAYERSTATE_UNK_2;
+    if ((Player.state == PLAYERSTATE_ONGROUND) || (Player.state == PLAYERSTATE_CLIMBING)) {
+      Player.state = PLAYERSTATE_FALLING;
     }
   } else {
-    Player.state = PLAYERSTATE_UNK_1;
+    Player.state = PLAYERSTATE_JUMPINGORSWIMMING;
   }
 
   if (Player.y < 0x100 || Player.y >= 0x200) {
@@ -12105,7 +12111,7 @@ void DrawBrickChunks(const struct SMB_block *block) {
   // NES note: There's leftover code to draw a ball instead of a brick chunk.
   // This doesn't seem to get used in practice.
 
-  const bool draw_brick_chunk = GameEngineSubroutine != GR_UNK_5;
+  const bool draw_brick_chunk = GameEngineSubroutine != GR_ENDLEVEL;
 
   const u8 palette = draw_brick_chunk ? 3 : 2;
   const enum SMB_tilesprite tile = draw_brick_chunk ? STILE_BRICK_CHUNK : STILE_BALL;
@@ -12454,9 +12460,9 @@ static inline u8 process_player_action(void) {
 
   const bool big = !Player.is_small;
 
-  expect(Player.state <= PLAYERSTATE_UNK_3);
+  expect(Player.state <= PLAYERSTATE_CLIMBING);
 
-  if (Player.state == PLAYERSTATE_UNK_3) {
+  if (Player.state == PLAYERSTATE_CLIMBING) {
     if (Player.y_speed != 0) {
       play_frames = 2;
     } else {
@@ -12464,10 +12470,10 @@ static inline u8 process_player_action(void) {
     }
     idx = big ? PLAYERFRAME_BIG_CLIMB_0
               : PLAYERFRAME_SMALL_CLIMB_0;
-  } else if (Player.state == PLAYERSTATE_UNK_2) {
+  } else if (Player.state == PLAYERSTATE_FALLING) {
     idx = big ? PLAYERFRAME_BIG_WALK_0
               : PLAYERFRAME_SMALL_WALK_0;
-  } else if (Player.state == PLAYERSTATE_UNK_1) {
+  } else if (Player.state == PLAYERSTATE_JUMPINGORSWIMMING) {
     if (SwimmingFlag) {
       if (JumpSwimTimer != 0 || Player.anim_ctrl != 0 || (A_B_Buttons & BUTTON_A)) {
         play_frames = 3;
@@ -12497,10 +12503,10 @@ static inline u8 process_player_action(void) {
             // GameEngineSubroutine < 9
             // TODO: is this the right way to express "< 9"?
             switch (GameEngineSubroutine) {
-              case GR_UNK_9:
-              case GR_UNK_10:
-              case GR_UNK_11:
-              case GR_UNK_12:
+              case GR_CHANGESIZE:
+              case GR_INJURYBLINK:
+              case GR_DEATH:
+              case GR_FIREFLOWER:
                 break;
 
               default:
@@ -12559,7 +12565,7 @@ void PlayerGfxHandler(void) {
 
   u8 frame;
 
-  if (GameEngineSubroutine == GR_UNK_11) {
+  if (GameEngineSubroutine == GR_DEATH) {
     frame = PLAYERFRAME_DEAD;
   } else if (Player.is_changing_size) {
     frame = handle_change_sizeof();
@@ -12569,7 +12575,7 @@ void PlayerGfxHandler(void) {
 
   // These two conditions are equivalent.
   // It's useful to assume this to simplify the code.
-  expect_weak((GameEngineSubroutine == GR_UNK_11) == (frame == PLAYERFRAME_DEAD));
+  expect_weak((GameEngineSubroutine == GR_DEATH) == (frame == PLAYERFRAME_DEAD));
 
   const u8 spridx = Player.sprite_index;
   const u8 x = Player_Rel_XPos;
@@ -12594,11 +12600,11 @@ void PlayerGfxHandler(void) {
 
   bool swimming_tile_change = false;
 
-  if (GameEngineSubroutine != GR_UNK_11 && !Player.is_changing_size) {
+  if (GameEngineSubroutine != GR_DEATH && !Player.is_changing_size) {
     // frame comes from process_player_action()
     // Foot may be from one of those frames, or the fireball throw frame
 
-    if (SwimmingFlag && Player.state != PLAYERSTATE_UNK_0 && (FrameCounter & 4) == 0) {
+    if (SwimmingFlag && Player.state != PLAYERSTATE_ONGROUND && (FrameCounter & 4) == 0) {
       // Player.state is usually PLAYERSTATE_UNK_1, but it might be different for unusual game states.
       // e.g. if the player slides down a flagpole underwater.
 

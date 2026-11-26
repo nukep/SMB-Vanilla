@@ -77,7 +77,7 @@ void LoadFiles(const u8 file_list_number) {
     Up_Down_Buttons = 0xD2;           // RAM 0x0b
     Left_Right_Buttons = 0xFF;        // RAM 0x0c
     PreviousA_B_Buttons = 0xFF;       // RAM 0x0d
-    GameEngineSubroutine = GR_UNK_3;  // RAM 0x0e
+    GameEngineSubroutine = GR_VERTICALPIPEENTRY;  // RAM 0x0e
 
     // These values seem to change by having their bits sets and cleared.
     // Surrounding variables are unchanged.
