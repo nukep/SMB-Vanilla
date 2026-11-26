@@ -508,9 +508,9 @@ static void clear_zero_one_pages(void) {
     Actors[i].powerup_type = POWERUP_MUSHROOM;
   }
 
-  AreaData = 0;
-  EnemyData = 0;
   MusicData = 0;
+
+  ActiveArea = (struct SMB_area){0};
 
   rEF = 0;
 
@@ -5703,9 +5703,7 @@ static void CheckFrenzyBuffer(struct SMB_actor *actor) {
 }
 
 bool ProcLoopCommand(struct SMB_actor *actor) {
-  expect(EnemyData == ActiveArea.actor_data);
-
-  if (LoopCommand != 0 && ((AreaDrawCursorRight_X / 16) % 16) == 0) {
+  if (LoopCommand != 0 && (AreaDrawCursorRight_X & 0xf0) == 0) {
     int i;
     bool do_loopback = false;
 
@@ -5719,6 +5717,8 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
     }
 
     if (i >= 0) {
+      LoopCommand = 0;
+
       const usize idx = (usize)i;
 
       const bool cond2 = (Player.y & 0xff) == get_LoopCmdYPosition(idx) && Player.state == PLAYERSTATE_UNK_0;
@@ -5750,8 +5750,6 @@ bool ProcLoopCommand(struct SMB_actor *actor) {
           MultiLoopCorrectCntr = 0;
         }
       }
-
-      LoopCommand = 0;
 
       if (do_loopback) {
         // Inlined: ExecGameLoopback

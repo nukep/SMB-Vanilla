@@ -255,8 +255,6 @@ struct SMB_areaobject_renderstate {
 
 struct SMB_vars {
   // Pointers. Points to ROM data
-  const u8 *AreaData;
-  const u8 *EnemyData;
   const u8 *MusicData;
 
   // Temporary

@@ -131,6 +131,7 @@ V_u8        (0x0416, Player.y_frac)
 
 
 // Note: AreaData, EnemyData are pointers, so they're not (de)serialized (0xE7 - 0xEA)
+// They're also absent in this port.
 
 V_u8        (0x00EF, rEF)
 

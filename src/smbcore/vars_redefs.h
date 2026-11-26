@@ -6,8 +6,6 @@
 #include "interface.h"
 
 
-#define AreaData                         VAR(AreaData)
-#define EnemyData                        VAR(EnemyData)
 #define MusicData                        VAR(MusicData)
 
 #define PatchCurrentPlayer               VAR(PatchCurrentPlayer)

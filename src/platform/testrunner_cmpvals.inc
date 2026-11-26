@@ -167,8 +167,6 @@ V_i8       (Player.y_speed)
 // V_bool  (sprite_draw_behind)
 // V_u8    (sprite_palette)
 
-// Note: AreaData, EnemyData are pointers, so they're not compared
-
 // V_u8        (rEF)
 
 V_u8        (NoteLenLookupTblOfs)
