@@ -5,14 +5,6 @@
 #include "consts.h"
 #include "interface.h"
 
-static inline bool metatile_is_valid(const enum SMB_metatile mt) {
-  return mt != MT_INVALID && mt != MT_INVALID_AFTER_0xC0;
-}
-
-static inline bool metatile_is_invalid_after_0xc0(const enum SMB_metatile mt) {
-  return mt == MT_INVALID_AFTER_0xC0;
-}
-
 static inline bool metatile_is_itemblock(const enum SMB_metatile mt) {
   switch (mt) {
   case MT_QUESTIONBLOCK_POWERUP:
@@ -212,9 +204,13 @@ static inline bool metatile_is_climbable(const enum SMB_metatile mt) {
   case MT_FLAGBALL:
     return true;
 
+  // Invalid metatiles are treated as climbable
+  case MT_INVALID:
+  case MT_INVALID_AFTER_0xC0:
+    return true;
+
   default:
-    // Invalid metatiles are treated as climbable
-    return !metatile_is_valid(mt);
+    return false;
   }
 }
 

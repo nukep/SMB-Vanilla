@@ -1487,43 +1487,29 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
 
     bool draw_metatile = true;
 
-    if (existing_mt == MT_TREELEDGE_M) {
-        draw_metatile = false;
-    }
-
-    if (SMB1_ONLY) {
-      if (existing_mt == MT_MUSHROOMLEDGE_M) {
-        draw_metatile = false;
-      }
-
-      if (mt == MT_MUSHROOMLEDGE_STEM_UNDER && existing_mt == MT_STONE) {
-        draw_metatile = false;
-      }
-    } else {
-      if (existing_mt == MT_CLOUDLEDGE_M) {
-        draw_metatile = false;
-      }
-    }
-
-    if (existing_mt >= MT_QUESTIONBLOCK_POWERUP) {
-        draw_metatile = false;
-    }
-
-    // Note: implements `existing_mt > 0xc0`
     switch (existing_mt) {
+    case MT_STONE:
+      // SMB1 only
+      if (mt == MT_MUSHROOMLEDGE_STEM_UNDER) {
+        draw_metatile = false;
+      }
+      break;
+
+    case MT_TREELEDGE_M:
+    case MT_MUSHROOMLEDGE_M:  // SMB1 only
+    case MT_CLOUDLEDGE_M:     // SMB2J only
+
+    // Note: the below cases implement `existing_mt > 0xc0`
     case MT_QUESTIONBLOCK_POWERUP:
     case MT_QUESTIONBLOCK_POISONSHROOM:
     case MT_COIN:
     case MT_COIN_UNDERWATER:
     case MT_BLOCK_EMPTY:
     case MT_AXE:
+    case MT_INVALID_AFTER_0xC0:
       draw_metatile = false;
 
     default: break;
-    }
-
-    if (metatile_is_invalid_after_0xc0(existing_mt)) {
-      draw_metatile = false;
     }
 
     if (draw_metatile) {
