@@ -6,8 +6,6 @@
 #include "interface.h"
 
 
-#define AreaData                         VAR(AreaData)
-#define EnemyData                        VAR(EnemyData)
 #define MusicData                        VAR(MusicData)
 
 #define PatchCurrentPlayer               VAR(PatchCurrentPlayer)
@@ -114,7 +112,6 @@
 #define FireballCounter                  VAR(FireballCounter)
 #define DuplicateObj_Offset              VAR(DuplicateObj_Offset)
 #define LakituReappearTimer              VAR(LakituReappearTimer)
-#define NumberofGroupEnemies             VAR(NumberofGroupEnemies)
 #define ColorRotateOffset                VAR(ColorRotateOffset)
 #define WarpZoneControl                  VAR(WarpZoneControl)
 #define FireworksCounter                 VAR(FireworksCounter)
@@ -165,9 +162,7 @@
 #define AreaObjectRenderState            VAR_array(AreaObjectRenderState)
 #define AreaStyle                        VAR(AreaStyle)
 #define StaircaseControl                 VAR(StaircaseControl)
-#define EnemyDataOffset                  VAR(EnemyDataOffset)
-#define EnemyObjectPageLoc               VAR(EnemyObjectPageLoc)
-#define EnemyObjectPageSel               VAR(EnemyObjectPageSel)
+#define ActorDataIndex                   VAR(ActorDataIndex)
 #define ScreenRoutineTask                VAR(ScreenRoutineTask)
 #define ScrollThirtyTwo                  VAR(ScrollThirtyTwo)
 #define HorizontalScroll                 VAR(HorizontalScroll)

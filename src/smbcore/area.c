@@ -1557,9 +1557,6 @@ void GetAreaDataAddrs(void) {
   AreaType = areatype_deserialize(LoadedArea.area_type);
   AreaAddrsLOffset = LoadedArea.area_loffset;
 
-  EnemyData = LoadedArea.enemy_data;
-  AreaData = LoadedArea.area_data;
-
   ActiveArea = LoadedArea;
 
   ForegroundScenery = LoadedArea.foreground_scenery;
@@ -1577,8 +1574,6 @@ void GetAreaDataAddrs(void) {
   if (LoadedArea.cloud_type_override) {
     CloudTypeOverride = true;
   }
-
-  AreaData += 2;
 }
 
 

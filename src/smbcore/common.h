@@ -387,14 +387,8 @@ void smb_MovePlatformUp(struct SMB_actor *actor);
 void smb_EnemiesAndLoopsCore(struct SMB_actor *actor);
 #define EnemiesAndLoopsCore smb_EnemiesAndLoopsCore
 
-void smb_ExecGameLoopback(u8 param_1);
-#define ExecGameLoopback smb_ExecGameLoopback
-
-void smb_ProcLoopCommand(struct SMB_actor *actor);
+bool smb_ProcLoopCommand(struct SMB_actor *actor);
 #define ProcLoopCommand smb_ProcLoopCommand
-
-void smb_CheckThreeBytes(void);
-#define CheckThreeBytes smb_CheckThreeBytes
 
 void smb_CheckpointEnemyID(struct SMB_actor *actor);
 #define CheckpointEnemyID smb_CheckpointEnemyID
@@ -467,9 +461,6 @@ void smb_InitFireworks(struct SMB_actor *actor);
 
 void smb_BulletBillCheepCheep(struct SMB_actor *actor);
 #define BulletBillCheepCheep smb_BulletBillCheepCheep
-
-void smb_HandleGroupEnemies(u8 param_1);
-#define HandleGroupEnemies smb_HandleGroupEnemies
 
 void smb_InitPiranhaPlant(struct SMB_actor *actor);
 #define InitPiranhaPlant smb_InitPiranhaPlant

@@ -1,5 +1,7 @@
 #include "areadata.h"
+#include "consts.h"
 #include "interface.h"
+#include "types.h"
 
 struct area_parser_ctx {
   u8 page;
@@ -7,7 +9,8 @@ struct area_parser_ctx {
 
 static void areaobject_deserialize(struct SMB_areaobject *obj, const u8 data0, const u8 data1, struct area_parser_ctx *ctx);
 
-void parse_areadata(struct SMB_area *area, const u8 *areadata) {
+
+void parse_areadata(struct SMB_area *area, const u8 *areadata, const u8 *actordata) {
   area->timer = 0;
   area->player_entrance_ctrl = 0;
   area->background_scenery = 0;
@@ -18,6 +21,8 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
   area->terrain_ctrl = 0;
   area->num_objects = 0;
   area->objects = nullptr;
+  area->num_actorobjects = 0;
+  area->actorobjects = nullptr;
 
   const u8 area_data_0 = *areadata++;
   // gg ppp fff
@@ -75,6 +80,90 @@ void parse_areadata(struct SMB_area *area, const u8 *areadata) {
 
   area->num_objects = num_objects;
   area->objects = objects;
+
+  usize num_actorobjects = 0;
+  for (const u8 *tmp_data = actordata; *tmp_data != 0xff; ) {
+    num_actorobjects += 1;
+
+    // Each items is 2 bytes, with the sole exception of a "change area" object
+    if ((tmp_data[0] & 0xf) == 0xe) {
+      tmp_data += 3;
+    } else {
+      tmp_data += 2;
+    }
+  }
+
+  struct SMB_area_actorobject *actorobjects = malloc(num_actorobjects * sizeof(struct SMB_area_actorobject));
+
+  bool pagesel = false;
+  u8 pageloc = 0;
+
+  for (usize i = 0; i < num_actorobjects; i++) {
+    struct SMB_area_actorobject *obj = &actorobjects[i];
+
+    const u8 data0 = *actordata++;
+    const u8 data1 = *actordata++;
+
+    const u8 a_x = data0 >> 4;
+    const u8 a_y = data0 & 0xf;
+
+    const bool next_page = (data1 & 0x80) != 0;
+
+    if (!pagesel) {
+      if (next_page) {
+        pagesel = true;
+        pageloc += 1;
+      }
+
+      if (!next_page && a_y == 0xf) {
+        pagesel = true;
+        pageloc = data1 & 0x3f;
+        obj->kind = AOA_GOTOPAGE;
+        obj->pageloc = pageloc;
+
+        continue;
+      }
+    }
+
+    obj->x = pageloc * 0x100 + a_x * 16;
+    obj->y = 0x100 + a_y * 16;
+
+    if (a_y == 0xe) {
+      const u8 data2 = *actordata++;
+
+      obj->kind = AOA_JUMP;
+      obj->world_number = data2 >> 5;
+      obj->entrance_page = data2 & 0x1f;
+      obj->area_pointer = data1;
+    } else {
+      const u8 raw = data1 & 0x3f;
+
+      obj->kind = AOA_ACTOR;
+      obj->hardmode = (data1 & 0x40) != 0;
+      obj->num_actors = 1;
+
+      if (raw >= 0x37 && raw <= 0x3e) {
+        // 0..7 inclusive
+        const u8 group_data = raw - 0x37;
+
+        enum SMB_actor_kind kind = (group_data & 4) ? A_GREEN_KOOPA : A_GOOMBA;
+        const u16 y = (group_data & 2) ? 0x170 : 0x1b0;
+        const u8 num_actors = (group_data & 1) ? 3 : 2;
+
+        obj->actor_kind = kind;
+        obj->group_y = y;
+        obj->num_actors = num_actors;
+      } else {
+        enum SMB_actor_kind kind = actor_id_deserialize(raw);
+        obj->actor_kind = kind;
+      }
+    }
+
+    pagesel = false;
+  }
+
+  area->num_actorobjects = num_actorobjects;
+  area->actorobjects = actorobjects;
 }
 
 void parse_alterarea(struct SMB_areaobject_alterarea *aa, const u8 data1) {

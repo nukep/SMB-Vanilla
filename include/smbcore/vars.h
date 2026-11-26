@@ -255,8 +255,6 @@ struct SMB_areaobject_renderstate {
 
 struct SMB_vars {
   // Pointers. Points to ROM data
-  const u8 *AreaData;
-  const u8 *EnemyData;
   const u8 *MusicData;
 
   // Temporary
@@ -388,7 +386,6 @@ struct SMB_vars {
   u8 FireballCounter;
   u8 DuplicateObj_Offset;
   u8 LakituReappearTimer;
-  u8 NumberofGroupEnemies;
   u8 ColorRotateOffset;
   u8 WarpZoneControl;
   u8 FireworksCounter;
@@ -445,9 +442,9 @@ struct SMB_vars {
   struct SMB_areaobject_renderstate AreaObjectRenderState[3];    // Provides state for the objects being rendered. Replaces AreaObjOffsetBuffer and AreaObjectLength.
   u8 AreaStyle;
   u8 StaircaseControl;
-  u8 EnemyDataOffset;
-  u8 EnemyObjectPageLoc;
-  bool EnemyObjectPageSel;
+
+  u8 ActorDataIndex;
+
   enum SMB_screenroutinetask ScreenRoutineTask;
   u8 ScrollThirtyTwo;
   u8 HorizontalScroll;
