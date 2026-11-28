@@ -2637,17 +2637,15 @@ void InitializeArea(void) {
 
   ColumnSets = 11;
 
-  if (SMB1_ONLY) {
-    GetAreaDataAddrs();
+  GetAreaDataAddrs();
 
+  if (SMB1_ONLY) {
     // If primary hard mode, or on World 5-3 and after
     if (PrimaryHardMode || WorldNumber >= 5 || (WorldNumber == 4 && LevelNumber >= 2)) {
       SecondaryHardMode = true;
     }
   }
   if (SMB2J_ONLY) {
-    GetAreaDataAddrs();
-
     // If playing hard worlds, or on World 4-4 and after
     if (HardWorldFlag || WorldNumber >= 4 || (WorldNumber == 3 && LevelNumber >= 3)) {
       SecondaryHardMode = true;

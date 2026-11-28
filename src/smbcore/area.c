@@ -9,11 +9,19 @@
 
 #include "areadata.h"
 
+#define expect_cursor_one() \
+  expect(AreaDrawCursorRight_X / 16 == state->obj->mt_x)
+
+#define expect_cursor_fixed(n) \
+  expect(AreaDrawCursorRight_X / 16 == state->obj->mt_x + ((n) - state->remaining_length))
+
+#define expect_cursor_dynamic() \
+  expect(AreaDrawCursorRight_X / 16 == state->obj->mt_x + (state->obj->length - state->remaining_length))
 
 static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
-static void AreaParserCore(void);
-static void ProcessAreaData(void);
+static void AreaParserCore(const u16 mt_x);
+static void ProcessAreaData(const u16 mt_x);
 static void areaobject_dispatch(struct SMB_areaobject_renderstate *state);
 static void AlterAreaAttributes(struct SMB_areaobject_renderstate *state);
 static void ScrollLockObject_Warp(struct SMB_areaobject_renderstate *state);
@@ -304,12 +312,12 @@ void AreaParserTaskHandler_all(void) {
 
   expect(AreaParserTaskNum == 0);
 
-  AreaParserCore();
+  AreaParserCore(AreaDrawCursorRight_X / 16);
   RenderAreaGraphics(AreaDrawCursorRight_X);
   RenderAreaGraphics(AreaDrawCursorRight_X + 8);
   AreaDrawCursorRight_X += 16;
 
-  AreaParserCore();
+  AreaParserCore(AreaDrawCursorRight_X / 16);
   RenderAreaGraphics(AreaDrawCursorRight_X);
   RenderAreaGraphics(AreaDrawCursorRight_X + 8);
   AreaDrawCursorRight_X += 16;
@@ -341,7 +349,7 @@ void AreaParserTaskHandler(void) {
   }
 
   if (param_1 == AREAPARSERTASKS_UNK_7) {
-    AreaParserCore();
+    AreaParserCore(AreaDrawCursorRight_X / 16);
   }
   if (param_1 == AREAPARSERTASKS_UNK_6) {
     RenderAreaGraphics(AreaDrawCursorRight_X);
@@ -353,7 +361,7 @@ void AreaParserTaskHandler(void) {
     AreaDrawCursorRight_X += 16;
   }
   if (param_1 == AREAPARSERTASKS_UNK_3) {
-    AreaParserCore();
+    AreaParserCore(AreaDrawCursorRight_X / 16);
   }
   if (param_1 == AREAPARSERTASKS_UNK_2) {
     RenderAreaGraphics(AreaDrawCursorRight_X);
@@ -372,10 +380,9 @@ void AreaParserTaskHandler(void) {
 
 // SMB:93fc
 // SM2MAIN:720d
-// Signature: [] -> []
-void AreaParserCore(void) {
+void AreaParserCore(const u16 mt_x) {
   if (BackloadingFlag) {
-    ProcessAreaData();
+    ProcessAreaData(mt_x);
   }
 
   for (int i = 0; i < 13; i++) {
@@ -454,7 +461,7 @@ void AreaParserCore(void) {
     // To get from page 24 to 0x82, the player would travel 106 pages.
     // If the player ran nonstop from page 24 to 0x82, it would take between 424 to 530 time units.
 
-    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][(AreaDrawCursorRight_X >> 8) % 3][(AreaDrawCursorRight_X / 16) % 16];
+    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][(mt_x / 16) % 3][mt_x % 16];
 
     if (back_scenery_data != 0) {
       const u8 type = back_scenery_data & 0xf;
@@ -558,13 +565,12 @@ void AreaParserCore(void) {
 
   // RendBBuf
 
-  ProcessAreaData();
+  ProcessAreaData(mt_x);
 }
 
 // SMB:9508
 // SM2MAIN:7319
-// Signature: [] -> []
-void ProcessAreaData(void) {
+void ProcessAreaData(const u16 mt_x) {
   while (true) {
     bool behind_area_parser_flag;
     for (int objoff = 2; objoff >= 0; objoff--) {
@@ -591,7 +597,7 @@ void ProcessAreaData(void) {
 
           if (obj->kind == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
           } else {
-            if (obj->mt_x / 16 < AreaDrawCursorRight_X / 256) {
+            if (obj->mt_x / 16 < mt_x / 16) {
               // SetBehind
               behind_area_parser_flag = true;
               decode = false;
@@ -632,7 +638,7 @@ void ProcessAreaData(void) {
 
             if (state->remaining_length < 0) {
               if (BackloadingFlag) {
-                if (obj->mt_x / 16 == AreaDrawCursorRight_X / 256) {
+                if (obj->mt_x / 16 == mt_x / 16) {
                   BackloadingFlag = false;
 
                   // ChkLength
@@ -645,7 +651,7 @@ void ProcessAreaData(void) {
 
                 dispatch = obj->kind == AO_ALTERAREAATTRIBUTES;
               } else {
-                dispatch = obj->mt_x * 16 == AreaDrawCursorRight_X;
+                dispatch = obj->mt_x == mt_x;
               }
             }
 
@@ -1001,16 +1007,18 @@ void AlterAreaAttributes(struct SMB_areaobject_renderstate *state) {
 // SMB:974c
 // SM2MAIN:75a3
 void TreeLedge(struct SMB_areaobject_renderstate *state) {
-  if (state->remaining_length == 0) {
-    RenderUnderPart(MT_TREELEDGE_R, state->obj->mt_y, 0);
-    return;
-  }
-
   if (object_init_remaining_length(state)) {
-    if (AreaDrawCursorRight_X >= 16) {
+    expect_cursor_one();
+
+    if (state->obj->mt_x >= 1) {
       RenderUnderPart(MT_TREELEDGE_L, state->obj->mt_y, 0);
       return;
     }
+  }
+
+  if (state->remaining_length == 0) {
+    RenderUnderPart(MT_TREELEDGE_R, state->obj->mt_y, 0);
+    return;
   }
 
   draw_metatile(state->obj->mt_y, MT_TREELEDGE_M);
@@ -1034,17 +1042,16 @@ void PulleyRopeObject(struct SMB_areaobject_renderstate *state) {
 // SMB:9806
 // SM2MAIN:7652
 void CastleObject(struct SMB_areaobject_renderstate *state) {
-  const u8 length = state->obj->length;
-  const u8 start_at_y = length;
+  const u8 start_at_y = state->obj->length;
   object_init_remaining_length_fixed(state, 4);
+
+  expect_cursor_fixed(4);
 
   const u8 j = state->remaining_length;
 
-  expect(j < 5);
-
-  // length is which y to start drawing the castle. it's 0 or 6.
+  // start_at_y is which y to start drawing the castle. it's 0 or 6.
   // shorter castles (in X-1 and X-2 levels) don't draw the bottom
-  expect(length < 11);
+  expect(start_at_y < 11);
 
 #define _ MT_0
 #define T MT_CASTLE_TOP
@@ -1084,13 +1091,15 @@ void CastleObject(struct SMB_areaobject_renderstate *state) {
     draw_metatile(i, castle_metatiles[i - start_at_y][j]);
   }
 
-  if (AreaDrawCursorRight_X >= 0x100) {
-    if ((j == 1) || ((start_at_y == 0 && (j == 3)))) {
+  if (j == 1 || (j == 3 && start_at_y == 0)) {
+    if (state->obj->mt_x + (4 - j) >= 0x10) {
       // Put stopper block after the door
       // If it's a tall castle, ensure it's the first door
 
       draw_metatile(10, MT_BRICK);
-    } else if (j == 2) {
+    }
+  } else if (j == 2) {
+    if (state->obj->mt_x + 2 >= 0x10) {
       struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
       // If there are too many actors, this is the powerup slot
@@ -1100,7 +1109,7 @@ void CastleObject(struct SMB_areaobject_renderstate *state) {
         actor = &Actors[5];
       }
 
-      actor->x = AreaDrawCursorRight_X;
+      actor->x = (state->obj->mt_x + 2) * 16;
       actor->y = 0x0190;
       actor_activate(actor, A_STARFLAG);
     }
@@ -1178,11 +1187,11 @@ void VerticalPipe(struct SMB_areaobject_renderstate *state) {
   // Inlined: GetPipeHeight
   object_init_remaining_length_fixed(state, 1);
 
-  expect(state->remaining_length < 2);
+  expect_cursor_fixed(1);
 
-  const bool left_side = state->remaining_length != 0;
+  const bool left_side = state->remaining_length == 1;
 
-  bool check = state->remaining_length != 0;
+  bool check = left_side;
 
   if (SMB1_ONLY) {
     if (AreaNumber == 0 && WorldNumber == 0) {
@@ -1195,7 +1204,7 @@ void VerticalPipe(struct SMB_areaobject_renderstate *state) {
 
     if (actor) {
       // Inlined: SetupPiranhaPlant
-      actor->x = AreaDrawCursorRight_X + 8;
+      actor->x = state->obj->mt_x * 16 + 8;
       actor->y = 0x0100 + (state->obj->mt_y + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT);
       InitPiranhaPlant(actor);
@@ -1282,7 +1291,9 @@ void FlagpoleObject(struct SMB_areaobject_renderstate *state) {
   RenderUnderPart(MT_FLAGPOLE_M, 1, 8);
   draw_metatile(10, MT_STAIR_BLOCK);
 
-  u16 x = AreaDrawCursorRight_X;
+  expect_cursor_one();
+
+  u16 x = state->obj->mt_x * 16;
   x -= 8;
 
   struct SMB_actor *flagpole = &Actors[5];
@@ -1389,8 +1400,10 @@ void BulletBillCannon(struct SMB_areaobject_renderstate *state) {
     }
   }
 
+  expect_cursor_one();
+
+  Cannons[Cannon_Or_Whirlpool_Offset].x = state->obj->mt_x * 16;
   Cannons[Cannon_Or_Whirlpool_Offset].y = (state->obj->mt_y + MT_Y_TOP_MARGIN) * 16;
-  Cannons[Cannon_Or_Whirlpool_Offset].x = AreaDrawCursorRight_X;
 
   Cannon_Or_Whirlpool_Offset += 1;
   if (Cannon_Or_Whirlpool_Offset > 5) {
@@ -1424,7 +1437,9 @@ void Jumpspring(struct SMB_areaobject_renderstate *state) {
     jumpspring = &Actors[5];
   }
 
-  jumpspring->x = AreaDrawCursorRight_X;
+  expect_cursor_one();
+
+  jumpspring->x = state->obj->mt_x * 16;
   jumpspring->y = 0x0100 + (state->obj->mt_y + MT_Y_TOP_MARGIN) * 16;
   jumpspring->jumpspring_fixed_y = (state->obj->mt_y + MT_Y_TOP_MARGIN) * 16;
 
@@ -1441,14 +1456,14 @@ void Jumpspring(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:798a
 void Hole_Empty(struct SMB_areaobject_renderstate *state) {
   if (object_init_remaining_length(state)) {
+    expect_cursor_one();
+
     if (AreaType == AREA_WATER) {
-      u16 x = AreaDrawCursorRight_X;
+      u16 mt_x = state->obj->mt_x - 1;
 
-      x -= 0x10;
+      Whirlpool_X(Cannon_Or_Whirlpool_Offset) = mt_x * 16;
 
-      Whirlpool_X(Cannon_Or_Whirlpool_Offset) = x;
-
-      Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (state->remaining_length + 2) * 0x10;
+      Whirlpool_Length(Cannon_Or_Whirlpool_Offset) = (state->obj->length + 2) * 0x10;
 
       Cannon_Or_Whirlpool_Offset += 1;
       if (Cannon_Or_Whirlpool_Offset >= 5) {
@@ -1730,12 +1745,14 @@ static inline void UpsideDownPipe_impl(struct SMB_areaobject_renderstate *state,
   // Inlined: GetPipeHeight
   object_init_remaining_length_fixed(state, 1);
 
-  if (state->remaining_length != 0) {
+  expect_cursor_fixed(1);
+
+  if (state->remaining_length == 1) {
     struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
     if (actor) {
       // Inlined: SetupPiranhaPlant
-      actor->x = AreaDrawCursorRight_X + 8;
+      actor->x = state->obj->mt_x * 16 + 8;
       actor->y = 0x0100 + (mt_y + MT_Y_TOP_MARGIN) * 16;
       actor_activate(actor, A_PIRANHA_PLANT_UPSIDEDOWN);
       InitPiranhaPlant(actor);
