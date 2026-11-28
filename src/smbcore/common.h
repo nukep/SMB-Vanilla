@@ -69,9 +69,6 @@ bool smb_DemoEngine(void);
 void smb_VictoryMode(void);
 #define VictoryMode smb_VictoryMode
 
-void smb_VictoryModeSubroutines(void);
-#define VictoryModeSubroutines smb_VictoryModeSubroutines
-
 void smb_SetupVictoryMode(void);
 #define SetupVictoryMode smb_SetupVictoryMode
 

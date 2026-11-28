@@ -689,7 +689,8 @@ void BackToNormal(void) {
   } else {
     CompletedWorlds = 0;
     set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_DISKINIT);
-    TitleScreenMode();
+    // Note: changed call from TitleScreenMode to OperModeExecutionTree
+    OperModeExecutionTree();
   }
 }
 

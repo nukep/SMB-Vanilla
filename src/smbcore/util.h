@@ -5,11 +5,64 @@
 #define SMBCORE_UTIL_H
 
 #include "api.h"
+#include "consts.h"
 #include "ctx.h"
 #include "types.h"
 
 #define expect_is_enemyoff(x) expect((x) < 6)
 #define expect_is_powerupoff(x) expect((x) == 5)
+
+static inline void expect_omt_transition(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to) {
+  if (OperMode_Task == omt_to) {
+    return;
+  }
+
+  expect(false);
+}
+
+static inline void expect_omt_transition_opt(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to) {
+  if (OperMode_Task == omt_to) {
+    return;
+  }
+  if (OperMode_Task == omt_from) {
+    return;
+  }
+
+  expect(false);
+}
+
+static inline void expect_omt_transition_opt2(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2) {
+  if (OperMode_Task == omt_to1) {
+    return;
+  }
+  if (OperMode_Task == omt_to2) {
+    return;
+  }
+  if (OperMode_Task == omt_from) {
+    return;
+  }
+
+  expect(false);
+}
+
+static inline void expect_omt_transition_opt3(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2, enum SMB_opermodetask omt_to3) {
+  if (OperMode_Task == omt_to1) {
+    return;
+  }
+  if (OperMode_Task == omt_to2) {
+    return;
+  }
+  if (OperMode_Task == omt_to3) {
+    return;
+  }
+  if (OperMode_Task == omt_from) {
+    return;
+  }
+
+  warning("Unexpected transition: %d\n", OperMode_Task);
+
+  expect(false);
+}
 
 static inline void set_opermodetask(enum SMB_opermode opermode, enum SMB_opermodetask opermodetask) {
   OperMode = opermode;

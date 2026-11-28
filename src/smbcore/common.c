@@ -1666,65 +1666,76 @@ bool DemoEngine(void) {
 // Signature: [] -> []
 void VictoryMode(void) {
   expect(OperMode == OM_VICTORY);
-  VictoryModeSubroutines();
 
-  if (OperMode == OM_VICTORY && OperMode_Task != OMT_VICTORY_BRIDGECOLLAPSE) {
-    if (SMB2J_ONLY) {
-      if (WorldNumber == 7) {
-        if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
-          return;
-        }
-        if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
-          return;
-        }
-      }
-    }
-
-    EnemiesAndLoopsCore(&Actors[0]);
-  }
-  RelativePlayerPosition();
-  PlayerGfxHandler();
-}
-
-
-// SMB:83a0
-// SM2MAIN:62bc
-// Signature: [] -> []
-void VictoryModeSubroutines(void) {
-  expect(OperMode == OM_VICTORY);
+  bool advance_actors = true;
+  bool advance_player = true;
 
   switch (OperMode_Task) {
   case OMT_VICTORY_BRIDGECOLLAPSE:
     BridgeCollapse();
+    expect_omt_transition_opt(OMT_VICTORY_BRIDGECOLLAPSE, OMT_VICTORY_SETUP);
+    if (OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE) {
+      // Freeze Bowser
+      advance_actors = false;
+    }
     break;
 
   case OMT_VICTORY_SETUP:
     SetupVictoryMode();
+    expect_omt_transition(OMT_VICTORY_SETUP, OMT_VICTORY_PLAYERWALK);
     break;
 
   case OMT_VICTORY_PLAYERWALK:
     PlayerVictoryWalk();
 
-    // If playing SMB2J and the player beats World 8-4, go to the SMB2J ending
-    if (SMB2J_ONLY) {
-      if (WorldNumber == 7) {
-        if (OperMode_Task == OMT_VICTORY_MESSAGES) {
-          OperMode_Task = OMT_VICTORY_SMB2J_INIT;
-        }
+    // Note: It's possible for the state to go back to OMT_VICTORY_BRIDGECOLLAPSE if the autoplayer touches a non-removed axe metatile
+    //
+    // I checked, and PlayerCtrlRoutine can only ever transition to:
+    // - OMT_VICTORY_BRIDGECOLLAPSE, as mentioned earlier
+    // - OMT_GAME_INIT or OMT_GAME_LOADEDAREAS, if we somehow touch an axe in the coin cloud bonus area (CloudTypeOverride = true). This is only possible in glitched levels.
+    // We'll treat the second case as an error for now.
+
+    expect_omt_transition_opt2(OMT_VICTORY_PLAYERWALK, OMT_VICTORY_MESSAGES, OMT_VICTORY_BRIDGECOLLAPSE);
+
+    if (OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE) {
+      advance_actors = false;
+    }
+
+    // If playing SMB2J and the player beats World 8-4 or World D-4, go to the SMB2J ending
+    // Note: WorldNumber is set to this value when in World D
+    if (SMB2J_ONLY && WorldNumber == 7) {
+      if (OperMode_Task == OMT_VICTORY_MESSAGES) {
+        OperMode_Task = OMT_VICTORY_SMB2J_INIT;
       }
     }
+
     break;
 
   case OMT_VICTORY_MESSAGES:
     PrintVictoryMessages();
+
+    expect_omt_transition_opt2(OMT_VICTORY_MESSAGES, OMT_VICTORY_POINTS, OMT_VICTORY_END);
     break;
 
   case OMT_VICTORY_POINTS:
     EndCastleAward();
+    expect_omt_transition_opt(OMT_VICTORY_POINTS, OMT_VICTORY_END);
     break;
 
   case OMT_VICTORY_END:
     PlayerEndWorld();
+
+    if (OperMode_Task != OMT_VICTORY_END) {
+      advance_actors = false;
+    }
+
+    if (SMB1_ONLY) {
+      expect_omt_transition_opt2(OMT_VICTORY_END,
+                                 OMT_GAME_INIT, OMT_TITLESCREEN_INIT);
+    } else {
+      expect_omt_transition_opt2(OMT_VICTORY_END,
+                                 OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
+    }
     break;
 
 
@@ -1733,56 +1744,105 @@ void VictoryModeSubroutines(void) {
   case OMT_VICTORY_SMB2J_INIT:
     // Inlined: StartVMDelay
     WorldEndTimer = 0x10;
-    expect(OperMode == OM_VICTORY);
     set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_ATDOOR);
     break;
 
   case OMT_VICTORY_SMB2J_ATDOOR:
     // Inlined: ContinueVMDelay
     if (WorldEndTimer == 0) {
-      expect(OperMode == OM_VICTORY);
       set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_LOAD);
+
+      expect(WorldNumber == 7);
+      advance_actors = false;
+      advance_player = false;
     }
     break;
 
   case OMT_VICTORY_SMB2J_LOAD:
     VictoryModeDiskRoutines();
+
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_LOAD, OMT_VICTORY_SMB2J_SR);
+
+    if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
+      expect(WorldNumber == 7);
+      advance_actors = false;
+      advance_player = false;
+    }
     break;
 
   case OMT_VICTORY_SMB2J_SR:
     ScreenSubsForFinalRoom();
+
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_SR, OMT_VICTORY_SMB2J_MESSAGES);
     break;
 
   case OMT_VICTORY_SMB2J_MESSAGES:
     PrintVictoryMsgsForWorld8();
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_MESSAGES, OMT_VICTORY_SMB2J_POINTS);
     break;
 
   case OMT_VICTORY_SMB2J_POINTS:
     EndCastleAward();
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_POINTS, OMT_VICTORY_SMB2J_1UPS);
     break;
 
   case OMT_VICTORY_SMB2J_1UPS:
     AwardExtraLives();
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_1UPS, OMT_VICTORY_SMB2J_FADETOBLUE);
     break;
 
   case OMT_VICTORY_SMB2J_FADETOBLUE:
     FadeToBlue();
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_FADETOBLUE, OMT_VICTORY_SMB2J_ERASELIVES);
     break;
 
   case OMT_VICTORY_SMB2J_ERASELIVES:
     EraseLivesLines();
+    expect_omt_transition(OMT_VICTORY_SMB2J_ERASELIVES, OMT_VICTORY_SMB2J_TOADS);
     break;
 
   case OMT_VICTORY_SMB2J_TOADS:
     RunMushroomRetainers();
+
+    expect_omt_transition_opt3(OMT_VICTORY_SMB2J_TOADS,
+                               OMT_VICTORY_SMB2J_END,
+                               OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
+
+    if (OperMode_Task != OMT_VICTORY_SMB2J_TOADS) {
+      advance_actors = false;
+    }
+
+    if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
+      expect(WorldNumber == 7);
+      advance_player = false;
+    }
     break;
 
   case OMT_VICTORY_SMB2J_END:
     EndingDiskRoutines();
+
+    expect_omt_transition_opt2(OMT_VICTORY_SMB2J_END,
+                               OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
+
+    advance_actors = false;
+
+    if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
+      expect(WorldNumber == 7);
+      advance_player = false;
+    }
     break;
 
   default:
     unreachable();
+  }
+
+  if (advance_actors) {
+    EnemiesAndLoopsCore(&Actors[0]);
+  }
+
+  if (advance_player) {
+    RelativePlayerPosition();
+    PlayerGfxHandler();
   }
 }
 
