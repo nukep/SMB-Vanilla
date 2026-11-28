@@ -18,10 +18,18 @@
 #define expect_cursor_dynamic() \
   expect(AreaDrawCursorRight_X / 16 == state->obj->mt_x + (state->obj->length - state->remaining_length))
 
+struct area_process_ctx {
+  u16 cursor_mt_x;
+  u8 index;
+  usize num_objects;
+  const struct SMB_areaobject *objects;
+  struct SMB_areaobject_renderstate *renderstate;
+};
+
 static void RenderAreaGraphics(const u16 cursor_x);
 static void RenderAttributeTables(const u16 cursor_x);
-static void AreaParserCore(const u16 mt_x);
-static void ProcessAreaData(const u16 mt_x);
+static void AreaParserCore(const u16 cursor_mt_x);
+static void ProcessAreaData(struct area_process_ctx *ctx, const bool backloading);
 static void areaobject_dispatch(struct SMB_areaobject_renderstate *state);
 static void AlterAreaAttributes(struct SMB_areaobject_renderstate *state);
 static void ScrollLockObject_Warp(struct SMB_areaobject_renderstate *state);
@@ -329,7 +337,7 @@ void AreaParserTaskHandler_all(void) {
 // SM2MAIN:70c1
 // Signature: [] -> []
 void AreaParserTaskHandler(void) {
-  // UpdScrollVar always calls this 1 time per frame, or 0 times per frame
+  // DrwaAreaOnSufficientScroll always calls this 1 time per frame, or 0 times per frame
 
   // Note: Some TAS runs will overflow the VRAM_Buffer1 buffer, which affects this one.
   // This is rare, but it doesn't affect functionality. At worst, it creates visual glitches.
@@ -337,6 +345,8 @@ void AreaParserTaskHandler(void) {
   // This port corrects it.
 
   reset_and_init_vram2();
+
+  expect(!BackloadingFlag);
 
   if (AreaParserTaskNum == 0) {
     AreaParserTaskNum = 8;
@@ -380,9 +390,18 @@ void AreaParserTaskHandler(void) {
 
 // SMB:93fc
 // SM2MAIN:720d
-void AreaParserCore(const u16 mt_x) {
+void AreaParserCore(const u16 cursor_mt_x) {
+  struct area_process_ctx ctx = {
+    .cursor_mt_x = cursor_mt_x,
+    .num_objects = ActiveArea.num_objects,
+    .objects = ActiveArea.objects,
+    .index = AreaDataIndex,
+    .renderstate = AreaObjectRenderState,
+  };
+
   if (BackloadingFlag) {
-    ProcessAreaData(mt_x);
+    ProcessAreaData(&ctx, true);
+    BackloadingFlag = false;
   }
 
   for (int i = 0; i < 13; i++) {
@@ -461,7 +480,7 @@ void AreaParserCore(const u16 mt_x) {
     // To get from page 24 to 0x82, the player would travel 106 pages.
     // If the player ran nonstop from page 24 to 0x82, it would take between 424 to 530 time units.
 
-    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][(mt_x / 16) % 3][mt_x % 16];
+    const u8 back_scenery_data = backscenery_lookup[BackgroundScenery - 1][(cursor_mt_x / 16) % 3][cursor_mt_x % 16];
 
     if (back_scenery_data != 0) {
       const u8 type = back_scenery_data & 0xf;
@@ -565,12 +584,14 @@ void AreaParserCore(const u16 mt_x) {
 
   // RendBBuf
 
-  ProcessAreaData(mt_x);
+  expect(!BackloadingFlag);
+  ProcessAreaData(&ctx, false);
+  AreaDataIndex = ctx.index;
 }
 
 // SMB:9508
 // SM2MAIN:7319
-void ProcessAreaData(const u16 mt_x) {
+void ProcessAreaData(struct area_process_ctx *ctx, const bool backloading) {
   while (true) {
     bool behind_area_parser_flag;
     for (int objoff = 2; objoff >= 0; objoff--) {
@@ -578,26 +599,26 @@ void ProcessAreaData(const u16 mt_x) {
 
       bool decode = true;
 
-      struct SMB_areaobject_renderstate *state = &AreaObjectRenderState[objoff];
+      struct SMB_areaobject_renderstate *state = &ctx->renderstate[objoff];
 
       if (state->remaining_length < 0) {
-        const u8 i = AreaDataIndex;
+        const u8 i = ctx->index;
 
         // Before or at the end of the objects list
-        expect_weak(i <= ActiveArea.num_objects);
+        expect_weak(i <= ctx->num_objects);
 
-        const bool end_of_objects = i >= ActiveArea.num_objects;
+        const bool end_of_objects = i >= ctx->num_objects;
 
         if (!end_of_objects) {
-          const struct SMB_areaobject *obj = &ActiveArea.objects[i];
+          const struct SMB_areaobject *obj = &ctx->objects[i];
 
           if (obj->kind == AO_GOTOPAGE) {
             decode = false;
           }
 
-          if (obj->kind == AO_ALTERAREAATTRIBUTES && BackloadingFlag) {
+          if (obj->kind == AO_ALTERAREAATTRIBUTES && backloading) {
           } else {
-            if (obj->mt_x / 16 < mt_x / 16) {
+            if (obj->mt_x / 16 < ctx->cursor_mt_x / 16) {
               // SetBehind
               behind_area_parser_flag = true;
               decode = false;
@@ -613,10 +634,10 @@ void ProcessAreaData(const u16 mt_x) {
 
         if (state->remaining_length < 0) {
           // Before or at the end of the objects list
-          expect_weak(AreaDataIndex <= ActiveArea.num_objects);
+          expect_weak(ctx->index <= ctx->num_objects);
 
-          if (AreaDataIndex < ActiveArea.num_objects) {
-            obj = &ActiveArea.objects[AreaDataIndex];
+          if (ctx->index < ctx->num_objects) {
+            obj = &ctx->objects[ctx->index];
           }
         } else {
           obj = state->obj;
@@ -637,13 +658,11 @@ void ProcessAreaData(const u16 mt_x) {
             bool dispatch = true;
 
             if (state->remaining_length < 0) {
-              if (BackloadingFlag) {
-                if (obj->mt_x / 16 == mt_x / 16) {
-                  BackloadingFlag = false;
-
+              if (backloading) {
+                if (obj->mt_x / 16 == ctx->cursor_mt_x / 16) {
                   // ChkLength
-                  if (AreaObjectRenderState[0].remaining_length >= 0) {
-                    AreaObjectRenderState[0].remaining_length -= 1;
+                  if (ctx->renderstate[0].remaining_length >= 0) {
+                    ctx->renderstate[0].remaining_length -= 1;
                   }
 
                   return;
@@ -651,7 +670,7 @@ void ProcessAreaData(const u16 mt_x) {
 
                 dispatch = obj->kind == AO_ALTERAREAATTRIBUTES;
               } else {
-                dispatch = obj->mt_x == mt_x;
+                dispatch = obj->mt_x == ctx->cursor_mt_x;
               }
             }
 
@@ -660,8 +679,8 @@ void ProcessAreaData(const u16 mt_x) {
                 state->obj = obj;
 
                 // Note: the original's level data was restricted to 256 bytes. so we wrap it here to keep potential glitches.
-                AreaDataIndex += 1;
-                AreaDataIndex %= 128;
+                ctx->index += 1;
+                ctx->index %= 128;
               }
 
               areaobject_dispatch(state);
@@ -670,8 +689,8 @@ void ProcessAreaData(const u16 mt_x) {
         }
       } else {
         // See above comment for why the modulo is here
-        AreaDataIndex += 1;
-        AreaDataIndex %= 128;
+        ctx->index += 1;
+        ctx->index %= 128;
       }
 
       // ChkLength
@@ -680,7 +699,7 @@ void ProcessAreaData(const u16 mt_x) {
       }
     }
 
-    if (!behind_area_parser_flag && !BackloadingFlag) {
+    if (!behind_area_parser_flag && !backloading) {
       return;
     }
   }

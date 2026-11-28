@@ -446,7 +446,7 @@ struct SMB_vars {
   u8 ActorDataIndex;
 
   enum SMB_screenroutinetask ScreenRoutineTask;
-  u8 ScrollThirtyTwo;
+  u8 ScrollMod32;                 // also known as: ScrollThirtyTwo
   u8 HorizontalScroll;
   u8 VerticalScroll;
   u8 ForegroundScenery;

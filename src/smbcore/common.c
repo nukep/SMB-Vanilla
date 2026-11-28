@@ -846,7 +846,7 @@ static void clear_extra1(void) {
   StaircaseControl = 0;
   ActorDataIndex = 0;
   ScreenRoutineTask = SRT_INIT;
-  ScrollThirtyTwo = 0;
+  ScrollMod32 = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
   ForegroundScenery = 0;
@@ -1823,7 +1823,7 @@ void PlayerVictoryWalk(void) {
     const bool bVar1 = (ScrollFractional & 0x80) != 0;
     ScrollFractional ^= 0x80;
     ScrollScreen(bVar1 ? 2 : 1);
-    UpdScrollVar();
+    DrawAreaOnSufficientScroll();
     VictoryWalkControl += 1;
   } else if (VictoryWalkControl == 0) {
     expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_PLAYERWALK);
@@ -3197,14 +3197,15 @@ void GameCoreRoutine(void) {
 
   PreviousA_B_Buttons = A_B_Buttons;
   Left_Right_Buttons = BUTTON_NONE;
-  UpdScrollVar();
+  DrawAreaOnSufficientScroll();
 }
 
 
 // SMB:af6f
 // SM2MAIN:7acb
 // Signature: [] -> []
-void UpdScrollVar(void) {
+// Also known as: UpdScrollVar
+void DrawAreaOnSufficientScroll(void) {
   if (VRAM_Buffer_AddrCtrl == ADDRCTRL_VRAM_BUFFER2) {
     return;
   }
@@ -3212,10 +3213,10 @@ void UpdScrollVar(void) {
   if (AreaParserTaskNum == 0) {
     // NES note: This function normally returns early if >= 128+32
     // This case isn't likely or intentional (it might not even be possible)
-    expect_weak(ScrollThirtyTwo < 128+32);
+    expect_weak(ScrollMod32 < 128+32);
 
-    if (ScrollThirtyTwo >= 32) {
-      ScrollThirtyTwo -= 32;
+    if (ScrollMod32 >= 32) {
+      ScrollMod32 -= 32;
       AreaParserTaskHandler();
     }
   } else {
@@ -3256,7 +3257,7 @@ void ScrollHandler(void) {
 // Signature: [Y] -> []
 void ScrollScreen(const u8 amount) {
   ScrollAmount = amount;
-  ScrollThirtyTwo += amount;
+  ScrollMod32 += amount;
 
   ScreenLeft += amount;
 

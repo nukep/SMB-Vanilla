@@ -168,8 +168,8 @@ void smb_GameMode(void);
 void smb_GameCoreRoutine(void);
 #define GameCoreRoutine smb_GameCoreRoutine
 
-void smb_UpdScrollVar(void);
-#define UpdScrollVar smb_UpdScrollVar
+void smb_DrawAreaOnSufficientScroll(void);
+#define DrawAreaOnSufficientScroll smb_DrawAreaOnSufficientScroll
 
 void smb_ScrollHandler(void);
 #define ScrollHandler smb_ScrollHandler
