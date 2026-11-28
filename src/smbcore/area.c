@@ -71,6 +71,20 @@ enum {
   AREASTYLEOBJECT_UNK_2,
 };
 
+static void draw_metatile(const u8 mt_y, const enum SMB_metatile mt) {
+  // Note: This port sets the metatile buffer and block buffer at the same time.
+
+  MetatileBuffer[mt_y] = mt;
+
+  const u16 mt_x = AreaDrawCursorRight_X / 16;
+
+  if (metatile_is_decorative(mt)) {
+    set_metatile(mt_x, mt_y, MT_0);
+  } else {
+    set_metatile(mt_x, mt_y, mt);
+  }
+}
+
 static bool object_init_remaining_length_fixed(struct SMB_areaobject_renderstate *state, const u8 value) {
   // From ChkLrgObjFixedLength
   if (state->remaining_length < 0) {
@@ -365,7 +379,7 @@ void AreaParserCore(void) {
   }
 
   for (int i = 0; i < 13; i++) {
-    MetatileBuffer[i] = MT_0;
+    draw_metatile(i, MT_0);
   }
 
   static const u8 backscenery_lookup[3][3][16] = {
@@ -453,7 +467,7 @@ void AreaParserCore(void) {
         if (mt_y+i == 11) {
           break;
         }
-        MetatileBuffer[mt_y + i] = backscenery_metatiles[type-1][i];
+        draw_metatile(mt_y + i, backscenery_metatiles[type - 1][i]);
       }
     }
   }
@@ -477,7 +491,7 @@ void AreaParserCore(void) {
     for (int i = 0; i < 13; i++) {
       const enum SMB_metatile metatile = forescenery_metatiles[ForegroundScenery - 1][i];
       if (metatile != MT_0) {
-        MetatileBuffer[i] = metatile;
+        draw_metatile(i, metatile);
       }
     }
   }
@@ -537,7 +551,7 @@ void AreaParserCore(void) {
       }
 
       if ((bits & (1 << j)) != 0) {
-        MetatileBuffer[j] = mt;
+        draw_metatile(j, mt);
       }
     }
   }
@@ -545,20 +559,6 @@ void AreaParserCore(void) {
   // RendBBuf
 
   ProcessAreaData();
-
-  // Inlined: GetBlockBufferAddr
-
-  const u16 mt_x = (AreaDrawCursorRight_X / 16) % 32;
-
-  for (int i = 0; i < 13; i++) {
-    const enum SMB_metatile mt = MetatileBuffer[i];
-
-    if (metatile_is_decorative(mt)) {
-      set_metatile(mt_x, i, MT_0);
-    } else {
-      set_metatile(mt_x, i, mt);
-    }
-  }
 }
 
 // SMB:9508
@@ -1013,7 +1013,7 @@ void TreeLedge(struct SMB_areaobject_renderstate *state) {
     }
   }
 
-  MetatileBuffer[state->obj->mt_y] = MT_TREELEDGE_M;
+  draw_metatile(state->obj->mt_y, MT_TREELEDGE_M);
   RenderUnderPart(MT_TREELEDGE_TRUNK, state->obj->mt_y + 1, 0xf);
 }
 
@@ -1022,11 +1022,11 @@ void TreeLedge(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:7606
 void PulleyRopeObject(struct SMB_areaobject_renderstate *state) {
   if (object_init_remaining_length(state)) {
-    MetatileBuffer[0] = MT_PULLEY_ROPE_TL;
+    draw_metatile(0, MT_PULLEY_ROPE_TL);
   } else if (state->remaining_length != 0) {
-    MetatileBuffer[0] = MT_PULLEY_ROPE_HORZ;
+    draw_metatile(0, MT_PULLEY_ROPE_HORZ);
   } else {
-    MetatileBuffer[0] = MT_PULLEY_ROPE_TR;
+    draw_metatile(0, MT_PULLEY_ROPE_TR);
   }
 }
 
@@ -1081,15 +1081,15 @@ void CastleObject(struct SMB_areaobject_renderstate *state) {
 #undef R
 
   for (int i = start_at_y; i < 11; i++) {
-    MetatileBuffer[i] = castle_metatiles[i - start_at_y][j];
+    draw_metatile(i, castle_metatiles[i - start_at_y][j]);
   }
 
-  if ((AreaDrawCursorRight_X >> 8) != 0) {
+  if (AreaDrawCursorRight_X >= 0x100) {
     if ((j == 1) || ((start_at_y == 0 && (j == 3)))) {
       // Put stopper block after the door
       // If it's a tall castle, ensure it's the first door
 
-      MetatileBuffer[10] = MT_BRICK;
+      draw_metatile(10, MT_BRICK);
     } else if (j == 2) {
       struct SMB_actor *actor = actors_get_first_empty_slot_nonpowerup();
 
@@ -1111,8 +1111,8 @@ void CastleObject(struct SMB_areaobject_renderstate *state) {
 // SMB:986f
 // SM2MAIN:76bb
 void WaterPipe(struct SMB_areaobject_renderstate *state) {
-  MetatileBuffer[state->obj->mt_y] = MT_WATERPIPE_T;
-  MetatileBuffer[state->obj->mt_y + 1] = MT_WATERPIPE_B;
+  draw_metatile(state->obj->mt_y, MT_WATERPIPE_T);
+  draw_metatile(state->obj->mt_y + 1, MT_WATERPIPE_B);
 }
 
 
@@ -1133,14 +1133,14 @@ void IntroPipe(struct SMB_areaobject_renderstate *state) {
 
     RenderUnderPart(under_metatile, 0, 8);
     for (int i = 0; i < 7; i++) {
-      MetatileBuffer[i] = MT_0;
+      draw_metatile(i, MT_0);
     }
-    MetatileBuffer[7] = top_metatile;
-    MetatileBuffer[9] = left_side ? MT_PIPE_CONNECTED_T : MT_PIPE_VERT_UNDER_R;
-    MetatileBuffer[10] = left_side ? MT_PIPE_CONNECTED_B : MT_PIPE_VERT_UNDER_R;
+    draw_metatile(7, top_metatile);
+    draw_metatile(9, left_side ? MT_PIPE_CONNECTED_T : MT_PIPE_VERT_UNDER_R);
+    draw_metatile(10, left_side ? MT_PIPE_CONNECTED_B : MT_PIPE_VERT_UNDER_R);
   } else {
-    MetatileBuffer[9] = left_side ? MT_PIPE_SIDEWAYS_TL : MT_PIPE_SIDEWAYS_MIDDLE_T;
-    MetatileBuffer[10] = left_side ? MT_PIPE_SIDEWAYS_BL : MT_PIPE_SIDEWAYS_MIDDLE_B;
+    draw_metatile(9, left_side ? MT_PIPE_SIDEWAYS_TL : MT_PIPE_SIDEWAYS_MIDDLE_T);
+    draw_metatile(10, left_side ? MT_PIPE_SIDEWAYS_BL : MT_PIPE_SIDEWAYS_MIDDLE_B);
   }
 }
 
@@ -1163,11 +1163,11 @@ void ExitPipe(struct SMB_areaobject_renderstate *state) {
   if (state->remaining_length < 2) {
     const enum SMB_metatile under_metatile = left_side ? MT_PIPE_VERT_UNDER_L : MT_PIPE_VERT_UNDER_R;
     RenderUnderPart(under_metatile, 0, length - 2);
-    MetatileBuffer[length - 1] = left_side ? MT_PIPE_CONNECTED_T : MT_PIPE_VERT_UNDER_R;
-    MetatileBuffer[length - 0] = left_side ? MT_PIPE_CONNECTED_B : MT_PIPE_VERT_UNDER_R;
+    draw_metatile(length - 1, left_side ? MT_PIPE_CONNECTED_T : MT_PIPE_VERT_UNDER_R);
+    draw_metatile(length - 0, left_side ? MT_PIPE_CONNECTED_B : MT_PIPE_VERT_UNDER_R);
   } else {
-    MetatileBuffer[length - 1] = left_side ? MT_PIPE_SIDEWAYS_TL : MT_PIPE_SIDEWAYS_MIDDLE_T;
-    MetatileBuffer[length - 0] = left_side ? MT_PIPE_SIDEWAYS_BL : MT_PIPE_SIDEWAYS_MIDDLE_B;
+    draw_metatile(length - 1, left_side ? MT_PIPE_SIDEWAYS_TL : MT_PIPE_SIDEWAYS_MIDDLE_T);
+    draw_metatile(length - 0, left_side ? MT_PIPE_SIDEWAYS_BL : MT_PIPE_SIDEWAYS_MIDDLE_B);
   }
 }
 
@@ -1210,7 +1210,7 @@ void VerticalPipe(struct SMB_areaobject_renderstate *state) {
     top_metatile = left_side ? MT_PIPE_VERT_DECO_TL : MT_PIPE_VERT_DECO_TR;
   }
 
-  MetatileBuffer[state->obj->mt_y] = top_metatile;
+  draw_metatile(state->obj->mt_y, top_metatile);
   RenderUnderPart(under_metatile, state->obj->mt_y + 1, state->obj->verticalpipe.length - 1);
 }
 
@@ -1219,7 +1219,7 @@ void VerticalPipe(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:779e
 void Hole_Water(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[10] = MT_WATER_TOP;
+  draw_metatile(10, MT_WATER_TOP);
   RenderUnderPart(MT_WATER_BLANK, 0xb, 1);
 }
 
@@ -1228,7 +1228,7 @@ void Hole_Water(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77af
 void QuestionBlockRow_High(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[3] = MT_QUESTIONBLOCK_COIN;
+  draw_metatile(3, MT_QUESTIONBLOCK_COIN);
 }
 
 
@@ -1236,7 +1236,7 @@ void QuestionBlockRow_High(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77b2
 void QuestionBlockRow_Low(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[7] = MT_QUESTIONBLOCK_COIN;
+  draw_metatile(7, MT_QUESTIONBLOCK_COIN);
 }
 
 
@@ -1244,7 +1244,7 @@ void QuestionBlockRow_Low(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77c0
 void Bridge_High(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[6] = MT_BRIDGE_RAILING;
+  draw_metatile(6, MT_BRIDGE_RAILING);
   RenderUnderPart(MT_BRIDGE_BLOCK, 7, 0);
 }
 
@@ -1253,7 +1253,7 @@ void Bridge_High(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77c3
 void Bridge_Middle(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[7] = MT_BRIDGE_RAILING;
+  draw_metatile(7, MT_BRIDGE_RAILING);
   RenderUnderPart(MT_BRIDGE_BLOCK, 8, 0);
 }
 
@@ -1262,7 +1262,7 @@ void Bridge_Middle(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77c6
 void Bridge_Low(struct SMB_areaobject_renderstate *state) {
   object_init_remaining_length(state);
-  MetatileBuffer[9] = MT_BRIDGE_RAILING;
+  draw_metatile(9, MT_BRIDGE_RAILING);
   RenderUnderPart(MT_BRIDGE_BLOCK, 10, 0);
 }
 
@@ -1278,9 +1278,9 @@ void FlagBalls_Residual(struct SMB_areaobject_renderstate *state) {
 // SM2MAIN:77e5
 // Signature: [] -> []
 void FlagpoleObject(struct SMB_areaobject_renderstate *state) {
-  MetatileBuffer[0] = MT_FLAGPOLE_T;
+  draw_metatile(0, MT_FLAGPOLE_T);
   RenderUnderPart(MT_FLAGPOLE_M, 1, 8);
-  MetatileBuffer[10] = MT_STAIR_BLOCK;
+  draw_metatile(10, MT_STAIR_BLOCK);
 
   u16 x = AreaDrawCursorRight_X;
   x -= 8;
@@ -1379,10 +1379,10 @@ void ColumnOfSolidBlocks(struct SMB_areaobject_renderstate *state) {
 // SMB:9a69
 // SM2MAIN:78b0
 void BulletBillCannon(struct SMB_areaobject_renderstate *state) {
-  MetatileBuffer[state->obj->mt_y] = MT_BULLETBILL_CANNON_T;
+  draw_metatile(state->obj->mt_y, MT_BULLETBILL_CANNON_T);
 
   if ((i8)(state->obj->length - 1) >= 0) {
-    MetatileBuffer[(u8)(state->obj->mt_y + 1)] = MT_BULLETBILL_CANNON_BODY;
+    draw_metatile((u8)(state->obj->mt_y + 1), MT_BULLETBILL_CANNON_BODY);
     const i8 bVar2 = state->obj->length - 2;
     if (bVar2 >= 0) {
       RenderUnderPart(MT_BULLETBILL_CANNON_B, state->obj->mt_y + 2, (u8)bVar2);
@@ -1432,8 +1432,8 @@ void Jumpspring(struct SMB_areaobject_renderstate *state) {
   expect_weak(!actor_is_active(jumpspring));
   actor_activate(jumpspring, A_JUMPSPRING);
 
-  MetatileBuffer[state->obj->mt_y] = MT_JUMPSPRING_T;
-  MetatileBuffer[state->obj->mt_y + 1] = MT_JUMPSPRING_B;
+  draw_metatile(state->obj->mt_y, MT_JUMPSPRING_T);
+  draw_metatile(state->obj->mt_y + 1, MT_JUMPSPRING_B);
 }
 
 
@@ -1485,13 +1485,13 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
   for (int i = 0; i < count; i++) {
     const enum SMB_metatile existing_mt = MetatileBuffer[j];
 
-    bool draw_metatile = true;
+    bool do_draw_metatile = true;
 
     switch (existing_mt) {
     case MT_STONE:
       // SMB1 only
       if (mt == MT_MUSHROOMLEDGE_STEM_UNDER) {
-        draw_metatile = false;
+        do_draw_metatile = false;
       }
       break;
 
@@ -1507,13 +1507,13 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
     case MT_BLOCK_EMPTY:
     case MT_AXE:
     case MT_INVALID_AFTER_0xC0:
-      draw_metatile = false;
+      do_draw_metatile = false;
 
     default: break;
     }
 
-    if (draw_metatile) {
-      MetatileBuffer[j] = mt;
+    if (do_draw_metatile) {
+      draw_metatile(j, mt);
     }
 
     j += 1;
@@ -1684,13 +1684,13 @@ void MushroomLedge(struct SMB_areaobject_renderstate *state) {
     return;
   }
 
-  MetatileBuffer[state->obj->mt_y] = MT_MUSHROOMLEDGE_M;
+  draw_metatile(state->obj->mt_y, MT_MUSHROOMLEDGE_M);
 
   // Draw the stem under the mushroom ledge
 
   if (state->remaining_length == state->obj->length / 2) {
     // Right under the mushroom
-    MetatileBuffer[state->obj->mt_y + 1] = MT_MUSHROOMLEDGE_STEM_T;
+    draw_metatile(state->obj->mt_y + 1, MT_MUSHROOMLEDGE_STEM_T);
 
     // Bug workaround: In SMB1 World 4-3, the mushroom ledges attempt to draw the stems at y = 13 and beyond.
     // This would access Miscs[0].hammerenemy_offset, which in this level is always either 0 or the stem metatile.
@@ -1722,7 +1722,7 @@ void CloudLedge(struct SMB_areaobject_renderstate *state) {
     return;
   }
 
-  MetatileBuffer[state->obj->mt_y] = MT_CLOUDLEDGE_M;
+  draw_metatile(state->obj->mt_y, MT_CLOUDLEDGE_M);
 }
 
 
@@ -1761,9 +1761,9 @@ static inline void UpsideDownPipe_impl(struct SMB_areaobject_renderstate *state,
 
   RenderUnderPart(under_metatile, mt_y, state->obj->length - 1);
   if (state->obj->length > 0) {
-    MetatileBuffer[mt_y + state->obj->length] = top_metatile;
+    draw_metatile(mt_y + state->obj->length, top_metatile);
   } else {
-    MetatileBuffer[mt_y + 1] = top_metatile;
+    draw_metatile(mt_y + 1, top_metatile);
   }
 }
 
