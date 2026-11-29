@@ -1660,6 +1660,9 @@ bool DemoEngine(void) {
   return false;
 }
 
+static bool PrintVictoryMessages_smb1(void);
+static bool PrintVictoryMessages_smb2j(void);
+
 // SMB:838b
 // SM2MAIN:6298
 // Signature: [] -> []
@@ -1669,71 +1672,72 @@ void VictoryMode(void) {
 
   switch (OperMode_Task) {
   case OMT_VICTORY_BRIDGECOLLAPSE:
-    BridgeCollapse();
-    expect_omt_transition_opt(OMT_VICTORY_BRIDGECOLLAPSE, OMT_VICTORY_SETUP);
-    if (OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE) {
+    if (!BridgeCollapse()) {
       // Freeze Bowser
       advance_actors = false;
+      break;
     }
-    break;
 
-  case OMT_VICTORY_SETUP:
+  next_task(OMT_VICTORY_SETUP):
+
     SetupVictoryMode();
-    expect_omt_transition(OMT_VICTORY_SETUP, OMT_VICTORY_PLAYERWALK);
-    break;
 
-  case OMT_VICTORY_PLAYERWALK:
-    PlayerVictoryWalk();
+  next_task(OMT_VICTORY_PLAYERWALK):
 
-    // Note: It's possible for the state to go back to OMT_VICTORY_BRIDGECOLLAPSE if the autoplayer touches a non-removed axe metatile
-    //
-    // I checked, and PlayerCtrlRoutine can only ever transition to:
-    // - OMT_VICTORY_BRIDGECOLLAPSE, as mentioned earlier
-    // - OMT_GAME_INIT or OMT_GAME_LOADEDAREAS, if we somehow touch an axe in the coin cloud bonus area (CloudTypeOverride = true). This is only possible in glitched levels.
-    // We'll treat the second case as an error for now.
+    if (!PlayerVictoryWalk()) {
+      // Note: It's possible for the state to go back to OMT_VICTORY_BRIDGECOLLAPSE if the autoplayer touches a non-removed axe metatile
+      //
+      // I checked, and PlayerCtrlRoutine can only ever transition to:
+      // - OMT_VICTORY_BRIDGECOLLAPSE, as mentioned earlier
+      // - OMT_GAME_INIT or OMT_GAME_LOADEDAREAS, if we somehow touch an axe in the coin cloud bonus area (CloudTypeOverride = true). This is only possible in glitched levels.
+      // We'll treat the second case as an error for now.
 
-    expect_omt_transition_opt2(OMT_VICTORY_PLAYERWALK, OMT_VICTORY_MESSAGES, OMT_VICTORY_BRIDGECOLLAPSE);
+      expect_omt_transition_opt2(OMT_VICTORY_PLAYERWALK, OMT_VICTORY_MESSAGES, OMT_VICTORY_BRIDGECOLLAPSE);
 
-    if (OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE) {
-      advance_actors = false;
+      if (OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE) {
+        advance_actors = false;
+      }
+
+      break;
     }
 
     // If playing SMB2J and the player beats World 8-4 or World D-4, go to the SMB2J ending
     // Note: WorldNumber is set to this value when in World D
     if (SMB2J_ONLY && WorldNumber == 7) {
-      if (OperMode_Task == OMT_VICTORY_MESSAGES) {
-        OperMode_Task = OMT_VICTORY_SMB2J_INIT;
+      goto_task(OMT_VICTORY_SMB2J_INIT);
+    }
+
+  next_task(OMT_VICTORY_MESSAGES):
+
+    if (SMB1_ONLY) {
+      if (!PrintVictoryMessages_smb1()) {
+        break;
+      }
+    } else {
+      if (!PrintVictoryMessages_smb2j()) {
+        break;
       }
     }
 
-    break;
+  // SMB2J awards points, while SMB1 does not
+  if (SMB2J_ONLY) {
 
-  case OMT_VICTORY_MESSAGES:
-    PrintVictoryMessages();
+    next_task(OMT_VICTORY_POINTS):
 
-    expect_omt_transition_opt2(OMT_VICTORY_MESSAGES, OMT_VICTORY_POINTS, OMT_VICTORY_END);
-    break;
+      if (!EndCastleAward()) {
+        break;
+      }
+  }
 
-  case OMT_VICTORY_POINTS:
-    EndCastleAward();
-    expect_omt_transition_opt(OMT_VICTORY_POINTS, OMT_VICTORY_END);
-    break;
+  next_task(OMT_VICTORY_END):
 
-  case OMT_VICTORY_END:
-    PlayerEndWorld();
-
-    if (OperMode_Task != OMT_VICTORY_END) {
-      advance_actors = false;
+    if (!PlayerEndWorld()) {
+      break;
     }
 
-    if (SMB1_ONLY) {
-      expect_omt_transition_opt2(OMT_VICTORY_END,
-                                 OMT_GAME_INIT, OMT_TITLESCREEN_INIT);
-    } else {
-      expect_omt_transition_opt2(OMT_VICTORY_END,
-                                 OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
-    }
-    break;
+    advance_actors = false;
+
+    goto_task(SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
 
 
   // SMB2J W8 ending only
@@ -1741,73 +1745,53 @@ void VictoryMode(void) {
   case OMT_VICTORY_SMB2J_INIT:
     // Inlined: StartVMDelay
     WorldEndTimer = 0x10;
-    set_opermodetask(OMT_VICTORY_SMB2J_ATDOOR);
-    break;
 
-  case OMT_VICTORY_SMB2J_ATDOOR:
-    // Inlined: ContinueVMDelay
-    if (WorldEndTimer == 0) {
-      set_opermodetask(OMT_VICTORY_SMB2J_LOAD);
+  next_task(OMT_VICTORY_SMB2J_ATDOOR):
 
+    if (WorldEndTimer != 0) {
+      break;
+    }
+
+    expect(WorldNumber == 7);
+    advance_actors = false;
+    advance_player = false;
+
+  next_task(OMT_VICTORY_SMB2J_LOAD):
+
+    if (!VictoryModeDiskRoutines()) {
       expect(WorldNumber == 7);
       advance_actors = false;
       advance_player = false;
+      break;
     }
-    break;
 
-  case OMT_VICTORY_SMB2J_LOAD:
-    VictoryModeDiskRoutines();
+  next_task(SRT_SMB2J_SCREENPALETTE):
 
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_LOAD, SRT_SMB2J_SCREENPALETTE);
-
-    if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
-      expect(WorldNumber == 7);
-      advance_actors = false;
-      advance_player = false;
-    }
-    break;
-
-  case SRT_SMB2J_SCREENPALETTE: 
-    // Inlined: InitScreenPalette
     VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
-    set_opermodetask(SRT_SMB2J_STATUSBARTOP);
-    break;
 
-  case SRT_SMB2J_STATUSBARTOP: 
-    // Inlined: WriteTopStatusLine
+  next_task(SRT_SMB2J_STATUSBARTOP):
+
     draw_top_statusbar();
-    set_opermodetask(SRT_SMB2J_STATUSBARBOTTOM);
-    break;
 
-  case SRT_SMB2J_STATUSBARBOTTOM: 
-    // Inlined: WriteBottomStatusLine
+  next_task(SRT_SMB2J_STATUSBARBOTTOM):
+
     WriteBottomStatusLine();
-    set_opermodetask(SRT_SMB2J_FINALROOM);
-    break;
 
-  case SRT_SMB2J_FINALROOM: 
-    // Inlined: DrawFinalRoom
+  next_task(SRT_SMB2J_FINALROOM):
+
     VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PRINCESSPEACHSROOM;
     IRQUpdateFlag = 0x1b;
-    set_opermodetask(SRT_SMB2J_AREAPALETTE);
-    break;
 
-  case SRT_SMB2J_AREAPALETTE: 
-    // Inlined: GetAreaPalette
+  next_task(SRT_SMB2J_AREAPALETTE):
+
     GetAreaPalette();
-    set_opermodetask(SRT_SMB2J_BGPALETTE);
-    break;
 
-  case SRT_SMB2J_BGPALETTE: 
-    // Inlined: GetBackgroundColor
+  next_task(SRT_SMB2J_BGPALETTE):
+
     GetBackgroundColor();
-    set_opermodetask(SRT_SMB2J_PRINCESS);
-    break;
 
-  case SRT_SMB2J_PRINCESS: 
-    // Inlined: RevealPrincess
+  next_task(SRT_SMB2J_PRINCESS):
 
-    // Inlined: PrintStatusBarNumbers
     draw_timer_digits();
 
     // NES note: This would patch the JSR SoundEngine instruction
@@ -1823,63 +1807,121 @@ void VictoryMode(void) {
     NameTableSelect = 0;
     IRQUpdateFlag = 0;
     DisableScreenFlag = false;
-    set_opermodetask(OMT_VICTORY_SMB2J_MESSAGES);
-    break;
 
-  case OMT_VICTORY_SMB2J_MESSAGES:
-    PrintVictoryMsgsForWorld8();
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_MESSAGES, OMT_VICTORY_SMB2J_POINTS);
-    break;
+  next_task(OMT_VICTORY_SMB2J_MESSAGES): {
 
-  case OMT_VICTORY_SMB2J_POINTS:
-    EndCastleAward();
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_POINTS, OMT_VICTORY_SMB2J_1UPS);
-    break;
+    // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
 
-  case OMT_VICTORY_SMB2J_1UPS:
-    AwardExtraLives();
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_1UPS, OMT_VICTORY_SMB2J_FADETOBLUE);
-    break;
+    bool inc_msg_counter = true;
+    bool finish = false;
 
-  case OMT_VICTORY_SMB2J_FADETOBLUE:
-    FadeToBlue();
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_FADETOBLUE, OMT_VICTORY_SMB2J_ERASELIVES);
-    break;
+    switch (MsgCounter) {
+    case 0x000: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FINALROOMPALETTE; break;
+    case 0x100: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGEFINAL; break;
+    case 0x200:
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PEACEISPAVED;
+      EventMusicQueue = MUSIC_EVENT_PRINCESS;
+      break;
 
-  case OMT_VICTORY_SMB2J_ERASELIVES:
+    case 0x300: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_WITHKINGDOMSAVED; break;
+    case 0x400: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_HURRAH; break;
+    case 0x500: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OURONLYHERO; break;
+    case 0x600: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THISENDSYOURTRIP; break;
+    case 0x700: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OFALONGFRIENDSHIP; break;
+    case 0x800: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_POINTSADDED; break;
+    case 0x900: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FOREACHPLAYERLEFT; break;
+
+    case 0xa00:
+      inc_msg_counter = false;
+      finish = true;
+      break;
+    }
+
+    if (inc_msg_counter) {
+      MsgCounter += 4;
+    }
+
+    if (!finish) {
+      break;
+    }
+
+    WorldEndTimer = 0xc;
+    expect(OperMode_Task == OMT_VICTORY_SMB2J_MESSAGES);
+    EraseEndingCounters();
+  }
+
+  next_task(OMT_VICTORY_SMB2J_POINTS):
+
+    if (!EndCastleAward()) {
+      break;
+    }
+
+  next_task(OMT_VICTORY_SMB2J_1UPS):
+
+    if (!AwardExtraLives()) {
+      break;
+    }
+
+  next_task(OMT_VICTORY_SMB2J_FADETOBLUE):
+
+    if (!FadeToBlue()) {
+      break;
+    }
+
+  next_task(OMT_VICTORY_SMB2J_ERASELIVES):
+
     EraseLivesLines();
-    expect_omt_transition(OMT_VICTORY_SMB2J_ERASELIVES, OMT_VICTORY_SMB2J_TOADS);
-    break;
 
-  case OMT_VICTORY_SMB2J_TOADS:
-    RunMushroomRetainers();
+  next_task(OMT_VICTORY_SMB2J_TOADS):
 
-    expect_omt_transition_opt3(OMT_VICTORY_SMB2J_TOADS,
-                               OMT_VICTORY_SMB2J_END,
-                               OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
+    MushroomRetainersForW8();
 
-    if (OperMode_Task != OMT_VICTORY_SMB2J_TOADS) {
-      advance_actors = false;
+    if (AltMusicBuffer != MUSIC_AREA_NONE) {
+      break;
     }
-
-    if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
-      expect(WorldNumber == 7);
-      advance_player = false;
-    }
-    break;
-
-  case OMT_VICTORY_SMB2J_END:
-    EndingDiskRoutines();
-
-    expect_omt_transition_opt2(OMT_VICTORY_SMB2J_END,
-                               OMT_GAME_LOADAREAS, OMT_TITLESCREEN_DISKINIT);
 
     advance_actors = false;
 
-    if (OperMode_Task == OMT_VICTORY_SMB2J_END) {
-      expect(WorldNumber == 7);
-      advance_player = false;
+    if (HardWorldFlag) {
+      if (BackToNormal()) {
+        goto_task(OMT_TITLESCREEN_DISKINIT);
+      } else {
+        goto_task(OMT_GAME_LOADAREAS);
+      }
+      break;
     }
+
+    expect(WorldNumber == 7);
+    advance_player = false;
+
+  next_task(OMT_VICTORY_SMB2J_END):
+
+    advance_actors = false;
+
+    expect(DiskIOTask <= 1);
+    if (DiskIOTask == 0) {
+      DiskScreen();
+      advance_player = false;
+      break;
+    }
+
+    DiskIOTask = 0;
+
+    // Inlined: UpdateGamesBeaten
+
+    // The FDS version would use an FDS BIOS subroutine
+    smb2j_save_games_beaten(GamesBeatenCount);
+
+    // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
+    // TODO: identify which ones are corrupted
+    Left_Right_Buttons = 0xff;
+
+    if (BackToNormal()) {
+      goto_task(OMT_TITLESCREEN_DISKINIT);
+    } else {
+      goto_task(OMT_GAME_LOADAREAS);
+    }
+
     break;
 
   default:
@@ -1909,16 +1951,12 @@ void SetupVictoryMode(void) {
     }
   }
   EventMusicQueue = MUSIC_EVENT_BOWSERVICTORY;
-
-  expect(OperMode_Task == OMT_VICTORY_SETUP);
-  set_opermodetask(OMT_VICTORY_PLAYERWALK);
 }
 
 
 // SMB:83bd
 // SM2MAIN:6334
-// Signature: [] -> []
-void PlayerVictoryWalk(void) {
+bool PlayerVictoryWalk(void) {
   if (Player.x >= (VictoryDestPageLoc * 0x100) + 0x60 && Player.x < (VictoryDestPageLoc * 0x100) + 0x100) {
     // Stop walking
     VictoryWalkControl = 0;
@@ -1936,12 +1974,13 @@ void PlayerVictoryWalk(void) {
     DrawAreaOnSufficientScroll();
     VictoryWalkControl += 1;
   } else if (VictoryWalkControl == 0) {
-    expect(OperMode_Task == OMT_VICTORY_PLAYERWALK);
-    set_opermodetask(OMT_VICTORY_MESSAGES);
+    return true;
   }
+
+  return false;
 }
 
-static void PrintVictoryMessages_smb1(void) {
+static bool PrintVictoryMessages_smb1(void) {
   // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
 
   bool inc_msg_counter = true;
@@ -2001,13 +2040,13 @@ static void PrintVictoryMessages_smb1(void) {
 
   if (finish) {
     WorldEndTimer = 6;
-
-    expect(OperMode_Task == OMT_VICTORY_MESSAGES);
-    set_opermodetask(OMT_VICTORY_END);
+    return true;
   }
+
+  return false;
 }
 
-static void PrintVictoryMessages_smb2j(void) {
+static bool PrintVictoryMessages_smb2j(void) {
   // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
 
   bool inc_msg_counter = true;
@@ -2034,30 +2073,19 @@ static void PrintVictoryMessages_smb2j(void) {
 
   if (finish) {
     WorldEndTimer = 8;
-    expect(OperMode_Task == OMT_VICTORY_MESSAGES);
-    set_opermodetask(OMT_VICTORY_POINTS);
+    return true;
   }
-}
 
-
-// SMB:83f6
-// Signature: [] -> []
-void PrintVictoryMessages(void) {
-  if (SMB1_ONLY) {
-    PrintVictoryMessages_smb1();
-  } else {
-    PrintVictoryMessages_smb2j();
-  }
+  return false;
 }
 
 
 // SMB:8461
 // SM2MAIN:63d2
-// Signature: [] -> []
-void PlayerEndWorld(void) {
+bool PlayerEndWorld(void) {
   // For SMB2J, only used for worlds 1 thru 7
   if (WorldEndTimer != 0) {
-    return;
+    return false;
   }
 
   if (SMB1_ONLY && WorldNumber >= 7) {
@@ -2066,7 +2094,7 @@ void PlayerEndWorld(void) {
       NumberofLives = -1;
       TerminateGame();
     }
-    return;
+    return false;
   }
 
   AreaNumber = 0;
@@ -2081,7 +2109,8 @@ void PlayerEndWorld(void) {
 
   LoadAreaPointer();
   FetchNewGameTimerFlag = true;
-  set_opermodetask(SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
+
+  return true;
 }
 
 
@@ -8310,8 +8339,7 @@ i8 PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 param_3,
 
 // SMB:cfec
 // SM2MAIN:9c21
-// Signature: [] -> []
-void BridgeCollapse(void) {
+bool BridgeCollapse(void) {
   const u8 objoff = BowserFront_Offset;
   // Note: this is probably not needed. Assumed by EnemyGfxHandler_bowser
   expect(objoff < 0xeb - 0xcf);
@@ -8362,17 +8390,16 @@ void BridgeCollapse(void) {
         }
       }
       BowserGfxHandler(bowser_front);
-      return;
+      return false;
     }
     if (actor_state_is_falling_override(bowser_front) && ((bowser_front->y & 0xff) < 0xe0)) {
       MoveD_Bowser(bowser_front);
-      return;
+      return false;
     }
   }
   EventMusicQueue = MUSIC_EVENT_STOP;
-  expect(OperMode_Task == OMT_VICTORY_BRIDGECOLLAPSE);
-  set_opermodetask(OMT_VICTORY_SETUP);
   KillAllEnemies();
+  return true;
 }
 
 

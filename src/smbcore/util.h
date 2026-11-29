@@ -13,6 +13,15 @@
 #define expect_is_enemyoff(x) expect((x) < 6)
 #define expect_is_powerupoff(x) expect((x) == 5)
 
+#define next_task(name) \
+  set_opermodetask(name); \
+  break; \
+  case name
+
+#define goto_task(name) \
+  set_opermodetask(name); \
+  break;
+
 static inline void expect_omt_transition(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to) {
   if (OperMode_Task == omt_to) {
     return;

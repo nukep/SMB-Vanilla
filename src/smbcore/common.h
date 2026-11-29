@@ -72,16 +72,13 @@ void smb_VictoryMode(void);
 void smb_SetupVictoryMode(void);
 #define SetupVictoryMode smb_SetupVictoryMode
 
-void smb_PlayerVictoryWalk(void);
+bool smb_PlayerVictoryWalk(void);
 #define PlayerVictoryWalk smb_PlayerVictoryWalk
 
-void smb_PrintVictoryMessages(void);
-#define PrintVictoryMessages smb_PrintVictoryMessages
-
-void smb_EndCastleAward(void);
+bool smb_EndCastleAward(void);
 #define EndCastleAward smb_EndCastleAward
 
-void smb_PlayerEndWorld(void);
+bool smb_PlayerEndWorld(void);
 #define PlayerEndWorld smb_PlayerEndWorld
 
 void smb_FloateyNumbersRoutine(struct SMB_actor *actor);
@@ -582,7 +579,7 @@ void smb_MoveLakitu(struct SMB_actor *actor);
 i8 smb_PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 param_3, const u8 param_4);
 #define PlayerLakituDiff smb_PlayerLakituDiff
 
-void smb_BridgeCollapse(void);
+bool smb_BridgeCollapse(void);
 #define BridgeCollapse smb_BridgeCollapse
 
 void smb_MoveD_Bowser(struct SMB_actor *actor);
@@ -898,7 +895,7 @@ void smb_AttractModeDiskRoutines(void);
 void smb_GameModeDiskRoutines(void);
 #define GameModeDiskRoutines smb_GameModeDiskRoutines
 
-void smb_VictoryModeDiskRoutines(void);
+bool smb_VictoryModeDiskRoutines(void);
 #define VictoryModeDiskRoutines smb_VictoryModeDiskRoutines
 
 void smb_DiskScreen(void);
@@ -922,29 +919,20 @@ void smb_BlowPlayerAround(void);
 void smb_SimulateWind(void);
 #define SimulateWind smb_SimulateWind
 
-void smb_PrintVictoryMsgsForWorld8(void);
-#define PrintVictoryMsgsForWorld8 smb_PrintVictoryMsgsForWorld8
-
 void smb_EraseEndingCounters(void);
 #define EraseEndingCounters smb_EraseEndingCounters
 
-void smb_AwardExtraLives(void);
+bool smb_AwardExtraLives(void);
 #define AwardExtraLives smb_AwardExtraLives
 
-void smb_FadeToBlue(void);
+bool smb_FadeToBlue(void);
 #define FadeToBlue smb_FadeToBlue
 
 void smb_EraseLivesLines(void);
 #define EraseLivesLines smb_EraseLivesLines
 
-void smb_RunMushroomRetainers(void);
-#define RunMushroomRetainers smb_RunMushroomRetainers
-
-void smb_BackToNormal(void);
+bool smb_BackToNormal(void);
 #define BackToNormal smb_BackToNormal
-
-void smb_EndingDiskRoutines(void);
-#define EndingDiskRoutines smb_EndingDiskRoutines
 
 void smb_MushroomRetainersForW8(void);
 #define MushroomRetainersForW8 smb_MushroomRetainersForW8

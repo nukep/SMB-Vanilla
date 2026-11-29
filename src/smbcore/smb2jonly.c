@@ -109,22 +109,18 @@ void LoadFiles(const u8 file_list_number) {
 
 
 // SM2MAIN:63af
-// Signature: [] -> []
-void EndCastleAward(void) {
+bool EndCastleAward(void) {
   if (WorldEndTimer < 6) {
     AwardTimerCastle();
     if ((u8)(GameTimerDisplay[0] | GameTimerDisplay[1] | GameTimerDisplay[2]) == 0) {
       SelectTimer = 0x30;
       WorldEndTimer = 6;
-      if (WorldNumber == 7) {
-        expect(OperMode_Task == OMT_VICTORY_SMB2J_POINTS);
-        set_opermodetask(OMT_VICTORY_SMB2J_1UPS);
-      } else {
-        expect(OperMode_Task == OMT_VICTORY_POINTS);
-        set_opermodetask(OMT_VICTORY_END);
-      }
+
+      return true;
     }
   }
+
+  return false;
 }
 
 
@@ -229,12 +225,11 @@ void GameModeDiskRoutines(void) {
 
 
 // SM2MAIN:c08e
-// Signature: [] -> []
-void VictoryModeDiskRoutines(void) {
+bool VictoryModeDiskRoutines(void) {
   expect(DiskIOTask <= 1);
   if (DiskIOTask == 0) {
     DiskScreen();
-    return;
+    return false;
   }
 
   DiskIOTask = 0;
@@ -249,9 +244,6 @@ void VictoryModeDiskRoutines(void) {
     GamesBeatenCount = 0x18;
   }
   InitializeNameTables();
-  expect(OperMode_Task == OMT_VICTORY_SMB2J_LOAD);
-
-  set_opermodetask(SRT_SMB2J_SCREENPALETTE);
 
   if (CurrentPlayer == 0) {
     for (usize i = 0; i < 5; i++) {
@@ -264,6 +256,8 @@ void VictoryModeDiskRoutines(void) {
       set_HurrahMsg(i + 0xe, get_EndPlayerName_Luigi(i));
     }
   }
+
+  return true;
 }
 
 
@@ -419,49 +413,6 @@ void SimulateWind(void) {
 }
 
 
-// SM2DATA3:c642
-// Signature: [] -> []
-void PrintVictoryMsgsForWorld8(void) {
-  // Note: The logic is effectively the same as the original, but is simplified with an assumption that this is the only function updating MsgCounter
-
-  bool inc_msg_counter = true;
-  bool finish = false;
-
-  switch (MsgCounter) {
-  case 0x000: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FINALROOMPALETTE; break;
-  case 0x100: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THANKYOUMESSAGEFINAL; break;
-  case 0x200:
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PEACEISPAVED;
-    EventMusicQueue = MUSIC_EVENT_PRINCESS;
-    break;
-
-  case 0x300: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_WITHKINGDOMSAVED; break;
-  case 0x400: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_HURRAH; break;
-  case 0x500: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OURONLYHERO; break;
-  case 0x600: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_THISENDSYOURTRIP; break;
-  case 0x700: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_OFALONGFRIENDSHIP; break;
-  case 0x800: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_POINTSADDED; break;
-  case 0x900: VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FOREACHPLAYERLEFT; break;
-
-  case 0xa00:
-    inc_msg_counter = false;
-    finish = true;
-    break;
-  }
-
-  if (inc_msg_counter) {
-    MsgCounter += 4;
-  }
-
-  if (finish) {
-    WorldEndTimer = 0xc;
-    expect(OperMode_Task == OMT_VICTORY_SMB2J_MESSAGES);
-    set_opermodetask(OMT_VICTORY_SMB2J_POINTS);
-    EraseEndingCounters();
-  }
-}
-
-
 // SM2DATA3:c67a
 // Signature: [] -> []
 void EraseEndingCounters(void) {
@@ -472,14 +423,11 @@ void EraseEndingCounters(void) {
 
 
 // SM2DATA3:c686
-// Signature: [] -> []
-void AwardExtraLives(void) {
+bool AwardExtraLives(void) {
   if (WorldEndTimer == 0) {
     if (NumberofLives < 0) {
-      expect(OperMode_Task == OMT_VICTORY_SMB2J_1UPS);
-      set_opermodetask(OMT_VICTORY_SMB2J_FADETOBLUE);
       EraseEndingCounters();
-      return;
+      return true;
     }
     if (SelectTimer == 0) {
       SelectTimer = 0x30;
@@ -487,24 +435,24 @@ void AwardExtraLives(void) {
       NumberofLives -= 1;
 
       EndAreaPoints(10000);
-      return;
     }
   }
+
+  return false;
 }
 
 
 // SM2DATA3:c6ca
-// Signature: [] -> []
-void FadeToBlue(void) {
+bool FadeToBlue(void) {
   EndControlCntr += 1;
 
   if (BlueDelayFlag == 0) {
     if (EndControlCntr != 0) {
-      return;
+      return false;
     }
     BlueDelayFlag = 1;
   } else if ((EndControlCntr & 0xf) != 0) {
-    return;
+    return false;
   }
 
   const u8 blue_tints[4] = { 0x01, 0x02, 0x11, 0x21 };
@@ -522,9 +470,10 @@ void FadeToBlue(void) {
   BlueColorOfs += 1;
 
   if (BlueColorOfs == 4) {
-    expect(OperMode_Task == OMT_VICTORY_SMB2J_FADETOBLUE);
-    set_opermodetask(OMT_VICTORY_SMB2J_ERASELIVES);
+    return true;
   }
+
+  return false;
 }
 
 
@@ -538,36 +487,13 @@ void EraseLivesLines(void) {
   drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
   drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
-  expect(OperMode_Task == OMT_VICTORY_SMB2J_ERASELIVES);
-  set_opermodetask(OMT_VICTORY_SMB2J_TOADS);
-
   EraseEndingCounters();
   MushroomRetDelay = 0x60;
 }
 
 
-// SM2DATA3:c727
-// Signature: [] -> []
-void RunMushroomRetainers(void) {
-  MushroomRetainersForW8();
-
-  if (AltMusicBuffer != MUSIC_AREA_NONE) {
-    return;
-  }
-
-  if (HardWorldFlag) {
-    BackToNormal();
-    return;
-  }
-
-  expect(OperMode_Task == OMT_VICTORY_SMB2J_TOADS);
-  set_opermodetask(OMT_VICTORY_SMB2J_END);
-}
-
-
 // SM2DATA3:c76a
-// Signature: [] -> []
-void BackToNormal(void) {
+bool BackToNormal(void) {
   // NES note: This reverts the `JSR SoundEngine` patch done from earlier.
   AltSoundEngineLoaded = false;
 
@@ -586,38 +512,14 @@ void BackToNormal(void) {
     }
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    set_opermodetask(OMT_GAME_LOADAREAS);
+    return false;
   } else {
     CompletedWorlds = 0;
-    set_opermodetask(OMT_TITLESCREEN_DISKINIT);
     expect(DiskIOTask == 0);
     // Note: changed call from TitleScreenMode to DiskScreen
     DiskScreen();
+    return true;
   }
-}
-
-
-// SM2DATA3:c738
-// Signature: [] -> []
-void EndingDiskRoutines(void) {
-  expect(DiskIOTask <= 1);
-  if (DiskIOTask == 0) {
-    DiskScreen();
-    return;
-  }
-
-  DiskIOTask = 0;
-
-  // Inlined: UpdateGamesBeaten
-
-  // The FDS version would use an FDS BIOS subroutine
-  smb2j_save_games_beaten(GamesBeatenCount);
-
-  // The FDS BIOS unfortunately corrupts some memory when it saves the number of games.
-  // TODO: identify which ones are corrupted
-  Left_Right_Buttons = 0xff;
-
-  BackToNormal();
 }
 
 
