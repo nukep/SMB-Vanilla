@@ -1217,7 +1217,7 @@ static bool load_next_music_or_end(void) {
 // SM2MAIN:d2a0
 // Signature: [] -> []
 void SoundEngine(void) {
-  if (opermodetask_is_titlescreen()) {
+  if (task_is_titlescreen()) {
     apu_snd_chn(0);
     return;
   }

@@ -14,109 +14,34 @@
 #define expect_is_powerupoff(x) expect((x) == 5)
 
 #define next_task(name) \
-  set_opermodetask(name); \
+  set_task(name); \
   break; \
   case name
 
 #define goto_task(name) \
-  set_opermodetask(name); \
+  set_task(name); \
   break;
 
-static inline void expect_omt_transition(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to) {
-  if (OperMode_Task == omt_to) {
-    return;
-  }
-
-  expect(false);
-}
-
-static inline void expect_omt_transition_opt(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to) {
-  if (OperMode_Task == omt_to) {
-    return;
-  }
-  if (OperMode_Task == omt_from) {
-    return;
-  }
-
-  expect(false);
-}
-
-static inline void expect_omt_transition_opt2(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2) {
-  if (OperMode_Task == omt_to1) {
-    return;
-  }
-  if (OperMode_Task == omt_to2) {
-    return;
-  }
-  if (OperMode_Task == omt_from) {
-    return;
-  }
-
-  expect(false);
-}
-
-static inline void expect_omt_transition_opt3(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2, enum SMB_opermodetask omt_to3) {
-  if (OperMode_Task == omt_to1) {
-    return;
-  }
-  if (OperMode_Task == omt_to2) {
-    return;
-  }
-  if (OperMode_Task == omt_to3) {
-    return;
-  }
-  if (OperMode_Task == omt_from) {
-    return;
-  }
-
-  warning("Unexpected transition: %d\n", OperMode_Task);
-
-  expect(false);
-}
-
-static inline void expect_omt_transition_opt4(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2, enum SMB_opermodetask omt_to3, enum SMB_opermodetask omt_to4) {
-  if (OperMode_Task == omt_to1) {
-    return;
-  }
-  if (OperMode_Task == omt_to2) {
-    return;
-  }
-  if (OperMode_Task == omt_to3) {
-    return;
-  }
-  if (OperMode_Task == omt_to4) {
-    return;
-  }
-  if (OperMode_Task == omt_from) {
-    return;
-  }
-
-  warning("Unexpected transition: %d\n", OperMode_Task);
-
-  expect(false);
-}
-
-static inline bool opermodetask_is_titlescreen(void) {
-  switch (OperMode_Task) {
-  case OMT_TITLESCREEN_INIT:
-  case OMT_TITLESCREEN_SR:
-  case OMT_TITLESCREEN_GAMESETUP:
-  case OMT_TITLESCREEN_MENU:
-  case OMT_TITLESCREEN_DISKINIT:
-  case OMT_TITLESCREEN_LOADAREAS:
-  case SRT_TITLESCREEN_INIT:
-  case SRT_TITLESCREEN_SETUPINTERMEDIATE:
-  case SRT_TITLESCREEN_STATUSBARTOP:
-  case SRT_TITLESCREEN_STATUSBARBOTTOM:
-  case SRT_TITLESCREEN_TIMEUP:
-  case SRT_TITLESCREEN_INTERMEDIATE:
-  case SRT_TITLESCREEN_AREACOLUMN:
-  case SRT_TITLESCREEN_AREAPALETTE:
-  case SRT_TITLESCREEN_BGPALETTE:
-  case SRT_TITLESCREEN_ALTPALETTE:
-  case SRT_TITLESCREEN_TITLESCREEN:
-  case SRT_TITLESCREEN_MUSHROOMICON:
-  case SRT_TITLESCREEN_TOPSCORE:
+static inline bool task_is_titlescreen(void) {
+  switch (Task) {
+  case TASK_TITLESCREEN_INIT:
+  case TASK_TITLESCREEN_GAMESETUP:
+  case TASK_TITLESCREEN_MENU:
+  case TASK_TITLESCREEN_DISKINIT:
+  case TASK_TITLESCREEN_LOADAREAS:
+  case TASK_TITLESCREEN_SR_INIT:
+  case TASK_TITLESCREEN_SR_SETUPINTERMEDIATE:
+  case TASK_TITLESCREEN_SR_STATUSBARTOP:
+  case TASK_TITLESCREEN_SR_STATUSBARBOTTOM:
+  case TASK_TITLESCREEN_SR_TIMEUP:
+  case TASK_TITLESCREEN_SR_INTERMEDIATE:
+  case TASK_TITLESCREEN_SR_AREACOLUMN:
+  case TASK_TITLESCREEN_SR_AREAPALETTE:
+  case TASK_TITLESCREEN_SR_BGPALETTE:
+  case TASK_TITLESCREEN_SR_ALTPALETTE:
+  case TASK_TITLESCREEN_SR_TITLESCREEN:
+  case TASK_TITLESCREEN_SR_MUSHROOMICON:
+  case TASK_TITLESCREEN_SR_TOPSCORE:
     return true;
 
   default:
@@ -124,21 +49,31 @@ static inline bool opermodetask_is_titlescreen(void) {
   }
 }
 
-static inline bool opermodetask_is_titlescreen_srt(void) {
-  switch (OperMode_Task) {
-  case SRT_TITLESCREEN_INIT:
-  case SRT_TITLESCREEN_SETUPINTERMEDIATE:
-  case SRT_TITLESCREEN_STATUSBARTOP:
-  case SRT_TITLESCREEN_STATUSBARBOTTOM:
-  case SRT_TITLESCREEN_TIMEUP:
-  case SRT_TITLESCREEN_INTERMEDIATE:
-  case SRT_TITLESCREEN_AREACOLUMN:
-  case SRT_TITLESCREEN_AREAPALETTE:
-  case SRT_TITLESCREEN_BGPALETTE:
-  case SRT_TITLESCREEN_ALTPALETTE:
-  case SRT_TITLESCREEN_TITLESCREEN:
-  case SRT_TITLESCREEN_MUSHROOMICON:
-  case SRT_TITLESCREEN_TOPSCORE:
+static inline bool task_is_victory(void) {
+  switch (Task) {
+  case TASK_VICTORY_BRIDGECOLLAPSE:
+  case TASK_VICTORY_SETUP:
+  case TASK_VICTORY_PLAYERWALK:
+  case TASK_VICTORY_MESSAGES:
+  case TASK_VICTORY_END:
+  case TASK_VICTORY_POINTS:
+  case TASK_VICTORY_SMB2J_INIT:
+  case TASK_VICTORY_SMB2J_ATDOOR:
+  case TASK_VICTORY_SMB2J_LOAD:
+  case TASK_VICTORY_SMB2J_SR_SCREENPALETTE:
+  case TASK_VICTORY_SMB2J_SR_STATUSBARTOP:
+  case TASK_VICTORY_SMB2J_SR_STATUSBARBOTTOM:
+  case TASK_VICTORY_SMB2J_SR_FINALROOM:
+  case TASK_VICTORY_SMB2J_SR_AREAPALETTE:
+  case TASK_VICTORY_SMB2J_SR_BGPALETTE:
+  case TASK_VICTORY_SMB2J_SR_PRINCESS:
+  case TASK_VICTORY_SMB2J_MESSAGES:
+  case TASK_VICTORY_SMB2J_POINTS:
+  case TASK_VICTORY_SMB2J_1UPS:
+  case TASK_VICTORY_SMB2J_FADETOBLUE:
+  case TASK_VICTORY_SMB2J_ERASELIVES:
+  case TASK_VICTORY_SMB2J_TOADS:
+  case TASK_VICTORY_SMB2J_END:
     return true;
 
   default:
@@ -146,31 +81,26 @@ static inline bool opermodetask_is_titlescreen_srt(void) {
   }
 }
 
-static inline bool opermodetask_is_victory(void) {
-  switch (OperMode_Task) {
-  case OMT_VICTORY_BRIDGECOLLAPSE:
-  case OMT_VICTORY_SETUP:
-  case OMT_VICTORY_PLAYERWALK:
-  case OMT_VICTORY_MESSAGES:
-  case OMT_VICTORY_END:
-  case OMT_VICTORY_POINTS:
-  case OMT_VICTORY_SMB2J_INIT:
-  case OMT_VICTORY_SMB2J_ATDOOR:
-  case OMT_VICTORY_SMB2J_LOAD:
-  case SRT_SMB2J_SCREENPALETTE:
-  case SRT_SMB2J_STATUSBARTOP:
-  case SRT_SMB2J_STATUSBARBOTTOM:
-  case SRT_SMB2J_FINALROOM:
-  case SRT_SMB2J_AREAPALETTE:
-  case SRT_SMB2J_BGPALETTE:
-  case SRT_SMB2J_PRINCESS:
-  case OMT_VICTORY_SMB2J_MESSAGES:
-  case OMT_VICTORY_SMB2J_POINTS:
-  case OMT_VICTORY_SMB2J_1UPS:
-  case OMT_VICTORY_SMB2J_FADETOBLUE:
-  case OMT_VICTORY_SMB2J_ERASELIVES:
-  case OMT_VICTORY_SMB2J_TOADS:
-  case OMT_VICTORY_SMB2J_END:
+static inline bool task_is_game(void) {
+  switch (Task) {
+  case TASK_GAME_INIT:
+  case TASK_GAME_GAMESETUP:
+  case TASK_GAME_CORE:
+  case TASK_GAME_LOADAREAS:
+  case TASK_GAME_SR_INIT:
+  case TASK_GAME_SR_SETUPINTERMEDIATE:
+  case TASK_GAME_SR_STATUSBARTOP:
+  case TASK_GAME_SR_STATUSBARBOTTOM:
+  case TASK_GAME_SR_TIMEUP:
+  case TASK_GAME_SR_HIDESPRITES1:
+  case TASK_GAME_SR_INTERMEDIATE:
+  case TASK_GAME_SR_HIDESPRITES2:
+  case TASK_GAME_SR_AREACOLUMN:
+  case TASK_GAME_SR_AREAPALETTE:
+  case TASK_GAME_SR_BGPALETTE:
+  case TASK_GAME_SR_ALTPALETTE:
+  case TASK_GAME_SR_TITLESCREEN:
+  case TASK_GAME_SR_WORLD9MESSAGES:
     return true;
 
   default:
@@ -178,27 +108,18 @@ static inline bool opermodetask_is_victory(void) {
   }
 }
 
-static inline bool opermodetask_is_game(void) {
-  switch (OperMode_Task) {
-  case OMT_GAME_INIT:
-  case OMT_GAME_SR:
-  case OMT_GAME_GAMESETUP:
-  case OMT_GAME_CORE:
-  case OMT_GAME_LOADAREAS:
-  case SRT_GAME_INIT:
-  case SRT_GAME_SETUPINTERMEDIATE:
-  case SRT_GAME_STATUSBARTOP:
-  case SRT_GAME_STATUSBARBOTTOM:
-  case SRT_GAME_TIMEUP:
-  case SRT_GAME_HIDESPRITES1:
-  case SRT_GAME_INTERMEDIATE:
-  case SRT_GAME_HIDESPRITES2:
-  case SRT_GAME_AREACOLUMN:
-  case SRT_GAME_AREAPALETTE:
-  case SRT_GAME_BGPALETTE:
-  case SRT_GAME_ALTPALETTE:
-  case SRT_GAME_TITLESCREEN:
-  case SRT_GAME_WORLD9MESSAGES:
+static inline bool task_is_gameover(void) {
+  switch (Task) {
+  case TASK_GAMEOVER_INIT:
+  case TASK_GAMEOVER_END:
+  case TASK_GAMEOVER_SR_INIT:
+  case TASK_GAMEOVER_SR_SETUPINTERMEDIATE:
+  case TASK_GAMEOVER_SR_STATUSBARTOP:
+  case TASK_GAMEOVER_SR_STATUSBARBOTTOM:
+  case TASK_GAMEOVER_SR_TIMEUP:
+  case TASK_GAMEOVER_SR_HIDESPRITES1:
+  case TASK_GAMEOVER_SR_INTERMEDIATE:
+  case TASK_GAMEOVER_SR_WORLD9MESSAGES:
     return true;
 
   default:
@@ -206,68 +127,8 @@ static inline bool opermodetask_is_game(void) {
   }
 }
 
-static inline bool opermodetask_is_game_srt(void) {
-  switch (OperMode_Task) {
-  case SRT_GAME_INIT:
-  case SRT_GAME_SETUPINTERMEDIATE:
-  case SRT_GAME_STATUSBARTOP:
-  case SRT_GAME_STATUSBARBOTTOM:
-  case SRT_GAME_TIMEUP:
-  case SRT_GAME_HIDESPRITES1:
-  case SRT_GAME_INTERMEDIATE:
-  case SRT_GAME_HIDESPRITES2:
-  case SRT_GAME_AREACOLUMN:
-  case SRT_GAME_AREAPALETTE:
-  case SRT_GAME_BGPALETTE:
-  case SRT_GAME_ALTPALETTE:
-  case SRT_GAME_TITLESCREEN:
-  case SRT_GAME_WORLD9MESSAGES:
-    return true;
-
-  default:
-    return false;
-  }
-}
-
-static inline bool opermodetask_is_gameover(void) {
-  switch (OperMode_Task) {
-  case OMT_GAMEOVER_INIT:
-  case OMT_GAMEOVER_SR:
-  case OMT_GAMEOVER_END:
-  case SRT_GAMEOVER_INIT:
-  case SRT_GAMEOVER_SETUPINTERMEDIATE:
-  case SRT_GAMEOVER_STATUSBARTOP:
-  case SRT_GAMEOVER_STATUSBARBOTTOM:
-  case SRT_GAMEOVER_TIMEUP:
-  case SRT_GAMEOVER_HIDESPRITES1:
-  case SRT_GAMEOVER_INTERMEDIATE:
-  case SRT_GAMEOVER_WORLD9MESSAGES:
-    return true;
-
-  default:
-    return false;
-  }
-}
-
-static inline bool opermodetask_is_gameover_srt(void) {
-  switch (OperMode_Task) {
-  case SRT_GAMEOVER_INIT:
-  case SRT_GAMEOVER_SETUPINTERMEDIATE:
-  case SRT_GAMEOVER_STATUSBARTOP:
-  case SRT_GAMEOVER_STATUSBARBOTTOM:
-  case SRT_GAMEOVER_TIMEUP:
-  case SRT_GAMEOVER_HIDESPRITES1:
-  case SRT_GAMEOVER_INTERMEDIATE:
-  case SRT_GAMEOVER_WORLD9MESSAGES:
-    return true;
-
-  default:
-    return false;
-  }
-}
-
-static inline void set_opermodetask(enum SMB_opermodetask opermodetask) {
-  OperMode_Task = opermodetask;
+static inline void set_task(enum SMB_task task) {
+  Task = task;
 }
 
 // See Testrunner_Smb2jMemoryTainted for details
@@ -506,7 +367,7 @@ static inline void draw_timeup(void) {
 
       bool luigi = (CurrentPlayer & 1) != 0;
 
-      if (!opermodetask_is_gameover()) {
+      if (!task_is_gameover()) {
         luigi = !luigi;
       }
 

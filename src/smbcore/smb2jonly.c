@@ -164,8 +164,8 @@ void HardWorldsCheckpoint(void) {
   LoadAreaPointer();
   Hidden1UpFlag = true;
   FetchNewGameTimerFlag = true;
-  expect(opermodetask_is_titlescreen());
-  set_opermodetask(OMT_GAME_LOADAREAS);
+  expect(task_is_titlescreen());
+  set_task(TASK_GAME_LOADAREAS);
   DemoTimer = 0;
 }
 
