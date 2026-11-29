@@ -123,6 +123,7 @@ static inline u8 _poison_u8_random(void) {
   } while (0)
 
 #define SWAP(a, b) SWAP_type(u8, a, b)
+#define SWAP_i8(a, b) SWAP_type(i8, a, b)
 #define SWAP_tilesprite(a, b) SWAP_type(enum SMB_tilesprite, a, b)
 
 // Higher-bit math helpers

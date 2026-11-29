@@ -64,6 +64,28 @@ static inline void expect_omt_transition_opt3(enum SMB_opermodetask omt_from, en
   expect(false);
 }
 
+static inline void expect_omt_transition_opt4(enum SMB_opermodetask omt_from, enum SMB_opermodetask omt_to1, enum SMB_opermodetask omt_to2, enum SMB_opermodetask omt_to3, enum SMB_opermodetask omt_to4) {
+  if (OperMode_Task == omt_to1) {
+    return;
+  }
+  if (OperMode_Task == omt_to2) {
+    return;
+  }
+  if (OperMode_Task == omt_to3) {
+    return;
+  }
+  if (OperMode_Task == omt_to4) {
+    return;
+  }
+  if (OperMode_Task == omt_from) {
+    return;
+  }
+
+  warning("Unexpected transition: %d\n", OperMode_Task);
+
+  expect(false);
+}
+
 static inline void set_opermodetask(enum SMB_opermode opermode, enum SMB_opermodetask opermodetask) {
   OperMode = opermode;
   OperMode_Task = opermodetask;
@@ -237,7 +259,7 @@ static inline void draw_top_statusbar(void) {
 static inline void draw_world_lives(void) {
   // Specialized from WriteGameText, WorldLivesDisplay
 
-  const u8 lives = NumberofLives + 1;
+  const u8 lives = (u8)(NumberofLives + 1);
 
   enum SMB_tilebg lives_tens_tile;
   enum SMB_tilebg lives_ones_tile;

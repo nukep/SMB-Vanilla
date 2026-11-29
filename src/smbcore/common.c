@@ -1292,19 +1292,6 @@ void DrawMushroomIcon(void) {
 }
 
 
-static inline void GameMenuRoutine_ResetTitle() {
-  set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
-
-  if (SMB1_ONLY) {
-    Sprite0HitDetectFlag = false;
-  }
-  if (SMB2J_ONLY) {
-    IRQUpdateFlag = 0;
-  }
-
-  DisableScreenFlag = true;
-}
-
 // SMB:830e
 // Signature: [A] -> [X]
 static inline u8 GoContinue(const u8 param_1) {
@@ -1351,14 +1338,12 @@ void GameMenuRoutine(void) {
         DiskIOTask = 0;
         HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
       }
-      GameMenuRoutine_ResetTitle();
-      return;
+      goto reset_title;
     }
 
     if (button_select_pushed_only) {
       // then reset to the title
-      GameMenuRoutine_ResetTitle();
-      return;
+      goto reset_title;
     }
 
     if (SMB1_ONLY) {
@@ -1373,13 +1358,12 @@ void GameMenuRoutine(void) {
 
     if (DemoEngine()) {
       // when the demo is finished, then reset to the title
-      GameMenuRoutine_ResetTitle();
-      return;
+      goto reset_title;
     }
 
     GameCoreRoutine();
     if (GameEngineSubroutine == GR_LOSELIFE) {
-      GameMenuRoutine_ResetTitle();
+      goto reset_title;
     }
     return;
   }
@@ -1476,8 +1460,23 @@ void GameMenuRoutine(void) {
 
   GameCoreRoutine();
   if (GameEngineSubroutine == GR_LOSELIFE) {
-    GameMenuRoutine_ResetTitle();
+    goto reset_title;
   }
+
+  return;
+
+
+reset_title:
+  set_opermodetask(OM_TITLESCREEN, SMB1_2J_SWITCH(OMT_TITLESCREEN_INIT, OMT_TITLESCREEN_DISKINIT));
+
+  if (SMB1_ONLY) {
+    Sprite0HitDetectFlag = false;
+  }
+  if (SMB2J_ONLY) {
+    IRQUpdateFlag = 0;
+  }
+
+  DisableScreenFlag = true;
 }
 
 
@@ -2006,32 +2005,32 @@ void PrintVictoryMessages(void) {
 // Signature: [] -> []
 void PlayerEndWorld(void) {
   // For SMB2J, only used for worlds 1 thru 7
-  if (WorldEndTimer == 0) {
-    if (SMB1_ONLY) {
-      if (WorldNumber >= 7) {
-        if (((SavedJoypadBits1 | SavedJoypadBits2) & BUTTON_B) != 0) {
-          WorldSelectEnableFlag = true;
-          NumberofLives = 0xff;
-          TerminateGame();
-        }
-        return;
-      }
-    }
-
-    AreaNumber = 0;
-    LevelNumber = 0;
-    WorldNumber += 1;
-
-    if (SMB2J_ONLY) {
-      if (WorldNumber >= 8) {
-        WorldNumber = 8;
-      }
-    }
-
-    LoadAreaPointer();
-    FetchNewGameTimerFlag = true;
-    set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
+  if (WorldEndTimer != 0) {
+    return;
   }
+
+  if (SMB1_ONLY && WorldNumber >= 7) {
+    if (((SavedJoypadBits1 | SavedJoypadBits2) & BUTTON_B) != 0) {
+      WorldSelectEnableFlag = true;
+      NumberofLives = -1;
+      TerminateGame();
+    }
+    return;
+  }
+
+  AreaNumber = 0;
+  LevelNumber = 0;
+  WorldNumber += 1;
+
+  if (SMB2J_ONLY) {
+    if (WorldNumber >= 8) {
+      WorldNumber = 8;
+    }
+  }
+
+  LoadAreaPointer();
+  FetchNewGameTimerFlag = true;
+  set_opermodetask(OM_GAME, SMB1_2J_SWITCH(OMT_GAME_INIT, OMT_GAME_LOADAREAS));
 }
 
 
@@ -2953,7 +2952,7 @@ void PlayerLoseLife(void) {
   }
   EventMusicQueue = MUSIC_EVENT_STOP;
   NumberofLives -= 1;
-  if (NumberofLives >= 0x80) {
+  if (NumberofLives < 0) {
     set_opermodetask(OM_GAMEOVER, OMT_GAMEOVER_INIT);
     return;
   }
@@ -3044,18 +3043,56 @@ void SetupGameOver(void) {
 // Signature: [] -> []
 void RunGameOver(void) {
   DisableScreenFlag = false;
+
   if (SMB1_ONLY) {
     if ((SavedJoypadBits1 & BUTTON_START) != 0) {
       TerminateGame();
       return;
     }
   }
-  if (SMB2J_ONLY) {
-    if (WorldNumber != 8) {
-      GameOverMenu();
+
+  if (SMB2J_ONLY && WorldNumber != 8) {
+    if ((SavedJoypadBits1 & BUTTON_START) == 0) {
+      if (((SavedJoypadBits1 & BUTTON_SELECT) != 0) && (SelectTimer == 0)) {
+        SelectTimer = 0x10;
+        ContinueMenuSelect ^= 1;
+      }
+
+      expect(ContinueMenuSelect <= 1);
+
+      // Platforms are drawn as mushrooms in SMB2J
+      const u8 x = 72;
+      const u8 y = ContinueMenuSelect == 0 ? 119 : 143;
+
+      draw_sprite(0, x, y, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
       return;
     }
+
+    // ContinueOrRetry
+
+    if (ContinueMenuSelect != 0) {
+      CompletedWorlds = 0;
+      TerminateGame();
+      return;
+    }
+
+    // Continue
+
+    NumberofLives = 2;
+    LevelNumber = 0;
+    AreaNumber = 0;
+    CoinTally = 0;
+    for (int i = 0; i < 6; i++) {
+      ScoreDigits_Player1[i] = 0;
+    }
+    for (int i = 0; i < 6; i++) {
+      CoinDigits_Player1[i] = 0;
+    }
+    Hidden1UpFlag = true;
+    ContinueGame();
+    return;
   }
+
   if (ScreenTimer == 0) {
     TerminateGame();
   }
@@ -3100,10 +3137,10 @@ void ContinueGame(void) {
 // Signature: [] -> [C]
 bool TransposePlayers() {
   // If there are two players, and the other one isn't out of lives
-  if ((NumberOfPlayers != 0) && (OffScr_NumberofLives < 0x80)) {
+  if ((NumberOfPlayers != 0) && (OffScr_NumberofLives >= 0)) {
     CurrentPlayer ^= 1;
     // We unrolled a loop here
-    SWAP(NumberofLives, OffScr_NumberofLives);
+    SWAP_i8(NumberofLives, OffScr_NumberofLives);
     SWAP(HalfwayPage, OffScr_HalfwayPage);
     SWAP(LevelNumber, OffScr_LevelNumber);
     SWAP(Hidden1UpFlag, OffScr_Hidden1UpFlag);
@@ -3136,6 +3173,8 @@ void KillEnemies(const enum SMB_actor_kind actor_kind) {
 void GameMode(void) {
   expect(OperMode == OM_GAME);
 
+  enum SMB_opermodetask old = OperMode_Task;
+
   switch (OperMode_Task) {
   case OMT_GAME_INIT:
     InitializeArea();
@@ -3145,6 +3184,7 @@ void GameMode(void) {
 
   case OMT_GAME_SR:
     ScreenRoutines();
+    expect_omt_transition_opt(OMT_GAME_SR, OMT_GAME_GAMESETUP);
     break;
 
   case OMT_GAME_GAMESETUP:
@@ -3155,10 +3195,16 @@ void GameMode(void) {
 
   case OMT_GAME_CORE:
     GameCoreRoutine();
+    expect_omt_transition_opt4(OMT_GAME_CORE,
+        OMT_GAME_LOADAREAS,
+        OMT_VICTORY_BRIDGECOLLAPSE,
+        OMT_GAMEOVER_INIT,
+        OMT_GAME_INIT);
     break;
 
   case OMT_GAME_LOADAREAS:
     GameModeDiskRoutines();
+    expect_omt_transition_opt(OMT_GAME_LOADAREAS, OMT_GAME_INIT);
     break;
 
   default:
@@ -3417,11 +3463,24 @@ void GameRoutines(void) {
     break;
 
   case GR_INJURYBLINK:
-    PlayerInjuryBlink();
+    if (TimerControl < 200) {
+      unreachable();
+    }
+
+    if (TimerControl > 0xf0) {
+    } else if (TimerControl == 0xf0) {
+      InitChangeSize();
+    } else if (TimerControl > 200) {
+      PlayerCtrlRoutine();
+    } else if (TimerControl == 200) {
+      DonePlayerTask();
+    }
     break;
 
   case GR_DEATH:
-    PlayerDeath();
+    if (TimerControl < 0xf0) {
+      PlayerCtrlRoutine();
+    }
     break;
 
   case GR_FIREFLOWER:
@@ -3691,22 +3750,6 @@ void PlayerChangeSize(void) {
 }
 
 
-// SMB:b245
-// SM2MAIN:7d9d
-// Signature: [] -> []
-void PlayerInjuryBlink(void) {
-  if (TimerControl >= 0xf0) {
-    if (TimerControl == 0xf0) {
-      InitChangeSize();
-    }
-  } else if (TimerControl == 200) {
-    DonePlayerTask();
-  } else {
-    PlayerCtrlRoutine();
-  }
-}
-
-
 // SMB:b255
 // SM2MAIN:7dad
 // Signature: [] -> []
@@ -3715,16 +3758,6 @@ void InitChangeSize(void) {
     Player.anim_ctrl = 0;
     Player.is_changing_size = true;
     Player.is_small = !Player.is_small;
-  }
-}
-
-
-// SMB:b269
-// SM2MAIN:7dc1
-// Signature: [] -> []
-void PlayerDeath(void) {
-  if (TimerControl < 0xf0) {
-    PlayerCtrlRoutine();
   }
 }
 

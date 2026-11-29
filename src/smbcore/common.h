@@ -207,14 +207,8 @@ void smb_EnterSidePipe(void);
 void smb_PlayerChangeSize(void);
 #define PlayerChangeSize smb_PlayerChangeSize
 
-void smb_PlayerInjuryBlink(void);
-#define PlayerInjuryBlink smb_PlayerInjuryBlink
-
 void smb_InitChangeSize(void);
 #define InitChangeSize smb_InitChangeSize
-
-void smb_PlayerDeath(void);
-#define PlayerDeath smb_PlayerDeath
 
 void smb_DonePlayerTask(void);
 #define DonePlayerTask smb_DonePlayerTask
@@ -915,9 +909,6 @@ void smb_VictoryModeDiskRoutines(void);
 
 void smb_DiskScreen(void);
 #define DiskScreen smb_DiskScreen
-
-void smb_GameOverMenu(void);
-#define GameOverMenu smb_GameOverMenu
 
 void smb_LoadPhysicsData(void);
 #define LoadPhysicsData smb_LoadPhysicsData

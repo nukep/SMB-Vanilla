@@ -266,49 +266,6 @@ void DiskScreen(void) {
 }
 
 
-// SM2MAIN:c1c2
-// Signature: [] -> []
-void GameOverMenu(void) {
-  if ((SavedJoypadBits1 & BUTTON_START) == 0) {
-    if (((SavedJoypadBits1 & BUTTON_SELECT) != 0) && (SelectTimer == 0)) {
-      SelectTimer = 0x10;
-      ContinueMenuSelect ^= 1;
-    }
-
-    expect(ContinueMenuSelect <= 1);
-
-    // Platforms are drawn as mushrooms in SMB2J
-    const u8 x = 72;
-    const u8 y = ContinueMenuSelect == 0 ? 119 : 143;
-
-    draw_sprite(0, x, y, STILE_PLATFORM, 2, SPRITE_FLAGS_NONE);
-    return;
-  }
-
-  // ContinueOrRetry
-
-  if (ContinueMenuSelect != 0) {
-    CompletedWorlds = 0;
-    TerminateGame();
-    return;
-  }
-
-  // Continue
-
-  NumberofLives = 2;
-  LevelNumber = 0;
-  AreaNumber = 0;
-  CoinTally = 0;
-  for (int i = 0; i < 6; i++) {
-    ScoreDigits_Player1[i] = 0;
-  }
-  for (int i = 0; i < 6; i++) {
-    CoinDigits_Player1[i] = 0;
-  }
-  Hidden1UpFlag = true;
-  ContinueGame();
-}
-
 static void LoadLuigiPhysics(void);
 
 // SM2MAIN:c241
@@ -574,7 +531,7 @@ void EraseEndingCounters(void) {
 // Signature: [] -> []
 void AwardExtraLives(void) {
   if (WorldEndTimer == 0) {
-    if (NumberofLives >= 0x80) {
+    if (NumberofLives < 0) {
       expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_1UPS);
       set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_FADETOBLUE);
       EraseEndingCounters();
@@ -689,8 +646,9 @@ void BackToNormal(void) {
   } else {
     CompletedWorlds = 0;
     set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_DISKINIT);
-    // Note: changed call from TitleScreenMode to OperModeExecutionTree
-    OperModeExecutionTree();
+    expect(DiskIOTask == 0);
+    // Note: changed call from TitleScreenMode to DiskScreen
+    DiskScreen();
   }
 }
 

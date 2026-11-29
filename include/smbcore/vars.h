@@ -472,7 +472,7 @@ struct SMB_vars {
   bool FetchNewGameTimerFlag;    // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. FetchNewGameTimeFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
   u8 JoypadOverride;
   bool GameTimerExpiredFlag;
-  u8 NumberofLives;
+  i8 NumberofLives;
   u8 HalfwayPage;
   u8 LevelNumber;
   bool Hidden1UpFlag;            // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. Hidden1UpFlag += 1). i don't believe there's a pathological way to wrap back to 0 (not in official ROMs, anyway), so such increments are replaced with "true".
@@ -549,7 +549,7 @@ struct SMB_vars {
   u8 WarmBootValidation;
   /* smb1 ----------------------- */
   bool Sprite0HitDetectFlag;     // this behaves like a boolean. the original would set values to 0, and then set to truthy by incrementing (e.g. Sprite0HitDetectFlag += 1). i don't believe there's a pathological way to wrap back to 0, so such increments are replaced with "true".
-  u8 OffScr_NumberofLives;
+  i8 OffScr_NumberofLives;
   u8 OffScr_HalfwayPage;
   u8 OffScr_LevelNumber;
   bool OffScr_Hidden1UpFlag;
