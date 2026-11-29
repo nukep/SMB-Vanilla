@@ -57,9 +57,6 @@ void smb_MoveSpritesOffscreen(void);
 void smb_TitleScreenMode(void);
 #define TitleScreenMode smb_TitleScreenMode
 
-void smb_GameMenuRoutine(void);
-#define GameMenuRoutine smb_GameMenuRoutine
-
 void smb_DrawMushroomIcon(void);
 #define DrawMushroomIcon smb_DrawMushroomIcon
 
@@ -876,9 +873,6 @@ u8 smb_GetYOffscreenBits(u16 param_1);
 
 // from smb2j
 
-
-void smb_HardWorldsCheckpoint(void);
-#define HardWorldsCheckpoint smb_HardWorldsCheckpoint
 
 bool smb_VictoryModeDiskRoutines(void);
 #define VictoryModeDiskRoutines smb_VictoryModeDiskRoutines

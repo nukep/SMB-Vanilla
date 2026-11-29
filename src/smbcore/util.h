@@ -27,6 +27,7 @@ static inline bool task_is_titlescreen(void) {
   case TASK_TITLESCREEN_INIT:
   case TASK_TITLESCREEN_GAMESETUP:
   case TASK_TITLESCREEN_MENU:
+  case TASK_TITLESCREEN_DEMO:
   case TASK_TITLESCREEN_DISKINIT:
   case TASK_TITLESCREEN_LOADAREAS:
   case TASK_TITLESCREEN_SR_INIT:
@@ -129,6 +130,50 @@ static inline bool task_is_gameover(void) {
 
 static inline void set_task(enum SMB_task task) {
   Task = task;
+}
+
+static inline bool button_a(void) {
+  return SavedJoypadBits1 & BUTTON_A;
+}
+
+static inline bool button_b(void) {
+  return SavedJoypadBits1 & BUTTON_B;
+}
+
+static inline bool button_b_only(void) {
+  return SavedJoypadBits1 == BUTTON_B;
+}
+
+static inline bool button_up(void) {
+  return SavedJoypadBits1 & BUTTON_U;
+}
+
+static inline bool button_down(void) {
+  return SavedJoypadBits1 & BUTTON_D;
+}
+
+static inline bool button_start(void) {
+  return SavedJoypadBits1 & BUTTON_START;
+}
+
+static inline bool button_select(void) {
+  return SavedJoypadBits1 & BUTTON_SELECT;
+}
+
+static inline bool button_select_only(void) {
+  return SavedJoypadBits1 == BUTTON_SELECT;
+}
+
+static inline bool button_menu_activate(void) {
+  const u8 buttons = SavedJoypadBits1;
+
+  if (SMB1_ONLY) {
+    // Either just the Start button, or just the A + Start button.
+    return (buttons == BUTTON_START) || (buttons == (BUTTON_A | BUTTON_START));
+  } else {
+    // The Start button, with other buttons possibly pushed.
+    return (buttons & BUTTON_START) != 0;
+  }
 }
 
 // See Testrunner_Smb2jMemoryTainted for details

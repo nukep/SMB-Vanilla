@@ -1306,182 +1306,6 @@ static inline u8 GoContinue(const u8 param_1) {
   return 0;
 }
 
-// SMB:8245
-// SM2MAIN:c46e
-// Signature: [] -> []
-void GameMenuRoutine(void) {
-  u8 buttons = SavedJoypadBits1;
-  if (SMB1_ONLY) {
-    buttons |= SavedJoypadBits2;
-  }
-
-  const bool button_a_pushed = (buttons & BUTTON_A) != 0;
-  const bool button_select_pushed_only = buttons == BUTTON_SELECT;
-
-  bool button_activate = false;
-
-  if (SMB1_ONLY) {
-    // Either just the Start button, or just the A + Start button.
-    button_activate = (buttons == BUTTON_START) || (buttons == (BUTTON_A | BUTTON_START));
-  }
-  if (SMB2J_ONLY) {
-    // The Start button, with other buttons possibly pushed.
-    button_activate = (buttons & BUTTON_START) != 0;
-  }
-
-  // NES note: This port inverts the comparison order of DemoTimer and the button pushes.
-  // (in the orignal NES versions, the button presses are checked first, then DemoTimer).
-  // IMO this is easier to understand.
-
-  // if the demo is running...
-  if (DemoTimer == 0) {
-    if (button_activate) {
-      // then reset to the title
-      if (SMB2J_ONLY) {
-        CompletedWorlds = 0;
-        DiskIOTask = 0;
-        HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
-      }
-      goto reset_title;
-    }
-
-    if (button_select_pushed_only) {
-      // then reset to the title
-      goto reset_title;
-    }
-
-    if (SMB1_ONLY) {
-      if ((buttons & BUTTON_U) && ((buttons & BUTTON_D) | (buttons & BUTTON_B))) {
-        // A debug feature
-        WorldSelectEnableFlag = true;
-      }
-    }
-
-    // not really sure why this is done. seems pointless
-    SelectTimer = buttons;
-
-    if (DemoEngine()) {
-      // when the demo is finished, then reset to the title
-      goto reset_title;
-    }
-
-    GameCoreRoutine();
-    if (GameEngineSubroutine == GR_LOSELIFE) {
-      goto reset_title;
-    }
-    return;
-  }
-
-  // demo is not running
-
-  if (button_activate) {
-    // Let'sa go!
-    // (start the game)
-
-    if (SMB1_ONLY) {
-      if (button_a_pushed) {
-        GoContinue(ContinueWorld);
-      }
-      LoadAreaPointer();
-      Hidden1UpFlag = true;
-      OffScr_Hidden1UpFlag = true;
-      FetchNewGameTimerFlag = true;
-
-      set_task(TASK_GAME_INIT);
-
-      PrimaryHardMode = WorldSelectEnableFlag;
-      DemoTimer = 0;
-      for (int i = 0; i < 6; i++) {
-        ScoreDigits_Player1[i] = 0;
-        ScoreDigits_Player2[i] = 0;
-      }
-      for (int i = 0; i < 6; i++) {
-        CoinDigits_Player1[i] = 0;
-        CoinDigits_Player2[i] = 0;
-      }
-    }
-
-    if (SMB2J_ONLY) {
-      CompletedWorlds = 0;
-      DiskIOTask = 0;
-      HardWorldFlag = ((GamesBeatenCount >= 8) && button_a_pushed) ? 1 : 0;
-
-      set_task(TASK_TITLESCREEN_LOADAREAS);
-
-      if (SMB2J_ONLY) {
-        PatchPlayerNamePal();
-      }
-
-      WorldNumber = 0;
-      LevelNumber = 0;
-      AreaNumber = 0;
-      for (int i = 0; i < 6; i++) {
-        ScoreDigits_Player1[i] = 0;
-      }
-      for (int i = 0; i < 6; i++) {
-        CoinDigits_Player1[i] = 0;
-      }
-    }
-
-    return;
-  }
-
-  if (button_select_pushed_only) {
-    DemoTimer = 0x18;
-    if (SMB2J_ONLY) {
-      FrameCounter &= 0xfe;
-    }
-    if (SelectTimer == 0) {
-      SelectTimer = 0x10;
-      if (SMB1_ONLY) {
-        NumberOfPlayers ^= 1;
-      }
-      if (SMB2J_ONLY) {
-        CurrentPlayer ^= 1;
-      }
-      DrawMushroomIcon();
-    }
-  }
-
-  if (SMB1_ONLY) {
-    if (buttons == BUTTON_B && WorldSelectEnableFlag) {
-      DemoTimer = 0x18;
-      if (SelectTimer == 0) {
-        SelectTimer = 0x10;
-        WorldSelectNumber = (WorldSelectNumber + 1) & 7;
-        GoContinue(WorldSelectNumber);
-
-        // Draw digit for the world number
-        reset_and_init_vram1();
-        drawlist_set_bgtile(19, 3, number_to_tile(WorldNumber + 1));
-      }
-    }
-  }
-
-  SavedJoypadBits1 = BUTTON_NONE;
-
-  GameCoreRoutine();
-  if (GameEngineSubroutine == GR_LOSELIFE) {
-    goto reset_title;
-  }
-
-  return;
-
-
-reset_title:
-
-  if (SMB1_ONLY) {
-    Sprite0HitDetectFlag = false;
-  }
-  if (SMB2J_ONLY) {
-    IRQUpdateFlag = 0;
-  }
-
-  DisableScreenFlag = true;
-
-  set_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
-}
-
 
 // SMB:8182
 // SM2MAIN:61e9
@@ -1612,6 +1436,12 @@ void TitleScreenMode(void) {
   // Note: In the SMB2J disassembly, this is called "AttractModeSubs".
   // We consolidated it into SMB1's "TitleScreenMode" for clarity.
 
+  if (DemoTimer == 0 && Task == TASK_TITLESCREEN_MENU) {
+    // Note: The original would handle the demo in the TASK_TITLESCREEN_MENU opermode.
+    // This port separates the state
+    set_task(TASK_TITLESCREEN_DEMO);
+  }
+
   switch (Task) {
   case TASK_TITLESCREEN_DISKINIT:
     // Note: This is related to TitleScreenMode
@@ -1704,14 +1534,194 @@ void TitleScreenMode(void) {
 
     PrimaryGameSetup();
 
-  next_task(TASK_TITLESCREEN_MENU):
+  next_task(TASK_TITLESCREEN_MENU): {
+    // Inlined: GameMenuRoutine
 
-    GameMenuRoutine();
+    if (SMB1_ONLY) {
+      // The original did not modify this variable, but it doesn't hurt
+      SavedJoypadBits1 |= SavedJoypadBits2;
+    }
+
+    if (button_menu_activate()) {
+      // Let'sa go!
+      // (start the game)
+
+      if (SMB1_ONLY) {
+        if (button_a()) {
+          GoContinue(ContinueWorld);
+        }
+        LoadAreaPointer();
+        Hidden1UpFlag = true;
+        OffScr_Hidden1UpFlag = true;
+        FetchNewGameTimerFlag = true;
+
+        PrimaryHardMode = WorldSelectEnableFlag;
+        DemoTimer = 0;
+        for (int i = 0; i < 6; i++) {
+          ScoreDigits_Player1[i] = 0;
+          ScoreDigits_Player2[i] = 0;
+        }
+        for (int i = 0; i < 6; i++) {
+          CoinDigits_Player1[i] = 0;
+          CoinDigits_Player2[i] = 0;
+        }
+
+        goto_task(TASK_GAME_INIT);
+      }
+
+      if (SMB2J_ONLY) {
+        CompletedWorlds = 0;
+        DiskIOTask = 0;
+        HardWorldFlag = (GamesBeatenCount >= 8) && button_a();
+
+        if (SMB2J_ONLY) {
+          PatchPlayerNamePal();
+        }
+
+        WorldNumber = 0;
+        LevelNumber = 0;
+        AreaNumber = 0;
+        for (int i = 0; i < 6; i++) {
+          ScoreDigits_Player1[i] = 0;
+        }
+        for (int i = 0; i < 6; i++) {
+          CoinDigits_Player1[i] = 0;
+        }
+
+        goto_task(TASK_TITLESCREEN_LOADAREAS);
+      }
+
+      break;
+    }
+
+    if (button_select_only()) {
+      DemoTimer = 0x18;
+      if (SMB2J_ONLY) {
+        FrameCounter &= 0xfe;
+      }
+      if (SelectTimer == 0) {
+        SelectTimer = 0x10;
+        if (SMB1_ONLY) {
+          NumberOfPlayers ^= 1;
+        }
+        if (SMB2J_ONLY) {
+          CurrentPlayer ^= 1;
+        }
+        DrawMushroomIcon();
+      }
+    }
+
+    if (SMB1_ONLY) {
+      if (button_b_only() && WorldSelectEnableFlag) {
+        DemoTimer = 0x18;
+        if (SelectTimer == 0) {
+          SelectTimer = 0x10;
+          WorldSelectNumber = (WorldSelectNumber + 1) & 7;
+          GoContinue(WorldSelectNumber);
+
+          // Draw digit for the world number
+          reset_and_init_vram1();
+          drawlist_set_bgtile(19, 3, number_to_tile(WorldNumber + 1));
+        }
+      }
+    }
+
+    SavedJoypadBits1 = BUTTON_NONE;
+
+    GameCoreRoutine();
+    if (GameEngineSubroutine != GR_LOSELIFE) {
+      break;
+    }
+
+    if (SMB1_ONLY) {
+      Sprite0HitDetectFlag = false;
+    }
+    if (SMB2J_ONLY) {
+      IRQUpdateFlag = 0;
+    }
+
+    DisableScreenFlag = true;
+
+    goto_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+  }
+
+  case TASK_TITLESCREEN_DEMO: {
+    // Inlined: GameMenuRoutine
+
+    if (SMB1_ONLY) {
+      // The original did not modify this variable, but it doesn't hurt
+      SavedJoypadBits1 |= SavedJoypadBits2;
+    }
+
+    if (button_menu_activate()) {
+      if (SMB2J_ONLY) {
+        CompletedWorlds = 0;
+        DiskIOTask = 0;
+        HardWorldFlag = (GamesBeatenCount >= 8) && button_a();
+      }
+      goto reset_title;
+    }
+
+    if (button_select_only()) {
+      // then reset to the title
+      goto reset_title;
+    }
+
+    if (SMB1_ONLY) {
+      if (button_up() && (button_down() || button_b())) {
+        // A debug feature
+        WorldSelectEnableFlag = true;
+      }
+    }
+
+    // Note: An unused assignment to SelectTimer was here. This port removes it.
+
+    if (DemoEngine()) {
+      // when the demo is finished, then reset to the title
+      goto reset_title;
+    }
+
+    GameCoreRoutine();
+    if (GameEngineSubroutine == GR_LOSELIFE) {
+      goto reset_title;
+    }
     break;
+
+  reset_title:
+
+    if (SMB1_ONLY) {
+      Sprite0HitDetectFlag = false;
+    }
+    if (SMB2J_ONLY) {
+      IRQUpdateFlag = 0;
+    }
+
+    DisableScreenFlag = true;
+
+    goto_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+
+  }
 
   case TASK_TITLESCREEN_LOADAREAS:
-    HardWorldsCheckpoint();
-    break;
+    expect(DiskIOTask <= 1);
+    if (DiskIOTask == 0) {
+      DiskScreen();
+      break;
+    }
+
+    DiskIOTask = 0;
+
+    if (HardWorldFlag) {
+      FileListNumber = 3;
+      LoadFiles(3);
+    }
+
+    LoadAreaPointer();
+    Hidden1UpFlag = true;
+    FetchNewGameTimerFlag = true;
+    DemoTimer = 0;
+
+    goto_task(TASK_GAME_LOADAREAS);
 
   default:
     unreachable();
@@ -3271,6 +3281,7 @@ void GameCoreRoutine(void) {
   bool doreturn = true;
 
   CONTINUE_ON(TASK_TITLESCREEN_MENU);
+  CONTINUE_ON(TASK_TITLESCREEN_DEMO);
   CONTINUE_ON(TASK_GAME_CORE);
   CONTINUE_ON(TASK_VICTORY_MESSAGES);
   CONTINUE_ON(TASK_VICTORY_END);

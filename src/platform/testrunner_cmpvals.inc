@@ -371,7 +371,7 @@ V_u8        (GamePauseStatus)
 V_u8        (GamePauseTimer)
 V_u8        (IntervalTimerControl)
 
-V_u8        (SelectTimer)
+// V_u8        (SelectTimer)
 V_u8        (Player.anim_timer)
 V_u8        (JumpSwimTimer)
 V_u8        (RunningTimer)

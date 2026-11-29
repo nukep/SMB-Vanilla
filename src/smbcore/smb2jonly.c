@@ -143,33 +143,6 @@ void SetBounce(const struct SMB_actor *actor) {
 }
 
 
-// SM2MAIN:bfc2
-// Signature: [] -> []
-void HardWorldsCheckpoint(void) {
-  expect(DiskIOTask <= 1);
-  if (DiskIOTask == 0) {
-    DiskScreen();
-    return;
-  }
-
-  DiskIOTask = 0;
-
-  // Inlined: LoadHardWorlds
-
-  if (HardWorldFlag) {
-    FileListNumber = 3;
-    LoadFiles(3);
-  }
-
-  LoadAreaPointer();
-  Hidden1UpFlag = true;
-  FetchNewGameTimerFlag = true;
-  expect(task_is_titlescreen());
-  set_task(TASK_GAME_LOADAREAS);
-  DemoTimer = 0;
-}
-
-
 // SM2MAIN:c08e
 bool VictoryModeDiskRoutines(void) {
   expect(DiskIOTask <= 1);
