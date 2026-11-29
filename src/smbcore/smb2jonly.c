@@ -251,8 +251,7 @@ void VictoryModeDiskRoutines(void) {
   InitializeNameTables();
   expect(OperMode_Task == OMT_VICTORY_SMB2J_LOAD);
 
-  set_opermodetask(OMT_VICTORY_SMB2J_SR);
-  set_screenroutinetask(SRT_SMB2J_SCREENPALETTE);
+  set_opermodetask(SRT_SMB2J_SCREENPALETTE);
 
   if (CurrentPlayer == 0) {
     for (usize i = 0; i < 5; i++) {
@@ -416,77 +415,6 @@ void SimulateWind(void) {
 
   for (int i = 6; i < 12; i++) {
     draw_sprite(spridx2 + i - 6, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
-  }
-}
-
-
-// SM2DATA3:c5fe
-// Signature: [] -> []
-void ScreenSubsForFinalRoom(void) {
-  switch (ScreenRoutineTask) {
-  case SRT_SMB2J_SCREENPALETTE: 
-    // Inlined: InitScreenPalette
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
-    set_screenroutinetask(SRT_SMB2J_STATUSBARTOP);
-    break;
-
-  case SRT_SMB2J_STATUSBARTOP: 
-    // Inlined: WriteTopStatusLine
-    draw_top_statusbar();
-    set_screenroutinetask(SRT_SMB2J_STATUSBARBOTTOM);
-    break;
-
-  case SRT_SMB2J_STATUSBARBOTTOM: 
-    // Inlined: WriteBottomStatusLine
-    WriteBottomStatusLine();
-    set_screenroutinetask(SRT_SMB2J_FINALROOM);
-    break;
-
-  case SRT_SMB2J_FINALROOM: 
-    // Inlined: DrawFinalRoom
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PRINCESSPEACHSROOM;
-    IRQUpdateFlag = 0x1b;
-    set_screenroutinetask(SRT_SMB2J_AREAPALETTE);
-    break;
-
-  case SRT_SMB2J_AREAPALETTE: 
-    // Inlined: GetAreaPalette
-    GetAreaPalette();
-    set_screenroutinetask(SRT_SMB2J_BGPALETTE);
-    break;
-
-  case SRT_SMB2J_BGPALETTE: 
-    // Inlined: GetBackgroundColor
-    GetBackgroundColor();
-    set_screenroutinetask(SRT_SMB2J_PRINCESS);
-    break;
-
-  case SRT_SMB2J_PRINCESS: 
-    // Inlined: RevealPrincess
-
-    // Inlined: PrintStatusBarNumbers
-    draw_timer_digits();
-
-    // NES note: This would patch the JSR SoundEngine instruction
-    // This port replaces it with a boolean check
-    expect(Sm2Data3Loaded);
-    AltSoundEngineLoaded = true;
-
-    TESTRUNNER_TAINTSMB2JMEMORY();
-
-    AreaMusicQueue = MUSIC_AREA_SMB2JENDING;
-
-    Left_Right_Buttons = BUTTON_NONE;
-    NameTableSelect = 0;
-    IRQUpdateFlag = 0;
-    DisableScreenFlag = false;
-    expect(OperMode_Task == OMT_VICTORY_SMB2J_SR);
-    set_opermodetask(OMT_VICTORY_SMB2J_MESSAGES);
-    break;
-
-
-  default:
-   unreachable();
   }
 }
 

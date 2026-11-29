@@ -1758,7 +1758,7 @@ void VictoryMode(void) {
   case OMT_VICTORY_SMB2J_LOAD:
     VictoryModeDiskRoutines();
 
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_LOAD, OMT_VICTORY_SMB2J_SR);
+    expect_omt_transition_opt(OMT_VICTORY_SMB2J_LOAD, SRT_SMB2J_SCREENPALETTE);
 
     if (OperMode_Task == OMT_VICTORY_SMB2J_LOAD) {
       expect(WorldNumber == 7);
@@ -1767,10 +1767,63 @@ void VictoryMode(void) {
     }
     break;
 
-  case OMT_VICTORY_SMB2J_SR:
-    ScreenSubsForFinalRoom();
+  case SRT_SMB2J_SCREENPALETTE: 
+    // Inlined: InitScreenPalette
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
+    set_opermodetask(SRT_SMB2J_STATUSBARTOP);
+    break;
 
-    expect_omt_transition_opt(OMT_VICTORY_SMB2J_SR, OMT_VICTORY_SMB2J_MESSAGES);
+  case SRT_SMB2J_STATUSBARTOP: 
+    // Inlined: WriteTopStatusLine
+    draw_top_statusbar();
+    set_opermodetask(SRT_SMB2J_STATUSBARBOTTOM);
+    break;
+
+  case SRT_SMB2J_STATUSBARBOTTOM: 
+    // Inlined: WriteBottomStatusLine
+    WriteBottomStatusLine();
+    set_opermodetask(SRT_SMB2J_FINALROOM);
+    break;
+
+  case SRT_SMB2J_FINALROOM: 
+    // Inlined: DrawFinalRoom
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PRINCESSPEACHSROOM;
+    IRQUpdateFlag = 0x1b;
+    set_opermodetask(SRT_SMB2J_AREAPALETTE);
+    break;
+
+  case SRT_SMB2J_AREAPALETTE: 
+    // Inlined: GetAreaPalette
+    GetAreaPalette();
+    set_opermodetask(SRT_SMB2J_BGPALETTE);
+    break;
+
+  case SRT_SMB2J_BGPALETTE: 
+    // Inlined: GetBackgroundColor
+    GetBackgroundColor();
+    set_opermodetask(SRT_SMB2J_PRINCESS);
+    break;
+
+  case SRT_SMB2J_PRINCESS: 
+    // Inlined: RevealPrincess
+
+    // Inlined: PrintStatusBarNumbers
+    draw_timer_digits();
+
+    // NES note: This would patch the JSR SoundEngine instruction
+    // This port replaces it with a boolean check
+    expect(Sm2Data3Loaded);
+    AltSoundEngineLoaded = true;
+
+    TESTRUNNER_TAINTSMB2JMEMORY();
+
+    AreaMusicQueue = MUSIC_AREA_SMB2JENDING;
+
+    Left_Right_Buttons = BUTTON_NONE;
+    NameTableSelect = 0;
+    IRQUpdateFlag = 0;
+    DisableScreenFlag = false;
+    set_opermodetask(OMT_VICTORY_SMB2J_MESSAGES);
     break;
 
   case OMT_VICTORY_SMB2J_MESSAGES:

@@ -922,9 +922,6 @@ void smb_BlowPlayerAround(void);
 void smb_SimulateWind(void);
 #define SimulateWind smb_SimulateWind
 
-void smb_ScreenSubsForFinalRoom(void);
-#define ScreenSubsForFinalRoom smb_ScreenSubsForFinalRoom
-
 void smb_PrintVictoryMsgsForWorld8(void);
 #define PrintVictoryMsgsForWorld8 smb_PrintVictoryMsgsForWorld8
 
