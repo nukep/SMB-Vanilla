@@ -256,10 +256,6 @@ enum SMB_starflagtask SMB_starflagtask_deserialize(const u8 val) {
   return (enum SMB_starflagtask)val;
 }
 
-enum SMB_opermode SMB_opermode_deserialize(const u8 val) {
-  return (enum SMB_opermode)val;
-}
-
 enum SMB_vram_addrctrl SMB_vram_addrctrl_deserialize(const u8 val) {
   return (enum SMB_vram_addrctrl)val;
 }

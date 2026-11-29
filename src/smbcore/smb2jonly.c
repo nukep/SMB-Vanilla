@@ -116,13 +116,12 @@ void EndCastleAward(void) {
     if ((u8)(GameTimerDisplay[0] | GameTimerDisplay[1] | GameTimerDisplay[2]) == 0) {
       SelectTimer = 0x30;
       WorldEndTimer = 6;
-      expect(OperMode == OM_VICTORY);
       if (WorldNumber == 7) {
-        expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_POINTS);
-        set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_1UPS);
+        expect(OperMode_Task == OMT_VICTORY_SMB2J_POINTS);
+        set_opermodetask(OMT_VICTORY_SMB2J_1UPS);
       } else {
-        expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_POINTS);
-        set_opermodetask(OM_VICTORY, OMT_VICTORY_END);
+        expect(OperMode_Task == OMT_VICTORY_POINTS);
+        set_opermodetask(OMT_VICTORY_END);
       }
     }
   }
@@ -169,8 +168,8 @@ void HardWorldsCheckpoint(void) {
   LoadAreaPointer();
   Hidden1UpFlag = true;
   FetchNewGameTimerFlag = true;
-  expect(OperMode == OM_TITLESCREEN);
-  set_opermodetask(OM_GAME, OMT_GAME_LOADAREAS);
+  expect(opermodetask_is_titlescreen());
+  set_opermodetask(OMT_GAME_LOADAREAS);
   DemoTimer = 0;
 }
 
@@ -188,9 +187,9 @@ void AttractModeDiskRoutines(void) {
 
   DiskIOTask = 0;
 
-  expect(OperMode == OM_TITLESCREEN && OperMode_Task == OMT_TITLESCREEN_DISKINIT);
+  expect(OperMode_Task == OMT_TITLESCREEN_DISKINIT);
 
-  set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_INIT);
+  set_opermodetask(OMT_TITLESCREEN_INIT);
 
   // Inlined: LoadWorlds1Thru4
 
@@ -218,9 +217,9 @@ void GameModeDiskRoutines(void) {
 
   // Inlined: LoadWorlds5Thru8
 
-  expect(OperMode == OM_GAME && OperMode_Task == OMT_GAME_LOADAREAS);
+  expect(OperMode_Task == OMT_GAME_LOADAREAS);
 
-  set_opermodetask(OM_GAME, OMT_GAME_INIT);
+  set_opermodetask(OMT_GAME_INIT);
 
   if (FileListNumber == 0 && WorldNumber >= 4) {
     FileListNumber = 1;
@@ -250,8 +249,8 @@ void VictoryModeDiskRoutines(void) {
     GamesBeatenCount = 0x18;
   }
   InitializeNameTables();
-  expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_LOAD);
-  set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_SR);
+  expect(OperMode_Task == OMT_VICTORY_SMB2J_LOAD);
+  set_opermodetask(OMT_VICTORY_SMB2J_SR);
   WriteNameToVictoryMsg();
 }
 
@@ -467,8 +466,8 @@ void ScreenSubsForFinalRoom(void) {
     NameTableSelect = 0;
     IRQUpdateFlag = 0;
     DisableScreenFlag = false;
-    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_SR);
-    set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_MESSAGES);
+    expect(OperMode_Task == OMT_VICTORY_SMB2J_SR);
+    set_opermodetask(OMT_VICTORY_SMB2J_MESSAGES);
     return;
   }
   jmpengine_overflow(ScreenRoutineTask);
@@ -511,8 +510,8 @@ void PrintVictoryMsgsForWorld8(void) {
 
   if (finish) {
     WorldEndTimer = 0xc;
-    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_MESSAGES);
-    set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_POINTS);
+    expect(OperMode_Task == OMT_VICTORY_SMB2J_MESSAGES);
+    set_opermodetask(OMT_VICTORY_SMB2J_POINTS);
     EraseEndingCounters();
   }
 }
@@ -532,8 +531,8 @@ void EraseEndingCounters(void) {
 void AwardExtraLives(void) {
   if (WorldEndTimer == 0) {
     if (NumberofLives < 0) {
-      expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_1UPS);
-      set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_FADETOBLUE);
+      expect(OperMode_Task == OMT_VICTORY_SMB2J_1UPS);
+      set_opermodetask(OMT_VICTORY_SMB2J_FADETOBLUE);
       EraseEndingCounters();
       return;
     }
@@ -578,8 +577,8 @@ void FadeToBlue(void) {
   BlueColorOfs += 1;
 
   if (BlueColorOfs == 4) {
-    expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_FADETOBLUE);
-    set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_ERASELIVES);
+    expect(OperMode_Task == OMT_VICTORY_SMB2J_FADETOBLUE);
+    set_opermodetask(OMT_VICTORY_SMB2J_ERASELIVES);
   }
 }
 
@@ -594,8 +593,8 @@ void EraseLivesLines(void) {
   drawlist_set_bgtiles_rle(6, 20, length, BGTILE_BLANK_0);
   drawlist_set_bgtiles_rle(6, 21, length, BGTILE_BLANK_0);
 
-  expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_ERASELIVES);
-  set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_TOADS);
+  expect(OperMode_Task == OMT_VICTORY_SMB2J_ERASELIVES);
+  set_opermodetask(OMT_VICTORY_SMB2J_TOADS);
 
   EraseEndingCounters();
   MushroomRetDelay = 0x60;
@@ -616,8 +615,8 @@ void RunMushroomRetainers(void) {
     return;
   }
 
-  expect(OperMode == OM_VICTORY && OperMode_Task == OMT_VICTORY_SMB2J_TOADS);
-  set_opermodetask(OM_VICTORY, OMT_VICTORY_SMB2J_END);
+  expect(OperMode_Task == OMT_VICTORY_SMB2J_TOADS);
+  set_opermodetask(OMT_VICTORY_SMB2J_END);
 }
 
 
@@ -642,10 +641,10 @@ void BackToNormal(void) {
     }
     LoadAreaPointer();
     FetchNewGameTimerFlag = true;
-    set_opermodetask(OM_GAME, OMT_GAME_LOADAREAS);
+    set_opermodetask(OMT_GAME_LOADAREAS);
   } else {
     CompletedWorlds = 0;
-    set_opermodetask(OM_TITLESCREEN, OMT_TITLESCREEN_DISKINIT);
+    set_opermodetask(OMT_TITLESCREEN_DISKINIT);
     expect(DiskIOTask == 0);
     // Note: changed call from TitleScreenMode to DiskScreen
     DiskScreen();

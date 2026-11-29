@@ -743,13 +743,6 @@ enum SMB_areatype {
   AREA_CASTLE
 };
 
-enum SMB_opermode {
-  OM_TITLESCREEN,
-  OM_GAME,
-  OM_VICTORY,
-  OM_GAMEOVER,
-};
-
 // Note: Enum values do not match original games.
 enum SMB_opermodetask {
   OMT_TITLESCREEN_INIT,

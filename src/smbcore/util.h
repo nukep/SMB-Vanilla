@@ -86,8 +86,74 @@ static inline void expect_omt_transition_opt4(enum SMB_opermodetask omt_from, en
   expect(false);
 }
 
-static inline void set_opermodetask(enum SMB_opermode opermode, enum SMB_opermodetask opermodetask) {
-  OperMode = opermode;
+static inline bool opermodetask_is_titlescreen(void) {
+  switch (OperMode_Task) {
+  case OMT_TITLESCREEN_INIT:
+  case OMT_TITLESCREEN_SR:
+  case OMT_TITLESCREEN_GAMESETUP:
+  case OMT_TITLESCREEN_MENU:
+  case OMT_TITLESCREEN_DISKINIT:
+  case OMT_TITLESCREEN_LOADAREAS:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline bool opermodetask_is_victory(void) {
+  switch (OperMode_Task) {
+  case OMT_VICTORY_BRIDGECOLLAPSE:
+  case OMT_VICTORY_SETUP:
+  case OMT_VICTORY_PLAYERWALK:
+  case OMT_VICTORY_MESSAGES:
+  case OMT_VICTORY_END:
+  case OMT_VICTORY_POINTS:
+  case OMT_VICTORY_SMB2J_INIT:
+  case OMT_VICTORY_SMB2J_ATDOOR:
+  case OMT_VICTORY_SMB2J_LOAD:
+  case OMT_VICTORY_SMB2J_SR:
+  case OMT_VICTORY_SMB2J_MESSAGES:
+  case OMT_VICTORY_SMB2J_POINTS:
+  case OMT_VICTORY_SMB2J_1UPS:
+  case OMT_VICTORY_SMB2J_FADETOBLUE:
+  case OMT_VICTORY_SMB2J_ERASELIVES:
+  case OMT_VICTORY_SMB2J_TOADS:
+  case OMT_VICTORY_SMB2J_END:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline bool opermodetask_is_game(void) {
+  switch (OperMode_Task) {
+  case OMT_GAME_INIT:
+  case OMT_GAME_SR:
+  case OMT_GAME_GAMESETUP:
+  case OMT_GAME_CORE:
+  case OMT_GAME_LOADAREAS:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline bool opermodetask_is_gameover(void) {
+  switch (OperMode_Task) {
+  case OMT_GAMEOVER_INIT:
+  case OMT_GAMEOVER_SR:
+  case OMT_GAMEOVER_END:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline void set_opermodetask(enum SMB_opermodetask opermodetask) {
   OperMode_Task = opermodetask;
 }
 
@@ -327,7 +393,7 @@ static inline void draw_timeup(void) {
 
       bool luigi = (CurrentPlayer & 1) != 0;
 
-      if (OperMode != OM_GAMEOVER) {
+      if (!opermodetask_is_gameover()) {
         luigi = !luigi;
       }
 

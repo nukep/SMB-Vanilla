@@ -14,7 +14,6 @@ enum SMB_sound_sq2 SMB_sound_sq2_deserialize(const u8 val);
 enum SMB_musicevent SMB_musicevent_deserialize(const u8 val);
 enum SMB_musicarea SMB_musicarea_deserialize(const u8 val);
 enum SMB_starflagtask SMB_starflagtask_deserialize(const u8 val);
-enum SMB_opermode SMB_opermode_deserialize(const u8 val);
 enum SMB_vram_addrctrl SMB_vram_addrctrl_deserialize(const u8 val);
 enum SMB_playerstatus SMB_playerstatus_deserialize(const u8 val);
 enum SMB_areatype SMB_areatype_deserialize(const u8 val);

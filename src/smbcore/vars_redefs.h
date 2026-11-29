@@ -199,7 +199,6 @@
 #define DisableIntermediate              VAR(DisableIntermediate)
 #define PrimaryHardMode                  VAR(PrimaryHardMode)
 #define WorldSelectNumber                VAR(WorldSelectNumber)
-#define OperMode                         VAR(OperMode)
 #define OperMode_Task                    VAR(OperMode_Task)
 #define VRAM_Buffer_AddrCtrl             VAR(VRAM_Buffer_AddrCtrl)
 #define DisableScreenFlag                VAR(DisableScreenFlag)
