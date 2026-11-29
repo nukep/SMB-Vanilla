@@ -90,9 +90,6 @@ void smb_FloateyNumbersRoutine(struct SMB_actor *actor);
 void smb_ScreenRoutines(void);
 #define ScreenRoutines smb_ScreenRoutines
 
-void smb_InitScreen(void);
-#define InitScreen smb_InitScreen
-
 void smb_SetupIntermediate(void);
 #define SetupIntermediate smb_SetupIntermediate
 
@@ -107,9 +104,6 @@ void smb_GetPlayerColors(void);
 
 void smb_WriteBottomStatusLine(void);
 #define WriteBottomStatusLine smb_WriteBottomStatusLine
-
-void smb_DisplayIntermediate(void);
-#define DisplayIntermediate smb_DisplayIntermediate
 
 void smb_ColorRotation(void);
 #define ColorRotation smb_ColorRotation
@@ -957,9 +951,6 @@ void smb_EndingDiskRoutines(void);
 
 void smb_MushroomRetainersForW8(void);
 #define MushroomRetainersForW8 smb_MushroomRetainersForW8
-
-void smb_WriteNameToVictoryMsg(void);
-#define WriteNameToVictoryMsg smb_WriteNameToVictoryMsg
 
 
 // area

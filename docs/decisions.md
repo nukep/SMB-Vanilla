@@ -129,6 +129,7 @@ The game would advance the state machines by incrementing the values for these v
 This port replaces increments of these variables with explicit assignments, to make searching for states possible.
 
 This port also flattens the hierarchy formed by `OperMode` and `OperMode_Task`, to reveal the mutually-exclusive nature of these states.
+`ScreenRoutineTask` is also flattened, because it often specializes based on the OperMode it's part of.
 
 e.g. Instead of `OperMode_Task += 1`, we might have `OperMode_Task = OMT_GAMEOVER_END`.
 

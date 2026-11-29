@@ -250,8 +250,21 @@ void VictoryModeDiskRoutines(void) {
   }
   InitializeNameTables();
   expect(OperMode_Task == OMT_VICTORY_SMB2J_LOAD);
+
   set_opermodetask(OMT_VICTORY_SMB2J_SR);
-  WriteNameToVictoryMsg();
+  set_screenroutinetask(SRT_SMB2J_SCREENPALETTE);
+
+  if (CurrentPlayer == 0) {
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Mario(i));
+    }
+  } else {
+    for (usize i = 0; i < 5; i++) {
+      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Luigi(i));
+      set_HurrahMsg(i + 0xe, get_EndPlayerName_Luigi(i));
+    }
+  }
 }
 
 
@@ -410,44 +423,45 @@ void SimulateWind(void) {
 // SM2DATA3:c5fe
 // Signature: [] -> []
 void ScreenSubsForFinalRoom(void) {
-  if (ScreenRoutineTask == SRT_SMB2J_SCREENPALETTE) {
+  switch (ScreenRoutineTask) {
+  case SRT_SMB2J_SCREENPALETTE: 
     // Inlined: InitScreenPalette
     VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
-    ScreenRoutineTask = SRT_SMB2J_STATUSBARTOP;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_STATUSBARTOP) {
+    set_screenroutinetask(SRT_SMB2J_STATUSBARTOP);
+    break;
+
+  case SRT_SMB2J_STATUSBARTOP: 
     // Inlined: WriteTopStatusLine
     draw_top_statusbar();
-    ScreenRoutineTask = SRT_SMB2J_STATUSBARBOTTOM;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_STATUSBARBOTTOM) {
+    set_screenroutinetask(SRT_SMB2J_STATUSBARBOTTOM);
+    break;
+
+  case SRT_SMB2J_STATUSBARBOTTOM: 
     // Inlined: WriteBottomStatusLine
     WriteBottomStatusLine();
-    ScreenRoutineTask = SRT_SMB2J_FINALROOM;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_FINALROOM) {
+    set_screenroutinetask(SRT_SMB2J_FINALROOM);
+    break;
+
+  case SRT_SMB2J_FINALROOM: 
     // Inlined: DrawFinalRoom
     VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_PRINCESSPEACHSROOM;
     IRQUpdateFlag = 0x1b;
-    ScreenRoutineTask = SRT_SMB2J_AREAPALETTE;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_AREAPALETTE) {
+    set_screenroutinetask(SRT_SMB2J_AREAPALETTE);
+    break;
+
+  case SRT_SMB2J_AREAPALETTE: 
     // Inlined: GetAreaPalette
     GetAreaPalette();
-    ScreenRoutineTask = SRT_SMB2J_BGPALETTE;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_BGPALETTE) {
+    set_screenroutinetask(SRT_SMB2J_BGPALETTE);
+    break;
+
+  case SRT_SMB2J_BGPALETTE: 
     // Inlined: GetBackgroundColor
     GetBackgroundColor();
-    ScreenRoutineTask = SRT_SMB2J_PRINCESS;
-    return;
-  }
-  if (ScreenRoutineTask == SRT_SMB2J_PRINCESS) {
+    set_screenroutinetask(SRT_SMB2J_PRINCESS);
+    break;
+
+  case SRT_SMB2J_PRINCESS: 
     // Inlined: RevealPrincess
 
     // Inlined: PrintStatusBarNumbers
@@ -468,9 +482,12 @@ void ScreenSubsForFinalRoom(void) {
     DisableScreenFlag = false;
     expect(OperMode_Task == OMT_VICTORY_SMB2J_SR);
     set_opermodetask(OMT_VICTORY_SMB2J_MESSAGES);
-    return;
+    break;
+
+
+  default:
+   unreachable();
   }
-  jmpengine_overflow(ScreenRoutineTask);
 }
 
 
@@ -739,23 +756,5 @@ void MushroomRetainersForW8(void) {
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;
   Actors[0].y |= 0xb8;
-}
-
-
-// SM2DATA3:c858
-// Signature: [] -> []
-void WriteNameToVictoryMsg(void) {
-  ScreenRoutineTask = SRT_SMB2J_SCREENPALETTE;
-  if (CurrentPlayer == 0) {
-    for (usize i = 0; i < 5; i++) {
-      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Mario(i));
-      set_HurrahMsg(i + 0xe, get_EndPlayerName_Mario(i));
-    }
-  } else {
-    for (usize i = 0; i < 5; i++) {
-      set_ThankYouMessageFinal(i + 0xd, get_EndPlayerName_Luigi(i));
-      set_HurrahMsg(i + 0xe, get_EndPlayerName_Luigi(i));
-    }
-  }
 }
 

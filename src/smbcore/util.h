@@ -8,6 +8,7 @@
 #include "consts.h"
 #include "ctx.h"
 #include "types.h"
+#include "vars_redefs.h"
 
 #define expect_is_enemyoff(x) expect((x) < 6)
 #define expect_is_powerupoff(x) expect((x) == 5)
@@ -151,6 +152,10 @@ static inline bool opermodetask_is_gameover(void) {
   default:
     return false;
   }
+}
+
+static inline void set_screenroutinetask(enum SMB_opermodetask screenroutinetask) {
+  ScreenRoutineTask = screenroutinetask;
 }
 
 static inline void set_opermodetask(enum SMB_opermodetask opermodetask) {

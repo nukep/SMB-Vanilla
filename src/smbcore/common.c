@@ -845,7 +845,6 @@ static void clear_extra1(void) {
   AreaStyle = 0;
   StaircaseControl = 0;
   ActorDataIndex = 0;
-  ScreenRoutineTask = SRT_INIT;
   ScrollMod32 = 0;
   HorizontalScroll = 0;
   VerticalScroll = 0;
@@ -1614,6 +1613,7 @@ void TitleScreenMode(void) {
     InitializeGame();
     expect(opermodetask_is_titlescreen());
     set_opermodetask(OMT_TITLESCREEN_SR);
+    set_screenroutinetask(SRT_TITLESCREEN_INIT);
     break;
 
   case OMT_TITLESCREEN_SR:
@@ -2141,171 +2141,308 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 // Signature: [] -> []
 void ScreenRoutines(void) {
   switch (ScreenRoutineTask) {
-  case SRT_INIT:
-    InitScreen();
-    ScreenRoutineTask = SRT_SETUPINTERMEDIATE;
+  case SRT_TITLESCREEN_INIT:
+    MoveAllSpritesOffscreen();
+    InitializeNameTables();
+    set_screenroutinetask(SRT_TITLESCREEN_SETUPINTERMEDIATE);
     break;
 
-  case SRT_SETUPINTERMEDIATE:
+  case SRT_GAME_INIT:
+    MoveAllSpritesOffscreen();
+    InitializeNameTables();
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
+    set_screenroutinetask(SRT_GAME_SETUPINTERMEDIATE);
+    break;
+
+  case SRT_GAMEOVER_INIT:
+    MoveAllSpritesOffscreen();
+    InitializeNameTables();
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
+    set_screenroutinetask(SRT_GAMEOVER_SETUPINTERMEDIATE);
+    break;
+
+  case SRT_TITLESCREEN_SETUPINTERMEDIATE:
     SetupIntermediate();
-    ScreenRoutineTask = SRT_STATUSBARTOP;
+    set_screenroutinetask(SRT_TITLESCREEN_STATUSBARTOP);
     break;
 
-  case SRT_STATUSBARTOP:
+  case SRT_GAME_SETUPINTERMEDIATE:
+    SetupIntermediate();
+    set_screenroutinetask(SRT_GAME_STATUSBARTOP);
+    break;
+
+  case SRT_GAMEOVER_SETUPINTERMEDIATE:
+    SetupIntermediate();
+    set_screenroutinetask(SRT_GAMEOVER_STATUSBARTOP);
+    break;
+
+  case SRT_TITLESCREEN_STATUSBARTOP:
     draw_top_statusbar();
-    ScreenRoutineTask = SRT_STATUSBARBOTTOM;
+    set_screenroutinetask(SRT_TITLESCREEN_STATUSBARBOTTOM);
     break;
 
-  case SRT_STATUSBARBOTTOM:
+  case SRT_GAME_STATUSBARTOP:
+    draw_top_statusbar();
+    set_screenroutinetask(SRT_GAME_STATUSBARBOTTOM);
+    break;
+
+  case SRT_GAMEOVER_STATUSBARTOP:
+    draw_top_statusbar();
+    set_screenroutinetask(SRT_GAMEOVER_STATUSBARBOTTOM);
+    break;
+
+  case SRT_TITLESCREEN_STATUSBARBOTTOM:
     WriteBottomStatusLine();
-    ScreenRoutineTask = SRT_TIMEUP;
+    set_screenroutinetask(SRT_TITLESCREEN_TIMEUP);
     break;
 
-  case SRT_TIMEUP:
+  case SRT_GAME_STATUSBARBOTTOM:
+    WriteBottomStatusLine();
+    set_screenroutinetask(SRT_GAME_TIMEUP);
+    break;
+
+  case SRT_GAMEOVER_STATUSBARBOTTOM:
+    WriteBottomStatusLine();
+    set_screenroutinetask(SRT_GAMEOVER_TIMEUP);
+    break;
+
+  case SRT_TITLESCREEN_TIMEUP:
+    // Inlined: DisplayTimeUp
+    set_screenroutinetask(SRT_TITLESCREEN_INTERMEDIATE);
+    break;
+
+  case SRT_GAME_TIMEUP:
     // Inlined: DisplayTimeUp
     if (GameTimerExpiredFlag) {
       GameTimerExpiredFlag = false;
       draw_timeup();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_HIDESPRITES1;
+      set_screenroutinetask(SRT_GAME_HIDESPRITES1);
       DisableScreenFlag = false;
     } else {
-      ScreenRoutineTask = SRT_INTERMEDIATE;
+      set_screenroutinetask(SRT_GAME_INTERMEDIATE);
     }
     break;
 
-  case SRT_HIDESPRITES1:
+  case SRT_GAMEOVER_TIMEUP:
+    // Inlined: DisplayTimeUp
+    if (GameTimerExpiredFlag) {
+      GameTimerExpiredFlag = false;
+      draw_timeup();
+      // Inlined: ResetScreenTimer
+      ScreenTimer = 7;
+      set_screenroutinetask(SRT_GAMEOVER_HIDESPRITES1);
+      DisableScreenFlag = false;
+    } else {
+      set_screenroutinetask(SRT_GAMEOVER_INTERMEDIATE);
+    }
+    break;
+
+  case SRT_TITLESCREEN_HIDESPRITES1:
     // Inlined: ResetSpritesAndScreenTimer
     if (ScreenTimer == 0) {
       MoveAllSpritesOffscreen();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_INTERMEDIATE;
+      set_screenroutinetask(SRT_TITLESCREEN_INTERMEDIATE);
     }
     break;
 
-  case SRT_INTERMEDIATE:
-    DisplayIntermediate();
-    break;
-
-  case SRT_HIDESPRITES2:
+  case SRT_GAME_HIDESPRITES1:
     // Inlined: ResetSpritesAndScreenTimer
     if (ScreenTimer == 0) {
       MoveAllSpritesOffscreen();
       // Inlined: ResetScreenTimer
       ScreenTimer = 7;
-      ScreenRoutineTask = SRT_AREACOLUMN;
+      set_screenroutinetask(SRT_GAME_INTERMEDIATE);
     }
     break;
 
-  case SRT_AREACOLUMN:
+  case SRT_GAMEOVER_HIDESPRITES1:
+    // Inlined: ResetSpritesAndScreenTimer
+    if (ScreenTimer == 0) {
+      MoveAllSpritesOffscreen();
+      // Inlined: ResetScreenTimer
+      ScreenTimer = 7;
+      set_screenroutinetask(SRT_GAMEOVER_INTERMEDIATE);
+    }
+    break;
+
+  case SRT_TITLESCREEN_INTERMEDIATE:
+    set_screenroutinetask(SRT_TITLESCREEN_AREACOLUMN);
+    break;
+
+  case SRT_GAME_INTERMEDIATE:
+    if (AltEntranceControl != 0 || (AreaType != AREA_CASTLE && DisableIntermediate)) {
+      set_screenroutinetask(SRT_GAME_AREACOLUMN);
+    } else {
+      DrawPlayer_Intermediate();
+      draw_world_lives();
+      // Inlined: ResetScreenTimer
+      ScreenTimer = 7;
+      DisableScreenFlag = false;
+      set_screenroutinetask(SRT_GAME_HIDESPRITES2);
+      if (SMB2J_ONLY) {
+        if (WorldNumber == 8) {
+          set_screenroutinetask(SRT_GAME_WORLD9MESSAGES);
+          DisableScreenFlag = true;
+        }
+      }
+    }
+    break;
+
+  case SRT_GAMEOVER_INTERMEDIATE:
+    if (SMB1_ONLY) {
+      ScreenTimer = 0x12;
+    }
+    draw_gameover();
+    if (SMB1_ONLY) {
+      set_opermodetask(OMT_GAMEOVER_END);
+    }
+    if (SMB2J_ONLY) {
+      if (WorldNumber != 8) {
+        set_opermodetask(OMT_GAMEOVER_END);
+      } else {
+        set_screenroutinetask(SRT_GAMEOVER_WORLD9MESSAGES);
+      }
+    }
+    break;
+
+  case SRT_TITLESCREEN_HIDESPRITES2:
+    // Inlined: ResetSpritesAndScreenTimer
+    if (ScreenTimer == 0) {
+      MoveAllSpritesOffscreen();
+      // Inlined: ResetScreenTimer
+      ScreenTimer = 7;
+      set_screenroutinetask(SRT_TITLESCREEN_AREACOLUMN);
+    }
+    break;
+
+  case SRT_GAME_HIDESPRITES2:
+    // Inlined: ResetSpritesAndScreenTimer
+    if (ScreenTimer == 0) {
+      MoveAllSpritesOffscreen();
+      // Inlined: ResetScreenTimer
+      ScreenTimer = 7;
+      set_screenroutinetask(SRT_GAME_AREACOLUMN);
+    }
+    break;
+
+  case SRT_TITLESCREEN_AREACOLUMN:
     // Inlined: AreaParserTaskControl
     DisableScreenFlag = true;
-
     AreaParserTaskHandler_all();
-
     ColumnSets -= 1;
     if (ColumnSets < 0) {
-      ScreenRoutineTask = SRT_AREAPALETTE;
+      set_screenroutinetask(SRT_TITLESCREEN_AREAPALETTE);
     }
     break;
 
-  case SRT_AREAPALETTE:
+  case SRT_GAME_AREACOLUMN:
+    // Inlined: AreaParserTaskControl
+    DisableScreenFlag = true;
+    AreaParserTaskHandler_all();
+    ColumnSets -= 1;
+    if (ColumnSets < 0) {
+      set_screenroutinetask(SRT_GAME_AREAPALETTE);
+    }
+    break;
+
+  case SRT_TITLESCREEN_AREAPALETTE:
     GetAreaPalette();
-    ScreenRoutineTask = SRT_BGPALETTE;
+    set_screenroutinetask(SRT_TITLESCREEN_BGPALETTE);
     break;
 
-  case SRT_BGPALETTE:
+  case SRT_GAME_AREAPALETTE:
+    GetAreaPalette();
+    set_screenroutinetask(SRT_GAME_BGPALETTE);
+    break;
+
+  case SRT_TITLESCREEN_BGPALETTE:
     GetBackgroundColor();
-    ScreenRoutineTask = SRT_ALTPALETTE;
+    set_screenroutinetask(SRT_TITLESCREEN_ALTPALETTE);
     break;
 
-  case SRT_ALTPALETTE:
+  case SRT_GAME_BGPALETTE:
+    GetBackgroundColor();
+    set_screenroutinetask(SRT_GAME_ALTPALETTE);
+    break;
+
+  case SRT_TITLESCREEN_ALTPALETTE:
     // Inlined: GetAlternatePalette1
     if (AreaStyle == 1) {
       VRAM_Buffer_AddrCtrl = ADDRCTRL_MUSHROOMPALETTEDATA;
     }
-    ScreenRoutineTask = SRT_TITLESCREEN;
+    set_screenroutinetask(SRT_TITLESCREEN_TITLESCREEN);
     break;
 
-  case SRT_TITLESCREEN:
+  case SRT_GAME_ALTPALETTE:
+    // Inlined: GetAlternatePalette1
+    if (AreaStyle == 1) {
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_MUSHROOMPALETTEDATA;
+    }
+    set_screenroutinetask(SRT_GAME_TITLESCREEN);
+    break;
+
+  case SRT_TITLESCREEN_TITLESCREEN:
     // Inlined: DrawTitleScreen
-    if (opermodetask_is_titlescreen()) {
-      // NES note: The original SMB1 copied data from CHRROM into $0300 - $0439.
-      // This port avoids copying it to RAM entirely.
-      // SMB2J keeps the data for the title screen graphics in PRGROM.
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_TITLESCREENGFXDATA;
-      ScreenRoutineTask = SRT_MUSHROOMICON;
-    } else {
-      expect(OperMode_Task == OMT_GAME_SR);
-      set_opermodetask(OMT_GAME_GAMESETUP);
-    }
+    // NES note: The original SMB1 copied data from CHRROM into $0300 - $0439.
+    // This port avoids copying it to RAM entirely.
+    // SMB2J keeps the data for the title screen graphics in PRGROM.
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_TITLESCREENGFXDATA;
+    set_screenroutinetask(SRT_TITLESCREEN_MUSHROOMICON);
     break;
 
-  case SRT_MUSHROOMICON:
-    // Inlined: ClearBuffersDrawIcon
-    if (!opermodetask_is_titlescreen()) {
-      // Note: The original game increments the opermode task on non-titlescreen opermodes.
-      // However, it seems to never be encountered
-      unreachable();
-    }
+  case SRT_GAME_TITLESCREEN:
+    // Inlined: DrawTitleScreen
+    set_opermodetask(OMT_GAME_GAMESETUP);
+    break;
 
+  case SRT_TITLESCREEN_MUSHROOMICON:
+    // Inlined: ClearBuffersDrawIcon
     clear_vram_page();
     clear_objects_page();
 
     DrawMushroomIcon();
-    ScreenRoutineTask = SRT_TOPSCORE;
+    set_screenroutinetask(SRT_TITLESCREEN_TOPSCORE);
     break;
 
-  case SRT_TOPSCORE:
+  case SRT_TITLESCREEN_TOPSCORE:
     // Inlined: WriteTopScore
     // Inlined: WriteDigits
     draw_top_score_digits();
 
-    expect(OperMode_Task == OMT_TITLESCREEN_SR);
     set_opermodetask(OMT_TITLESCREEN_GAMESETUP);
     break;
 
-  case SRT_WORLD9MESSAGES:
+  case SRT_GAME_WORLD9MESSAGES:
     // SM2DATA3
     // Inlined: PrintWorld9Msgs
 
-    if (opermodetask_is_gameover()) {
-      // Inlined: W9GameOver
-      ScreenTimer = 0x20;
-      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
-      expect(OperMode_Task == OMT_GAMEOVER_SR);
-      set_opermodetask(OMT_GAMEOVER_END);
-    } else {
-      if (FantasyW9MsgFlag == 0) {
-        VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FANTASYWORLD9;
-        ScreenTimer = 0x10;
-        FantasyW9MsgFlag += 1;
-      }
-
-      DisableScreenFlag = 0;
-
-      ScreenRoutineTask = SRT_HIDESPRITES2;
+    if (FantasyW9MsgFlag == 0) {
+      VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_FANTASYWORLD9;
+      ScreenTimer = 0x10;
+      FantasyW9MsgFlag += 1;
     }
+
+    DisableScreenFlag = 0;
+
+    set_screenroutinetask(SRT_GAME_HIDESPRITES2);
+    break;
+
+  case SRT_GAMEOVER_WORLD9MESSAGES:
+    // SM2DATA3
+    // Inlined: PrintWorld9Msgs
+    // Inlined: W9GameOver
+    ScreenTimer = 0x20;
+    VRAM_Buffer_AddrCtrl = ADDRCTRL_SMB2J_SUPERPLAYER;
+    set_opermodetask(OMT_GAMEOVER_END);
     break;
 
   default:
     unreachable();
   }
-}
-
-
-// SMB:858b
-// SM2MAIN:64eb
-// Signature: [] -> []
-void InitScreen(void) {
-  MoveAllSpritesOffscreen();
-  InitializeNameTables();
-  if (!opermodetask_is_titlescreen()) {
-    VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA;
-  }
-  // Note: Moved ScreenRoutineTask increment to caller
 }
 
 
@@ -2433,68 +2570,6 @@ void WriteBottomStatusLine(void) {
   buf[2] = level_number_display;
 
   // Note: Moved ScreenRoutineTask increment to caller
-}
-
-
-// SMB:86a8
-// SM2MAIN:6617
-// Signature: [] -> []
-void DisplayIntermediate(void) {
-  if (opermodetask_is_gameover()) {
-
-
-    if (SMB1_ONLY) {
-      ScreenTimer = 0x12;
-    }
-
-    draw_gameover();
-
-    if (SMB1_ONLY) {
-      expect(OperMode_Task == OMT_GAMEOVER_SR);
-      set_opermodetask(OMT_GAMEOVER_END);
-    }
-
-    if (SMB2J_ONLY) {
-      if (WorldNumber != 8) {
-        expect(OperMode_Task == OMT_GAMEOVER_SR);
-        set_opermodetask(OMT_GAMEOVER_END);
-      } else {
-        ScreenRoutineTask = SRT_WORLD9MESSAGES;
-      }
-    }
-
-  } else if (opermodetask_is_titlescreen()) {
-
-    expect(OperMode_Task == OMT_TITLESCREEN_SR);
-    ScreenRoutineTask = SRT_AREACOLUMN;
-
-  } else if (opermodetask_is_game()) {
-
-    expect(OperMode_Task == OMT_GAME_SR);
-
-    if (AltEntranceControl != 0 || (AreaType != AREA_CASTLE && DisableIntermediate)) {
-      ScreenRoutineTask = SRT_AREACOLUMN;
-      return;
-    }
-
-    DrawPlayer_Intermediate();
-    draw_world_lives();
-    // Inlined: ResetScreenTimer
-    ScreenTimer = 7;
-    DisableScreenFlag = false;
-
-    ScreenRoutineTask = SRT_HIDESPRITES2;
-
-    if (SMB2J_ONLY) {
-      if (WorldNumber == 8) {
-        ScreenRoutineTask = SRT_WORLD9MESSAGES;
-        DisableScreenFlag = true;
-      }
-    }
-
-  } else {
-    unreachable();
-  }
 }
 
 
@@ -3019,7 +3094,6 @@ void GameOverMode(void) {
 // SM2MAIN:7063
 // Signature: [] -> []
 void SetupGameOver(void) {
-  ScreenRoutineTask = SRT_INIT;
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
   }
@@ -3031,6 +3105,7 @@ void SetupGameOver(void) {
   DisableScreenFlag = true;
   expect(OperMode_Task == OMT_GAMEOVER_INIT);
   set_opermodetask(OMT_GAMEOVER_SR);
+  set_screenroutinetask(SRT_GAMEOVER_INIT);
 }
 
 
@@ -3167,13 +3242,12 @@ void KillEnemies(const enum SMB_actor_kind actor_kind) {
 // SM2MAIN:7a37
 // Signature: [] -> []
 void GameMode(void) {
-  enum SMB_opermodetask old = OperMode_Task;
-
   switch (OperMode_Task) {
   case OMT_GAME_INIT:
     InitializeArea();
     expect(opermodetask_is_game());
     set_opermodetask(OMT_GAME_SR);
+    set_screenroutinetask(SRT_GAME_INIT);
     break;
 
   case OMT_GAME_SR:
