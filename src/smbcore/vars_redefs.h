@@ -163,7 +163,6 @@
 #define AreaStyle                        VAR(AreaStyle)
 #define StaircaseControl                 VAR(StaircaseControl)
 #define ActorDataIndex                   VAR(ActorDataIndex)
-#define ScreenRoutineTask                VAR(ScreenRoutineTask)
 #define ScrollMod32                  VAR(ScrollMod32)
 #define HorizontalScroll                 VAR(HorizontalScroll)
 #define VerticalScroll                   VAR(VerticalScroll)

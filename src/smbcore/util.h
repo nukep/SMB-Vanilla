@@ -104,6 +104,41 @@ static inline bool opermodetask_is_titlescreen(void) {
   case OMT_TITLESCREEN_MENU:
   case OMT_TITLESCREEN_DISKINIT:
   case OMT_TITLESCREEN_LOADAREAS:
+  case SRT_TITLESCREEN_INIT:
+  case SRT_TITLESCREEN_SETUPINTERMEDIATE:
+  case SRT_TITLESCREEN_STATUSBARTOP:
+  case SRT_TITLESCREEN_STATUSBARBOTTOM:
+  case SRT_TITLESCREEN_TIMEUP:
+  case SRT_TITLESCREEN_INTERMEDIATE:
+  case SRT_TITLESCREEN_AREACOLUMN:
+  case SRT_TITLESCREEN_AREAPALETTE:
+  case SRT_TITLESCREEN_BGPALETTE:
+  case SRT_TITLESCREEN_ALTPALETTE:
+  case SRT_TITLESCREEN_TITLESCREEN:
+  case SRT_TITLESCREEN_MUSHROOMICON:
+  case SRT_TITLESCREEN_TOPSCORE:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline bool opermodetask_is_titlescreen_srt(void) {
+  switch (OperMode_Task) {
+  case SRT_TITLESCREEN_INIT:
+  case SRT_TITLESCREEN_SETUPINTERMEDIATE:
+  case SRT_TITLESCREEN_STATUSBARTOP:
+  case SRT_TITLESCREEN_STATUSBARBOTTOM:
+  case SRT_TITLESCREEN_TIMEUP:
+  case SRT_TITLESCREEN_INTERMEDIATE:
+  case SRT_TITLESCREEN_AREACOLUMN:
+  case SRT_TITLESCREEN_AREAPALETTE:
+  case SRT_TITLESCREEN_BGPALETTE:
+  case SRT_TITLESCREEN_ALTPALETTE:
+  case SRT_TITLESCREEN_TITLESCREEN:
+  case SRT_TITLESCREEN_MUSHROOMICON:
+  case SRT_TITLESCREEN_TOPSCORE:
     return true;
 
   default:
@@ -150,6 +185,43 @@ static inline bool opermodetask_is_game(void) {
   case OMT_GAME_GAMESETUP:
   case OMT_GAME_CORE:
   case OMT_GAME_LOADAREAS:
+  case SRT_GAME_INIT:
+  case SRT_GAME_SETUPINTERMEDIATE:
+  case SRT_GAME_STATUSBARTOP:
+  case SRT_GAME_STATUSBARBOTTOM:
+  case SRT_GAME_TIMEUP:
+  case SRT_GAME_HIDESPRITES1:
+  case SRT_GAME_INTERMEDIATE:
+  case SRT_GAME_HIDESPRITES2:
+  case SRT_GAME_AREACOLUMN:
+  case SRT_GAME_AREAPALETTE:
+  case SRT_GAME_BGPALETTE:
+  case SRT_GAME_ALTPALETTE:
+  case SRT_GAME_TITLESCREEN:
+  case SRT_GAME_WORLD9MESSAGES:
+    return true;
+
+  default:
+    return false;
+  }
+}
+
+static inline bool opermodetask_is_game_srt(void) {
+  switch (OperMode_Task) {
+  case SRT_GAME_INIT:
+  case SRT_GAME_SETUPINTERMEDIATE:
+  case SRT_GAME_STATUSBARTOP:
+  case SRT_GAME_STATUSBARBOTTOM:
+  case SRT_GAME_TIMEUP:
+  case SRT_GAME_HIDESPRITES1:
+  case SRT_GAME_INTERMEDIATE:
+  case SRT_GAME_HIDESPRITES2:
+  case SRT_GAME_AREACOLUMN:
+  case SRT_GAME_AREAPALETTE:
+  case SRT_GAME_BGPALETTE:
+  case SRT_GAME_ALTPALETTE:
+  case SRT_GAME_TITLESCREEN:
+  case SRT_GAME_WORLD9MESSAGES:
     return true;
 
   default:
@@ -162,6 +234,14 @@ static inline bool opermodetask_is_gameover(void) {
   case OMT_GAMEOVER_INIT:
   case OMT_GAMEOVER_SR:
   case OMT_GAMEOVER_END:
+  case SRT_GAMEOVER_INIT:
+  case SRT_GAMEOVER_SETUPINTERMEDIATE:
+  case SRT_GAMEOVER_STATUSBARTOP:
+  case SRT_GAMEOVER_STATUSBARBOTTOM:
+  case SRT_GAMEOVER_TIMEUP:
+  case SRT_GAMEOVER_HIDESPRITES1:
+  case SRT_GAMEOVER_INTERMEDIATE:
+  case SRT_GAMEOVER_WORLD9MESSAGES:
     return true;
 
   default:
@@ -169,8 +249,21 @@ static inline bool opermodetask_is_gameover(void) {
   }
 }
 
-static inline void set_screenroutinetask(enum SMB_opermodetask screenroutinetask) {
-  ScreenRoutineTask = screenroutinetask;
+static inline bool opermodetask_is_gameover_srt(void) {
+  switch (OperMode_Task) {
+  case SRT_GAMEOVER_INIT:
+  case SRT_GAMEOVER_SETUPINTERMEDIATE:
+  case SRT_GAMEOVER_STATUSBARTOP:
+  case SRT_GAMEOVER_STATUSBARBOTTOM:
+  case SRT_GAMEOVER_TIMEUP:
+  case SRT_GAMEOVER_HIDESPRITES1:
+  case SRT_GAMEOVER_INTERMEDIATE:
+  case SRT_GAMEOVER_WORLD9MESSAGES:
+    return true;
+
+  default:
+    return false;
+  }
 }
 
 static inline void set_opermodetask(enum SMB_opermodetask opermodetask) {
