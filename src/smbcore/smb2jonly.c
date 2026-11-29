@@ -170,60 +170,6 @@ void HardWorldsCheckpoint(void) {
 }
 
 
-// SM2MAIN:c006
-// Signature: [] -> []
-void AttractModeDiskRoutines(void) {
-  // Note: This is related to TitleScreenMode
-
-  expect(DiskIOTask <= 1);
-  if (DiskIOTask == 0) {
-    DiskScreen();
-    return;
-  }
-
-  DiskIOTask = 0;
-
-  expect(OperMode_Task == OMT_TITLESCREEN_DISKINIT);
-
-  set_opermodetask(OMT_TITLESCREEN_INIT);
-
-  // Inlined: LoadWorlds1Thru4
-
-  if (NotColdFlag != 0 && (HardWorldFlag || WorldNumber >= 4)) {
-    FileListNumber = 0;
-    LoadFiles(0);
-  }
-
-  NotColdFlag = 1;
-  WorldNumber = 0;
-  HardWorldFlag = false;
-}
-
-
-// SM2MAIN:c04d
-// Signature: [] -> []
-void GameModeDiskRoutines(void) {
-  expect(DiskIOTask <= 1);
-  if (DiskIOTask == 0) {
-    DiskScreen();
-    return;
-  }
-
-  DiskIOTask = 0;
-
-  // Inlined: LoadWorlds5Thru8
-
-  expect(OperMode_Task == OMT_GAME_LOADAREAS);
-
-  set_opermodetask(OMT_GAME_INIT);
-
-  if (FileListNumber == 0 && WorldNumber >= 4) {
-    FileListNumber = 1;
-    LoadFiles(1);
-  }
-}
-
-
 // SM2MAIN:c08e
 bool VictoryModeDiskRoutines(void) {
   expect(DiskIOTask <= 1);

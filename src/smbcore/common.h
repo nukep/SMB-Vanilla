@@ -6,7 +6,7 @@
 
 bool smb2j_load_file(struct SMB_state *state, int file_id);
 
-void smb2j_LoadFiles(const u8 file_list_number);
+void smb_LoadFiles(const u8 file_list_number);
 #define LoadFiles smb_LoadFiles
 
 void smb_ScrollScreen(u8 scroll_amount);
@@ -78,14 +78,8 @@ bool smb_PlayerVictoryWalk(void);
 bool smb_EndCastleAward(void);
 #define EndCastleAward smb_EndCastleAward
 
-bool smb_PlayerEndWorld(void);
-#define PlayerEndWorld smb_PlayerEndWorld
-
 void smb_FloateyNumbersRoutine(struct SMB_actor *actor);
 #define FloateyNumbersRoutine smb_FloateyNumbersRoutine
-
-void smb_ScreenRoutines(void);
-#define ScreenRoutines smb_ScreenRoutines
 
 void smb_SetupIntermediate(void);
 #define SetupIntermediate smb_SetupIntermediate
@@ -135,13 +129,10 @@ void smb_PlayerLoseLife(void);
 void smb_GameOverMode(void);
 #define GameOverMode smb_GameOverMode
 
-void smb_SetupGameOver(void);
-#define SetupGameOver smb_SetupGameOver
-
-void smb_RunGameOver(void);
+bool smb_RunGameOver(void);
 #define RunGameOver smb_RunGameOver
 
-void smb_TerminateGame(void);
+bool smb_TerminateGame(void);
 #define TerminateGame smb_TerminateGame
 
 void smb_ContinueGame(void);
@@ -888,12 +879,6 @@ u8 smb_GetYOffscreenBits(u16 param_1);
 
 void smb_HardWorldsCheckpoint(void);
 #define HardWorldsCheckpoint smb_HardWorldsCheckpoint
-
-void smb_AttractModeDiskRoutines(void);
-#define AttractModeDiskRoutines smb_AttractModeDiskRoutines
-
-void smb_GameModeDiskRoutines(void);
-#define GameModeDiskRoutines smb_GameModeDiskRoutines
 
 bool smb_VictoryModeDiskRoutines(void);
 #define VictoryModeDiskRoutines smb_VictoryModeDiskRoutines
