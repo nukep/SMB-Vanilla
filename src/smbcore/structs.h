@@ -50,15 +50,6 @@ struct struct_ayz {
 };
 
 
-typedef struct struct_r01r02r03 struct_r01r02r03;
-
-struct struct_r01r02r03 {
-  u8 r01;
-  u8 r02;
-  u8 r03;
-};
-
-
 typedef struct struct_yc struct_yc;
 
 struct struct_yc {

@@ -4342,15 +4342,14 @@ void ProcFireball_Bubble(void) {
   }
 }
 
-
-static void draw_fireball(const u8 spridx, const u8 frame, const u8 x, const u8 y) {
+static void draw_fireball(const u8 spridx, const u8 frame, const u16 x, const u16 y) {
   // As "frame" increments, the fireball rotates clockwise
 
   const bool rotate_90 = frame & 1;
   const bool rotate_180 = frame & 2;
   const enum SMB_tilesprite tile = !rotate_90 ? STILE_FIREBALL_0 : STILE_FIREBALL_1;
 
-  draw_sprite_rel(spridx, x, y, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
+  draw_sprite(spridx, x, y, tile, 2, rotate_180 ? SPRITE_FLAGS_FLIP180 : SPRITE_FLAGS_NONE);
 }
 
 
@@ -4399,6 +4398,8 @@ void FireballObjCore(struct SMB_fireball *fireball) {
                   &fireball->x_frac,
                   fireball->x_speed * 16);
 
+  const u16 old_x = fireball->x;
+  const u16 old_y = fireball->y;
   RelativeFireballPosition(fireball);
   GetFireballOffscreenBits(fireball);
   GetFireballBoundBox(fireball);
@@ -4410,7 +4411,7 @@ void FireballObjCore(struct SMB_fireball *fireball) {
 
     const u8 frame = FrameCounter >> 2;
 
-    draw_fireball(spridx, frame, Fireball_Rel_XPos, Fireball_Rel_YPos);
+    draw_fireball(spridx, frame, old_x, old_y);
     return;
   }
   fireball->state = 0;
@@ -7924,6 +7925,68 @@ void MoveSwimmingCheepCheep(struct SMB_actor *actor) {
   }
 }
 
+// Calculates the x/y offset of an angle and its magnitude
+//
+// `angle` is between 0 and 31 inclusive. Clockwise, starts at -Y.
+// `magnitude` is between 0 and 10 inclusive
+//
+// Returns:
+// ox = 8 * (magnitude + 1) * sin(2pi * angle/32)
+// oy = 8 * (magnitude + 1) * -cos(2pi * angle/32)
+//
+// E.g. (angle=0, magnitude=10) -> (0, -88)
+//      (angle=8, magnitude=10) -> (48, 0)
+static void calculate_fireball_pos(u8 angle, u8 magnitude, i8 *ox, i8 *oy) {
+  // Adapted from GetFirebarPosition
+
+  angle = angle % 32;
+
+  // j_x = 0123456787654321 ...
+  u8 j_x = angle % 16;
+  if (j_x > 8) {
+    j_x = 16 - j_x;
+  }
+
+  // j_y = 8765432101234567 ...
+  u8 j_y = (angle + 8) % 16;
+  if (j_y > 8) {
+    j_y = 16 - j_y;
+  }
+
+  // This is approximately:
+  // 8 * (i+1) * sin(2pi * j/32)
+  static const i8 pos_lookup[11][9] = {
+    { 0x00, 0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x07, 0x08, },
+    { 0x00, 0x03, 0x06, 0x09, 0x0b, 0x0d, 0x0e, 0x0f, 0x10, },
+    { 0x00, 0x04, 0x09, 0x0d, 0x10, 0x13, 0x16, 0x17, 0x18, },
+    { 0x00, 0x06, 0x0c, 0x12, 0x16, 0x1a, 0x1d, 0x1f, 0x20, },
+    { 0x00, 0x07, 0x0f, 0x16, 0x1c, 0x21, 0x25, 0x27, 0x28, },
+    { 0x00, 0x09, 0x12, 0x1b, 0x21, 0x27, 0x2c, 0x2f, 0x30, },
+    { 0x00, 0x0b, 0x15, 0x1f, 0x27, 0x2e, 0x33, 0x37, 0x38, },
+    { 0x00, 0x0c, 0x18, 0x24, 0x2d, 0x35, 0x3b, 0x3e, 0x40, },
+    { 0x00, 0x0e, 0x1b, 0x28, 0x32, 0x3b, 0x42, 0x46, 0x48, },
+    { 0x00, 0x0f, 0x1f, 0x2d, 0x38, 0x42, 0x4a, 0x4e, 0x50, },
+    { 0x00, 0x11, 0x22, 0x31, 0x3e, 0x49, 0x51, 0x56, 0x58, },
+  };
+
+  const i8 r01 = pos_lookup[magnitude][j_x];
+  const i8 r02 = pos_lookup[magnitude][j_y];
+
+  if (angle < 8) {
+    *ox = r01;
+    *oy = -r02;
+  } else if (angle < 16) {
+    *ox = r01;
+    *oy = r02;
+  } else if (angle < 24) {
+    *ox = -r01;
+    *oy = r02;
+  } else {
+    *ox = -r01;
+    *oy = -r02;
+  }
+}
+
 
 // SMB:cd3c
 // SM2MAIN:9971
@@ -7956,14 +8019,14 @@ void ProcFirebar(struct SMB_actor *actor) {
   }
 
 
-  u8 tmp1 = actor->firebar_spin_state_high;
+  u8 angle = actor->firebar_spin_state_high;
 
   expect(actor_is_firebar(actor));
 
   if (actor_is_firebar_long(actor)) {
-    if (tmp1 == 8 || tmp1 == 0x18) {
-      tmp1 += 1;
-      actor->firebar_spin_state_high = tmp1;
+    if (angle == 8 || angle == 24) {
+      angle += 1;
+      actor->firebar_spin_state_high = angle;
     }
   }
 
@@ -7976,7 +8039,10 @@ void ProcFirebar(struct SMB_actor *actor) {
 
   const u8 frame = FrameCounter >> 2;
 
-  draw_fireball(spridx, frame, Enemy_Rel_XPos, Enemy_Rel_YPos);
+  expect(Enemy_Rel_XPos % 256 == ((actor->x - ScreenLeft) & 0xff));
+  expect(Enemy_Rel_YPos % 256 == (actor->y & 0xff));
+
+  draw_fireball(spridx, frame, actor->x, actor->y);
 
   FirebarCollision(Enemy_Rel_XPos, Enemy_Rel_YPos);
   spridx += 1;
@@ -7986,9 +8052,32 @@ void ProcFirebar(struct SMB_actor *actor) {
   const u8 firebar_length = actor_is_firebar_long(actor) ? 11 : 5;
 
   for (int i = 0; i < firebar_length; i++) {
-    const struct_r01r02r03 sVar6 = GetFirebarPosition(tmp1, i);
+    i8 ox;
+    i8 oy;
 
-    DrawFirebar_Collision(sVar6.r01, sVar6.r02, sVar6.r03, spridx);
+    calculate_fireball_pos(angle, i, &ox, &oy);
+
+    const u16 rx = (actor->x - ScreenLeft) & 0xff;
+
+    const u8 x = rx + ox;
+
+    const bool show = ABS_DIFF(rx + ox, rx) <= 0x58;
+
+    u16 y;
+    y = actor->y;
+    if (Enemy_Rel_YPos != SPRITE_Y_OFFSCREEN) {
+      y = actor->y + oy;
+    }
+
+    const u8 frame = FrameCounter >> 2;
+
+    draw_fireball(spridx, frame, actor->x + ox, y);
+
+    if (!show) {
+      hide_sprite(spridx);
+    }
+
+    FirebarCollision(x, y);
 
     spridx += 1;
 
@@ -7998,33 +8087,7 @@ void ProcFirebar(struct SMB_actor *actor) {
   }
 
   // Workaround for CheckpointEnemyID() -> Setup_Vine() bug
-  rEF = tmp1;
-}
-
-
-// SMB:cdbb
-// SM2MAIN:99f0
-void DrawFirebar_Collision(const u8 param_2, const u8 param_3, const u8 param_4, const u8 spridx) {
-  // Original signature: [r01, r02, r03, r06] -> [r06]
-  // NES note: The original incremented r06 by 4 (repsents a sprite offset), which is moved to the caller.
-
-  const u8 x = Enemy_Rel_XPos + ((param_4 & 1) != 0 ? param_2 : -param_2);
-
-  u8 y;
-  if (ABS_DIFF(x, Enemy_Rel_XPos) <= 0x58) {
-    y = Enemy_Rel_YPos;
-    if (Enemy_Rel_YPos != SPRITE_Y_OFFSCREEN) {
-      y = Enemy_Rel_YPos + ((param_4 & 2) != 0 ? param_3 : -param_3);
-    }
-  } else {
-    y = SPRITE_Y_OFFSCREEN;
-  }
-
-  const u8 frame = FrameCounter >> 2;
-
-  draw_fireball(spridx, frame, x, y);
-
-  FirebarCollision(x, y);
+  rEF = angle;
 }
 
 
@@ -8067,52 +8130,6 @@ void FirebarCollision(const u8 param_3, const u8 param_4) {
       break;
     }
   }
-}
-
-
-// SMB:ce8e
-// SM2MAIN:9ac3
-// Signature: [A, r00] -> [r01, r02, r03]
-struct_r01r02r03 GetFirebarPosition(const u8 param_1, const u8 param_2) {
-  struct_r01r02r03 sVar3;
-
-  // bVar1 = 0123456787654321 ...
-  // bVar2 = 8765432101234567 ...
-  u8 bVar1 = param_1 % 16;
-  if (bVar1 > 8) {
-    bVar1 = 16 - bVar1;
-  }
-  u8 bVar2 = (param_1 + 8) % 16;
-  if (bVar2 > 8) {
-    bVar2 = 16 - bVar2;
-  }
-
-  expect(param_1 <= 0x1f);
-  expect(param_2 < 11);
-
-  static const u8 mirror_lookup[4] = { 1, 3, 2, 0 };
-
-  static const u8 pos_lookup[11][9] = {
-    { 0x00, 0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x07, 0x08, },
-    { 0x00, 0x03, 0x06, 0x09, 0x0b, 0x0d, 0x0e, 0x0f, 0x10, },
-    { 0x00, 0x04, 0x09, 0x0d, 0x10, 0x13, 0x16, 0x17, 0x18, },
-    { 0x00, 0x06, 0x0c, 0x12, 0x16, 0x1a, 0x1d, 0x1f, 0x20, },
-    { 0x00, 0x07, 0x0f, 0x16, 0x1c, 0x21, 0x25, 0x27, 0x28, },
-    { 0x00, 0x09, 0x12, 0x1b, 0x21, 0x27, 0x2c, 0x2f, 0x30, },
-    { 0x00, 0x0b, 0x15, 0x1f, 0x27, 0x2e, 0x33, 0x37, 0x38, },
-    { 0x00, 0x0c, 0x18, 0x24, 0x2d, 0x35, 0x3b, 0x3e, 0x40, },
-    { 0x00, 0x0e, 0x1b, 0x28, 0x32, 0x3b, 0x42, 0x46, 0x48, },
-    { 0x00, 0x0f, 0x1f, 0x2d, 0x38, 0x42, 0x4a, 0x4e, 0x50, },
-    { 0x00, 0x11, 0x22, 0x31, 0x3e, 0x49, 0x51, 0x56, 0x58, },
-  };
-
-  // NES note: The FirebarTblOffsets table (optimized away)
-  // is just the index multiplied by 9
-
-  sVar3.r02 = pos_lookup[param_2][bVar2];
-  sVar3.r01 = pos_lookup[param_2][bVar1];
-  sVar3.r03 = mirror_lookup[param_1 >> 3];
-  return sVar3;
 }
 
 
