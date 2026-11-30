@@ -1,6 +1,6 @@
 # Behavioral differences from the original games
 
-This document describes known differences in behavior in the original games.
+This document describes known differences in audio/visuals or behavior in the original games.
 They will not be fixed or worked-around in this port.
 
 
@@ -54,3 +54,11 @@ For the above movie, an assert in `InitLongFirebar`/`DuplicateEnemyObj` prevents
 
 This port bounds-checks actor indices. Even if it didn't, it still wouldn't execute 6502 code!
 
+
+## Minor visual differences
+
+Some visual differences are chosen to keep the implementation simpler. These include:
+
+No flickering status bar (see note above).
+
+Floatey numbers that match the actor's actual X position. The original would use `Enemy_Rel_XPos` (removed in this port), which may be stale by the time it's read. It's cosmetic-only and is off by a very small amount, so I find it's an acceptable tradeoff.

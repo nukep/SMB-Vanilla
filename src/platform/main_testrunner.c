@@ -1,5 +1,6 @@
 #include "smbcore/api.h"
 #include "smbcore/vars.h"
+#include "smbcore/deserialize.h"
 #include "movie.h"
 #include <inttypes.h>
 #include <stdint.h>
@@ -104,20 +105,20 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
         return false;
       }
 
-#define CMPVAR(name) \
-      if (movie_vars.name != compareto->name) { \
+#define HANDLE_FAILFRAME() \
         if (userdata->mode_failframe) { \
           userdata->failframe_result = framecounter - 1; \
           return false; \
         } \
+
+#define CMPVAR(name) \
+      if (movie_vars.name != compareto->name) { \
+        HANDLE_FAILFRAME(); \
         report_var(#name, movie_vars.name, compareto->name); \
       }
 #define CMPVAR_BBOX(sname, idx, name, fname) \
       if (movie_vars.sname[idx].name.fname != compareto->sname[idx].name.fname) { \
-        if (userdata->mode_failframe) { \
-          userdata->failframe_result = framecounter - 1; \
-          return false; \
-        } \
+        HANDLE_FAILFRAME(); \
         char namebuf[256]; \
         snprintf(namebuf, sizeof(namebuf), "%s[0x%02x].%s.%s", #sname, i, #name, #fname); \
         report_var(namebuf, movie_vars.sname[idx].name.fname, compareto->sname[idx].name.fname); \
@@ -125,10 +126,7 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
 #define CMPVAR_ARRAY(name, len) \
       for (int i = 0; i < (len); i++) { \
         if (movie_vars.name[i] != compareto->name[i]) { \
-          if (userdata->mode_failframe) { \
-            userdata->failframe_result = framecounter - 1; \
-            return false; \
-          } \
+          HANDLE_FAILFRAME(); \
           char namebuf[256]; \
           snprintf(namebuf, sizeof(namebuf), "%s[0x%02x]", #name, i); \
           report_var(namebuf, movie_vars.name[i], compareto->name[i]); \
@@ -137,10 +135,7 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
 
 #define CMPVAR_SOAFIELD(name) \
       if (expected_item->name != actual_item->name) { \
-        if (userdata->mode_failframe) { \
-          userdata->failframe_result = framecounter - 1; \
-          return false; \
-        } \
+        HANDLE_FAILFRAME(); \
         char namebuf[256]; \
         snprintf(namebuf, sizeof(namebuf), "%s[%02X].%s", varname, s_i, #name); \
         report_var(namebuf, expected_item->name, actual_item->name); \
@@ -242,6 +237,94 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
         CMPVAR_BBOX(Miscs, i, bbox, tl_y);
         CMPVAR_BBOX(Miscs, i, bbox, br_x);
         CMPVAR_BBOX(Miscs, i, bbox, br_y);
+      }
+
+      // Sprites.
+      // Skip tile/attr/X when Y >= 0xef. These are invisible. Still check for visibility.
+      // Skip the X position for floatey numbers (this port changes them).
+      for (int i = 0; i < 64; i++) {
+        char namebuf[256];
+
+        u8 y_raw = movie_vars.Sprite_Data[i*4 + 0];
+
+        const bool visible = y_raw < 0xef;
+
+        if (!visible) {
+          // Make sure the port also makes it invisible
+
+          u8 other_y_raw = compareto->Sprite_Data[i*4 + 0];
+          const bool other_visible = other_y_raw < 0xef;
+          if (visible != other_visible) {
+            HANDLE_FAILFRAME();
+            int off = i*4;
+            snprintf(namebuf, sizeof(namebuf), "Sprite_Data[0x%02x].y", i);
+            report_var(namebuf, movie_vars.Sprite_Data[off], compareto->Sprite_Data[off]);
+          }
+
+          continue;
+        }
+
+        u8 tile_raw = movie_vars.Sprite_Data[i*4 + 1];
+        enum SMB_tilesprite tile;
+        if (which_game == GAME_SMB1) {
+          tile = SMB_tilesprite_deserialize_smb1(tile_raw);
+        } else {
+          tile = SMB_tilesprite_deserialize_smb2j(tile_raw);
+        }
+
+        bool is_floatey = false;
+
+        switch (tile) {
+        case STILE_SCORE_00:
+        case STILE_SCORE_10:
+        case STILE_SCORE_20:
+        case STILE_SCORE_40:
+        case STILE_SCORE_50:
+        case STILE_SCORE_80:
+        case STILE_SCORE_0:
+        case STILE_SCORE_1UP_0:
+        case STILE_SCORE_1UP_1:
+          is_floatey = true;
+          break;
+
+        default:
+          break;
+        }
+
+        int off = i*4;
+
+        if (movie_vars.Sprite_Data[off] != compareto->Sprite_Data[off]) {
+          HANDLE_FAILFRAME();
+          snprintf(namebuf, sizeof(namebuf), "Sprite_Data[0x%02x].y", i);
+          report_var(namebuf, movie_vars.Sprite_Data[off], compareto->Sprite_Data[off]);
+        }
+
+        off += 1;
+
+        if (movie_vars.Sprite_Data[off] != compareto->Sprite_Data[off]) {
+          HANDLE_FAILFRAME();
+          snprintf(namebuf, sizeof(namebuf), "Sprite_Data[0x%02x].tile", i);
+          report_var(namebuf, movie_vars.Sprite_Data[off], compareto->Sprite_Data[off]);
+        }
+
+        off += 1;
+
+        if (movie_vars.Sprite_Data[off] != compareto->Sprite_Data[off]) {
+          HANDLE_FAILFRAME();
+          snprintf(namebuf, sizeof(namebuf), "Sprite_Data[0x%02x].attr", i);
+          report_var(namebuf, movie_vars.Sprite_Data[off], compareto->Sprite_Data[off]);
+        }
+
+        off += 1;
+
+        if (!is_floatey) {
+          if (movie_vars.Sprite_Data[off] != compareto->Sprite_Data[off]) {
+            HANDLE_FAILFRAME();
+            snprintf(namebuf, sizeof(namebuf), "Sprite_Data[0x%02x].x", i);
+            report_var(namebuf, movie_vars.Sprite_Data[off], compareto->Sprite_Data[off]);
+            fprintf(stderr, "tile_raw = %02x\n", tile_raw);
+          }
+        }
       }
     }
 

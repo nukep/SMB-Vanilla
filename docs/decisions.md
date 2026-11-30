@@ -164,6 +164,12 @@ This is also an implementation detail of the NES.
 To make the code easier to understand - and to remove a potential footgun - sprite indices are multiples-of-1.
 
 
+## Relative variables are removed
+
+The original code had variables like `Player_Rel_XPos`, `Enemy_Rel_XPos`, etc. These were calculated values relative to the screen, in order to facilitate drawing sprites, or doing quick comparisons.
+These are removed, because they're both stateful and easily derivable. In some cases, they caused subtle quirks if the code neglects to recalculate these values. The port faithfully recreates these quirks when it affects behavior. For cosmetic-only quirks, like the floatey number's X position, this port will deviate (see differences.md for details).
+
+
 ## Level data is parsed ahead-of-time
 
 The original game parses the area data incrementally as it's rendered to the screen. It's a very simple format, so it wasn't too bad.

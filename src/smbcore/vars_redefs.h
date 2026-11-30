@@ -68,22 +68,6 @@
 #define SprObject_Rel_XPos               VAR_array(SprObject_Rel_XPos)
 #define SprObject_Rel_YPos               VAR_array(SprObject_Rel_YPos)
 
-#define Player_Rel_XPos                  VAR(Player_Rel_XPos)
-#define Enemy_Rel_XPos                   VAR(Enemy_Rel_XPos)
-#define Fireball_Rel_XPos                VAR(Fireball_Rel_XPos)
-#define Bubble_Rel_XPos                  VAR(Bubble_Rel_XPos)
-#define Block_Rel_XPos                   VAR(Block_Rel_XPos)
-#define Block_Rel_XPos_2                 VAR(Block_Rel_XPos_2)
-#define Misc_Rel_XPos                    VAR(Misc_Rel_XPos)
-
-#define Player_Rel_YPos                  VAR(Player_Rel_YPos)
-#define Enemy_Rel_YPos                   VAR(Enemy_Rel_YPos)
-#define Fireball_Rel_YPos                VAR(Fireball_Rel_YPos)
-#define Bubble_Rel_YPos                  VAR(Bubble_Rel_YPos)
-#define Block_Rel_YPos                   VAR(Block_Rel_YPos)
-#define Block_Rel_YPos_2                 VAR(Block_Rel_YPos_2)
-#define Misc_Rel_YPos                    VAR(Misc_Rel_YPos)
-
 #define Player_OffscreenBits             VAR(Player_OffscreenBits)
 #define Enemy_OffscreenBits              VAR(Enemy_OffscreenBits)
 #define FBall_OffscreenBits              VAR(FBall_OffscreenBits)

@@ -547,14 +547,8 @@ void smb_MoveSwimmingCheepCheep(struct SMB_actor *actor);
 void smb_ProcFirebar(struct SMB_actor *actor);
 #define ProcFirebar smb_ProcFirebar
 
-void smb_DrawFirebar_Collision(u8 param_2,u8 param_3,u8 param_4,u8 param_5);
-#define DrawFirebar_Collision smb_DrawFirebar_Collision
-
 void smb_FirebarCollision(u8 param_3,u8 param_4);
 #define FirebarCollision smb_FirebarCollision
-
-struct_r01r02r03 smb_GetFirebarPosition(u8 param_1,u8 param_2);
-#define GetFirebarPosition smb_GetFirebarPosition
 
 void smb_MoveFlyingCheepCheep(struct SMB_actor *actor);
 #define MoveFlyingCheepCheep smb_MoveFlyingCheepCheep
@@ -778,7 +772,7 @@ void smb_SetupEOffsetFBBox(struct SMB_actor *actor);
 void smb_MoveBoundBoxOffscreen(struct SMB_actor *actor);
 #define MoveBoundBoxOffscreen smb_MoveBoundBoxOffscreen
 
-void smb_DrawVine(u8 param_1);
+void smb_DrawVine(u16 x, u16 y, u8 param_1);
 #define DrawVine smb_DrawVine
 
 void smb_DrawHammer(struct SMB_misc *misc);
@@ -796,6 +790,9 @@ void smb_JCoinGfxHandler(struct SMB_misc *misc);
 void smb_DrawPowerUp(struct SMB_actor *actor);
 #define DrawPowerUp smb_DrawPowerUp
 
+void smb_DrawToadForSmb2jEnding(const u8 spridx, const u16 x, const u16 y);
+#define DrawToadForSmb2jEnding smb_DrawToadForSmb2jEnding
+
 void smb_EnemyGfxHandler(struct SMB_actor *actor);
 #define EnemyGfxHandler smb_EnemyGfxHandler
 
@@ -811,7 +808,7 @@ void smb_DrawBrickChunks(const struct SMB_block *block);
 void smb_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb_DrawExplosion_Fireball
 
-void smb_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
+void smb_DrawExplosion_Fireworks(const u8 spridx, const u8 frame, const u16 x, const u16 y);
 #define DrawExplosion_Fireworks smb_DrawExplosion_Fireworks
 
 void smb_DrawSmallPlatform(const struct SMB_actor *actor);
@@ -825,24 +822,6 @@ void smb_PlayerGfxHandler(void);
 
 void smb_DrawPlayer_Intermediate(void);
 #define DrawPlayer_Intermediate smb_DrawPlayer_Intermediate
-
-void smb_RelativePlayerPosition(void);
-#define RelativePlayerPosition smb_RelativePlayerPosition
-
-void smb_RelativeBubblePosition(const struct SMB_bubble *bubble);
-#define RelativeBubblePosition smb_RelativeBubblePosition
-
-void smb_RelativeFireballPosition(const struct SMB_fireball *fireball);
-#define RelativeFireballPosition smb_RelativeFireballPosition
-
-void smb_RelativeMiscPosition(const struct SMB_misc *misc);
-#define RelativeMiscPosition smb_RelativeMiscPosition
-
-void smb_RelativeEnemyPosition(const struct SMB_actor *actor);
-#define RelativeEnemyPosition smb_RelativeEnemyPosition
-
-void smb_RelativeBlockPosition(const struct SMB_block *block);
-#define RelativeBlockPosition smb_RelativeBlockPosition
 
 void smb_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb_GetPlayerOffscreenBits
