@@ -823,9 +823,6 @@ void smb_PlayerGfxHandler(void);
 void smb_DrawPlayer_Intermediate(void);
 #define DrawPlayer_Intermediate smb_DrawPlayer_Intermediate
 
-void smb_RelativeEnemyPosition(const struct SMB_actor *actor);
-#define RelativeEnemyPosition smb_RelativeEnemyPosition
-
 void smb_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb_GetPlayerOffscreenBits
 

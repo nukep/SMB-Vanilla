@@ -564,9 +564,6 @@ static void clear_vram_page(void) {
     Actors[i].platform_collision_flag = 0;
   }
   Player.x_old = 0;
-  Enemy_Rel_XPos = 0;
-
-  Enemy_Rel_YPos = 0;
 
   Player.sprite_draw_behind = false;
   Player.sprite_palette = 0;
@@ -4655,7 +4652,6 @@ void FlagpoleRoutine(void) {
     }
   }
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   FlagpoleGfxHandler(actor);
 }
 
@@ -4698,7 +4694,6 @@ void JumpspringHandler(struct SMB_actor *actor) {
     }
   }
 
-  RelativeEnemyPosition(actor);
   EnemyGfxHandler(actor);
   OffscreenBoundsCheck(actor);
   if ((JumpspringAnimCtrl != 0) && (JumpspringTimer == 0)) {
@@ -4760,7 +4755,6 @@ void VineObjectHandler(struct SMB_actor *actor) {
   }
 
   if (VineHeight >= 8) {
-    RelativeEnemyPosition(actor);
     GetEnemyOffscreenBits(actor);
 
     DrawVine(actor->x, actor->y, 0);
@@ -4899,7 +4893,6 @@ void BulletBillHandler(struct SMB_actor *actor) {
     MoveEnemyHorizontally(actor);
   }
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   GetEnemyBoundBox(actor);
   PlayerEnemyCollision(actor);
   EnemyGfxHandler(actor);
@@ -5257,7 +5250,6 @@ void PowerUpObjHandler(struct SMB_actor *actor) {
     }
   }
 
-  RelativeEnemyPosition(actor);
   GetEnemyOffscreenBits(actor);
   GetEnemyBoundBox(actor);
   DrawPowerUp(actor);
@@ -7254,7 +7246,6 @@ void RunEnemyObjectsCore(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void RunRetainerObj(struct SMB_actor *actor) {
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   EnemyGfxHandler(actor);
 }
 
@@ -7264,7 +7255,6 @@ void RunRetainerObj(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void RunNormalEnemies(struct SMB_actor *actor) {
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   EnemyGfxHandler(actor);
   GetEnemyBoundBox(actor);
 
@@ -7386,7 +7376,6 @@ void EnemyMovementSubs(struct SMB_actor *actor) {
 void RunBowserFlame(struct SMB_actor *actor) {
   ProcBowserFlame(actor);
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   GetEnemyBoundBox(actor);
   PlayerEnemyCollision(actor);
   OffscreenBoundsCheck(actor);
@@ -7407,10 +7396,8 @@ void RunFirebarObj(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void RunSmallPlatform(struct SMB_actor *actor) {
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   SmallPlatformBoundBox(actor);
   SmallPlatformCollision(actor);
-  RelativeEnemyPosition(actor);
   DrawSmallPlatform(actor);
   MoveSmallPlatform(actor);
   OffscreenBoundsCheck(actor);
@@ -7422,13 +7409,11 @@ void RunSmallPlatform(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void RunLargePlatform(struct SMB_actor *actor) {
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   LargePlatformBoundBox(actor);
   LargePlatformCollision(actor);
   if (TimerControl == 0) {
     LargePlatformSubroutines(actor);
   }
-  RelativeEnemyPosition(actor);
   DrawLargePlatform(actor);
   OffscreenBoundsCheck(actor);
 }
@@ -8009,8 +7994,7 @@ void ProcFirebar(struct SMB_actor *actor) {
     }
   }
 
-  RelativeEnemyPosition(actor);
-  // NES note: There's normally a call to GetFirebarPosition right after RelativeEnemyPosition,
+  // NES note: There's normally a call to GetFirebarPosition here,
   // but it does nothing. The results are unused.
   // This port omits it.
 
@@ -8018,12 +8002,9 @@ void ProcFirebar(struct SMB_actor *actor) {
 
   const u8 frame = FrameCounter >> 2;
 
-  expect(Enemy_Rel_XPos % 256 == ((actor->x - ScreenLeft) & 0xff));
-  expect(Enemy_Rel_YPos % 256 == (actor->y & 0xff));
-
   draw_fireball(spridx, frame, actor->x, actor->y);
 
-  FirebarCollision(Enemy_Rel_XPos, Enemy_Rel_YPos);
+  FirebarCollision(actor->x - ScreenLeft, actor->y);
   spridx += 1;
 
   expect(actor_is_firebar(actor));
@@ -8044,7 +8025,7 @@ void ProcFirebar(struct SMB_actor *actor) {
 
     u16 y;
     y = actor->y;
-    if (Enemy_Rel_YPos != SPRITE_Y_OFFSCREEN) {
+    if ((y & 0xff) != SPRITE_Y_OFFSCREEN) {
       y = actor->y + oy;
     }
 
@@ -8444,7 +8425,6 @@ void BowserGfxHandler(struct SMB_actor *actor) {
 
   // Inlined: RunRetainerObj
   GetEnemyOffscreenBits(actor);
-  RelativeEnemyPosition(actor);
   EnemyGfxHandler_bowser(actor, 1);
 
   if (actor_state_is_bowser_normal(actor)) {
@@ -8468,7 +8448,6 @@ void BowserGfxHandler(struct SMB_actor *actor) {
   dup_actor->kind = A_BOWSER;
 
   GetEnemyOffscreenBits(dup_actor);
-  RelativeEnemyPosition(dup_actor);
   EnemyGfxHandler_bowser(dup_actor, 2);
 
   if (actor_state_is_bowser_normal(dup_actor)) {
@@ -8512,8 +8491,6 @@ void ProcBowserFlame(struct SMB_actor *actor) {
     }
   }
 
-  RelativeEnemyPosition(actor);
-
   if (actor_state_get_raw(actor) != 0) {
     return;
   }
@@ -8524,8 +8501,6 @@ void ProcBowserFlame(struct SMB_actor *actor) {
   draw_sprite(spridx + 0, actor->x + 0,  actor->y, STILE_BOWSER_FLAME_0, 2,  sprite_flags);
   draw_sprite(spridx + 1, actor->x + 8,  actor->y, STILE_BOWSER_FLAME_1, 2,  sprite_flags);
   draw_sprite(spridx + 2, actor->x + 16, actor->y, STILE_BOWSER_FLAME_2, 2, sprite_flags);
-
-  Enemy_Rel_XPos += 24;
 
   GetEnemyOffscreenBits(actor);
 
@@ -8562,7 +8537,7 @@ void RunFireworks(struct SMB_actor *actor) {
       return;
     }
   }
-  RelativeEnemyPosition(actor);
+
   DrawExplosion_Fireworks(actor->sprite_index, actor->explosion_gfx_counter, actor->x, actor->y);
 }
 
@@ -8732,8 +8707,6 @@ void EndAreaPoints(i32 amount) {
 // SM2MAIN:9f91
 // Signature: [X] -> []
 void DrawStarFlag(const struct SMB_actor *actor) {
-  RelativeEnemyPosition(actor);
-
   const u8 spridx = actor->sprite_index;
 
   draw_sprite(spridx + 0, actor->x + 8, actor->y + 8, STILE_FLAG_BR, 2, SPRITE_FLAGS_DRAWBEHIND);
@@ -9298,8 +9271,6 @@ static void bowser_hit_fireball(struct SMB_actor *actor, struct SMB_actor *float
 // SM2MAIN:a37f
 // Signature: [X+r01] -> []
 void HandleEnemyFBallCol(struct SMB_actor *actor) {
-  RelativeEnemyPosition(actor);
-
   struct SMB_actor *actor_original;
 
   if (actor_get_duplicate_backref(actor, &actor_original) && actor_is(actor_original, A_BOWSER)) {
@@ -9588,7 +9559,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
       // Inlined: ChkEnemyFaceRight
       // Inlined: LInj
 
-      const bool right_of_enemy = (u8)(Player.x_old - ScreenLeft) >= Enemy_Rel_XPos;
+      const bool right_of_enemy = (u8)(Player.x_old - ScreenLeft) >= (u8)(actor->x - ScreenLeft);
       const bool enemy_facing_left = actor->moving_dir != DIR_RIGHT;
 
       if (right_of_enemy && enemy_facing_left) {
@@ -10629,8 +10600,11 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     if (SMB1_ONLY && is_enemy) {
       // this reimplements a bug in SMB1
       // NES note: The "A" register is overwritten by the call to SetupFloateyNumber.
-      // The value happens to be Enemy_Rel_XPos
-      ChkToStunEnemies(actor_id_deserialize(Enemy_Rel_XPos), actor);
+      // The value happens to be Enemy_Rel_XPos (removed in this port)
+
+      const u8 enemy_rel_xpos = actor->x - ScreenLeft;
+
+      ChkToStunEnemies(actor_id_deserialize(enemy_rel_xpos), actor);
     } else {
       ChkToStunEnemies(actor->kind, actor);
     }
@@ -11071,10 +11045,6 @@ void SetupEOffsetFBBox(struct SMB_actor *actor) {
   struct SMB_boundingbox *bbox = &actor->bbox;
   const u16 x = actor->x;
   const u16 y = actor->y;
-
-  // Every caller sets these values
-  expect(Enemy_Rel_XPos == ((x - ScreenLeft) & 0xff));
-  expect(Enemy_Rel_YPos == (y & 0xff));
 
   set_entity_boundingbox_helper(bbox, x, y, bbox_lookup(ctrl), x);
 }
@@ -12768,16 +12738,6 @@ void DrawPlayer_Intermediate(void) {
   draw_player(1, PLAYERFRAME_SMALL_STAND, xpos, ypos, facing_left, facing_right, draw_behind, palette, false, false, false);
 
   // NES note: the original did a strange sprite attribute access for the 10th sprite - which doesn't even belong to the player.
-}
-
-
-// SMB:f152
-// SM2MAIN:be37
-// Signature: [X] -> []
-void RelativeEnemyPosition(const struct SMB_actor *actor) {
-  // Inlined: GetObjRelativePosition
-  Enemy_Rel_YPos = (actor->y & 0xff);
-  Enemy_Rel_XPos = (actor->x & 0xff) - (ScreenLeft & 0xff);
 }
 
 

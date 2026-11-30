@@ -213,9 +213,6 @@ V_u8        (FlagpoleScore)
 
 //
 //
-// V_u8        (Enemy_Rel_XPos)
-
-// V_u8        (Enemy_Rel_YPos)
 
 // V_u8        (Player_OffscreenBits)
 // V_u8        (Enemy_OffscreenBits)

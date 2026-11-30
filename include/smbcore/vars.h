@@ -286,10 +286,6 @@ struct SMB_vars {
   u8 PreviousA_B_Buttons;
   enum SMB_gameroutine GameEngineSubroutine;
 
-  u8 Enemy_Rel_XPos;
-
-  u8 Enemy_Rel_YPos;
-
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;
 
