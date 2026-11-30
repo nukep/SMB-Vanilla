@@ -8035,7 +8035,7 @@ void FirebarCollision(const u8 param_3, const u8 param_4) {
   // Note: DrawFirebar is done by the caller instead of here
   // NES note: The original also incremented Y by 4 (repsents a sprite offset), which is moved to the caller.
 
-  if ((StarInvincibleTimer != 0 && TimerControl != 0) || (Player.y < 0x100 || Player.y >= 0x200)) {
+  if ((StarInvincibleTimer != 0 || TimerControl != 0) || (Player.y < 0x100 || Player.y >= 0x200)) {
     return;
   }
 
