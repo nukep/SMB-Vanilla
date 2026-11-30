@@ -190,10 +190,10 @@ void NMI(void) {
       }
       if (WorldNumber > 8) {
         if (TerminateGame()) {
-          set_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+          set_task(TASK_TITLESCREEN_INIT);
         }
         else {
-          set_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+          set_task(TASK_GAME_INIT);
         }
       }
     }
@@ -1006,7 +1006,7 @@ void InitializeMemory_boot(const bool warm) {
 
   TESTRUNNER_UNTAINTSMB2JMEMORY();
 
-  set_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+  set_task(TASK_TITLESCREEN_INIT);
   use_vram1();
   DisableScreenFlag = false;
   ScrollAmount = 0;
@@ -1443,29 +1443,34 @@ void TitleScreenMode(void) {
   }
 
   switch (Task) {
-  case TASK_TITLESCREEN_DISKINIT:
+  case TASK_TITLESCREEN_INIT:
     // Note: This is related to TitleScreenMode
 
-    expect(DiskIOTask <= 1);
-    if (DiskIOTask == 0) {
-      DiskScreen();
-      break;
+    if (SMB2J_ONLY) {
+      expect(DiskIOTask <= 1);
+      if (DiskIOTask == 0) {
+        DiskScreen();
+        break;
+      }
+
+      DiskIOTask = 0;
+
+      // Inlined: LoadWorlds1Thru4
+
+      if (NotColdFlag != 0 && (HardWorldFlag || WorldNumber >= 4)) {
+        FileListNumber = 0;
+        LoadFiles(0);
+      }
+
+      NotColdFlag = 1;
+      WorldNumber = 0;
+      HardWorldFlag = false;
+
+      // Defer to next frame
+
+    next_task(TASK_TITLESCREEN_INIT2):
     }
 
-    DiskIOTask = 0;
-
-    // Inlined: LoadWorlds1Thru4
-
-    if (NotColdFlag != 0 && (HardWorldFlag || WorldNumber >= 4)) {
-      FileListNumber = 0;
-      LoadFiles(0);
-    }
-
-    NotColdFlag = 1;
-    WorldNumber = 0;
-    HardWorldFlag = false;
-
-  next_task(TASK_TITLESCREEN_INIT):
     InitializeGame();
 
   next_task(TASK_TITLESCREEN_SR_INIT):
@@ -1642,7 +1647,7 @@ void TitleScreenMode(void) {
 
     DisableScreenFlag = true;
 
-    goto_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+    goto_task(TASK_TITLESCREEN_INIT);
   }
 
   case TASK_TITLESCREEN_DEMO: {
@@ -1698,7 +1703,7 @@ void TitleScreenMode(void) {
 
     DisableScreenFlag = true;
 
-    goto_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+    goto_task(TASK_TITLESCREEN_INIT);
 
   }
 
@@ -1721,7 +1726,7 @@ void TitleScreenMode(void) {
     FetchNewGameTimerFlag = true;
     DemoTimer = 0;
 
-    goto_task(TASK_GAME_LOADAREAS);
+    goto_task(TASK_GAME_INIT);
 
   default:
     unreachable();
@@ -1821,9 +1826,9 @@ void VictoryMode(void) {
         WorldSelectEnableFlag = true;
         NumberofLives = -1;
         if (TerminateGame()) {
-          set_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+          set_task(TASK_TITLESCREEN_INIT);
         } else {
-          set_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+          set_task(TASK_GAME_INIT);
         }
       }
       break;
@@ -1844,7 +1849,7 @@ void VictoryMode(void) {
 
     advance_actors = false;
 
-    goto_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+    goto_task(TASK_GAME_INIT);
 
 
   // SMB2J W8 ending only
@@ -1990,9 +1995,9 @@ void VictoryMode(void) {
 
     if (HardWorldFlag) {
       if (BackToNormal()) {
-        goto_task(TASK_TITLESCREEN_DISKINIT);
+        goto_task(TASK_TITLESCREEN_INIT);
       } else {
-        goto_task(TASK_GAME_LOADAREAS);
+        goto_task(TASK_GAME_INIT);
       }
       break;
     }
@@ -2023,9 +2028,9 @@ void VictoryMode(void) {
     Left_Right_Buttons = 0xff;
 
     if (BackToNormal()) {
-      goto_task(TASK_TITLESCREEN_DISKINIT);
+      goto_task(TASK_TITLESCREEN_INIT);
     } else {
-      goto_task(TASK_GAME_LOADAREAS);
+      goto_task(TASK_GAME_INIT);
     }
 
     break;
@@ -2898,7 +2903,7 @@ void PlayerLoseLife(void) {
     TransposePlayers();
   }
   ContinueGame();
-  set_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+  set_task(TASK_GAME_INIT);
 }
 
 
@@ -3028,9 +3033,9 @@ void GameOverMode(void) {
     }
 
     if (end) {
-      goto_task(SMB1_2J_SWITCH(TASK_TITLESCREEN_INIT, TASK_TITLESCREEN_DISKINIT));
+      goto_task(TASK_TITLESCREEN_INIT);
     } else {
-      goto_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+      goto_task(TASK_GAME_INIT);
     }
     break;
   }
@@ -3118,23 +3123,27 @@ void KillEnemies(const enum SMB_actor_kind actor_kind) {
 // Signature: [] -> []
 void GameMode(void) {
   switch (Task) {
-  case TASK_GAME_LOADAREAS:
-    expect(DiskIOTask <= 1);
-    if (DiskIOTask == 0) {
-      DiskScreen();
-      break;
+  case TASK_GAME_INIT:
+    if (SMB2J_ONLY) {
+      expect(DiskIOTask <= 1);
+      if (DiskIOTask == 0) {
+        DiskScreen();
+        break;
+      }
+
+      DiskIOTask = 0;
+
+      // Inlined: LoadWorlds5Thru8
+
+      if (FileListNumber == 0 && WorldNumber >= 4) {
+        FileListNumber = 1;
+        LoadFiles(1);
+      }
+
+      // Defer to next frame
+
+    next_task(TASK_GAME_INIT2):
     }
-
-    DiskIOTask = 0;
-
-    // Inlined: LoadWorlds5Thru8
-
-    if (FileListNumber == 0 && WorldNumber >= 4) {
-      FileListNumber = 1;
-      LoadFiles(1);
-    }
-
-  next_task(TASK_GAME_INIT):
 
     InitializeArea();
 
@@ -3755,7 +3764,7 @@ void SideExitPipeEntry(void) {
 u8 ChgAreaMode(void) {
   DisableScreenFlag = true;
   expect(task_is_game());
-  set_task(SMB1_2J_SWITCH(TASK_GAME_INIT, TASK_GAME_LOADAREAS));
+  set_task(TASK_GAME_INIT);
   if (SMB1_ONLY) {
     Sprite0HitDetectFlag = false;
   }

@@ -25,10 +25,10 @@
 static inline bool task_is_titlescreen(void) {
   switch (Task) {
   case TASK_TITLESCREEN_INIT:
+  case TASK_TITLESCREEN_INIT2:
   case TASK_TITLESCREEN_GAMESETUP:
   case TASK_TITLESCREEN_MENU:
   case TASK_TITLESCREEN_DEMO:
-  case TASK_TITLESCREEN_DISKINIT:
   case TASK_TITLESCREEN_LOADAREAS:
   case TASK_TITLESCREEN_SR_INIT:
   case TASK_TITLESCREEN_SR_SETUPINTERMEDIATE:
@@ -85,9 +85,9 @@ static inline bool task_is_victory(void) {
 static inline bool task_is_game(void) {
   switch (Task) {
   case TASK_GAME_INIT:
+  case TASK_GAME_INIT2:
   case TASK_GAME_GAMESETUP:
   case TASK_GAME_CORE:
-  case TASK_GAME_LOADAREAS:
   case TASK_GAME_SR_INIT:
   case TASK_GAME_SR_SETUPINTERMEDIATE:
   case TASK_GAME_SR_STATUSBARTOP:
