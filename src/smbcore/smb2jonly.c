@@ -323,11 +323,11 @@ void SimulateWind(void) {
   const u8 spridx2 = Alt_SpriteIndex(0);
 
   for (int i = 0; i < 6; i++) {
-    draw_sprite(spridx1 + i, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite_rel(spridx1 + i, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
   }
 
   for (int i = 6; i < 12; i++) {
-    draw_sprite(spridx2 + i - 6, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite_rel(spridx2 + i - 6, LeavesXPos[i], LeavesYPos[i], tile[i], 1, SPRITE_FLAGS_FLIPHORZ);
   }
 }
 

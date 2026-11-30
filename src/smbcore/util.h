@@ -246,7 +246,7 @@ enum SMB_sprite_flags {
   SPRITE_FLAGS_FLIP180 = SPRITE_FLAGS_FLIPHORZ | SPRITE_FLAGS_FLIPVERT
 };
 
-static inline void draw_sprite(int sprite_id, int x, int y, enum SMB_tilesprite tile, u8 palette, u8 flags) {
+static inline void draw_sprite_rel(int sprite_id, int x, int y, enum SMB_tilesprite tile, u8 palette, u8 flags) {
   u8 attr = 0;
   if (flags & SPRITE_FLAGS_DRAWBEHIND) { attr |= 0x20; };
   if (flags & SPRITE_FLAGS_FLIPHORZ) { attr |= 0x40; };
