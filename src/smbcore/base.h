@@ -23,7 +23,7 @@
 #elif defined(_MSC_VER)
   #define assume(cond) __assume(cond)
 #else
-  #define assume(cond) ((void)0)
+  #define assume(cond) ((void)(cond))
 #endif
 
 #ifdef PRINT_WARNINGS_AND_ERRORS
