@@ -772,7 +772,7 @@ void smb_SetupEOffsetFBBox(struct SMB_actor *actor);
 void smb_MoveBoundBoxOffscreen(struct SMB_actor *actor);
 #define MoveBoundBoxOffscreen smb_MoveBoundBoxOffscreen
 
-void smb_DrawVine(u8 param_1);
+void smb_DrawVine(u16 x, u16 y, u8 param_1);
 #define DrawVine smb_DrawVine
 
 void smb_DrawHammer(struct SMB_misc *misc);
@@ -808,7 +808,7 @@ void smb_DrawBrickChunks(const struct SMB_block *block);
 void smb_DrawExplosion_Fireball(struct SMB_fireball *fireball);
 #define DrawExplosion_Fireball smb_DrawExplosion_Fireball
 
-void smb_DrawExplosion_Fireworks(u8 param_1,u8 param_2);
+void smb_DrawExplosion_Fireworks(const u8 spridx, const u8 frame, const u16 x, const u16 y);
 #define DrawExplosion_Fireworks smb_DrawExplosion_Fireworks
 
 void smb_DrawSmallPlatform(const struct SMB_actor *actor);
