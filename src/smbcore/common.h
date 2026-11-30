@@ -796,6 +796,9 @@ void smb_JCoinGfxHandler(struct SMB_misc *misc);
 void smb_DrawPowerUp(struct SMB_actor *actor);
 #define DrawPowerUp smb_DrawPowerUp
 
+void smb_DrawToadForSmb2jEnding(const u8 spridx, const u16 x, const u16 y);
+#define DrawToadForSmb2jEnding smb_DrawToadForSmb2jEnding
+
 void smb_EnemyGfxHandler(struct SMB_actor *actor);
 #define EnemyGfxHandler smb_EnemyGfxHandler
 

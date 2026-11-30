@@ -479,7 +479,6 @@ void MushroomRetainersForW8(void) {
   }
 
   EndControlCntr += 1;
-  const u8 bStack0000 = WorldNumber;
 
   expect(MRetainerOffset < 8);
   expect(CurrentFlashMRet < 11);
@@ -489,19 +488,15 @@ void MushroomRetainersForW8(void) {
       continue;
     }
 
+    // Set these to allow the RAM tests to pass, for now
     Actors[0].sprite_index = sprite_indices[i];
     Actors[0].kind = A_RETAINER;
-
     set_16_lo(&Actors[0].y, y_lookup[i]);
 
-    Enemy_Rel_XPos = x_lookup[i];
-
-    WorldNumber = 0;
-
-    EnemyGfxHandler(&Actors[0]);
+    // Note: The original would have changed the world number and called EnemyGfxHandler. This port avoids that.
+    DrawToadForSmb2jEnding(sprite_indices[i], ScreenLeft + x_lookup[i], y_lookup[i]);
   }
 
-  WorldNumber = bStack0000;
   Actors[0].sprite_index = 12;
   Actors[0].y &= 0xff00;
   Actors[0].y |= 0xb8;

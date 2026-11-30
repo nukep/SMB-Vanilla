@@ -259,6 +259,13 @@ static inline void draw_sprite_rel(int sprite_id, int x, int y, enum SMB_tilespr
   Sprite_Data[sprite_id*4 + 3] = x;
 }
 
+static inline void draw_sprite(int sprite_id, int x, int y, enum SMB_tilesprite tile, u8 palette, u8 flags) {
+  x = (x & 0xff) - (ScreenLeft & 0xff);
+  y = y & 0xff;
+  draw_sprite_rel(sprite_id, x, y, tile, palette, flags);
+}
+
+
 static inline void hide_sprite(int sprite_id) {
   Sprite_Data[sprite_id*4 + 0] = SPRITE_Y_OFFSCREEN;
 }

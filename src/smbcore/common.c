@@ -11189,14 +11189,13 @@ void DrawHammer(struct SMB_misc *misc) {
 void FlagpoleGfxHandler(const struct SMB_actor *actor) {
   const u8 spridx = actor->sprite_index;
 
-  const u8 xpos = Enemy_Rel_XPos;
-  const u8 ypos = (actor->y & 0xff);
+  const u8 xrel = (u8)(actor->x - ScreenLeft);
   // NES note: There's a carry bug after adding 8 and 12 to Enemy_Rel_XPos
-  const bool carry_bug = xpos >= 236 && xpos < 248;
+  const bool carry_bug = xrel >= 236 && xrel < 248;
 
-  draw_sprite_rel(spridx + 0, xpos + 0, ypos + 0,             STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
-  draw_sprite_rel(spridx + 1, xpos + 8, ypos + 0,             STILE_FLAGPOLE_FLAG_SKULL,    1, SPRITE_FLAGS_NONE);
-  draw_sprite_rel(spridx + 2, xpos + 8, ypos + 8 + carry_bug, STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, actor->x + 0, actor->y + 0,             STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, actor->x + 8, actor->y + 0,             STILE_FLAGPOLE_FLAG_SKULL,    1, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 2, actor->x + 8, actor->y + 8 + carry_bug, STILE_FLAGPOLE_FLAG_TRIANGLE, 1, SPRITE_FLAGS_NONE);
 
   static const enum SMB_tilesprite score_tiles[][2] = {
     { STILE_SCORE_50,    STILE_SCORE_00 },        // 5000
@@ -11217,11 +11216,10 @@ void FlagpoleGfxHandler(const struct SMB_actor *actor) {
 
     const enum SMB_tilesprite left_tileidx  = score_tiles[FlagpoleScore][0];
     const enum SMB_tilesprite right_tileidx = score_tiles[FlagpoleScore][1];
-    const u8 xposN = xpos + 20;
     const u8 yposN = FlagpoleFNum_Y_f >> 8;
     const u8 palette = 1;
-    draw_sprite_rel(spridx + 3, xposN + 0, yposN, left_tileidx, palette, SPRITE_FLAGS_NONE);
-    draw_sprite_rel(spridx + 4, xposN + 8, yposN, right_tileidx, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 3, actor->x + 20, yposN, left_tileidx, palette, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 4, actor->x + 28, yposN, right_tileidx, palette, SPRITE_FLAGS_NONE);
   }
 
   if ((Enemy_OffscreenBits & 0xe) != 0) {
@@ -11281,22 +11279,17 @@ void JCoinGfxHandler(struct SMB_misc *misc) {
   const u8 spridx = misc->sprite_index;
 
   if (misc->state < 2) {
-    const u8 x = Misc_Rel_XPos;
-    const u8 y = (misc->y & 0xff);
     const enum SMB_tilesprite tile = jumping_coin_tiles[(FrameCounter >> 1) & 3];
 
-    draw_sprite_rel(spridx + 0, x, y + 0, tile, 2, SPRITE_FLAGS_NONE);
-    draw_sprite_rel(spridx + 1, x, y + 8, tile, 2, SPRITE_FLAGS_FLIPVERT);
+    draw_sprite(spridx + 0, misc->x, misc->y + 0, tile, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, misc->x, misc->y + 8, tile, 2, SPRITE_FLAGS_FLIPVERT);
   } else {
     if ((FrameCounter & 1) == 0) {
       sub_low_wraparound(&misc->y, 1);
     }
 
-    const u8 x = Misc_Rel_XPos;
-    const u8 y = (misc->y & 0xff);
-
-    draw_sprite_rel(spridx + 0, x + 0, y, STILE_SCORE_20, 2, SPRITE_FLAGS_NONE);
-    draw_sprite_rel(spridx + 1, x + 8, y, STILE_SCORE_0, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 0, misc->x + 0, misc->y, STILE_SCORE_20, 2, SPRITE_FLAGS_NONE);
+    draw_sprite(spridx + 1, misc->x + 8, misc->y, STILE_SCORE_0, 2, SPRITE_FLAGS_NONE);
   }
 }
 
@@ -11309,17 +11302,15 @@ void DrawPowerUp(struct SMB_actor *actor) {
 
   const u8 spridx = actor->sprite_index;
 
-  const u8 x = Enemy_Rel_XPos;
-  const u8 y = Enemy_Rel_YPos + 8;
   const u8 sprite_flags = actor->sprite_powerup_draw_behind ? SPRITE_FLAGS_DRAWBEHIND : SPRITE_FLAGS_NONE;
 
   switch (actor->powerup_type) {
   case POWERUP_MUSHROOM: {
     const u8 palette = 2;
-    draw_sprite_rel(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite_rel(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, actor->x + 0, actor->y + 8,  STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, actor->x + 8, actor->y + 8,  STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, actor->x + 0, actor->y + 16, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, actor->x + 8, actor->y + 16, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
 
@@ -11331,10 +11322,10 @@ void DrawPowerUp(struct SMB_actor *actor) {
     const u8 palette = 1;
     const u8 palette_top = (FrameCounter >> 1) & 3;
 
-    draw_sprite_rel(spridx + 0, x + 0, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags);
-    draw_sprite_rel(spridx + 1, x + 8, y + 0, STILE_FIREFLOWER_T, palette_top, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
-    draw_sprite_rel(spridx + 2, x + 0, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags);
-    draw_sprite_rel(spridx + 3, x + 8, y + 8, STILE_FIREFLOWER_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 0, actor->x + 0, actor->y + 8,  STILE_FIREFLOWER_T, palette_top, sprite_flags);
+    draw_sprite(spridx + 1, actor->x + 8, actor->y + 8,  STILE_FIREFLOWER_T, palette_top, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 2, actor->x + 0, actor->y + 16, STILE_FIREFLOWER_B, palette, sprite_flags);
+    draw_sprite(spridx + 3, actor->x + 8, actor->y + 16, STILE_FIREFLOWER_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
     break;
   }
 
@@ -11344,29 +11335,29 @@ void DrawPowerUp(struct SMB_actor *actor) {
 
     const u8 palette = (FrameCounter >> 1) & 3;
 
-    draw_sprite_rel(spridx + 0, x + 0, y + 0, STILE_STAR_T, palette, sprite_flags);
-    draw_sprite_rel(spridx + 1, x + 8, y + 0, STILE_STAR_T, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
-    draw_sprite_rel(spridx + 2, x + 0, y + 8, STILE_STAR_B, palette, sprite_flags);
-    draw_sprite_rel(spridx + 3, x + 8, y + 8, STILE_STAR_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 0, actor->x + 0, actor->y + 8,  STILE_STAR_T, palette, sprite_flags);
+    draw_sprite(spridx + 1, actor->x + 8, actor->y + 8,  STILE_STAR_T, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
+    draw_sprite(spridx + 2, actor->x + 0, actor->y + 16, STILE_STAR_B, palette, sprite_flags);
+    draw_sprite(spridx + 3, actor->x + 8, actor->y + 16, STILE_STAR_B, palette, sprite_flags | SPRITE_FLAGS_FLIPHORZ);
     break;
   }
 
   case POWERUP_1UP: {
     const u8 palette = 1;
-    draw_sprite_rel(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite_rel(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, actor->x + 0, actor->y + 8,  STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, actor->x + 8, actor->y + 8,  STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, actor->x + 0, actor->y + 16, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, actor->x + 8, actor->y + 16, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
 
   // SMB2J only
   case POWERUP_POISONSHROOM: {
     const u8 palette = 3;
-    draw_sprite_rel(spridx + 0, x + 0, y + 0, STILE_MUSHROOM_TL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 1, x + 8, y + 0, STILE_MUSHROOM_TR, palette, sprite_flags);
-    draw_sprite_rel(spridx + 2, x + 0, y + 8, STILE_MUSHROOM_BL, palette, sprite_flags);
-    draw_sprite_rel(spridx + 3, x + 8, y + 8, STILE_MUSHROOM_BR, palette, sprite_flags);
+    draw_sprite(spridx + 0, actor->x + 0, actor->y + 8,  STILE_MUSHROOM_TL, palette, sprite_flags);
+    draw_sprite(spridx + 1, actor->x + 8, actor->y + 8,  STILE_MUSHROOM_TR, palette, sprite_flags);
+    draw_sprite(spridx + 2, actor->x + 0, actor->y + 16, STILE_MUSHROOM_BL, palette, sprite_flags);
+    draw_sprite(spridx + 3, actor->x + 8, actor->y + 16, STILE_MUSHROOM_BR, palette, sprite_flags);
     break;
   }
   }
@@ -11520,6 +11511,29 @@ enum gfx_table_offsets {
   TOFF_GLITCH_0xFF=0xff
 };
 
+void DrawToadForSmb2jEnding(const u8 spridx, const u16 x, const u16 y) {
+  // Adapted from EnemyGfxHandler
+  // The original hacked together a way to draw the toads for the SMB2J ending,
+  // including changing the world number to force the correct sprites to be drawn.
+  // This port separates it out.
+
+  // Workaround for CheckpointEnemyID() -> Setup_Vine() bug
+  rEF = 0x15;
+
+  const u8 xpos = x - ScreenLeft;
+  const u8 ypos = (y & 0xff);
+
+  const enum gfx_table_offsets tableoff = TOFF_MUSHROOM_RETAINER;
+  const u8 palette = 2;
+  const bool flip_horz = false;
+  const bool flip_vert = false;
+  const bool tall = true;
+  const bool mirror_horz = true;
+  const bool flip_bottom_rows = false;
+
+  draw_enemy_object_2x3(tableoff, spridx, xpos, ypos, palette, false, flip_horz, flip_vert, tall, mirror_horz, flip_bottom_rows);
+}
+
 // SMB:e87d
 // SM2MAIN:b52c
 // Signature: [X] -> []
@@ -11546,7 +11560,7 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
   expect(actor->kind != A_INVALID);
   rEF = actor_id_serialize(actor->kind);
 
-  const u8 xpos = Enemy_Rel_XPos;
+  const u8 xpos = (actor->x & 0xff) - (ScreenLeft & 0xff);
   u8 ypos = (actor->y & 0xff);
 
   const u8 spridx = actor->sprite_index;
