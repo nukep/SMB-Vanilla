@@ -1,4 +1,5 @@
 #include "deserialize.h"
+#include "interface.h"
 #include "consts.h"
 
 enum SMB_metatile SMB_metatile_deserialize_smb1(const u8 val) {
@@ -790,6 +791,8 @@ enum SMB_tilesprite SMB_tilesprite_deserialize_smb1(const u8 val) {
   case 0xfe: return STILE_SCORE_1UP_1;
   case 0xff: return STILE_SPRITE0TEST;
   }
+
+  unreachable();
 }
 
 enum SMB_tilesprite SMB_tilesprite_deserialize_smb2j(const u8 val) {
@@ -1051,6 +1054,8 @@ enum SMB_tilesprite SMB_tilesprite_deserialize_smb2j(const u8 val) {
   case 0xfe: return STILE_SCORE_1UP_1;
   case 0xff: return STILE_MUSHROOM_BR;
   }
+
+  unreachable();
 }
 
 
@@ -1312,6 +1317,9 @@ u8 SMB_tilesprite_serialize_smb1(const enum SMB_tilesprite val) {
   case STILE_SCORE_1UP_0:            return 0xfd;
   case STILE_SCORE_1UP_1:            return 0xfe;
   case STILE_SPRITE0TEST:            return 0xff;
+
+  // Unused in SMB1
+  default: return 0xff;
   }
 }
 
@@ -1573,6 +1581,9 @@ u8 SMB_tilesprite_serialize_smb2j(const enum SMB_tilesprite val) {
   case STILE_SCORE_1UP_0:            return 0xfd;
   case STILE_SCORE_1UP_1:            return 0xfe;
   case STILE_MUSHROOM_BR:            return 0xff;
+
+  // Unused in SMB2J
+  default: return 0xff;
   }
 }
 

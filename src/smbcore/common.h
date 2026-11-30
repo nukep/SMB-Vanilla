@@ -3,6 +3,7 @@
 
 #include "structs.h"
 #include "vars.h"
+#include "interface.h"
 
 bool smb2j_load_file(struct SMB_state *state, int file_id);
 
@@ -125,9 +126,6 @@ void smb_PlayerLoseLife(void);
 
 void smb_GameOverMode(void);
 #define GameOverMode smb_GameOverMode
-
-bool smb_RunGameOver(void);
-#define RunGameOver smb_RunGameOver
 
 bool smb_TerminateGame(void);
 #define TerminateGame smb_TerminateGame

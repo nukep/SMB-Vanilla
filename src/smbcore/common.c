@@ -1469,6 +1469,7 @@ void TitleScreenMode(void) {
       // Defer to next frame
 
     next_task(TASK_TITLESCREEN_INIT2):
+      ;
     }
 
     InitializeGame();
@@ -2264,24 +2265,25 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
 
   const u8 spridx = cond ? Blocks[BlockOffsetToggle].sprite_index : actor->sprite_index;
 
-  static const enum SMB_tilesprite tiles[24] = {
-    0xff, 0xff, // unused
-    STILE_SCORE_10,    STILE_SCORE_0,     //  "100"
-    STILE_SCORE_20,    STILE_SCORE_0,     //  "200"
-    STILE_SCORE_40,    STILE_SCORE_0,     //  "400"
-    STILE_SCORE_50,    STILE_SCORE_0,     //  "500"
-    STILE_SCORE_80,    STILE_SCORE_0,     //  "800"
-    STILE_SCORE_10,    STILE_SCORE_00,    //  "1000"
-    STILE_SCORE_20,    STILE_SCORE_00,    //  "2000"
-    STILE_SCORE_40,    STILE_SCORE_00,    //  "4000"
-    STILE_SCORE_50,    STILE_SCORE_00,    //  "5000"
-    STILE_SCORE_80,    STILE_SCORE_00,    //  "8000"
-    STILE_SCORE_1UP_0, STILE_SCORE_1UP_1, //  "1-UP"
+  static const enum SMB_tilesprite tiles[11][2] = {
+    { STILE_SCORE_10,    STILE_SCORE_0 },     //  "100"
+    { STILE_SCORE_20,    STILE_SCORE_0 },     //  "200"
+    { STILE_SCORE_40,    STILE_SCORE_0 },     //  "400"
+    { STILE_SCORE_50,    STILE_SCORE_0 },     //  "500"
+    { STILE_SCORE_80,    STILE_SCORE_0 },     //  "800"
+    { STILE_SCORE_10,    STILE_SCORE_00 },    //  "1000"
+    { STILE_SCORE_20,    STILE_SCORE_00 },    //  "2000"
+    { STILE_SCORE_40,    STILE_SCORE_00 },    //  "4000"
+    { STILE_SCORE_50,    STILE_SCORE_00 },    //  "5000"
+    { STILE_SCORE_80,    STILE_SCORE_00 },    //  "8000"
+    { STILE_SCORE_1UP_0, STILE_SCORE_1UP_1 }, //  "1-UP"
   };
 
-  const u8 ctrl = actor->floateynum_control;
+  expect(actor->floateynum_control != 0);
 
-  expect(ctrl != 0);
+  const u8 ctrl = actor->floateynum_control - 1;
+
+  expect(ctrl < 11);
 
   const u8 x = actor->floateynum_x;
   const u8 y = actor->floateynum_y - 9;
@@ -2290,8 +2292,8 @@ void FloateyNumbersRoutine(struct SMB_actor *actor) {
     actor->floateynum_y -= 1;
   }
 
-  draw_sprite(spridx + 0, x + 0, y, tiles[ctrl * 2 + 0], 2, SPRITE_FLAGS_NONE);
-  draw_sprite(spridx + 1, x + 8, y, tiles[ctrl * 2 + 1], 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 0, x + 0, y, tiles[ctrl][0], 2, SPRITE_FLAGS_NONE);
+  draw_sprite(spridx + 1, x + 8, y, tiles[ctrl][1], 2, SPRITE_FLAGS_NONE);
 }
 
 
@@ -3046,12 +3048,6 @@ void GameOverMode(void) {
 }
 
 
-// SMB:9237
-// SM2MAIN:7079
-bool RunGameOver(void) {
-}
-
-
 // SMB:9248
 // SM2MAIN:708d
 bool TerminateGame(void) {
@@ -3143,6 +3139,7 @@ void GameMode(void) {
       // Defer to next frame
 
     next_task(TASK_GAME_INIT2):
+      ;
     }
 
     InitializeArea();
