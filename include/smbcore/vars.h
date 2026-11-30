@@ -17,6 +17,8 @@ struct SMB_player {
   u8 x_frac;
   u8 y_frac;
 
+  u16 x_old;      // Workaround for code that depends on the player position as it was at the start of the frame. Replaces Player_Rel_XPos
+
   enum SMB_playerstate state;
 
   u8 bbox_ctrl;
@@ -284,10 +286,8 @@ struct SMB_vars {
   u8 PreviousA_B_Buttons;
   enum SMB_gameroutine GameEngineSubroutine;
 
-  u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;
 
-  u8 Player_Rel_YPos;
   u8 Enemy_Rel_YPos;
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch

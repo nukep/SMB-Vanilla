@@ -274,9 +274,6 @@ static void set_player_boundingbox() {
   const u16 x = Player.x;
   const u16 y = Player.y;
 
-  expect(Player_Rel_XPos == ((x - ScreenLeft) & 0xff));
-  expect(Player_Rel_YPos == (y & 0xff));
-
   // Inlined: BoundingBoxCore
   const u8 ctrl = Player.bbox_ctrl;
 
@@ -566,10 +563,9 @@ static void clear_vram_page(void) {
     // Note: reuses same memory as hammer_throwing_timer
     Actors[i].platform_collision_flag = 0;
   }
-  Player_Rel_XPos = 0;
+  Player.x_old = 0;
   Enemy_Rel_XPos = 0;
 
-  Player_Rel_YPos = 0;
   Enemy_Rel_YPos = 0;
 
   Player.sprite_draw_behind = false;
@@ -2035,7 +2031,7 @@ void VictoryMode(void) {
   }
 
   if (advance_player) {
-    RelativePlayerPosition();
+    Player.x_old = Player.x;
     PlayerGfxHandler();
   }
 }
@@ -3300,7 +3296,7 @@ void GameCoreRoutine(void) {
   }
 
   GetPlayerOffscreenBits();
-  RelativePlayerPosition();
+  Player.x_old = Player.x;
   PlayerGfxHandler();
   BlockObjMT_Updater();
   BlockObjectsCore(&Blocks[1]);
@@ -3633,7 +3629,7 @@ void PlayerCtrlRoutine(void) {
 
   ScrollHandler();
   GetPlayerOffscreenBits();
-  RelativePlayerPosition();
+  Player.x_old = Player.x;
 
   set_player_boundingbox();
 
@@ -8985,7 +8981,7 @@ void InitPlatformFall(const struct SMB_actor *actor1, struct SMB_actor *actor2) 
   GetEnemyOffscreenBits(actor1);
 
   SetupFloateyNumber(6, actor2);
-  actor2->floateynum_x = Player_Rel_XPos;
+  actor2->floateynum_x = Player.x - ScreenLeft;
   actor2->floateynum_y = (Player.y & 0xff);
   actor2->moving_dir = DIR_RIGHT;
 
@@ -9592,7 +9588,7 @@ void PlayerEnemyCollision(struct SMB_actor *actor) {
       // Inlined: ChkEnemyFaceRight
       // Inlined: LInj
 
-      const bool right_of_enemy = Player_Rel_XPos >= Enemy_Rel_XPos;
+      const bool right_of_enemy = (u8)(Player.x_old - ScreenLeft) >= Enemy_Rel_XPos;
       const bool enemy_facing_left = actor->moving_dir != DIR_RIGHT;
 
       if (right_of_enemy && enemy_facing_left) {
@@ -12695,8 +12691,6 @@ void PlayerGfxHandler(void) {
   expect_weak((GameEngineSubroutine == GR_DEATH) == (frame == PLAYERFRAME_DEAD));
 
   const u8 spridx = Player.sprite_index;
-  const u8 x = Player_Rel_XPos;
-  const u8 y = Player_Rel_YPos;
   const bool draw_behind = Player.sprite_draw_behind;
   const u8 palette = Player.sprite_palette;
 
@@ -12704,7 +12698,7 @@ void PlayerGfxHandler(void) {
   const bool facing_left = (Player.facing_dir & DIR_LEFT) != 0;
   const bool facing_right = (Player.facing_dir & DIR_RIGHT) != 0;
 
-  Player_Pos_ForScroll = x;
+  Player_Pos_ForScroll = Player.x - ScreenLeft;
 
   const bool throw_fireball = FireballThrowingTimer > Player.anim_timer;
   const bool moving = Player.x_speed != 0 || Left_Right_Buttons != 0;
@@ -12731,7 +12725,7 @@ void PlayerGfxHandler(void) {
     }
   }
 
-  draw_player(spridx, frame, ScreenLeft + x, y, facing_left, facing_right, draw_behind, palette, throw_fireball, moving, swimming_tile_change);
+  draw_player(spridx, frame, Player.x, Player.y, facing_left, facing_right, draw_behind, palette, throw_fireball, moving, swimming_tile_change);
 
   if (Player_OffscreenBits & 0x80) {
     hide_sprite(spridx + 0);
@@ -12771,18 +12765,6 @@ void DrawPlayer_Intermediate(void) {
   draw_player(1, PLAYERFRAME_SMALL_STAND, xpos, ypos, facing_left, facing_right, draw_behind, palette, false, false, false);
 
   // NES note: the original did a strange sprite attribute access for the 10th sprite - which doesn't even belong to the player.
-}
-
-
-// SMB:f12a
-// SM2MAIN:be0f
-// Signature: [] -> []
-void RelativePlayerPosition(void) {
-  // Inlined: GetObjRelativePosition
-  Player_Rel_YPos = (Player.y & 0xff);
-  Player_Rel_XPos = (Player.x & 0xff) - (ScreenLeft & 0xff);
-
-  // Note: Register Y is set to 0. Some callers assume this.
 }
 
 

@@ -216,10 +216,8 @@ V_u8_array  (0x100, Sprite_Data)
 
 //
 //
-// V_u8        (Player_Rel_XPos)
 // V_u8        (Enemy_Rel_XPos)
 
-// V_u8        (Player_Rel_YPos)
 // V_u8        (Enemy_Rel_YPos)
 
 // V_u8        (Player_OffscreenBits)

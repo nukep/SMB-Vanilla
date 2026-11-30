@@ -68,10 +68,8 @@
 #define SprObject_Rel_XPos               VAR_array(SprObject_Rel_XPos)
 #define SprObject_Rel_YPos               VAR_array(SprObject_Rel_YPos)
 
-#define Player_Rel_XPos                  VAR(Player_Rel_XPos)
 #define Enemy_Rel_XPos                   VAR(Enemy_Rel_XPos)
 
-#define Player_Rel_YPos                  VAR(Player_Rel_YPos)
 #define Enemy_Rel_YPos                   VAR(Enemy_Rel_YPos)
 
 #define Player_OffscreenBits             VAR(Player_OffscreenBits)
