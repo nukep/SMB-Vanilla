@@ -31,7 +31,7 @@ V_struct_begin(6, Actors, struct SMB_actor)
   // V_soa_bool  (sprite_powerup_draw_behind)
 
   V_soa_u8    (floateynum_control)
-  V_soa_u8    (floateynum_x)
+  // V_soa_u8    (floateynum_x)
   V_soa_u8    (floateynum_y)
   V_soa_u8    (shell_chain_counter)
   V_soa_u8    (floateynum_timer)
@@ -192,9 +192,6 @@ V_u8        (AreaMusicBuffer)
 // V_u8        (VerticalFlipFlag)
 V_u16       (FlagpoleFNum_Y_f)
 V_u8        (FlagpoleScore)
-
-
-V_u8_array  (0x100, Sprite_Data)
 
 // TODO: enable most of the page $0300 vars
 // They're not checked for now, due to needing to conditionally check the vars depending if VRAM_Buffer2 overflows

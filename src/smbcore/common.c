@@ -9774,10 +9774,13 @@ bool EnemyFacePlayer(struct SMB_actor *actor) {
 // SM2MAIN:a67a
 // Signature: [A, X] -> []
 void SetupFloateyNumber(const u8 param_1, struct SMB_actor *actor) {
+  // Note: This port uses the x position as of the call, because it's simpler.
+  // The original would use a stale relative x position.
+
   actor->floateynum_control = param_1;
   actor->floateynum_timer = 0x30;
-  actor->floateynum_y = (actor->y & 0xff);
-  actor->floateynum_x = Enemy_Rel_XPos;
+  actor->floateynum_x = actor->x - ScreenLeft;
+  actor->floateynum_y = actor->y;
 }
 
 
