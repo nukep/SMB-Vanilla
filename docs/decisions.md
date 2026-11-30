@@ -142,6 +142,14 @@ This port exposes metatile kinds in the API as `enum SMB_metatile`, which includ
 It would not be robust to export different values in the headers based on which game is running (which is runtime info).
 
 
+## Requires C11. Older standards not guaranteed.
+
+To reduce the complexity of supporting too many variants of C, this project sticks with a modern C standard. C23 features are also used if available. The project may be transitioned to C23 in the future, but tons of embedded compilers and LTS distros don't support it yet.
+
+There may be a desire to compile this for older targets, or with C89-era compilers.
+Recognizing this, I recommend users interested in this to transpile the C code using a tool like [Cake](https://github.com/thradams/cake/). I haven't fully tested it, but it seems approachable.
+
+
 ## Defined wraparound for signed integers
 
 The C standard does not define signed integer wraparound.

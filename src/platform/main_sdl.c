@@ -4,6 +4,7 @@
 #include "render_opengl.h"
 #include "render_raster.h"
 #include "timer.h"
+#include "strutil.h"
 
 #ifdef USE_SDL2
 #  include <SDL.h>
@@ -15,7 +16,6 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
 #define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
@@ -331,7 +331,7 @@ static void prompt_dialogfilecallback(void *userdata, const char * const *fileli
   if (filelist) {
     if (filelist[0]) {
       // Use the first item in the list
-      p->chosen_path = strdup(filelist[0]);
+      p->chosen_path = strutil_strdup(filelist[0]);
     }
   }
 
@@ -654,7 +654,7 @@ int main(int argc, char *argv[]) {
   if (cfg->movie_prefix) {
     char *buttons_filename = nullptr;
 
-    if (asprintf(&buttons_filename, "%smovie-buttons.txt", cfg->movie_prefix) < 0) {
+    if (strutil_asprintf(&buttons_filename, "%smovie-buttons.txt", cfg->movie_prefix) < 0) {
       buttons_filename = nullptr;
     }
 

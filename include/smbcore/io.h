@@ -42,7 +42,7 @@ static inline usize SMB_istream_size(const struct SMB_istream *stream) {
 
 // Destroys the userdata of the stream.
 static inline void SMB_istream_destroy(const struct SMB_istream *stream) {
-  return stream->stream_class->destroy(stream->stream_userdata);
+  stream->stream_class->destroy(stream->stream_userdata);
 }
 
 #endif

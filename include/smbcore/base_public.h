@@ -84,6 +84,18 @@ typedef size_t usize;
 #  endif
 #endif
 
+// C23 provides unreachable() in stddef.h
+// If it's not defined, define our own
+#ifndef unreachable
+#  if defined(__GNUC__)
+    #define unreachable() (__builtin_unreachable())
+#  elif defined(_MSC_VER)
+    #define unreachable() (__assume(false))
+#  else
+    #define unreachable() ((void)0)
+#  endif
+#endif
+
 #define SMB_BOOLFUNC NODISCARD("Boolean indicates error state (true if success, false if failure)")
 
 #define SMB_API_CREATE_IMPL_NAMED(struct_name, init_func, params) \

@@ -8,23 +8,19 @@
 #include <stdlib.h>
 
 
-#ifdef _MSC_VER
-#  define likely(x)   (x)
-#  define unlikely(x) (x)
-#elif __GNUC__
+#ifdef __GNUC__
 #  define likely(x)   (__builtin_expect(!!(x), 1))
 #  define unlikely(x) (__builtin_expect(!!(x), 0))
+#else
+#  define likely(x)   (x)
+#  define unlikely(x) (x)
 #endif
 
-// Make the compiler assume the condition is true.
-// Should always work as an expression. Value is unimportant.
-#if defined(__GNUC__)
-  #define assume(cond) ((void)((cond) ? (void)0 : __builtin_unreachable()))
-#elif defined(_MSC_VER)
-  #define assume(cond) __assume(cond)
-#else
-  #define assume(cond) ((void)(cond))
-#endif
+static inline void assume(const bool cond) {
+  if (!cond) {
+    unreachable();
+  }
+}
 
 #ifdef PRINT_WARNINGS_AND_ERRORS
 #  define error(fmt, ...) fprintf(stderr, "ERROR: " fmt, ##__VA_ARGS__)
@@ -57,14 +53,15 @@ NORETURN static inline void jmpengine_overflow(u8 index) {
 #  define expect(truthy) assert(truthy)
 #endif
 
+// Like unreachable(), but may decide to abort the program in the same way expect() does
+#define expect_unreachable() expect(false)
+
 // Expected behavior in the original. Won't fatally break the game if it's false. Mostly there to give a heads-up to anyone modifying the code.
 // Code may rely on the expectation.
 // These are conditions that could be relaxed for things like enhancements to the game.
 #define expect_weak(truthy) { \
   if (unlikely(!(truthy))) { warning("Behavior differs from expectation. %s:%d:%s: expect_weak(%s)\n", __FILE__, __LINE__, __func__, #truthy); } \
 }
-
-#define unreachable() expect(false)
 
 #ifdef USE_POISON_DEBUG
 

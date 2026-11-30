@@ -1713,7 +1713,7 @@ void TitleScreenMode(void) {
     goto_task(TASK_GAME_INIT);
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 }
 
@@ -2020,7 +2020,7 @@ void VictoryMode(void) {
     break;
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 
   if (advance_actors) {
@@ -2303,7 +2303,7 @@ void GetAreaPalette(void) {
   case AREA_GROUND:      VRAM_Buffer_AddrCtrl = ADDRCTRL_GROUNDPALETTEDATA; break;
   case AREA_UNDERGROUND: VRAM_Buffer_AddrCtrl = ADDRCTRL_UNDERGROUNDPALETTEDATA; break;
   case AREA_CASTLE:      VRAM_Buffer_AddrCtrl = ADDRCTRL_CASTLEPALETTEDATA; break;
-  default: unreachable(); break;
+  default: expect_unreachable(); break;
   }
 }
 
@@ -2722,7 +2722,7 @@ void GetAreaMusic(void) {
   case 1: AreaMusicQueue = MUSIC_AREA_GROUND; break;
   case 2: AreaMusicQueue = MUSIC_AREA_UNDERGROUND; break;
   case 3: AreaMusicQueue = MUSIC_AREA_CASTLE; break;
-  default: unreachable(); break;
+  default: expect_unreachable(); break;
   }
 }
 
@@ -3026,7 +3026,7 @@ void GameOverMode(void) {
   }
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 }
 
@@ -3239,7 +3239,7 @@ void GameMode(void) {
     break;
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 }
 
@@ -3496,7 +3496,7 @@ void GameRoutines(void) {
 
   case GR_INJURYBLINK:
     if (TimerControl < 200) {
-      unreachable();
+      expect_unreachable();
     }
 
     if (TimerControl > 0xf0) {
@@ -6237,7 +6237,7 @@ void CheckpointEnemyID(struct SMB_actor *actor) {
     return;
 
   case A_INVALID:
-   unreachable();
+    expect_unreachable();
   }
 }
 
@@ -6536,7 +6536,7 @@ void InitShortFirebar(struct SMB_actor *actor) {
   case A_FIREBAR_3: speed = 0x28; dir = 16; break;
   case A_FIREBAR_4: speed = 0x38; dir = 16; break;
   case A_FIREBAR_5: speed = 0x28; dir = 0; break;
-  default: unreachable(); break;
+  default: expect_unreachable(); break;
   }
 
   actor->firebar_spin_state_low = 0;
@@ -7236,7 +7236,7 @@ void RunEnemyObjectsCore(struct SMB_actor *actor) {
 
   case A_UNK_0x36:
   case A_INVALID:
-    unreachable();
+    expect_unreachable();
   }
 }
 
@@ -7365,7 +7365,7 @@ void EnemyMovementSubs(struct SMB_actor *actor) {
     return;
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 }
 
@@ -7453,7 +7453,7 @@ void LargePlatformSubroutines(struct SMB_actor *actor) {
     break;
 
   default:
-    unreachable();
+    expect_unreachable();
   }
 }
 

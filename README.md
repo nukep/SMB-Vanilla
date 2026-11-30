@@ -20,7 +20,7 @@ This project lives on **[Codeberg](https://codeberg.org/dannysp/SMB-Vanilla)** a
 
 - [x] Super Mario Bros runs, is beatable
 - [x] Super Mario Bros 2J (Lost Levels) runs, is beatable
-- [x] Get the core games compiling in C only (to make sure it's portable to older and embedded systems)
+- [x] Get the core games compiling in C11
 - [x] Audio for SMB1 and SMB2J
 - [x] Audio for SMB2J ending (uses FDS 2C33 audio chip)
 - [x] SMB1 FDS

@@ -240,7 +240,7 @@ static void metatile_to_bgtiles(const enum SMB_metatile mt, u8 *palette, u8 *tl,
   TILES(MT_CLOUDLEDGE_R,                  2, 0x6E, 0x73, 0x6F, 0x74);
   TILES(MT_QUESTIONBLOCK_POISONSHROOM,    3, 0x53, 0x55, 0x54, 0x56);
 
-  default: unreachable();
+  default: expect_unreachable();
   }
 #undef TILES
 }
@@ -731,7 +731,7 @@ void areaobject_dispatch(struct SMB_areaobject_renderstate *state) {
       break;
 
     default:
-      unreachable();
+      expect_unreachable();
     }
       return;
 

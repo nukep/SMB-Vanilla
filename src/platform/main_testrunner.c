@@ -2,10 +2,10 @@
 #include "smbcore/vars.h"
 #include "smbcore/deserialize.h"
 #include "movie.h"
+#include "strutil.h"
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 
 #define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
 #define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
@@ -423,10 +423,10 @@ int main(int argc, char *argv[]) {
   char *buttons_filename = nullptr;
   char *ram_filename = nullptr;
 
-  if (asprintf(&buttons_filename, "%smovie-buttons.txt", movie_prefix) < 0) {
+  if (strutil_asprintf(&buttons_filename, "%smovie-buttons.txt", movie_prefix) < 0) {
     buttons_filename = nullptr;
   }
-  if (asprintf(&ram_filename, "%smovie-ram.bin", movie_prefix) < 0) {
+  if (strutil_asprintf(&ram_filename, "%smovie-ram.bin", movie_prefix) < 0) {
     ram_filename = nullptr;
   }
 

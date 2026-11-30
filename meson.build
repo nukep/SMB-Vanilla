@@ -1,5 +1,5 @@
 project('smbvanilla', ['c', 'cpp'],
-        default_options: 'default_library=static')
+        default_options: ['default_library=static', 'c_std=c11', 'cpp_std=c++17'])
 
 cdata = configuration_data()
 configure_file(output: 'smbvanilla_config.h', configuration: cdata)
