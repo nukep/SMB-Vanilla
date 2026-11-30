@@ -286,19 +286,9 @@ struct SMB_vars {
 
   u8 Player_Rel_XPos;
   u8 Enemy_Rel_XPos;
-  u8 Fireball_Rel_XPos;
-  u8 Bubble_Rel_XPos;
-  u8 Block_Rel_XPos;
-  u8 Block_Rel_XPos_2;
-  u8 Misc_Rel_XPos;
 
   u8 Player_Rel_YPos;
   u8 Enemy_Rel_YPos;
-  u8 Fireball_Rel_YPos;
-  u8 Bubble_Rel_YPos;
-  u8 Block_Rel_YPos;
-  u8 Block_Rel_YPos_2;
-  u8 Misc_Rel_YPos;
 
   // rEF is a temporary variable, but is used in Setup_Vine due to a glitch
   u8 rEF;

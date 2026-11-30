@@ -826,20 +826,8 @@ void smb_DrawPlayer_Intermediate(void);
 void smb_RelativePlayerPosition(void);
 #define RelativePlayerPosition smb_RelativePlayerPosition
 
-void smb_RelativeBubblePosition(const struct SMB_bubble *bubble);
-#define RelativeBubblePosition smb_RelativeBubblePosition
-
-void smb_RelativeFireballPosition(const struct SMB_fireball *fireball);
-#define RelativeFireballPosition smb_RelativeFireballPosition
-
-void smb_RelativeMiscPosition(const struct SMB_misc *misc);
-#define RelativeMiscPosition smb_RelativeMiscPosition
-
 void smb_RelativeEnemyPosition(const struct SMB_actor *actor);
 #define RelativeEnemyPosition smb_RelativeEnemyPosition
-
-void smb_RelativeBlockPosition(const struct SMB_block *block);
-#define RelativeBlockPosition smb_RelativeBlockPosition
 
 void smb_GetPlayerOffscreenBits(void);
 #define GetPlayerOffscreenBits smb_GetPlayerOffscreenBits

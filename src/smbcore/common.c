@@ -568,19 +568,9 @@ static void clear_vram_page(void) {
   }
   Player_Rel_XPos = 0;
   Enemy_Rel_XPos = 0;
-  Fireball_Rel_XPos = 0;
-  Bubble_Rel_XPos = 0;
-  Block_Rel_XPos = 0;
-  Block_Rel_XPos_2 = 0;
-  Misc_Rel_XPos = 0;
 
   Player_Rel_YPos = 0;
   Enemy_Rel_YPos = 0;
-  Fireball_Rel_YPos = 0;
-  Bubble_Rel_YPos = 0;
-  Block_Rel_YPos = 0;
-  Block_Rel_YPos_2 = 0;
-  Misc_Rel_YPos = 0;
 
   Player.sprite_draw_behind = false;
   Player.sprite_palette = 0;
@@ -4335,7 +4325,6 @@ void ProcFireball_Bubble(void) {
       const bool random = PseudoRandomBitReg[i + 1] & 1;
 
       BubbleCheck(bubble, random);
-      RelativeBubblePosition(bubble);
       GetBubbleOffscreenBits(bubble);
       DrawBubble(bubble);
     }
@@ -4358,7 +4347,6 @@ static void draw_fireball(const u8 spridx, const u8 frame, const u16 x, const u1
 // Signature: [X] -> []
 void FireballObjCore(struct SMB_fireball *fireball) {
   if ((fireball->state & 0x80) != 0) {
-    RelativeFireballPosition(fireball);
     DrawExplosion_Fireball(fireball);
     return;
   }
@@ -4400,7 +4388,6 @@ void FireballObjCore(struct SMB_fireball *fireball) {
 
   const u16 old_x = fireball->x;
   const u16 old_y = fireball->y;
-  RelativeFireballPosition(fireball);
   GetFireballOffscreenBits(fireball);
   GetFireballBoundBox(fireball);
   FireballBGCollision(fireball);
@@ -5039,7 +5026,6 @@ static inline void ProcHammerObj(struct SMB_misc *misc) {
   }
 
   GetMiscOffscreenBits(misc);
-  RelativeMiscPosition(misc);
   GetMiscBoundBox(misc);
   DrawHammer(misc);
 }
@@ -5067,7 +5053,6 @@ static inline void ProcJumpCoin(struct SMB_misc *misc) {
     }
   }
 
-  RelativeMiscPosition(misc);
   GetMiscOffscreenBits(misc);
   GetMiscBoundBox(misc);
   JCoinGfxHandler(misc);
@@ -5579,7 +5564,6 @@ void BlockObjectsCore(struct SMB_block *block) {
                        &block->y_speed, &block->y_speed_frac,
                        0, 0x50, 0, 8);
 
-    RelativeBlockPosition(block);
     GetBlockOffscreenBits(block);
     DrawBlock(block);
 
@@ -5609,7 +5593,6 @@ void BlockObjectsCore(struct SMB_block *block) {
                     &block->x_frac_2,
                     block->x_speed_2 * 16);
 
-    RelativeBlockPosition(block);
     GetBlockOffscreenBits(block);
     DrawBrickChunks(block);
 
@@ -8584,8 +8567,6 @@ void RunFireworks(struct SMB_actor *actor) {
     }
   }
   RelativeEnemyPosition(actor);
-  Fireball_Rel_YPos = Enemy_Rel_YPos;
-  Fireball_Rel_XPos = Enemy_Rel_XPos;
   DrawExplosion_Fireworks(actor->sprite_index, actor->explosion_gfx_counter, actor->x, actor->y);
 }
 
@@ -10999,10 +10980,6 @@ void GetFireballBoundBox(struct SMB_fireball *fireball) {
   const u16 x = fireball->x;
   const u16 y = fireball->y;
 
-  // Every caller sets these values
-  expect(Fireball_Rel_XPos == ((x - ScreenLeft) & 0xff));
-  expect(Fireball_Rel_YPos == (y & 0xff));
-
   set_entity_boundingbox_helper(bbox, x, y, bbox_lookup(ctrl), x);
 }
 
@@ -11016,10 +10993,6 @@ void GetMiscBoundBox(struct SMB_misc *misc) {
   struct SMB_boundingbox *bbox = &misc->bbox;
   const u16 x = misc->x;
   const u16 y = misc->y;
-
-  // Every caller sets these values
-  expect(Misc_Rel_XPos == ((x - ScreenLeft) & 0xff));
-  expect(Misc_Rel_YPos == (y & 0xff));
 
   u16 x_quirk;
 
@@ -12813,39 +12786,6 @@ void RelativePlayerPosition(void) {
 }
 
 
-// SMB:f131
-// SM2MAIN:be16
-// Signature: [X] -> []
-void RelativeBubblePosition(const struct SMB_bubble *bubble) {
-  // Inlined: GetProperObjOffset
-  // Inlined: GetObjRelativePosition
-  Bubble_Rel_XPos = (bubble->x & 0xff) - (ScreenLeft & 0xff);
-  Bubble_Rel_YPos = (bubble->y & 0xff);
-}
-
-
-// SMB:f13b
-// SM2MAIN:be20
-// Signature: [X] -> []
-void RelativeFireballPosition(const struct SMB_fireball *fireball) {
-  // Inlined: GetProperObjOffset
-  // Inlined: GetObjRelativePosition
-  Fireball_Rel_YPos = (fireball->y & 0xff);
-  Fireball_Rel_XPos = (fireball->x & 0xff) - (ScreenLeft & 0xff);
-}
-
-
-// SMB:f148
-// SM2MAIN:be2d
-// Signature: [X] -> []
-void RelativeMiscPosition(const struct SMB_misc *misc) {
-  // Inlined: GetProperObjOffset
-  // Inlined: GetObjRelativePosition
-  Misc_Rel_YPos = (misc->y & 0xff);
-  Misc_Rel_XPos = (misc->x & 0xff) - (ScreenLeft & 0xff);
-}
-
-
 // SMB:f152
 // SM2MAIN:be37
 // Signature: [X] -> []
@@ -12853,18 +12793,6 @@ void RelativeEnemyPosition(const struct SMB_actor *actor) {
   // Inlined: GetObjRelativePosition
   Enemy_Rel_YPos = (actor->y & 0xff);
   Enemy_Rel_XPos = (actor->x & 0xff) - (ScreenLeft & 0xff);
-}
-
-
-// SMB:f159
-// SM2MAIN:be3e
-// Signature: [X] -> []
-void RelativeBlockPosition(const struct SMB_block *block) {
-  // Inlined: GetObjRelativePosition
-  Block_Rel_YPos   = (block->y & 0xff);
-  Block_Rel_XPos   = (block->x & 0xff) - (ScreenLeft & 0xff);
-  Block_Rel_YPos_2 = (block->y_2 & 0xff);
-  Block_Rel_XPos_2 = (block->x_2 & 0xff) - (ScreenLeft & 0xff);
 }
 
 
