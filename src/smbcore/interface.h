@@ -63,7 +63,7 @@ extern struct SMB_state *SMB_STATE;
 
 static inline u8 consts_bounded_lookup(const char *name, const u8 *arr, usize size, usize index) {
   if (index >= size) {
-    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.", name, index, size);
   }
 
   return arr[index];
@@ -71,7 +71,7 @@ static inline u8 consts_bounded_lookup(const char *name, const u8 *arr, usize si
 
 static inline void consts_bounded_lookup_set(const char *name, u8 *arr, usize size, usize index, u8 value) {
   if (index >= size) {
-    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.\n", name, index, size);
+    warning("ARRAY OVERFLOW: %s[%ld]. Array is %ld items.", name, index, size);
     return;
   }
 

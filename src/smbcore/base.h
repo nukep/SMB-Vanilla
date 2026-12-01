@@ -23,25 +23,25 @@ static inline void assume(const bool cond) {
 }
 
 #ifdef PRINT_WARNINGS_AND_ERRORS
-#  define error(fmt, ...) fprintf(stderr, "ERROR: " fmt, ##__VA_ARGS__)
-#  define warning(fmt, ...) fprintf(stdout, "WARN: " fmt, ##__VA_ARGS__)
+#  define error(...) (fprintf(stderr, "ERROR: "), fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
+#  define warning(...) (fprintf(stdout, "WARN: "), fprintf(stdout, __VA_ARGS__), fprintf(stdout, "\n"))
 #else
 #  define error(...)
 #  define warning(...)
 #endif
 
 // Use for debugging only. Occurrences of this should not stay in the code.
-#define trace_tmp(fmt, ...) fprintf(stderr, fmt "\n", ##__VA_ARGS__)
+#define trace_tmp(...) (fprintf(stderr, "TRACE: "), fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
 
 static inline void assert_smb_crashbug(bool condition, const char *message) {
   if (unlikely(!condition)) {
-    error("%s\n", message);
+    error("%s", message);
     abort();
   }
 }
 
 NORETURN static inline void jmpengine_overflow(u8 index) {
-  error("JMPENGINE overflow! %02X\n", index);
+  error("JMPENGINE overflow! %02X", index);
   abort();
 }
 
@@ -60,7 +60,7 @@ NORETURN static inline void jmpengine_overflow(u8 index) {
 // Code may rely on the expectation.
 // These are conditions that could be relaxed for things like enhancements to the game.
 #define expect_weak(truthy) { \
-  if (unlikely(!(truthy))) { warning("Behavior differs from expectation. %s:%d:%s: expect_weak(%s)\n", __FILE__, __LINE__, __func__, #truthy); } \
+  if (unlikely(!(truthy))) { warning("Behavior differs from expectation. %s:%d:%s: expect_weak(%s)", __FILE__, __LINE__, __func__, #truthy); } \
 }
 
 #ifdef USE_POISON_DEBUG

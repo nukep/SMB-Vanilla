@@ -145,7 +145,7 @@ static inline enum SMB_metatile get_metatile(const u16 mt_x, const u16 mt_y) {
 static inline void set_metatile(const u16 mt_x, const u16 mt_y, const enum SMB_metatile mt) {
   const u16 blockoff = MTX_MTY_TO_BLOCKOFF(mt_x, mt_y);
   if (blockoff >= 0x1a0) {
-    warning("SET METATILE OVERFLOW: (%d,%d) <- 0x%02X\n", mt_x, mt_y, mt);
+    warning("SET METATILE OVERFLOW: (%d,%d) <- 0x%02X", mt_x, mt_y, mt);
     return;
   }
   Block_Buffers[blockoff] = mt;

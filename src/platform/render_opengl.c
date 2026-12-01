@@ -11,8 +11,8 @@
 #include <string.h>
 #include <glad/gl.h>
 
-#define log_error(msg, ...) fprintf(stderr, "ERROR [opengl]: " msg "\n", ##__VA_ARGS__)
-#define log_info(msg, ...)  fprintf(stdout, "INFO [opengl]: " msg "\n", ##__VA_ARGS__)
+#define log_error(...) (fprintf(stderr, "ERROR [opengl]: "), fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
+#define log_info(...) (fprintf(stdout, "INFO [opengl]: "), fprintf(stdout, __VA_ARGS__), fprintf(stdout, "\n"))
 
 // Source: https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
 // We could also use stdc_bit_ceil, but it's C23 only

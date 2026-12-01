@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#define log_error(msg, ...) fprintf(stderr, "ERROR: " msg "\n", ##__VA_ARGS__)
-#define log_info(msg, ...)  fprintf(stdout, "INFO: " msg "\n", ##__VA_ARGS__)
+#define log_error(...) (fprintf(stderr, "ERROR: "), fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
+#define log_info(...) (fprintf(stdout, "INFO: "), fprintf(stdout, __VA_ARGS__), fprintf(stdout, "\n"))
 
 struct testrunner_userdata {
   struct SMB_romdata *romdata;
