@@ -64,7 +64,7 @@ static usize calculate_vram_buffer_length(const u8 *data, usize maxsize) {
 }
 
 u32 framecounter = 0;
-bool success = true;
+bool REPORTED_VAR = false;
 
 const int max_errorcount = 100;
 
@@ -80,7 +80,7 @@ static void report_var(const char *name, int expected, int actual) {
       printerrors = false;
       fprintf(stderr, "Too many errors. Not printing any more...\n");
     }
-    success = false;
+    REPORTED_VAR = true;
   }
 }
 
@@ -353,14 +353,14 @@ bool run_movie(struct SMB_movie *movie, struct testrunner_userdata *userdata, u3
 
   printf("Ran %d frames\n", framecounter);
 
-  return success;
+  return !REPORTED_VAR;
 }
 
 #ifdef WIN32
 #include <Windows.h>
 #endif
 
-int main(int argc, char *argv[]) {
+int main(int argc, char * const argv[]) {
   bool success = false;
 
   struct SMB_romdata *romdata = nullptr;

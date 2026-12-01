@@ -144,7 +144,7 @@ SMB_BOOLFUNC bool SMB_state_load_music_pattern(struct SMB_state *state, struct S
 
 struct SMB_vars;
 
-SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, u8 *buf, usize len, enum SMB_gamekind which_game);
+SMB_BOOLFUNC bool SMB_deserialize_vars_from_nes(struct SMB_vars *vars, const u8 *buf, usize len, enum SMB_gamekind which_game);
 
 // Allocates and initializes a SMB_state object.
 // Returns a valid pointer, or nullptr if it failed.

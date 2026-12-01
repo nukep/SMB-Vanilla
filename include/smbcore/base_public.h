@@ -61,9 +61,17 @@ typedef size_t usize;
 #  define NODISCARD(message) [[nodiscard(message)]]
 #endif
 
+#if has_c_attribute(fallthrough)
+#  define FALLTHROUGH [[fallthrough]]
+#endif
+
 // Ignore if there's no C attribute for it
 #ifndef NODISCARD
 #  define NODISCARD(message)
+#endif
+
+#ifndef FALLTHROUGH
+#  define FALLTHROUGH
 #endif
 
 #ifdef _MSC_VER

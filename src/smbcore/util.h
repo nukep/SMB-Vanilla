@@ -20,7 +20,7 @@
 
 #define goto_task(name) \
   set_task(name); \
-  break;
+  break
 
 static inline bool task_is_titlescreen(void) {
   switch (Task) {

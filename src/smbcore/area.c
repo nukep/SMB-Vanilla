@@ -31,12 +31,12 @@ static void RenderAttributeTables(const u16 cursor_x);
 static void AreaParserCore(const u16 cursor_mt_x);
 static void ProcessAreaData(struct area_process_ctx *ctx, const bool backloading);
 static void areaobject_dispatch(struct SMB_areaobject_renderstate *state);
-static void AlterAreaAttributes(struct SMB_areaobject_renderstate *state);
+static void AlterAreaAttributes(const struct SMB_areaobject_renderstate *state);
 static void ScrollLockObject_Warp(struct SMB_areaobject_renderstate *state);
 static void TreeLedge(struct SMB_areaobject_renderstate *state);
 static void PulleyRopeObject(struct SMB_areaobject_renderstate *state);
 static void CastleObject(struct SMB_areaobject_renderstate *state);
-static void WaterPipe(struct SMB_areaobject_renderstate *state);
+static void WaterPipe(const struct SMB_areaobject_renderstate *state);
 static void IntroPipe(struct SMB_areaobject_renderstate *state);
 static void ExitPipe(struct SMB_areaobject_renderstate *state);
 static void VerticalPipe(struct SMB_areaobject_renderstate *state);
@@ -46,19 +46,19 @@ static void QuestionBlockRow_Low(struct SMB_areaobject_renderstate *state);
 static void Bridge_High(struct SMB_areaobject_renderstate *state);
 static void Bridge_Middle(struct SMB_areaobject_renderstate *state);
 static void Bridge_Low(struct SMB_areaobject_renderstate *state);
-static void FlagBalls_Residual(struct SMB_areaobject_renderstate *state);
-static void FlagpoleObject(struct SMB_areaobject_renderstate *state);
+static void FlagBalls_Residual(const struct SMB_areaobject_renderstate *state);
+static void FlagpoleObject(const struct SMB_areaobject_renderstate *state);
 static void EndlessRope(struct SMB_areaobject_renderstate *state);
-static void BalancePlatRope(struct SMB_areaobject_renderstate *state);
+static void BalancePlatRope(const struct SMB_areaobject_renderstate *state);
 static void RowOfCoins(struct SMB_areaobject_renderstate *state);
-static void EmptyBlock(struct SMB_areaobject_renderstate *state);
+static void EmptyBlock(const struct SMB_areaobject_renderstate *state);
 static void RowOfBricks(struct SMB_areaobject_renderstate *state);
 static void RowOfSolidBlocks(struct SMB_areaobject_renderstate *state);
-static void ColumnOfBricks(struct SMB_areaobject_renderstate *state);
-static void ColumnOfSolidBlocks(struct SMB_areaobject_renderstate *state);
-static void BulletBillCannon(struct SMB_areaobject_renderstate *state);
+static void ColumnOfBricks(const struct SMB_areaobject_renderstate *state);
+static void ColumnOfSolidBlocks(const struct SMB_areaobject_renderstate *state);
+static void BulletBillCannon(const struct SMB_areaobject_renderstate *state);
 static void StaircaseObject(struct SMB_areaobject_renderstate *state);
-static void Jumpspring(struct SMB_areaobject_renderstate *state);
+static void Jumpspring(const struct SMB_areaobject_renderstate *state);
 static void Hole_Empty(struct SMB_areaobject_renderstate *state);
 static void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3);
 
@@ -123,7 +123,7 @@ static void metatile_to_bgtiles(const enum SMB_metatile mt, u8 *palette, u8 *tl,
   // Inlined from MetatileGraphics_Low/High
   // Palette is the 2 high bits of the original metatile encodings
 
-#define TILES(m, p,a,b,c,d) case m: { *palette = p, *tl = a; *bl = b; *tr = c; *br = d; return; }
+#define TILES(m, p,a,b,c,d) case m: *palette = p, *tl = a; *bl = b; *tr = c; *br = d; return
 
   switch (mt) {
   TILES(MT_0,                             0, 0x24, 0x24, 0x24, 0x24);
@@ -1009,7 +1009,7 @@ void areaobject_dispatch(struct SMB_areaobject_renderstate *state) {
 
 // SMB:96c5
 // SM2MAIN:74e6
-void AlterAreaAttributes(struct SMB_areaobject_renderstate *state) {
+void AlterAreaAttributes(const struct SMB_areaobject_renderstate *state) {
   if (state->obj->alterarea.change_terrain) {
     TerrainControl = state->obj->alterarea.terrain_ctrl;
     BackgroundScenery = state->obj->alterarea.background_scenery;
@@ -1138,7 +1138,7 @@ void CastleObject(struct SMB_areaobject_renderstate *state) {
 
 // SMB:986f
 // SM2MAIN:76bb
-void WaterPipe(struct SMB_areaobject_renderstate *state) {
+void WaterPipe(const struct SMB_areaobject_renderstate *state) {
   draw_metatile(state->obj->mt_y, MT_WATERPIPE_T);
   draw_metatile(state->obj->mt_y + 1, MT_WATERPIPE_B);
 }
@@ -1297,7 +1297,7 @@ void Bridge_Low(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9994
 // SM2MAIN:77db
-void FlagBalls_Residual(struct SMB_areaobject_renderstate *state) {
+void FlagBalls_Residual(const struct SMB_areaobject_renderstate *state) {
   RenderUnderPart(MT_FLAGBALL, 2, state->obj->length);
 }
 
@@ -1305,7 +1305,7 @@ void FlagBalls_Residual(struct SMB_areaobject_renderstate *state) {
 // SMB:999e
 // SM2MAIN:77e5
 // Signature: [] -> []
-void FlagpoleObject(struct SMB_areaobject_renderstate *state) {
+void FlagpoleObject(const struct SMB_areaobject_renderstate *state) {
   draw_metatile(0, MT_FLAGPOLE_T);
   RenderUnderPart(MT_FLAGPOLE_M, 1, 8);
   draw_metatile(10, MT_STAIR_BLOCK);
@@ -1338,7 +1338,7 @@ void EndlessRope(struct SMB_areaobject_renderstate *state) {
 
 // SMB:99d7
 // SM2MAIN:781e
-void BalancePlatRope(struct SMB_areaobject_renderstate *state) {
+void BalancePlatRope(const struct SMB_areaobject_renderstate *state) {
   RenderUnderPart(MT_ROPE_NONE, 1, 0xf);
   RenderUnderPart(MT_ROPE_VERT, 1, state->obj->length);
 }
@@ -1355,7 +1355,7 @@ void RowOfCoins(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9a19
 // SM2MAIN:7860
-void EmptyBlock(struct SMB_areaobject_renderstate *state) {
+void EmptyBlock(const struct SMB_areaobject_renderstate *state) {
   RenderUnderPart(MT_BLOCK_EMPTY, state->obj->mt_y, 0);
 }
 
@@ -1388,7 +1388,7 @@ void RowOfSolidBlocks(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9a50
 // SM2MAIN:7897
-void ColumnOfBricks(struct SMB_areaobject_renderstate *state) {
+void ColumnOfBricks(const struct SMB_areaobject_renderstate *state) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_CORAL, MT_BRICK_2, MT_BRICK, MT_BRICK };
   const enum SMB_metatile mt = metatiles[AreaType];
@@ -1398,7 +1398,7 @@ void ColumnOfBricks(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9a59
 // SM2MAIN:78a0
-void ColumnOfSolidBlocks(struct SMB_areaobject_renderstate *state) {
+void ColumnOfSolidBlocks(const struct SMB_areaobject_renderstate *state) {
   expect(is_areatype_valid(AreaType));
   static const enum SMB_metatile metatiles[4] = { MT_UNDERWATER_GROUND, MT_STAIR_BLOCK, MT_STAIR_BLOCK, MT_CASTLE_INSIDE_WALL };
   const enum SMB_metatile mt = metatiles[AreaType];
@@ -1408,7 +1408,7 @@ void ColumnOfSolidBlocks(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9a69
 // SM2MAIN:78b0
-void BulletBillCannon(struct SMB_areaobject_renderstate *state) {
+void BulletBillCannon(const struct SMB_areaobject_renderstate *state) {
   draw_metatile(state->obj->mt_y, MT_BULLETBILL_CANNON_T);
 
   if ((i8)(state->obj->length - 1) >= 0) {
@@ -1444,7 +1444,7 @@ void StaircaseObject(struct SMB_areaobject_renderstate *state) {
 
 // SMB:9ad3
 // SM2MAIN:791a
-void Jumpspring(struct SMB_areaobject_renderstate *state) {
+void Jumpspring(const struct SMB_areaobject_renderstate *state) {
   struct SMB_actor *jumpspring = actors_get_first_empty_slot_nonpowerup();
 
   if (!jumpspring) {
@@ -1542,6 +1542,7 @@ void RenderUnderPart(const enum SMB_metatile mt, const u8 mt_y, const u8 param_3
     case MT_AXE:
     case MT_INVALID_AFTER_0xC0:
       do_draw_metatile = false;
+      break;
 
     default: break;
     }

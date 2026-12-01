@@ -8029,8 +8029,6 @@ void ProcFirebar(struct SMB_actor *actor) {
       y = actor->y + oy;
     }
 
-    const u8 frame = FrameCounter >> 2;
-
     draw_fireball(spridx, frame, actor->x + ox, y);
 
     if (!show) {
@@ -10209,7 +10207,7 @@ static bool handle_sideways_pipe(const enum SMB_metatile mt) {
     Player.sprite_draw_behind = true;
 
     if ((Player.x & 0xf) != 0) {
-      const bool first_page = ScreenLeft >= 0 && ScreenLeft < 256;
+      const bool first_page = ScreenLeft < 256;
       ChangeAreaTimer = first_page ? 0xa0 : 0x34;
     }
 
@@ -11967,6 +11965,9 @@ void EnemyGfxHandler(struct SMB_actor *actor) {
 
     flip_vert = true;
     tall = true;
+
+    FALLTHROUGH;
+
   case A_PIRANHA_PLANT:
     tableoff = TOFF_PIRANHA_PLANT_1;
     next_tableoff = TOFF_PIRANHA_PLANT_2;

@@ -18,7 +18,7 @@ bool SMB_detectrom(const struct SMB_istream *stream, struct SMB_detectrom_result
 #define LANDMARK(name, addr, ...) bool name; \
   { \
     static const u8 cmp[] = { __VA_ARGS__ }; \
-    if (sizeof(cmp) > sizeof(tmpbuf)) { return false; } \
+    _Static_assert(sizeof(cmp) <= sizeof(tmpbuf), "Landmark must fit in tmpbuf"); \
     if (!SMB_istream_read(stream, addr + contents_offset, tmpbuf, sizeof(cmp))) { \
       return false; \
     } \
