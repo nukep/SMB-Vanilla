@@ -733,9 +733,6 @@ void smb_DoEnemySideCheck(struct SMB_actor *actor);
 void smb_ChkForBump_HammerBroJ(struct SMB_actor *actor);
 #define ChkForBump_HammerBroJ smb_ChkForBump_HammerBroJ
 
-struct_ncr00 smb_PlayerEnemyDiff(const struct SMB_actor *actor);
-#define PlayerEnemyDiff smb_PlayerEnemyDiff
-
 void smb_EnemyLanding(struct SMB_actor *actor);
 #define EnemyLanding smb_EnemyLanding
 

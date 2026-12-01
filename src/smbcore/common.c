@@ -4869,9 +4869,9 @@ void BulletBillHandler(struct SMB_actor *actor) {
         return;
       }
 
-      const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
+      // Inlined: PlayerEnemyDiff
 
-      if (sVar2.n) {
+      if ((i16)(actor->x - Player.x) < 0) {
         actor->moving_dir = DIR_RIGHT;
         actor->x_speed = 0x18;
       } else {
@@ -4879,7 +4879,7 @@ void BulletBillHandler(struct SMB_actor *actor) {
         actor->x_speed = -0x18;
       }
 
-      if ((u8)(sVar2.r00 + 0x28 + sVar2.c) < 0x50) {
+      if ((u8)(actor->x - Player.x + 0x28 + (Player.x <= actor->x)) < 0x50) {
         EraseEnemyObject(actor);
         return;
       }
@@ -7575,14 +7575,17 @@ void SetHJ(struct SMB_actor *actor, const i8 param_2, const bool param_3) {
 // SM2MAIN:968d
 // Signature: [X] -> []
 void MoveHammerBroXDir(struct SMB_actor *actor) {
+  // Inlined: PlayerEnemyDiff
+
   actor->x_speed = ((FrameCounter & 0x40) == 0) ? 4 : -4;
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
-  if (!sVar2.n) {
+  actor->moving_dir = (i16)(actor->x - Player.x) < 0 ? DIR_RIGHT : DIR_LEFT;
+
+  if (actor->moving_dir == DIR_LEFT) {
     if (actor->interval_timer == 0) {
       actor->x_speed = -8;
     }
   }
-  actor->moving_dir = (sVar2.n) ? 1 : 2;
+
   MoveNormalEnemy(actor);
 }
 
@@ -7777,19 +7780,15 @@ void MoveBloober(struct SMB_actor *actor, const bool param_2) {
   const u8 rng = PseudoRandomBitReg[actor->self_idx + 1] & (!SecondaryHardMode ? 63 : 3);
 
   if (rng == 0) {
-    u8 dir;
-    bool tmp2;
-
     if ((actor->self_idx & 1) != 0) {
-      dir = Player.moving_dir;
-      tmp2 = true;
+      actor->moving_dir = Player.moving_dir;
+      ProcSwimmingB(actor, true);
     } else {
-      const struct_ncr00 sVar3 = PlayerEnemyDiff(actor);
-      dir = sVar3.n ? DIR_RIGHT : DIR_LEFT;
-      tmp2 = sVar3.c;
+      // Inlined: PlayerEnemyDiff
+
+      actor->moving_dir = (i16)(actor->x - Player.x) < 0 ? DIR_RIGHT : DIR_LEFT;
+      ProcSwimmingB(actor, Player.x <= actor->x);
     }
-    actor->moving_dir = dir;
-    ProcSwimmingB(actor, tmp2);
   } else {
     ProcSwimmingB(actor, param_2);
   }
@@ -8160,10 +8159,12 @@ void MoveLakitu(struct SMB_actor *actor) {
 // SM2MAIN:9ba1
 // Signature: [X, r01, r02, r03] -> [A]
 i8 PlayerLakituDiff(struct SMB_actor *actor, const u8 param_2, const u8 param_3, const u8 param_4) {
+
+  // Inlined: PlayerEnemyDiff
   u8 bVar2 = 0;
-  const struct_ncr00 sVar4 = PlayerEnemyDiff(actor);
-  u8 bVar1 = sVar4.r00;
-  if (sVar4.n) {
+  u8 bVar1 = (u8)(actor->x - Player.x);
+
+  if ((i16)(actor->x - Player.x) < 0) {
     bVar2 = 1;
     bVar1 *= -1;
   }
@@ -8291,7 +8292,6 @@ void MoveD_Bowser(struct SMB_actor *actor) {
 // Signature: [X] -> []
 void RunBowser(struct SMB_actor *actor) {
   u8 bVar1;
-  struct_ncr00 sVar4;
 
   static const u8 random_lookup[4] = { 0x21, 0x41, 0x11, 0x31 };
 
@@ -8317,8 +8317,8 @@ void RunBowser(struct SMB_actor *actor) {
       actor->moving_dir = DIR_LEFT;
     }
     if ((actor->frame_timer != 0)) {
-      sVar4 = PlayerEnemyDiff(actor);
-      if (sVar4.n) {
+      // Inlined: PlayerEnemyDiff
+      if ((i16)(actor->x - Player.x) < 0) {
         actor->moving_dir = DIR_RIGHT;
         BowserMovementSpeed = 2;
         actor->frame_timer = 0x20;
@@ -8724,16 +8724,19 @@ void MovePiranhaPlant(struct SMB_actor *actor) {
   if ((actor_state_get_raw(actor) == 0) && (actor->frame_timer == 0)) {
     if (actor->piranha_plant_move_flag == 0) {
       if (actor->piranha_plant_y_speed >= 0) {
-        const struct_ncr00 sVar4 = PlayerEnemyDiff(actor);
-        const u8 bVar3 = sVar4.n ? -sVar4.r00 : sVar4.r00;
+        // Inlined: PlayerEnemyDiff
+        i16 bVar3 = actor->x - Player.x;
+        if (bVar3 < 0) {
+          bVar3 = -bVar3;
+        }
 
         if (SMB1_ONLY) {
-          if (bVar3 < 0x21) {
+          if ((u8)bVar3 < 0x21) {
             return;
           }
         }
         if (SMB2J_ONLY) {
-          if (bVar3 < PiranhaPlantCompareOperand) {
+          if ((u8)bVar3 < PiranhaPlantCompareOperand) {
             // PutinPipe
             return;
           }
@@ -9733,9 +9736,9 @@ void ForceInjury(void) {
 // SM2MAIN:a66e
 // Signature: [X] -> [Y]
 bool EnemyFacePlayer(struct SMB_actor *actor) {
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
-  actor->moving_dir = sVar2.n ? 2 : 1;
-  return sVar2.n;
+  // Inlined: PlayerEnemyDiff
+  actor->moving_dir = (i16)(actor->x - Player.x) < 0 ? DIR_LEFT : DIR_RIGHT;
+  return actor->moving_dir == DIR_LEFT;
 }
 
 
@@ -10649,9 +10652,8 @@ void EnemyToBGCollisionDet(struct SMB_actor *actor) {
     }
 
     if (cond) {
-      const struct_ncr00 sVar5 = PlayerEnemyDiff(actor);
-
-      const u8 tmp2 = sVar5.n ? DIR_LEFT : DIR_RIGHT;
+      // Inlined: PlayerEnemyDiff
+      const u8 tmp2 = (i16)(actor->x - Player.x) < 0 ? DIR_LEFT : DIR_RIGHT;
 
       if (actor->moving_dir == tmp2) {
         ChkForBump_HammerBroJ(actor);
@@ -10740,12 +10742,13 @@ void SetStun2(struct SMB_actor *actor) {
     actor->y_speed = -3;
   }
 
-  const struct_ncr00 sVar2 = PlayerEnemyDiff(actor);
+  // Inlined: PlayerEnemyDiff
+  const bool left_of_player = (i16)(actor->x - Player.x) < 0;
 
   if (!actor_is(actor, A_BULLET_BILL_CANNON) && !actor_is(actor, A_BULLET_BILL)) {
-    actor->moving_dir = sVar2.n ? 2 : 1;
+    actor->moving_dir = left_of_player ? DIR_LEFT : DIR_RIGHT;
   }
-  actor->x_speed = sVar2.n ? -16 : 16;
+  actor->x_speed = left_of_player ? -16 : 16;
 }
 
 
@@ -10827,23 +10830,6 @@ void ChkForBump_HammerBroJ(struct SMB_actor *actor) {
     actor->x_speed *= -1;
     actor->moving_dir ^= 3;
   }
-}
-
-
-// SMB:e143
-// SM2MAIN:add9
-// Signature: [X] -> [N, C, r00]
-struct_ncr00 PlayerEnemyDiff(const struct SMB_actor *actor) {
-  const u16 player_pos = Player.x;
-  const u16 enemy_pos  = actor->x;
-
-  const i16 diff = enemy_pos - player_pos;
-
-  struct_ncr00 sVar3;
-  sVar3.n = diff < 0;
-  sVar3.c = player_pos <= enemy_pos;
-  sVar3.r00 = diff & 0xff;
-  return sVar3;
 }
 
 
