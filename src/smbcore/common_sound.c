@@ -35,10 +35,29 @@ static void LoadEventMusic(const enum SMB_musicevent music);
 static void HandleAreaMusicLoopB(const enum SMB_musicarea music);
 static void FindEventMusicHeader(u8 param_1,u8 param_2);
 static void LoadHeader(u8 param_1);
-static struct_ay AlternateLengthHandler(u8 param_1);
-static struct_ay ProcessLengthData(u8 param_1);
 static u8 get_eventmusic_envelope_length(void);
 static u8 LoadEnvelopeData(u8 param_1);
+
+
+static inline u8 lookup_length(const u8 data) {
+  // normally, the addition never carries. but we're keeping the oversight in, in case of glitches (confirm this?).
+  // NoteLenLookupTblOffs is meant to be 0x00, 08, 10, 18, or 20.
+  // NoteLengthTblAdder is either 0 or 8 (8 is when time is running out)
+
+  u8 offset = (data) + NoteLenLookupTblOfs + NoteLengthTblAdder;
+  offset += ((u16)(data) + (u16)NoteLenLookupTblOfs) >= 256;
+  return get_MusicLengthLookupTbl(offset);
+}
+
+static inline void decode_length(const u8 data, u8 *a, u8 *b) {
+  // Given the bitfield: abcdefgh
+
+  // computes the value: 00cdefg0
+  *a = data & 0x3e;
+
+  // computes the value: 00000hab
+  *b = (((data << 2)&0x04) | ((data >> 6)&0x03));
+}
 
 
 static inline void sq1_dec_len(void) {
@@ -811,8 +830,7 @@ void HandleSquare2Music(void) {
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
     if (data >= 0x80) {
-      const struct_ay sVar4 = ProcessLengthData(data);
-      Squ2_NoteLenBuffer = sVar4.a;
+      Squ2_NoteLenBuffer = lookup_length(data & 7);
       data = MusicData[MusicOffset_Square2++];
     }
     if (Square2SoundBuffer == SOUND_SQ2_NONE) {
@@ -867,8 +885,9 @@ void HandleSquare1Music(void) {
 
     const u8 data = MusicData[MusicOffset_Square1++];
 
-    const struct_ay sVar6 = AlternateLengthHandler(data);
-    Squ1_NoteLenCounter = sVar6.a;
+    u8 a, b;
+    decode_length(data, &a, &b);
+    Squ1_NoteLenCounter = lookup_length(b);
 
     if (Square1SoundBuffer != SOUND_SQ1_NONE) {
       return;
@@ -876,8 +895,8 @@ void HandleSquare1Music(void) {
 
     // Note: the original checked if the low byte of the note period is 0.
     // This is the same as checking for a specific note.
-    if ((data & 0x3e) != NOTE_none) {
-      sq1_playnote(data & 0x3e);
+    if (a != NOTE_none) {
+      sq1_playnote(a);
       Squ1_EnvelopeDataCtrl = get_eventmusic_envelope_length();
       sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
@@ -910,9 +929,6 @@ void HandleSquare1Music(void) {
 // SM2MAIN:d856
 // Signature: [] -> []
 void HandleTriangleMusic(void) {
-  u8 bVar2;
-  struct_ay sVar3;
-
   // Note: Moved HandleNoiseMusic() tail call to caller
 
   Tri_NoteLenCounter -= 1;
@@ -920,20 +936,19 @@ void HandleTriangleMusic(void) {
     return;
   }
 
-  bVar2 = MusicData[MusicOffset_Triangle++];
-  if (bVar2 >= 0x80) {
-    sVar3 = ProcessLengthData(bVar2);
-    Tri_NoteLenBuffer = sVar3.a;
+  u8 data = MusicData[MusicOffset_Triangle++];
+  if (data >= 0x80) {
+    Tri_NoteLenBuffer = lookup_length(data & 7);
     apu_tri_linear(0x1f);
-    bVar2 = MusicData[MusicOffset_Triangle++];
+    data = MusicData[MusicOffset_Triangle++];
   }
 
-  if (bVar2 == 0) {
+  if (data == 0) {
     apu_tri_linear(0);
     return;
   }
 
-  tri_playnote(bVar2);
+  tri_playnote(data);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
 
   expect(musicevent_is_valid(EventMusicBuffer));
@@ -989,30 +1004,37 @@ void HandleNoiseMusic(void) {
 
   const u8 data = MusicData[MusicOffset_Noise++];
 
-  const struct_ay sVar3 = AlternateLengthHandler(data);
-
-  Noise_BeatLenCounter = sVar3.a;
+  u8 a, b;
+  decode_length(data, &a, &b);
+  Noise_BeatLenCounter = lookup_length(b);
 
   u8 vol;
   u8 noise_period;
   u8 length_counter;
 
-  if ((data & 0x3e) == 0x30) {
+  if (a == 0x30) {
     vol = 12;
     noise_period = 3;
     length_counter = 0x58;
-  } else if ((data & 0x3e) == 0x20) {
+  } else if (a == 0x20) {
     vol = 12;
     noise_period = 12;
     length_counter = 0x18;
-  } else if ((data & 0x10) != 0) {
+  } else if ((a & 0x10) != 0) {
     vol = 12;
     noise_period = 3;
     length_counter = 0x18;
   } else {
+    // normally, the addition never carries. but we're keeping the oversight in, in case of glitches (confirm this?).
+    // NoteLenLookupTblOffs is meant to be 0x00, 08, 10, 18, or 20.
+    // NoteLengthTblAdder is either 0 or 8 (8 is when time is running out)
+
+    u8 offset = b + NoteLenLookupTblOfs + NoteLengthTblAdder;
+    offset += ((u16)b + (u16)NoteLenLookupTblOfs) >= 256;
+
     vol = 0;
     noise_period = data;
-    length_counter = sVar3.y;
+    length_counter = offset;
   }
 
   // Inlined: PlayBeat
@@ -1020,37 +1042,6 @@ void HandleNoiseMusic(void) {
   apu_noise_lo(noise_period);
   apu_noise_hi(length_counter);
 }
-
-// SMB:f8c5
-// SM2MAIN:d901
-// Signature: [A] -> [A, Y]
-struct_ay AlternateLengthHandler(const u8 param_1) {
-  // Given the bitfield: abcdefgh
-  // computes the value: 00000hab
-
-  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
-}
-
-// SMB:f8cb
-// SM2MAIN:d907
-// Signature: [A] -> [A, Y]
-struct_ay ProcessLengthData(const u8 param_1) {
-  u8 offset;
-
-  struct_ay sVar2;
-
-  // normally, the addition never carries. but we're keeping the oversight in, in case of glitches (confirm this?).
-  // NoteLenLookupTblOffs is meant to be 0x00, 08, 10, 18, or 20.
-  // NoteLengthTblAdder is either 0 or 8 (8 is when time is running out)
-
-  offset = (param_1 & 7) + NoteLenLookupTblOfs + NoteLengthTblAdder;
-  offset += ((u16)(param_1 & 7) + (u16)NoteLenLookupTblOfs) >= 256;
-
-  sVar2.a = get_MusicLengthLookupTbl(offset);
-  sVar2.y = offset;
-  return sVar2;
-}
-
 
 
 // SMB:f8d8

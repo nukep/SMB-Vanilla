@@ -1,7 +1,6 @@
 #ifndef SMBCORE_COMMON_H
 #define SMBCORE_COMMON_H
 
-#include "structs.h"
 #include "vars.h"
 #include "interface.h"
 

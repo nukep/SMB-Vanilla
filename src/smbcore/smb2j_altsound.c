@@ -48,8 +48,6 @@ static void HandleFDSMusic(void);
 static void HandleNoiseMusic(void);
 
 static bool NextPattern(void);
-static struct_ay LengthDecoder(const u8 param_1);
-static struct_ay ProcessLengthData(const u8 param_1);
 static void ProcessWaveformData(const u8 r01);
 
 #define NUM_FDS_FREQ_LOOKUP 30
@@ -119,6 +117,20 @@ static inline u16 fds_note_to_freq(const u8 fds_note) {
   const u8 offset = fds_note / 2;
 
   return FDS_FREQ_LOOKUP[offset];
+}
+
+static inline u8 lookup_length(const u8 data) {
+  return get_MusicLengthLookupTbl(data + NoteLengthTblAdder);
+}
+
+static inline void decode_length(const u8 data, u8 *a, u8 *b) {
+  // Given the bitfield: abcdefgh
+
+  // computes the value: 00cdefg0
+  *a = data & 0x3e;
+
+  // computes the value: 00000hab
+  *b = (((data << 2)&0x04) | ((data >> 6)&0x03));
 }
 
 
@@ -206,8 +218,7 @@ static void HandleSquare2Music(void) {
   if (Squ2_NoteLenCounter == 0) {
     u8 data = MusicData[MusicOffset_Square2++];
     if (data >= 0x80) {
-      const struct_ay sVar4 = ProcessLengthData(data);
-      Squ2_NoteLenBuffer = sVar4.a;
+      Squ2_NoteLenBuffer = lookup_length(data & 7);
       data = MusicData[MusicOffset_Square2++];
     }
     if (Square2SoundBuffer == SOUND_SQ2_NONE) {
@@ -245,13 +256,14 @@ void HandleSquare1Music(void) {
 
     u8 data = MusicData[MusicOffset_Square1++];
 
-    struct_ay sVar6 = LengthDecoder(data);
-    Squ1_NoteLenCounter = sVar6.a;
+    u8 a,b;
+    decode_length(data, &a, &b);
+    Squ1_NoteLenCounter = lookup_length(b);
 
     // Note: the original checked if the low byte of the note period is 0.
     // This is the same as checking for a specific note.
-    if ((data & 0x3e) != NOTE_none) {
-      sq1_playnote(data & 0x3e);
+    if (a != NOTE_none) {
+      sq1_playnote(a);
       Squ1_EnvelopeDataCtrl = 0x10;
       sq1_set_vol_sweep(PULSEWIDTH2 | PULSEENV(2), SWEEP_DISABLE);
     } else {
@@ -273,9 +285,6 @@ void HandleSquare1Music(void) {
 }
 
 void HandleTriangleMusic(void) {
-  u8 bVar2;
-  struct_ay sVar3;
-
   // Note: Moved HandleNoiseMusic() tail call to caller
 
   if (MusicOffset_Triangle == 0) {
@@ -287,19 +296,18 @@ void HandleTriangleMusic(void) {
     return;
   }
 
-  bVar2 = MusicData[MusicOffset_Triangle++];
-  if (bVar2 >= 0x80) {
-    sVar3 = ProcessLengthData(bVar2);
-    Tri_NoteLenBuffer = sVar3.a;
-    bVar2 = MusicData[MusicOffset_Triangle++];
+  u8 data = MusicData[MusicOffset_Triangle++];
+  if (data >= 0x80) {
+    Tri_NoteLenBuffer = lookup_length(data & 7);
+    data = MusicData[MusicOffset_Triangle++];
   }
 
-  if (bVar2 == 0) {
+  if (data == 0) {
     apu_tri_linear(0);
     return;
   }
 
-  tri_playnote(bVar2);
+  tri_playnote(data);
   Tri_NoteLenCounter = Tri_NoteLenBuffer;
   if (Tri_NoteLenBuffer >= 0x12){
     apu_tri_linear(0xff);
@@ -349,8 +357,7 @@ static void HandleFDSMusic(void) {
   if (FDSSND_LenCounter == 0) {
     u8 data = MusicData[MusicOffset_FDSSND++];
     if (data >= 0x80) {
-      struct_ay result = ProcessLengthData(data);
-      FDSSND_LenBuffer = result.a;
+      FDSSND_LenBuffer = lookup_length(data & 7);
       data = MusicData[MusicOffset_FDSSND++];
     }
 
@@ -431,47 +438,28 @@ void HandleNoiseMusic(void) {
 
   const u8 data = MusicData[MusicOffset_Noise++];
 
-  const struct_ay sVar3 = LengthDecoder(data);
-
-  Noise_BeatLenCounter = sVar3.a;
+  u8 a, b;
+  decode_length(data, &a, &b);
+  Noise_BeatLenCounter = lookup_length(b);
 
   u8 vol;
   u8 noise_period;
   u8 length_counter;
 
-  if ((data & 0x3e) != 0) {
+  if (a != 0) {
     vol = NOISEVOL(12);
     noise_period = 3;
     length_counter = 0x18;
   } else {
     vol = data & 0x3e;
     noise_period = data;
-    length_counter = sVar3.y;
+    length_counter = b + NoteLengthTblAdder;
   }
 
   // Inlined: PlayBeat
   apu_noise_vol(vol);
   apu_noise_lo(noise_period);
   apu_noise_hi(length_counter);
-}
-
-static struct_ay LengthDecoder(const u8 param_1) {
-  // Given the bitfield: abcdefgh
-  // computes the value: 00000hab
-
-  return ProcessLengthData(((param_1 << 2)&0x04) | ((param_1 >> 6)&0x03));
-}
-
-static struct_ay ProcessLengthData(const u8 param_1) {
-  u8 offset;
-
-  struct_ay sVar2;
-
-  offset = (param_1 & 7) + NoteLengthTblAdder;
-
-  sVar2.a = get_MusicLengthLookupTbl(offset);
-  sVar2.y = offset;
-  return sVar2;
 }
 
 // Write the waveform data to FDS RAM
